@@ -1,0 +1,51 @@
+[project]
+name = "sc-remote"
+version = "0.1.0"
+description = "Star Citizen 遥测与动作接口远程控制/显示面板服务端"
+requires-python = ">=3.14"
+dependencies = [
+    "jsonschema>=4.23.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.0.0",
+    "pre-commit>=4.0.0",
+    "pytest>=9.0.0",
+    "pytest-cov>=7.0.0",
+    "ruff>=0.17.0",
+    "types-jsonschema",
+]
+
+[tool.uv]
+package = false
+
+[tool.mypy]
+strict = true
+python_version = "3.14"
+files = ["server/src", "tests"]
+mypy_path = ["server/src"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["server/src"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--cov=sc_remote",
+    "--cov-fail-under=70",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["sc_remote"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]

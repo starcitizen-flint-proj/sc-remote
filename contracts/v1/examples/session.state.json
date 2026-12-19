@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "type": "session.state",
+  "session": {
+    "permission": "viewer",
+    "state": "revoked",
+    "issued_at": "2026-12-20T00:00:30.000Z",
+    "expires_at": "2026-12-20T08:00:00.000Z",
+    "reason": "host_revoked"
+  }
+}

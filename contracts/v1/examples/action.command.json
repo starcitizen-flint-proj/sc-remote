@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "type": "action.command",
+  "request_id": "req-act-0001",
+  "action_name": "v_toggle_landing_system",
+  "hold_ms": 800
+}

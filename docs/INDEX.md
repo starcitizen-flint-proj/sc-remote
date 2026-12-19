@@ -1,5 +1,7 @@
-> 类型：入口｜权威范围：本仓库文档地图、阅读顺序与文档分工｜失效条件：新增、合并或删除文档时
-> 最后修改：2026-12-19
+> 类型：入口
+> 权威范围：本仓库文档地图、阅读顺序与文档分工
+> 失效条件：文档或阅读顺序变化时
+> 最后修改：2026-12-20
 
 # 文档地图
 
@@ -8,10 +10,13 @@
 | 我想知道 | 读这份 |
 | --- | --- |
 | 这个项目是什么、怎么部署、边界在哪 | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| 现在做到哪一步、有什么缺口 | [STATUS.md](STATUS.md) |
+| 局域网访问、启动提醒、设备配对与可选 HTTPS | [架构第 2 节](ARCHITECTURE.md#2-部署与信任边界) |
 | 分层模块、数据流、多客户端与扩展模型 | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | 动作触发与外部扩展的合规边界 | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | 技术选型、阶段划分、Python 转 Go 的策略 | [DEVELOPMENT.md](DEVELOPMENT.md) |
-| 测试、录制与回放要求 | [DEVELOPMENT.md](DEVELOPMENT.md) |
+| 从 Phase 0 开始实现，各阶段如何验收 | [开发路线第 3 节](DEVELOPMENT.md#3-阶段划分) |
+| 测试、录制与回放要求 | [开发路线第 5 节](DEVELOPMENT.md#5-测试与回放要求) |
 
 ## 上游资料
 

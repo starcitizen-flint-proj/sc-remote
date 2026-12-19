@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "type": "pair.pending",
+  "request_id": "req-pair-0001",
+  "pairing_id": "pair-7f3a9c12",
+  "verification_code": "482913",
+  "expires_at": "2026-12-20T00:02:00.000Z"
+}

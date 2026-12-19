@@ -1,0 +1,7 @@
+# uv 项目级配置（本机镜像设置，参考上级工作区约定）。
+
+# 直连 GitHub 下载 python-build-standalone 基本不可用
+python-install-mirror = "https://mirror.nju.edu.cn/github-release/astral-sh/python-build-standalone"
+
+# 直连 PyPI 很慢，使用国内镜像
+index-url = "https://mirrors.aliyun.com/pypi/simple/"

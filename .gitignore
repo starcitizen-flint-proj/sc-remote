@@ -1,0 +1,64 @@
+# ---- Python bytecode / caches ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# ---- Virtual environments ----
+.venv
+.venv_*/
+venv/
+env/
+ENV/
+.python-version
+
+# ---- 打包产物 ----
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+*.whl
+
+# ---- 测试 / 静态检查缓存 ----
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.benchmarks/
+
+# ---- 敏感信息 / 本地配置 ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---- 日志 / 临时文件 ----
+*.log
+logs/
+tmp/
+.tmp/
+*.tmp
+*.bak
+*.swp
+*~
+
+# ---- 前端 ----
+node_modules/
+.vite/
+*.tsbuildinfo
+
+# ---- 编辑器 / 操作系统 ----
+.idea/
+.vscode/
+*.code-workspace
+.DS_Store
+Thumbs.db
+desktop.ini

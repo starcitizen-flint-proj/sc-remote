@@ -1,0 +1,262 @@
+from __future__ import annotations
+
+import copy
+import math
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+import pytest
+from sc_remote.contracts import load_example, validate_message
+from sc_remote.normalize import (
+    NormalizationError,
+    Normalizer,
+    diff_state,
+    frame_identity,
+    normalize_sections,
+    run_source,
+)
+from sc_remote.telemetry import (
+    ConnectionClosed,
+    ConnectionOpened,
+    FrameReceived,
+    JsonlReplaySource,
+    MockTelemetrySource,
+    SourceEvent,
+)
+
+R = Path(__file__).resolve().parents[1]
+FRAMES_PATH = R / "contracts" / "v1" / "examples" / "source-frames.jsonl"
+T0 = datetime(2026, 12, 20, tzinfo=UTC)
+
+
+def _mock_from_replay(path: Path) -> MockTelemetrySource:
+    events = list(JsonlReplaySource(path))
+    normalized = [copy.deepcopy(event) for event in events]
+    return MockTelemetrySource(normalized)
+
+
+def _frame(sequence: str, game_time: str = "1766188800000", **extra: Any) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "header": {"sequence": sequence, "game_time_unix_ms": game_time},
+        "game": {"state": "GAME_STATE_IN_GAME", "menu_open": False},
+    }
+    payload.update(extra)
+    return payload
+
+
+def test_mock_and_replay_produce_identical_messages_and_final_state() -> None:
+    expected = load_example("phase0-expected.json")
+    replay_messages, replay_final = run_source(JsonlReplaySource(FRAMES_PATH))
+    mock_messages, mock_final = run_source(_mock_from_replay(FRAMES_PATH))
+
+    assert replay_messages == expected["messages"]
+    assert replay_final == expected["final_state"]
+    assert mock_messages == replay_messages
+    assert mock_final == replay_final
+    for message in replay_messages:
+        validate_message(message)
+
+
+def test_missing_fields_are_not_zero_filled_and_absent_sections_are_cleared() -> None:
+    assert normalize_sections({"game": {"state": "GAME_STATE_IN_GAME", "menu_open": False}}) == {
+        "game": {"state": "GAME_STATE_IN_GAME", "menu_open": False}
+    }
+    assert normalize_sections({"game": {}}) == {}
+
+    normalized = normalize_sections(
+        {
+            "vehicle": {"state": {"name": "A", "flight": {"instruments": {"speed": 1.0}}}},
+        }
+    )
+    assert normalized == {"vehicle": {"name": "A", "flight": {"instruments": {"speed": 1.0}}}}
+    assert "quantum_fuel" not in normalized["vehicle"]["flight"]["instruments"]
+
+    events: list[SourceEvent] = [
+        ConnectionOpened("conn-1", T0),
+        FrameReceived(
+            _frame("1", actor={"vitals": {"health": {"current": 100, "max": 100}}}),
+            T0,
+        ),
+        FrameReceived(_frame("2"), T0 + timedelta(milliseconds=50)),
+    ]
+    messages, final = run_source(MockTelemetrySource(events))
+    assert messages[0]["type"] == "snapshot"
+    assert "actor" in messages[0]["state"]
+    assert messages[1]["type"] == "delta"
+    assert messages[1]["changes"]["actor"] == {"$clear": True}
+    assert final is not None and "actor" not in final
+
+
+def test_duplicate_frame_and_stale_detection_reset_rules() -> None:
+    normalizer = Normalizer()
+    normalizer.handle(ConnectionOpened("conn-stale", T0))
+
+    def feed(received_at: datetime, frame: dict[str, Any]) -> list[dict[str, Any]]:
+        messages = normalizer.handle(FrameReceived(frame, received_at))
+        for message in messages:
+            validate_message(message)
+        return messages
+
+    # 首帧：snapshot
+    first = feed(T0, _frame("10"))
+    assert first[0]["type"] == "snapshot"
+    assert first[0]["state"]["frame"]["duplicate"] is False
+    assert first[0]["state"]["frame"]["stale"] is False
+
+    # +4s 重复帧：duplicate 置真，未到 5 秒不 STALE
+    delta_dup = feed(T0 + timedelta(seconds=4), _frame("10"))
+    assert delta_dup[0]["changes"] == {
+        "frame": {
+            "received_at": "2026-12-20T00:00:04.000Z",
+            "duplicate": True,
+        }
+    }
+    assert normalizer.state is not None
+    assert normalizer.state["frame"]["stale"] is False
+
+    # +5s 同一帧持续 5 秒：STALE
+    delta_stale = feed(T0 + timedelta(seconds=5), _frame("10"))
+    assert delta_stale[0]["changes"] == {
+        "frame": {
+            "received_at": "2026-12-20T00:00:05.000Z",
+            "stale": True,
+        }
+    }
+    assert normalizer.state is not None
+    assert normalizer.state["frame"]["stale"] is True
+
+    # 新序列清除重复与 STALE
+    feed(T0 + timedelta(seconds=6), _frame("11"))
+    assert normalizer.state is not None
+    assert normalizer.state["frame"]["duplicate"] is False
+    assert normalizer.state["frame"]["stale"] is False
+
+    # 菜单打开时暂停 STALE 统计
+    feed(
+        T0 + timedelta(seconds=11),
+        _frame("12", game={"state": "GAME_STATE_IN_GAME", "menu_open": True}),
+    )
+    assert normalizer.state is not None
+    assert normalizer.state["frame"]["stale"] is False
+
+    # 关闭菜单后重新开始计时，同一身份持续 5 秒后才 STALE
+    feed(T0 + timedelta(seconds=12), _frame("13"))
+    feed(T0 + timedelta(seconds=16), _frame("13"))
+    assert normalizer.state is not None
+    assert normalizer.state["frame"]["stale"] is False
+    feed(T0 + timedelta(seconds=17), _frame("13"))
+    assert normalizer.state is not None
+    assert normalizer.state["frame"]["stale"] is True
+
+
+def test_hash_identity_fallback_ignores_game_debug() -> None:
+    frame_a = {"game": {"state": "GAME_STATE_IN_GAME", "debug": {"fps": 30}}}
+    frame_b = {"game": {"state": "GAME_STATE_IN_GAME", "debug": {"fps": 60}}}
+    frame_c = {"game": {"state": "GAME_STATE_IN_GAME", "menu_open": True}}
+    id_a, seq_a, time_a = frame_identity(frame_a)
+    id_b, _, _ = frame_identity(frame_b)
+    id_c, _, _ = frame_identity(frame_c)
+    assert id_a.startswith("hash:")
+    assert id_a == id_b
+    assert id_a != id_c
+    assert seq_a is None and time_a is None
+
+
+def test_header_sequence_is_decimal_string_and_validates_range() -> None:
+    identity, sequence, game_time = frame_identity(
+        {"header": {"sequence": 42, "game_time_unix_ms": "1766188800000"}}
+    )
+    assert identity == "seq:42"
+    assert sequence == "42"
+    assert game_time == "1766188800000"
+    with pytest.raises(NormalizationError):
+        frame_identity({"header": {"sequence": -1}})
+    with pytest.raises(NormalizationError):
+        frame_identity({"header": {"sequence": "abc"}})
+    with pytest.raises(NormalizationError):
+        frame_identity({"header": {"sequence": True}})
+    with pytest.raises(NormalizationError):
+        frame_identity({"header": {"sequence": "1", "game_time_unix_ms": 2**64}})
+
+
+def test_normalization_rejects_invalid_shapes_and_non_finite_numbers() -> None:
+    with pytest.raises(NormalizationError):
+        normalize_sections({"game": []})
+    with pytest.raises(NormalizationError):
+        normalize_sections({"game": {"menu_open": 1}})
+    with pytest.raises(NormalizationError):
+        normalize_sections({"game": {"state": True}})
+    with pytest.raises(NormalizationError):
+        normalize_sections({"vehicle": {"state": {"flight": {"instruments": {"speed": math.nan}}}}})
+    with pytest.raises(NormalizationError):
+        normalize_sections({"actor": {"vitals": {"health": {"current": math.inf}}}})
+    with pytest.raises(NormalizationError):
+        normalize_sections({"vehicle": {"state": {"name": 123}}})
+    with pytest.raises(NormalizationError):
+        normalize_sections({"vehicle": {"state": {"flight": {"instruments": {"boost": []}}}}})
+    with pytest.raises(NormalizationError):
+        normalize_sections({"actor": {"vitals": {"health": []}}})
+
+
+def test_unknown_enum_integers_are_preserved() -> None:
+    normalized = normalize_sections({"game": {"state": 99}, "vehicle": {"state": {"type": 42}}})
+    assert normalized["game"]["state"] == 99
+    assert normalized["vehicle"]["type"] == 42
+
+
+def test_normalizer_errors_on_frame_without_connection_and_accepts_close() -> None:
+    normalizer = Normalizer()
+    with pytest.raises(NormalizationError):
+        normalizer.handle(FrameReceived(_frame("1"), T0))
+
+    normalizer.handle(ConnectionOpened("conn-1", T0))
+    normalizer.handle(FrameReceived(_frame("1"), T0))
+    normalizer.handle(ConnectionClosed("conn-1", T0 + timedelta(seconds=1)))
+    with pytest.raises(NormalizationError):
+        normalizer.handle(FrameReceived(_frame("2"), T0 + timedelta(seconds=2)))
+    # 关闭后仍保留最终状态供快照/断言读取
+    assert normalizer.state is not None
+    assert normalizer.connection_id is None
+
+
+def test_new_connection_resets_version_and_snapshot() -> None:
+    normalizer = Normalizer()
+    normalizer.handle(ConnectionOpened("conn-1", T0))
+    first = normalizer.handle(FrameReceived(_frame("1"), T0))
+    assert first[0]["type"] == "snapshot" and first[0]["state_version"] == 1
+    normalizer.handle(ConnectionOpened("conn-2", T0 + timedelta(seconds=1)))
+    second = normalizer.handle(FrameReceived(_frame("1"), T0 + timedelta(seconds=1)))
+    assert second[0]["type"] == "snapshot"
+    assert second[0]["game_connection_id"] == "conn-2"
+    assert second[0]["state_version"] == 1
+    assert normalizer.state_version == 1
+
+
+def test_unchanged_frame_produces_no_message() -> None:
+    normalizer = Normalizer()
+    normalizer.handle(ConnectionOpened("conn-1", T0))
+    normalizer.handle(FrameReceived(_frame("1"), T0))
+    # 第二帧同一身份：duplicate 标志翻转，仍产生增量
+    second = normalizer.handle(FrameReceived(_frame("1"), T0))
+    assert second[0]["changes"] == {"frame": {"duplicate": True}}
+    # 第三帧与第二帧完全一致：状态无变化，不产生消息也不递增版本
+    version = normalizer.state_version
+    assert normalizer.handle(FrameReceived(_frame("1"), T0)) == []
+    assert normalizer.state_version == version
+
+
+def test_diff_state_handles_nested_set_clear_and_array_replace() -> None:
+    old = {"a": {"b": 1, "c": 2}, "d": [1, 2], "e": "x"}
+    new = {"a": {"b": 1, "c": 3, "f": {"g": 4}}, "d": [1], "h": True}
+    changes = diff_state(old, new)
+    assert changes == {
+        "a": {"c": 3, "f": {"g": 4}},
+        "d": [1],
+        "e": {"$clear": True},
+        "h": True,
+    }
+    assert diff_state(old, copy.deepcopy(old)) == {}
+    # bool 与数字不混淆
+    assert diff_state({"x": 1}, {"x": True}) == {"x": True}
+    assert diff_state({"x": [1, True]}, {"x": [1, 1]}) == {"x": [1, 1]}

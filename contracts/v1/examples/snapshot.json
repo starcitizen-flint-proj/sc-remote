@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "type": "snapshot",
+  "game_connection_id": "conn-demo-1",
+  "state_version": 1,
+  "sent_at": "2026-12-20T00:00:00.000Z",
+  "state": {
+    "frame": {
+      "sequence": "100",
+      "game_time_unix_ms": "1766188800000",
+      "received_at": "2026-12-20T00:00:00.000Z",
+      "duplicate": false,
+      "stale": false
+    },
+    "game": {
+      "state": "GAME_STATE_IN_GAME",
+      "menu_open": false,
+      "game_mode": "SC_Default"
+    },
+    "vehicle": {
+      "name": "RSI Aurora Mk I MR",
+      "class_name": "RSI_Aurora_MR",
+      "type": "VEHICLE_TYPE_SPACESHIP",
+      "flight": {
+        "state": {
+          "is_landed": false,
+          "gear": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED"
+        },
+        "instruments": {
+          "speed": 154.3,
+          "hydrogen_fuel": 0.82,
+          "boost": {
+            "engaged": false,
+            "output": 0,
+            "reserves": 0.9,
+            "critical": false
+          },
+          "radar_altitude": 1417.0,
+          "heading": 271.5
+        }
+      }
+    }
+  }
+}

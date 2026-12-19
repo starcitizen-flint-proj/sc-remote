@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "type": "snapshot.request",
+  "request_id": "req-snap-0001",
+  "reason": "version_mismatch"
+}

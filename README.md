@@ -3,7 +3,44 @@
 Star Citizen 遥测与动作接口的远程控制/显示面板项目：游戏所在机器运行服务端，浏览器通过局域网访问可自定义的控制与显示界面。
 
 - 文档入口：[docs/INDEX.md](docs/INDEX.md)
+- 开发状态：[docs/STATUS.md](docs/STATUS.md)
 - 架构与边界：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - 开发路线：[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
 
 > 本项目为独立非官方项目，未获 Roberts Space Industries 或 Cloud Imperium Games 背书或支持。
+
+## 目录
+
+| 路径 | 内容 |
+| --- | --- |
+| `server/` | Python 3.14 服务端领域层（`server/src/sc_remote/`） |
+| `web/` | TypeScript + Vite 浏览器面板与状态消费库 |
+| `contracts/` | 浏览器 ↔ 服务端版本化 JSON 契约与共享样本 |
+| `proto/` | 上游官方 SDK proto 来源与说明 |
+| `tests/` | Python 服务端测试（与 `server/src/` 结构对应） |
+| `docs/` | 权威文档与状态 |
+
+## 开发检查
+
+WSL2 侧使用 uv 托管的 Python 3.14 与仓库内 `.venv`；镜像设置见 `uv.toml`。
+
+```bash
+uv sync
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy .
+uv run pytest --cov --cov-fail-under=70
+
+cd web
+npm ci
+npm run typecheck
+npm test
+```
+
+提交前自动修复与推送前整仓类型检查由 `.pre-commit-config.yaml` 提供，每个 clone 执行一次：
+
+```bash
+uv run pre-commit install
+```
+
+CI 位于 `.github/workflows/ci.yml`，按 lint / format / typecheck / test（Python 与前端）顺序执行。
