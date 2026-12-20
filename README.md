@@ -14,7 +14,7 @@ Star Citizen 遥测与动作接口的远程控制/显示面板项目：游戏所
 | 路径 | 内容 |
 | --- | --- |
 | `server/` | Python 3.14 服务端领域层（`server/src/sc_remote/`） |
-| `web/` | TypeScript + Vite 浏览器面板与状态消费库 |
+| `web/` | Vue 3 + TypeScript + Vite 浏览器面板与状态消费库 |
 | `contracts/` | 浏览器 ↔ 服务端版本化 JSON 契约与共享样本 |
 | `proto/` | 上游官方 SDK proto 来源与说明 |
 | `tests/` | Python 服务端测试（与 `server/src/` 结构对应） |
@@ -35,6 +35,7 @@ cd web
 npm ci
 npm run typecheck
 npm test
+npm run build
 ```
 
 提交前自动修复与推送前整仓类型检查由 `.pre-commit-config.yaml` 提供，每个 clone 执行一次：

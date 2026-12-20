@@ -15,7 +15,11 @@
 
 ### 1.2 浏览器端
 
-- TypeScript + Vite；具体框架在 Phase 1A 开始前确定，不影响服务端契约与组件抽象；
+- Vue 3（Composition API + `<script setup lang="ts">`）+ TypeScript strict + Vite；
+- Naive UI 提供暗色主题与表单/弹窗等基础组件，遥测组件、仪表与操作按钮使用自定义 CSS/SVG；
+- Pinia 管理会话摘要、预设草稿、手动钉住与编辑器等 UI 本地状态；Vue Router 管理配对页与面板视图，URL 中不得出现会话标识或核对码；VueUse 提供本地存储与观察工具；
+- `NormalizedStateStore`、Ajv 契约校验与合并规则保持框架无关，Vue/Pinia 只做薄适配与路径级数据绑定；
+- 测试使用 Vitest + `@vue/test-utils`（组件测试使用 happy-dom），端到端测试后续按需引入；
 - 组件契约、预设 schema 与数据绑定使用可版本化的声明式接口；
 - 内置组件与开发者扩展组件使用同一套接口。
 
@@ -28,7 +32,7 @@ Python 是定型阶段实现与参照实现；当接口契约和产品形态稳�
 ```text
 sc-remote/
 ├── server/          # 服务端（Python 一期；后续 Go 服务端作为独立实现）
-├── web/             # 浏览器面板（TypeScript）
+├── web/             # 浏览器面板（Vue 3 + TypeScript）
 ├── proto/           # 协议来源与说明
 ├── contracts/       # 浏览器 ↔ 服务端契约、schema、示例
 ├── docs/            # 权威文档
