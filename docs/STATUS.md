@@ -7,7 +7,7 @@
 
 ## 当前阶段
 
-**Phase 0 已完成；契约 v1 基线已确认；Phase 1A 进行中——服务端配对/会话、HTTP/WS 面板、管理入口和广播核心已落地，真实 `GameLink` 与前端显示组件尚未接入。**
+**Phase 0 已完成；契约 v1 基线已确认；Phase 1A 进行中——服务端配对/会话、HTTP/WS 面板、管理入口、真实 `GameLink` 与启动器已落地，前端配对与显示组件尚未接入。**
 
 - Phase 0：目录与工具链、`contracts/v1/` 契约与跨语言校验用例、`TelemetrySource`、Mock、JSONL 回放、规范化状态与快照/增量生成、浏览器 `NormalizedStateStore`、会话权限判定与动作状态映射。
 - Phase 1A 前端骨架：Vue 3 + TypeScript + Vite、Naive UI 暗色主题与自定义样式、Pinia `session` / `normalizedState` Store、Vue Router 面板与配对占位页、VueUse。
@@ -17,17 +17,20 @@
   - 内存会话管理：两分钟配对窗口、六位核对码、会话签发/过期/撤销、关闭局域网时取消待配对请求并撤销会话、失效通知断开对应连接。
   - 实时广播：独立有界队列、晚加入/重连客户端先收到当前快照、慢客户端队列满即断开且不阻塞其他客户端。
   - 录制：规范化前的来源事件独立写入本地 JSONL，可由 JSONL 回放源重放。
+  - 真实 `GameLink`：从 `proto/` 生成 gRPC 桩代码；仅允许回环端点；`authorization: Bearer` 元数据；连接时调用 `ListTriggerableActions` 获取实时白名单；流读取转成来源事件；按状态分类（认证失败停止重连、限流等待 1 秒、其余退避 1–30 秒并抖动）；口令封装隐藏显示、不进入日志。
+  - 启动器：`.env` / 环境变量配置（环境变量优先，口令只进内存）；启动管理入口与面板回环监听；运行中在回环与局域网绑定之间切换面板监听并输出一次提示；关闭局域网时撤销会话；按配置启动 `GameLink` 任务与 JSONL 录制。
 - 本地检查结果：Python 侧 lint、format、mypy strict、pytest 覆盖率门槛全部通过；前端 typecheck、Vitest 与生产构建通过。具体数量与覆盖率以本地命令输出和 CI 为准，不在本文手写。
 
 ## 已确认决策
 
 1. 采用 `contracts/v1/messages.schema.json` 作为当前契约基线。
 2. Phase 1A 浏览器技术栈：Vue 3 + TypeScript + Vite；Naive UI + 自定义 CSS；Pinia + Vue Router + VueUse；Vitest + `@vue/test-utils` + happy-dom。
+3. 游戏口令来源：环境变量或本机私有 `.env`（`SC_REMOTE_GAME_PASSPHRASE`，兼容 `SC_TELEMETRY_PASSPHRASE`）；自动读取游戏 `attributes.xml` 后续再定。
+4. 局域网监听切换：重启面板监听器在回环与局域网绑定之间切换；不自动修改防火墙。
 
 ## 已知缺口 / 未开始
 
-- 真实 `GameLink`（本机游戏 gRPC 连接、认证、重连退避、实时动作白名单读取）尚未实现；当前服务端通过来源事件 API 接入离线/测试数据。
-- 实际启动器尚未实现：启动管理入口与面板监听、运行中切换局域网监听的实际套接字管理、接入真实来源线程与录制文件路径。
-- 前端配对流程与显示组件未接入：配对页仍为占位，尚无真实组件注册表、预设 JSON 读写/迁移与显示组件。
+- 真实游戏主机侧端到端验证未完成：需要在本机 Windows 启动 Star Citizen 并开启 Game Telemetry，填写口令后验证真实 gRPC 连接、认证失败/重连、局域网第二设备配对与防火墙放行。
+- 前端配对流程与显示组件未接入：配对页仍为占位，尚无真实组件注册表、预设 JSON 读写/迁移与显示组件；管理页配对列表的批准/拒绝按钮尚未渲染（API 已可用）。
 - 契约详情修订缓存（详情迟到时标记 `pending`）尚未进入规范化状态契约与实现；规范化状态目前只覆盖游戏、载具与角色的最小子域。
-- 录制管理/回放切换、真实游戏动作调用（Phase 1B）与上下文引擎（Phase 2）未开始。
+- 游戏内与菜单重复帧的浏览器状态展示、真实浏览器端到端测试、录制管理/回放切换与真实游戏动作调用（Phase 1B）、上下文引擎（Phase 2）未开始。

@@ -17,6 +17,7 @@ Star Citizen 遥测与动作接口的远程控制/显示面板项目：游戏所
 | `web/` | Vue 3 + TypeScript + Vite 浏览器面板与状态消费库 |
 | `contracts/` | 浏览器 ↔ 服务端版本化 JSON 契约与共享样本 |
 | `proto/` | 上游官方 SDK proto 来源与说明 |
+| `tools/` | 本地工具（`gen_proto.py` 从 `proto/` 生成 gRPC 桩代码） |
 | `tests/` | Python 服务端测试（与 `server/src/` 结构对应） |
 | `docs/` | 权威文档与状态 |
 
@@ -43,5 +44,17 @@ npm run build
 ```bash
 uv run pre-commit install
 ```
+
+## 运行服务端
+
+```bash
+cp .env.example .env       # 填写本机游戏口令；.env 已被 git 忽略
+uv run python run.py       # 或：PYTHONPATH=server/src uv run python -m sc_remote
+```
+
+- 本机管理入口：`http://127.0.0.1:8766`（仅回环；开启局域网访问、配对窗口与会话撤销）
+- 面板：`http://127.0.0.1:8765`（默认仅回环；在管理入口开启局域网后绑定局域网可达地址）
+- 游戏遥测只连接回环地址（默认 `127.0.0.1:2942`），口令只从环境变量或本机 `.env` 读取到服务端内存，不进入浏览器、日志或提交。
+- `proto/` 变化后重新生成桩代码：`uv run python tools/gen_proto.py`。
 
 CI 位于 `.github/workflows/ci.yml`，按 lint / format / typecheck / test（Python 与前端）顺序执行。
