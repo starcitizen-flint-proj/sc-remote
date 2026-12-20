@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "name": "显式动作按钮示例",
+  "description": "Phase 1B 合成示例：tap 动作与 hold 动作均使用保护盖确认；不包含任何自动触发逻辑。",
+  "layout": {
+    "type": "grid",
+    "columns": 2,
+    "gap": 12
+  },
+  "components": [
+    {
+      "id": "lights",
+      "component": "action_button",
+      "component_version": 1,
+      "config": {
+        "label": "外部灯",
+        "description": "需要两次点击确认"
+      },
+      "binding": {
+        "path": "vehicle.lights_enabled"
+      },
+      "action": {
+        "action_name": "v_lights",
+        "mode": "tap",
+        "confirm_window_ms": 3000
+      }
+    },
+    {
+      "id": "ping",
+      "component": "action_button",
+      "component_version": 1,
+      "config": {
+        "label": "脉冲扫描",
+        "description": "第二下点击后发送 hold_ms"
+      },
+      "binding": {
+        "path": "vehicle.scanning"
+      },
+      "action": {
+        "action_name": "v_invoke_ping",
+        "mode": "hold",
+        "hold_ms": 800,
+        "confirm_window_ms": 3000
+      }
+    }
+  ]
+}

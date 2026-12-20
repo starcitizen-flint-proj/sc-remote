@@ -78,7 +78,14 @@ Source/Replay 帧格式由后续阶段文档定义，不在本文重复。
 ## 8. 预设 schema
 
 - 预设是浏览器本地保存、导出、导入的版本化 JSON 文件；首版为 `schema_version: 1`，由 [`presets/v1/preset.schema.json`](presets/v1/preset.schema.json) 校验。
-- 预设只描述名称、可选绑定上下文、网格布局、组件实例（`id`、`component`、`component_version`、`config`、`binding.path`），不包含可执行代码或动作绑定。
-- 预设 schema 校验通过后，浏览器还会检查组件实例 `id` 唯一，并由组件注册表按 manifest 校验各自 `config`；未注册组件或非法配置显示占位与提示，不让整个预设失败。
-- 首版内置只读显示组件：`value_text`、`progress_bar`、`status_indicator`、`boolean_indicator`（均为 `component_version: 1`）。示例见 [`presets/v1/examples/default.json`](presets/v1/examples/default.json)。
+- 预设只描述名称、可选绑定上下文、网格布局、组件实例（`id`、`component`、`component_version`、`config`、`binding.path`、可选 `action`），不包含可执行代码；动作只以声明式绑定表达，不能嵌入脚本。
+- 预设 schema 校验通过后，浏览器还会检查组件实例 `id` 唯一，并由组件注册表按 manifest 校验各自 `config` 与 `action`；未注册组件或非法配置显示占位与提示，不让整个预设失败。
+- 首版内置显示组件：`value_text`、`progress_bar`、`status_indicator`、`boolean_indicator`（均为 `component_version: 1`），均为只读组件，禁止绑定动作；示例见 [`presets/v1/examples/default.json`](presets/v1/examples/default.json)。
+- 首版内置显式交互组件：`action_button`（`component_version: 1`），必须绑定 `action`；示例见 [`presets/v1/examples/action-buttons.json`](presets/v1/examples/action-buttons.json)。
+- 动作绑定 `action`：
+  - `action_name`：引擎动作 ID，格式同消息契约 `actionName`，运行时由服务端实时白名单最终校验；
+  - `mode: "tap"`：第二下确认后发送不带 `hold_ms` 的动作命令；`confirm_window_ms` 缺省 0（不启用保护盖）；
+  - `mode: "hold"`：必须提供 `hold_ms`（1..10000），第二下确认后发送该 `hold_ms`；`confirm_window_ms` 缺省 3000；
+  - **保护盖确认**：`confirm_window_ms > 0` 时首次点击只进入确认状态，不发送动作；在窗口内第二次明确点击才发送一次；超时只取消、绝不自动触发；降权、会话失效、断线、组件卸载均取消确认。
+  - 浏览器端 5 秒未收到结果或发送中连接断开时标记 `result_unknown`，不自动重发；新的明确操作使用新的 `request_id`。
 - 未知 `schema_version` 在导入时明确拒绝；后续版本迁移在浏览器预设模块中按版本逐步实现。

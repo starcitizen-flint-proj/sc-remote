@@ -64,6 +64,55 @@
         }
       }
     },
+    "actionBinding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["action_name", "mode", "hold_ms"],
+          "properties": {
+            "action_name": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]{1,80}$"
+            },
+            "mode": {
+              "const": "hold"
+            },
+            "hold_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "confirm_window_ms": {
+              "description": "保护盖确认窗口；hold 模式缺省为 3000。",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["action_name", "mode"],
+          "properties": {
+            "action_name": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]{1,80}$"
+            },
+            "mode": {
+              "const": "tap"
+            },
+            "confirm_window_ms": {
+              "description": "保护盖确认窗口；tap 模式缺省为 0（不启用保护盖）。",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          }
+        }
+      ]
+    },
     "componentInstance": {
       "type": "object",
       "additionalProperties": false,
@@ -86,6 +135,9 @@
         },
         "binding": {
           "$ref": "#/$defs/binding"
+        },
+        "action": {
+          "$ref": "#/$defs/actionBinding"
         }
       }
     }
