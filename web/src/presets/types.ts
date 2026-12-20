@@ -4,12 +4,20 @@ export interface ComponentBinding {
   path: string;
 }
 
+export interface ActionBinding {
+  action_name: string;
+  mode: "tap" | "hold";
+  hold_ms?: number;
+  confirm_window_ms?: number;
+}
+
 export interface ComponentInstance {
   id: string;
   component: string;
   component_version: number;
   config: JsonObject;
   binding: ComponentBinding;
+  action?: ActionBinding;
 }
 
 export interface PresetLayout {

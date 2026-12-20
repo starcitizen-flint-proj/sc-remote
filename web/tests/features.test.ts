@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
+import { nextTick } from "vue";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -92,6 +93,48 @@ describe("预设 schema、存储与组件注册表", () => {
     );
   });
 
+  it("校验动作绑定 schema 示例与保护盖字段", () => {
+    const example = readExample("presets/v1/examples/action-buttons.json");
+    const validated = validatePreset(example);
+    expect(validated.ok).toBe(true);
+    if (!validated.ok) return;
+    const tap = validated.preset.components[0];
+    const hold = validated.preset.components[1];
+    expect(tap?.action?.mode).toBe("tap");
+    expect(hold?.action?.hold_ms).toBe(800);
+
+    const holdMissingHoldMs = {
+      ...validated.preset,
+      components: [
+        {
+          ...validated.preset.components[1],
+          action: { action_name: "v_charge", mode: "hold" },
+        },
+      ],
+    };
+    expect(validatePreset(holdMissingHoldMs).ok).toBe(false);
+    const tapWithHoldMs = {
+      ...validated.preset,
+      components: [
+        {
+          ...validated.preset.components[0],
+          action: { action_name: "v_lights", mode: "tap", hold_ms: 100 },
+        },
+      ],
+    };
+    expect(validatePreset(tapWithHoldMs).ok).toBe(false);
+    const invalidWindow = {
+      ...validated.preset,
+      components: [
+        {
+          ...validated.preset.components[0],
+          action: { action_name: "v_lights", mode: "tap", confirm_window_ms: 10001 },
+        },
+      ],
+    };
+    expect(validatePreset(invalidWindow).ok).toBe(false);
+  });
+
   it("localStorage 保存、读取、清除与 Pinia 预设 Store", () => {
     expect(loadStoredPreset(localStorage)).toBeNull();
     expect(saveStoredPreset(defaultPreset, localStorage)).toBe(true);
@@ -118,6 +161,7 @@ describe("预设 schema、存储与组件注册表", () => {
       "progress_bar",
       "status_indicator",
       "boolean_indicator",
+      "action_button",
     ]);
     const value = resolveComponent("value_text", 1, { label: "速度" });
     expect(value.kind).toBe("ok");
@@ -129,6 +173,26 @@ describe("预设 schema、存储与组件注册表", () => {
     expect(resolveComponent("status_indicator", 1, { mapping: { bad: {} } }).kind).toBe(
       "invalid_config",
     );
+    expect(
+      resolveComponent("action_button", 1, {}, { action_name: "v_lights", mode: "tap" }).kind,
+    ).toBe("ok");
+    expect(resolveComponent("action_button", 1, {}).kind).toBe("invalid_config");
+    expect(
+      resolveComponent(
+        "action_button",
+        1,
+        {},
+        { action_name: "v_charge", mode: "hold" },
+      ).kind,
+    ).toBe("invalid_config");
+    expect(
+      resolveComponent(
+        "value_text",
+        1,
+        {},
+        { action_name: "v_lights", mode: "tap" },
+      ).kind,
+    ).toBe("invalid_config");
     expect(resolvePath({ a: { b: 2 } }, "a.b")).toBe(2);
     expect(resolvePath({ a: { b: 2 } }, "a.missing")).toBeUndefined();
     expect(resolvePath(null, "a.b")).toBeUndefined();
@@ -188,6 +252,164 @@ describe("显示组件渲染", () => {
     const wrapper = mount(PresetRenderer, { props: { preset, state: null } });
     expect(wrapper.text()).toContain("未注册组件 future_widget@2");
     expect(wrapper.text()).toContain("组件配置非法");
+  });
+});
+
+describe("显式动作按钮与保护盖", () => {
+  const snapshot = readExample("v1/examples/snapshot.json");
+
+  function actionPreset(): Preset {
+    const result = validatePreset(readExample("presets/v1/examples/action-buttons.json"));
+    if (!result.ok) throw new Error(result.errors.join("; "));
+    return result.preset;
+  }
+
+  function setupActionContext(permission: "controller" | "viewer" = "controller") {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const session = useSessionStore();
+    session.setSession({
+      permission,
+      state: "active",
+      issued_at: "2026-12-20T00:00:00.000Z",
+      expires_at: "2026-12-20T08:00:00.000Z",
+    });
+    const connection = useRemoteConnection();
+    const socket = new FakeSocket();
+    connection.connect(() => socket);
+    socket.onopen?.(new Event("open"));
+    return { pinia, session, connection, socket };
+  }
+
+  function sessionUpdate(permission: "controller" | "viewer", state: "active" | "revoked" = "active") {
+    return {
+      schema_version: 1,
+      type: "session.state",
+      session: {
+        permission,
+        state,
+        issued_at: "2026-12-20T00:00:00.000Z",
+        expires_at: "2026-12-20T08:00:00.000Z",
+        ...(state === "revoked" ? { reason: "host_revoked" } : {}),
+      },
+    };
+  }
+
+  it("tap 模式保护盖：首次点击不发送，窗口内第二次点击发送一次", async () => {
+    vi.useFakeTimers();
+    const { pinia, connection, socket } = setupActionContext();
+    const wrapper = mount(PresetRenderer, {
+      props: { preset: actionPreset(), state: snapshot.state as JsonObject },
+      global: { plugins: [pinia] },
+    });
+    const button = wrapper.find("[data-testid='action-lights']");
+    expect(button.exists()).toBe(true);
+
+    await button.trigger("click");
+    expect(button.attributes("data-state")).toBe("armed");
+    expect(socket.sent).toEqual([]);
+
+    await vi.advanceTimersByTimeAsync(3000);
+    await nextTick();
+    expect(button.attributes("data-state")).toBe("idle");
+    expect(socket.sent).toEqual([]);
+
+    await button.trigger("click");
+    await vi.advanceTimersByTimeAsync(1000);
+    await button.trigger("click");
+    await flushPromises();
+    expect(socket.sent).toHaveLength(1);
+    const command = JSON.parse(socket.sent[0] ?? "{}") as JsonObject;
+    expect(command.type).toBe("action.command");
+    expect(command.action_name).toBe("v_lights");
+    expect(command.hold_ms).toBeUndefined();
+    expect(typeof command.request_id).toBe("string");
+
+    connection.handleMessage({
+      schema_version: 1,
+      type: "action.result",
+      request_id: command.request_id,
+      action_name: "v_lights",
+      outcome: "ok",
+      message: "",
+    });
+    await flushPromises();
+    expect(wrapper.text()).toContain("动作已触发");
+    wrapper.unmount();
+  });
+
+  it("hold 模式保护盖：第二下发送配置的 hold_ms，超时结果未知且不自动重试", async () => {
+    vi.useFakeTimers();
+    const { pinia, connection, socket } = setupActionContext();
+    const wrapper = mount(PresetRenderer, {
+      props: { preset: actionPreset(), state: snapshot.state as JsonObject },
+      global: { plugins: [pinia] },
+    });
+    const button = wrapper.find("[data-testid='action-ping']");
+    await button.trigger("click");
+    expect(button.attributes("data-state")).toBe("armed");
+    await button.trigger("click");
+    await flushPromises();
+    expect(socket.sent).toHaveLength(1);
+    const command = JSON.parse(socket.sent[0] ?? "{}") as JsonObject;
+    expect(command.action_name).toBe("v_invoke_ping");
+    expect(command.hold_ms).toBe(800);
+
+    await vi.advanceTimersByTimeAsync(5000);
+    await flushPromises();
+    expect(wrapper.text()).toContain("结果未知");
+    expect(socket.sent).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(10000);
+    expect(socket.sent).toHaveLength(1);
+
+    await button.trigger("click");
+    await button.trigger("click");
+    await flushPromises();
+    expect(socket.sent).toHaveLength(2);
+    const second = JSON.parse(socket.sent[1] ?? "{}") as JsonObject;
+    expect(second.request_id).not.toBe(command.request_id);
+
+    connection.handleMessage({
+      schema_version: 1,
+      type: "action.result",
+      request_id: second.request_id,
+      action_name: "v_invoke_ping",
+      outcome: "rate_limited",
+      error: { code: "rate_limited", message: "too fast" },
+    });
+    await flushPromises();
+    expect(wrapper.text()).toContain("触发过于频繁");
+    wrapper.unmount();
+  });
+
+  it("Viewer 禁用、降权立即取消已打开的保护盖", async () => {
+    vi.useFakeTimers();
+    const viewerContext = setupActionContext("viewer");
+    const viewerWrapper = mount(PresetRenderer, {
+      props: { preset: actionPreset(), state: snapshot.state as JsonObject },
+      global: { plugins: [viewerContext.pinia] },
+    });
+    const viewerButton = viewerWrapper.find("[data-testid='action-lights']");
+    expect(viewerButton.attributes("disabled")).toBeDefined();
+    await viewerButton.trigger("click");
+    expect(viewerContext.socket.sent).toEqual([]);
+    viewerWrapper.unmount();
+
+    const context = setupActionContext("controller");
+    const wrapper = mount(PresetRenderer, {
+      props: { preset: actionPreset(), state: snapshot.state as JsonObject },
+      global: { plugins: [context.pinia] },
+    });
+    const button = wrapper.find("[data-testid='action-lights']");
+    await button.trigger("click");
+    expect(button.attributes("data-state")).toBe("armed");
+    context.connection.handleMessage(sessionUpdate("viewer"));
+    await flushPromises();
+    expect(button.attributes("data-state")).toBe("idle");
+    expect(button.attributes("disabled")).toBeDefined();
+    await button.trigger("click");
+    expect(context.socket.sent).toEqual([]);
+    wrapper.unmount();
   });
 });
 

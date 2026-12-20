@@ -282,3 +282,66 @@ body {
   font-size: 0.8rem;
   line-height: 1.5;
 }
+
+.action-card {
+  min-height: 5.5rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--sc-border);
+  border-radius: 6px;
+  background: rgb(11 16 22 / 55%);
+}
+
+.action-card[data-state="armed"] {
+  border-color: rgb(251 191 36 / 60%);
+}
+
+.action-button {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgb(56 189 248 / 55%);
+  border-radius: 6px;
+  background: rgb(56 189 248 / 12%);
+  color: var(--sc-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.action-button:hover:not(:disabled) {
+  background: rgb(56 189 248 / 22%);
+}
+
+.action-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.action-button[data-state="armed"] {
+  border-color: rgb(251 191 36 / 70%);
+  background: rgb(251 191 36 / 14%);
+}
+
+.action-hint {
+  margin-top: 0.45rem;
+  color: var(--sc-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.action-result {
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.action-result[data-tone="ok"] {
+  color: #6ee7b7;
+}
+
+.action-result[data-tone="warn"] {
+  color: #fcd34d;
+}
+
+.action-result[data-tone="danger"] {
+  color: #fca5a5;
+}

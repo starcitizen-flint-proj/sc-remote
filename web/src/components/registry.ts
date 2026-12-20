@@ -2,12 +2,15 @@ import Ajv2020 from "ajv/dist/2020.js";
 import type { Component } from "vue";
 
 import type { JsonObject, JsonValue } from "../contracts";
+import type { ActionBinding } from "../presets/types";
+import ActionButton from "./ActionButton.vue";
 import BooleanIndicator from "./BooleanIndicator.vue";
 import ProgressBar from "./ProgressBar.vue";
 import StatusIndicator from "./StatusIndicator.vue";
 import ValueText from "./ValueText.vue";
 
 export type ComponentTone = "neutral" | "ok" | "warn" | "danger";
+export type ActionMode = "tap" | "hold";
 
 export interface DisplayComponentProps {
   config: JsonObject;
@@ -21,6 +24,8 @@ export interface ComponentManifest {
   title: string;
   configSchema: object;
   component: Component;
+  supports_action: boolean;
+  supported_action_modes: readonly ActionMode[];
 }
 
 export type ComponentResolution =
@@ -34,6 +39,8 @@ const manifestList: ComponentManifest[] = [
     version: 1,
     title: "数值/文本",
     component: ValueText,
+    supports_action: false,
+    supported_action_modes: [],
     configSchema: {
       type: "object",
       additionalProperties: false,
@@ -49,6 +56,8 @@ const manifestList: ComponentManifest[] = [
     version: 1,
     title: "进度条",
     component: ProgressBar,
+    supports_action: false,
+    supported_action_modes: [],
     configSchema: {
       type: "object",
       additionalProperties: false,
@@ -64,6 +73,8 @@ const manifestList: ComponentManifest[] = [
     version: 1,
     title: "状态指示灯",
     component: StatusIndicator,
+    supports_action: false,
+    supported_action_modes: [],
     configSchema: {
       type: "object",
       additionalProperties: false,
@@ -89,6 +100,8 @@ const manifestList: ComponentManifest[] = [
     version: 1,
     title: "布尔/档位指示",
     component: BooleanIndicator,
+    supports_action: false,
+    supported_action_modes: [],
     configSchema: {
       type: "object",
       additionalProperties: false,
@@ -96,6 +109,22 @@ const manifestList: ComponentManifest[] = [
         label: { type: "string", maxLength: 60 },
         true_label: { type: "string", maxLength: 60 },
         false_label: { type: "string", maxLength: 60 },
+      },
+    },
+  },
+  {
+    id: "action_button",
+    version: 1,
+    title: "显式动作按钮",
+    component: ActionButton,
+    supports_action: true,
+    supported_action_modes: ["tap", "hold"],
+    configSchema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        label: { type: "string", maxLength: 60 },
+        description: { type: "string", maxLength: 120 },
       },
     },
   },
@@ -134,10 +163,42 @@ export function validateComponentConfig(
   return [];
 }
 
+function validateActionBinding(action: ActionBinding): string[] {
+  const errors: string[] = [];
+  if (!/^[a-z0-9_]{1,80}$/.test(action.action_name)) {
+    errors.push("动作名称格式不合法");
+  }
+  if (action.mode !== "tap" && action.mode !== "hold") {
+    errors.push("动作模式必须是 tap 或 hold");
+  }
+  if (action.mode === "hold") {
+    if (
+      !Number.isInteger(action.hold_ms) ||
+      action.hold_ms === undefined ||
+      action.hold_ms < 1 ||
+      action.hold_ms > 10000
+    ) {
+      errors.push("hold 模式需要 1..10000 的 hold_ms");
+    }
+  } else if (action.hold_ms !== undefined) {
+    errors.push("tap 模式不允许 hold_ms");
+  }
+  if (
+    action.confirm_window_ms !== undefined &&
+    (!Number.isInteger(action.confirm_window_ms) ||
+      action.confirm_window_ms < 0 ||
+      action.confirm_window_ms > 10000)
+  ) {
+    errors.push("confirm_window_ms 必须是 0..10000 的整数");
+  }
+  return errors;
+}
+
 export function resolveComponent(
   component: string,
   version: number,
   config: JsonObject,
+  action?: ActionBinding,
 ): ComponentResolution {
   const manifest = getComponent(component, version);
   if (!manifest) {
@@ -147,6 +208,18 @@ export function resolveComponent(
     };
   }
   const errors = validateComponentConfig(manifest, config);
+  if (manifest.supports_action) {
+    if (action === undefined) {
+      errors.push("该组件需要动作绑定");
+    } else {
+      if (!manifest.supported_action_modes.includes(action.mode)) {
+        errors.push(`组件不支持动作模式 ${action.mode}`);
+      }
+      errors.push(...validateActionBinding(action));
+    }
+  } else if (action !== undefined) {
+    errors.push("该只读组件不支持动作绑定");
+  }
   if (errors.length > 0) {
     return { kind: "invalid_config", manifest, errors };
   }

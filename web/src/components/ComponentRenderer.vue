@@ -13,7 +13,17 @@ const props = defineProps<{
 }>();
 
 const resolution = computed(() =>
-  resolveComponent(props.instance.component, props.instance.component_version, props.instance.config),
+  resolveComponent(
+    props.instance.component,
+    props.instance.component_version,
+    props.instance.config,
+    props.instance.action,
+  ),
+);
+const actionProps = computed(() =>
+  resolution.value.kind === "ok" && resolution.value.manifest.supports_action
+    ? { action: props.instance.action, instanceId: props.instance.id }
+    : {},
 );
 const value = computed(() => resolvePath(props.state, props.instance.binding.path));
 const stale = computed(() => {
@@ -31,6 +41,7 @@ const stale = computed(() => {
       :config="instance.config"
       :value="value"
       :stale="stale"
+      v-bind="actionProps"
     />
   </template>
   <ComponentPlaceholder

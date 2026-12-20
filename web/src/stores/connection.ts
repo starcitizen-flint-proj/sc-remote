@@ -4,10 +4,14 @@ import { ref } from "vue";
 import { makeRequestId } from "../api/pairing";
 import { type JsonObject, isPlainObject } from "../contracts";
 import type {
+  ActionCommandMessage,
+  ActionResultMessage,
   SessionStateMessage,
   SnapshotRequestMessage,
   SnapshotRequestReason,
 } from "../contracts";
+import { isContractMessage } from "../validation";
+import { useActionRuntime } from "./actionRuntime";
 import { useNormalizedState } from "./normalizedState";
 import { useSessionStore } from "./session";
 
@@ -94,9 +98,28 @@ export const useRemoteConnection = defineStore("remote-connection", () => {
       return;
     }
     if (type === "action.result") {
-      // Phase 1A 只读：结果仅用于提示，不触发任何后续动作。
+      if (isContractMessage(message)) {
+        useActionRuntime().handleResult(message as unknown as ActionResultMessage);
+      }
       return;
     }
+  }
+
+  function sendActionCommand(
+    actionName: string,
+    requestId: string,
+    holdMs?: number,
+  ): boolean {
+    if (socket === null || !isOpen) return false;
+    const message: ActionCommandMessage = {
+      schema_version: 1,
+      type: "action.command",
+      request_id: requestId,
+      action_name: actionName,
+    };
+    if (holdMs !== undefined) message.hold_ms = holdMs;
+    socket.send(JSON.stringify(message));
+    return true;
   }
 
   function scheduleReconnect(): void {
@@ -183,6 +206,7 @@ export const useRemoteConnection = defineStore("remote-connection", () => {
     reconnectAttempt,
     sessionInvalid,
     handleMessage,
+    sendActionCommand,
     sendSnapshotRequest,
     connect,
     disconnect,
