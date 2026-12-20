@@ -79,8 +79,8 @@ describe("NormalizedStateStore", () => {
   it("版本不连续时拒绝增量、保持状态并生成快照请求", () => {
     const fixture = loadPhase0Expected();
     const store = new NormalizedStateStore();
-    const [snapshot, , d3] = fixture.messages;
-    if (!snapshot || !d3) throw new Error("样本缺少消息");
+    const [snapshot, d2, d3] = fixture.messages;
+    if (!snapshot || !d2 || !d3) throw new Error("样本缺少消息");
 
     expect(store.apply(snapshot).applied).toBe(true);
     const before = store.state;
@@ -94,6 +94,7 @@ describe("NormalizedStateStore", () => {
     expect(store.needsSnapshot).toBe(true);
     expect(store.state).toEqual(before);
     expect(store.version).toBe(1);
+    expect(store.apply(d2).applied).toBe(false);
 
     const request = store.buildSnapshotRequest("req-snap-0001", "version_mismatch");
     expect(request).toEqual({
@@ -102,6 +103,25 @@ describe("NormalizedStateStore", () => {
       request_id: "req-snap-0001",
       reason: "version_mismatch",
     });
+    expect(store.apply({ ...snapshot, state: {} }).applied).toBe(false);
+    expect(store.apply(d2).needs_snapshot).toBe(true);
+    expect(store.state).toEqual(before);
+    expect(store.version).toBe(1);
+    expect(store.apply(snapshot).applied).toBe(true);
+    expect(store.apply(d2).applied).toBe(true);
+    expect(store.version).toBe(2);
+  });
+
+  it("未知消息类型暂停增量，直到合法快照到达", () => {
+    const [snapshot, d2] = loadPhase0Expected().messages;
+    if (!snapshot || !d2) throw new Error("样本缺少消息");
+    const store = new NormalizedStateStore();
+    store.apply(snapshot);
+    expect(store.apply({ schema_version: 1, type: "unknown.message" }).needs_snapshot).toBe(true);
+    expect(store.apply(d2).applied).toBe(false);
+    expect(store.version).toBe(1);
+    store.apply(snapshot);
+    expect(store.apply(d2).applied).toBe(true);
   });
 
   it("连接变化时拒绝旧连接的增量", () => {
@@ -153,6 +173,7 @@ describe("NormalizedStateStore", () => {
       { frame: { nested: { $bad: true } } },
     ];
     for (const changes of invalidChanges) {
+      store.apply(snapshot);
       const delta: DeltaMessage = {
         schema_version: 1,
         type: "delta",

@@ -1,4 +1,5 @@
 import {
+  type DeltaMessage,
   type JsonObject,
   type JsonValue,
   type SnapshotMessage,
@@ -6,6 +7,7 @@ import {
   type SnapshotRequestReason,
   isPlainObject,
 } from "./contracts";
+import { isContractMessage, isNormalizedState, isSnapshot, matchesDeltaSchema } from "./validation";
 
 export type RejectionReason =
   | "invalid_message"
@@ -20,80 +22,25 @@ export interface ApplyResult {
   needs_snapshot: boolean;
 }
 
-class InvalidChangeError extends Error {}
-
 function cloneJson<T extends JsonValue>(value: T): T {
   return structuredClone(value);
 }
 
-function isClearMarker(value: JsonObject): boolean {
-  const keys = Object.keys(value);
-  return keys.length === 1 && keys[0] === "$clear";
-}
-
-function assertValidChange(value: unknown): asserts value is JsonValue {
-  if (Array.isArray(value)) {
-    return;
-  }
-  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
-    if (typeof value === "number" && !Number.isFinite(value)) {
-      throw new InvalidChangeError("数字必须有限");
-    }
-    return;
-  }
-  if (!isPlainObject(value)) {
-    throw new InvalidChangeError("变更节点必须是对象、标量或数组");
-  }
-  const keys = Object.keys(value);
-  if (keys.length === 0) {
-    throw new InvalidChangeError("变更对象不能为空");
-  }
-  if (keys.some((key) => key.startsWith("$"))) {
-    if (!isClearMarker(value) || value.$clear !== true) {
-      throw new InvalidChangeError("$ 前缀只允许作为独立清除标记");
-    }
-    return;
-  }
-  for (const key of keys) {
-    assertValidChange(value[key]);
-  }
-}
-
-function assertValidChanges(changes: JsonObject): void {
-  const keys = Object.keys(changes);
-  if (keys.length === 0 || keys.some((key) => key.startsWith("$"))) {
-    throw new InvalidChangeError("changes 必须是非空对象且键不能以 $ 开头");
-  }
-  for (const key of keys) {
-    assertValidChange(changes[key]);
-  }
-}
-
-function applyChangeNode(target: JsonObject, key: string, node: unknown): void {
-  if (isPlainObject(node) && isClearMarker(node)) {
-    delete target[key];
-    return;
-  }
-  if (isPlainObject(node)) {
-    let child = target[key];
-    if (!isPlainObject(child)) {
-      child = {};
-      target[key] = child;
-    }
-    applyChanges(child, node);
-    return;
-  }
-  target[key] = cloneJson(node as JsonValue);
-}
-
+// 仅在 changes 已通过字段级校验后，对状态副本执行合并。
 function applyChanges(target: JsonObject, changes: JsonObject): void {
   for (const [key, node] of Object.entries(changes)) {
-    applyChangeNode(target, key, node);
+    if (!isPlainObject(node)) {
+      target[key] = node;
+    } else if (node.$clear === true) {
+      delete target[key];
+    } else {
+      const current = target[key];
+      const child = isPlainObject(current) ? current : {};
+      applyChanges(child, node);
+      // 清除不存在的路径时，不创建空的父对象。
+      if (Object.keys(child).length > 0) target[key] = child;
+    }
   }
-}
-
-function schemaVersionOf(message: unknown): unknown {
-  return isPlainObject(message) ? message.schema_version : undefined;
 }
 
 /**
@@ -123,25 +70,22 @@ export class NormalizedStateStore {
   }
 
   apply(message: unknown): ApplyResult {
-    if (schemaVersionOf(message) !== 1) {
-      this._needsSnapshot = true;
-      return {
-        applied: false,
-        reason: "unsupported_schema_version",
-        needs_snapshot: true,
-      };
-    }
-    if (!isPlainObject(message)) {
-      this._needsSnapshot = true;
-      return { applied: false, reason: "invalid_message", needs_snapshot: true };
-    }
+    if (!isPlainObject(message)) return this.reject("invalid_message");
+    if (message.schema_version !== 1) return this.reject("unsupported_schema_version");
     if (message.type === "snapshot") {
-      return this.applySnapshot(message);
+      return isSnapshot(message) ? this.applySnapshot(message) : this.reject("invalid_message");
     }
     if (message.type === "delta") {
-      return this.applyDelta(message);
+      return matchesDeltaSchema(message) ? this.applyDelta(message) : this.reject("invalid_message");
     }
+    if (!isContractMessage(message)) return this.reject("invalid_message");
+    // 有效的其他消息由各自的消费者处理，不影响状态流。
     return { applied: false, reason: "invalid_message", needs_snapshot: this._needsSnapshot };
+  }
+
+  private reject(reason: RejectionReason): ApplyResult {
+    this._needsSnapshot = true;
+    return { applied: false, reason, needs_snapshot: true };
   }
 
   buildSnapshotRequest(
@@ -164,23 +108,11 @@ export class NormalizedStateStore {
     this._needsSnapshot = true;
   }
 
-  private applySnapshot(message: JsonObject): ApplyResult {
-    const candidate = message as unknown as SnapshotMessage;
-    if (
-      typeof candidate.game_connection_id !== "string" ||
-      !Number.isInteger(candidate.state_version) ||
-      candidate.state_version < 1 ||
-      typeof candidate.sent_at !== "string" ||
-      !isPlainObject(candidate.state)
-    ) {
-      this._needsSnapshot = true;
-      return { applied: false, reason: "invalid_message", needs_snapshot: true };
-    }
+  private applySnapshot(candidate: SnapshotMessage): ApplyResult {
     try {
       this._state = cloneJson(candidate.state);
     } catch {
-      this._needsSnapshot = true;
-      return { applied: false, reason: "invalid_message", needs_snapshot: true };
+      return this.reject("invalid_message");
     }
     this._connectionId = candidate.game_connection_id;
     this._version = candidate.state_version;
@@ -188,47 +120,17 @@ export class NormalizedStateStore {
     return { applied: true, needs_snapshot: false };
   }
 
-  private applyDelta(message: JsonObject): ApplyResult {
-    if (this._state === null || this._version === null || this._connectionId === null) {
-      this._needsSnapshot = true;
-      return { applied: false, reason: "no_snapshot", needs_snapshot: true };
+  private applyDelta(message: DeltaMessage): ApplyResult {
+    if (this._needsSnapshot || this._state === null) return this.reject("no_snapshot");
+    if (message.game_connection_id !== this._connectionId) return this.reject("connection_mismatch");
+    if (message.base_version !== this._version || message.state_version !== message.base_version + 1) {
+      return this.reject("version_mismatch");
     }
-    const connectionId = message.game_connection_id;
-    const baseVersion = message.base_version;
-    const stateVersion = message.state_version;
-    const changes = message.changes;
-    if (
-      typeof connectionId !== "string" ||
-      !Number.isInteger(baseVersion) ||
-      !Number.isInteger(stateVersion) ||
-      typeof message.sent_at !== "string" ||
-      !isPlainObject(changes)
-    ) {
-      this._needsSnapshot = true;
-      return { applied: false, reason: "invalid_message", needs_snapshot: true };
-    }
-    if (connectionId !== this._connectionId) {
-      this._needsSnapshot = true;
-      return { applied: false, reason: "connection_mismatch", needs_snapshot: true };
-    }
-    if (baseVersion !== this._version || stateVersion !== baseVersion + 1) {
-      this._needsSnapshot = true;
-      return { applied: false, reason: "version_mismatch", needs_snapshot: true };
-    }
-    try {
-      assertValidChanges(changes);
-      const next = cloneJson(this._state);
-      applyChanges(next, changes);
-      this._state = next;
-      this._version = stateVersion;
-      this._needsSnapshot = false;
-      return { applied: true, needs_snapshot: false };
-    } catch (error) {
-      if (error instanceof InvalidChangeError) {
-        this._needsSnapshot = true;
-        return { applied: false, reason: "invalid_message", needs_snapshot: true };
-      }
-      throw error;
-    }
+    const next = cloneJson(this._state);
+    applyChanges(next, message.changes);
+    if (!isNormalizedState(next)) return this.reject("invalid_message");
+    this._state = next;
+    this._version = message.state_version;
+    return { applied: true, needs_snapshot: false };
   }
 }

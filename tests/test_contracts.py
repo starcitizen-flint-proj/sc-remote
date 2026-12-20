@@ -118,6 +118,29 @@ def test_invalid_messages_are_rejected(bad_message: dict[str, Any]) -> None:
         validate_message(bad_message)
 
 
+@pytest.mark.parametrize(
+    "case",
+    json.loads(
+        (Path(__file__).parent / "fixtures/v1-message-cases.json").read_text(encoding="utf-8")
+    ),
+)
+def test_shared_contract_cases(case: dict[str, Any]) -> None:
+    message = load_example(f"{case['example']}.json") | case["fields"]
+    if case["valid"]:
+        validate_message(message)
+    else:
+        with pytest.raises(ContractViolation):
+            validate_message(message)
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_non_finite_numbers_are_not_json(value: float) -> None:
+    message = load_example("snapshot.json")
+    message["state"]["vehicle"]["health"] = value
+    with pytest.raises(ContractViolation):
+        validate_message(message)
+
+
 def test_assert_valid_wraps_violation() -> None:
     import jsonschema
 

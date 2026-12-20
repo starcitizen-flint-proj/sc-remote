@@ -6,27 +6,46 @@
   "$defs": {
     "timestamp": {
       "type": "string",
+      "format": "date-time",
+      "maxLength": 24,
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
     },
     "uint64Decimal": {
       "type": "string",
-      "pattern": "^[0-9]{1,20}$"
+      "format": "uint64-decimal",
+      "pattern": "^(0|[1-9][0-9]{0,19})$",
+      "not": { "pattern": "\\s" }
+    },
+    "int64Decimal": {
+      "type": "string",
+      "format": "int64-decimal",
+      "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+      "not": { "pattern": "\\s" }
     },
     "opaqueId": {
       "type": "string",
+      "not": { "pattern": "\\s" },
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$"
     },
     "requestId": {
       "type": "string",
+      "not": { "pattern": "\\s" },
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,63}$"
     },
     "actionName": {
       "type": "string",
+      "not": { "pattern": "\\s" },
       "pattern": "^[a-z0-9_]{1,80}$"
+    },
+    "contextId": {
+      "type": "string",
+      "not": { "pattern": "\\s" },
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
     },
     "stateVersion": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "maximum": 9007199254740991
     },
     "protoEnum": {
       "description": "已知枚举输出字符串名称；未知枚举保留原始整数值。",
@@ -104,7 +123,12 @@
         "reason": {
           "enum": ["host_revoked", "expired", "server_restart", "lan_disabled"]
         }
-      }
+      },
+      "oneOf": [
+        { "properties": { "state": { "const": "active" }, "reason": false } },
+        { "properties": { "state": { "const": "expired" }, "reason": { "const": "expired" } } },
+        { "properties": { "state": { "const": "revoked" }, "reason": { "not": { "const": "expired" } } } }
+      ]
     },
     "frameState": {
       "type": "object",
@@ -115,7 +139,7 @@
           "$ref": "#/$defs/uint64Decimal"
         },
         "game_time_unix_ms": {
-          "$ref": "#/$defs/uint64Decimal"
+          "$ref": "#/$defs/int64Decimal"
         },
         "received_at": {
           "$ref": "#/$defs/timestamp"
@@ -292,38 +316,183 @@
         }
       }
     },
-    "changeNode": {
-      "oneOf": [
-        {
-          "$ref": "#/$defs/clearMarker"
+    "numberChange": {
+      "anyOf": [{ "type": "number" }, { "$ref": "#/$defs/clearMarker" }]
+    },
+    "booleanChange": {
+      "anyOf": [{ "type": "boolean" }, { "$ref": "#/$defs/clearMarker" }]
+    },
+    "stringChange": {
+      "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/clearMarker" }]
+    },
+    "enumChange": {
+      "anyOf": [{ "$ref": "#/$defs/protoEnum" }, { "$ref": "#/$defs/clearMarker" }]
+    },
+    "frameChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "sequence": {
+          "anyOf": [{ "$ref": "#/$defs/uint64Decimal" }, { "$ref": "#/$defs/clearMarker" }]
         },
+        "game_time_unix_ms": {
+          "anyOf": [{ "$ref": "#/$defs/int64Decimal" }, { "$ref": "#/$defs/clearMarker" }]
+        },
+        "received_at": { "$ref": "#/$defs/timestamp" },
+        "duplicate": { "type": "boolean" },
+        "stale": { "type": "boolean" }
+      }
+    },
+    "gameChanges": {
+      "anyOf": [
+        { "$ref": "#/$defs/clearMarker" },
         {
           "type": "object",
           "minProperties": 1,
-          "propertyNames": {
-            "not": {
-              "pattern": "^\\$"
-            }
-          },
-          "additionalProperties": {
-            "$ref": "#/$defs/changeNode"
+          "additionalProperties": false,
+          "properties": {
+            "state": { "$ref": "#/$defs/enumChange" },
+            "menu_open": { "$ref": "#/$defs/booleanChange" },
+            "game_mode": { "$ref": "#/$defs/stringChange" }
           }
-        },
+        }
+      ]
+    },
+    "flightStateChanges": {
+      "anyOf": [
+        { "$ref": "#/$defs/clearMarker" },
         {
-          "type": ["string", "number", "boolean", "array"]
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "is_landed": { "$ref": "#/$defs/booleanChange" },
+            "gear": { "$ref": "#/$defs/enumChange" },
+            "vtol": { "$ref": "#/$defs/enumChange" },
+            "transformation": { "$ref": "#/$defs/enumChange" }
+          }
+        }
+      ]
+    },
+    "boostChanges": {
+      "anyOf": [
+        { "$ref": "#/$defs/clearMarker" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "engaged": { "$ref": "#/$defs/booleanChange" },
+            "output": { "$ref": "#/$defs/numberChange" },
+            "reserves": { "$ref": "#/$defs/numberChange" },
+            "critical": { "$ref": "#/$defs/booleanChange" }
+          }
+        }
+      ]
+    },
+    "instrumentChanges": {
+      "anyOf": [
+        { "$ref": "#/$defs/clearMarker" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "speed": { "$ref": "#/$defs/numberChange" },
+            "hydrogen_fuel": { "$ref": "#/$defs/numberChange" },
+            "quantum_fuel": { "$ref": "#/$defs/numberChange" },
+            "boost": { "$ref": "#/$defs/boostChanges" },
+            "altitude": { "$ref": "#/$defs/numberChange" },
+            "radar_altitude": { "$ref": "#/$defs/numberChange" },
+            "vertical_speed_indicator": { "$ref": "#/$defs/numberChange" },
+            "atmospheric_density": { "$ref": "#/$defs/numberChange" },
+            "heading": { "$ref": "#/$defs/numberChange" }
+          }
+        }
+      ]
+    },
+    "flightChanges": {
+      "anyOf": [
+        { "$ref": "#/$defs/clearMarker" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "state": { "$ref": "#/$defs/flightStateChanges" },
+            "instruments": { "$ref": "#/$defs/instrumentChanges" }
+          }
+        }
+      ]
+    },
+    "vehicleChanges": {
+      "anyOf": [
+        { "$ref": "#/$defs/clearMarker" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "name": { "$ref": "#/$defs/stringChange" },
+            "class_name": { "$ref": "#/$defs/stringChange" },
+            "type": { "$ref": "#/$defs/enumChange" },
+            "health": { "$ref": "#/$defs/numberChange" },
+            "flight": { "$ref": "#/$defs/flightChanges" }
+          }
+        }
+      ]
+    },
+    "healthChanges": {
+      "anyOf": [
+        { "$ref": "#/$defs/clearMarker" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "current": { "$ref": "#/$defs/numberChange" },
+            "max": { "$ref": "#/$defs/numberChange" }
+          }
+        }
+      ]
+    },
+    "vitalsChanges": {
+      "anyOf": [
+        { "$ref": "#/$defs/clearMarker" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "health": { "$ref": "#/$defs/healthChanges" },
+            "heart_rate": { "$ref": "#/$defs/numberChange" }
+          }
+        }
+      ]
+    },
+    "actorChanges": {
+      "anyOf": [
+        { "$ref": "#/$defs/clearMarker" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "vitals": { "$ref": "#/$defs/vitalsChanges" }
+          }
         }
       ]
     },
     "changes": {
       "type": "object",
       "minProperties": 1,
-      "propertyNames": {
-        "not": {
-          "pattern": "^\\$"
-        }
-      },
-      "additionalProperties": {
-        "$ref": "#/$defs/changeNode"
+      "additionalProperties": false,
+      "properties": {
+        "frame": { "$ref": "#/$defs/frameChanges" },
+        "game": { "$ref": "#/$defs/gameChanges" },
+        "vehicle": { "$ref": "#/$defs/vehicleChanges" },
+        "actor": { "$ref": "#/$defs/actorChanges" }
       }
     },
     "pairRequest": {
@@ -373,6 +542,7 @@
         },
         "verification_code": {
           "type": "string",
+          "maxLength": 6,
           "pattern": "^[0-9]{6}$"
         },
         "expires_at": {
@@ -414,7 +584,20 @@
               "$ref": "#/$defs/permission"
             },
             "session": {
-              "$ref": "#/$defs/sessionInfo"
+              "$ref": "#/$defs/sessionInfo",
+              "type": "object",
+              "properties": { "state": { "const": "active" } }
+            }
+          },
+          "if": { "properties": { "permission": { "const": "viewer" } } },
+          "then": {
+            "properties": {
+              "session": { "type": "object", "properties": { "permission": { "const": "viewer" } } }
+            }
+          },
+          "else": {
+            "properties": {
+              "session": { "type": "object", "properties": { "permission": { "const": "controller" } } }
             }
           }
         },
@@ -578,12 +761,10 @@
           "$ref": "#/$defs/stateVersion"
         },
         "context_id": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+          "$ref": "#/$defs/contextId"
         },
         "previous_context_id": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+          "$ref": "#/$defs/contextId"
         },
         "priority": {
           "type": "integer",
@@ -651,17 +832,7 @@
           "$ref": "#/$defs/actionName"
         },
         "outcome": {
-          "enum": [
-            "ok",
-            "unknown_action",
-            "map_inactive",
-            "rate_limited",
-            "failed",
-            "hold_not_allowed",
-            "filtered",
-            "result_unknown",
-            "rejected"
-          ]
+          "type": "string"
         },
         "message": {
           "type": "string",
@@ -670,7 +841,70 @@
         "error": {
           "$ref": "#/$defs/errorDetail"
         }
-      }
+      },
+      "oneOf": [
+        { "properties": { "outcome": { "const": "ok" }, "error": false } },
+        {
+          "required": ["error"],
+          "properties": {
+            "outcome": { "const": "rejected" },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "enum": [
+                    "invalid_request", "unauthenticated", "forbidden", "session_expired",
+                    "session_revoked", "rate_limited", "action_not_allowed", "action_unknown",
+                    "action_hold_not_allowed", "source_unavailable", "internal_error"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "outcome": { "const": "unknown_action" },
+            "error": { "type": "object", "properties": { "code": { "const": "action_unknown" } } }
+          }
+        },
+        {
+          "properties": {
+            "outcome": { "const": "map_inactive" },
+            "error": { "type": "object", "properties": { "code": { "const": "action_map_inactive" } } }
+          }
+        },
+        {
+          "properties": {
+            "outcome": { "const": "rate_limited" },
+            "error": { "type": "object", "properties": { "code": { "const": "rate_limited" } } }
+          }
+        },
+        {
+          "properties": {
+            "outcome": { "const": "failed" },
+            "error": { "type": "object", "properties": { "code": { "const": "action_failed" } } }
+          }
+        },
+        {
+          "properties": {
+            "outcome": { "const": "hold_not_allowed" },
+            "error": { "type": "object", "properties": { "code": { "const": "action_hold_not_allowed" } } }
+          }
+        },
+        {
+          "properties": {
+            "outcome": { "const": "filtered" },
+            "error": { "type": "object", "properties": { "code": { "const": "action_filtered" } } }
+          }
+        },
+        {
+          "properties": {
+            "outcome": { "const": "result_unknown" },
+            "error": { "type": "object", "properties": { "code": { "const": "action_result_unknown" } } }
+          }
+        }
+      ]
     },
     "errorMessage": {
       "type": "object",

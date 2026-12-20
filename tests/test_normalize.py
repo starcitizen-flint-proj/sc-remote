@@ -180,6 +180,26 @@ def test_header_sequence_is_decimal_string_and_validates_range() -> None:
         frame_identity({"header": {"sequence": "1", "game_time_unix_ms": 2**64}})
 
 
+def test_signed_game_clock_and_unsigned_sequence_roundtrip() -> None:
+    normalizer = Normalizer()
+    normalizer.handle(ConnectionOpened("conn-clock", T0))
+    for i, clock in enumerate([-(2**63), "-1", 0, str(2**63 - 1)]):
+        frame = {"header": {"sequence": 2**64 - 4 + i, "game_time_unix_ms": clock}}
+        (message,) = normalizer.handle(FrameReceived(frame, T0))
+        validate_message(message)
+        state = normalizer.state
+        assert state is not None
+        assert state["frame"]["sequence"] == str(2**64 - 4 + i)
+        assert state["frame"]["game_time_unix_ms"] == str(clock)
+
+    assert frame_identity({"header": {"game_time_unix_ms": -1}})[1:] == (None, "-1")
+    for invalid in (2**63, str(-(2**63) - 1), True, "+1", "1\n", "-"):
+        with pytest.raises(NormalizationError, match="game_time_unix_ms"):
+            frame_identity({"header": {"sequence": 1, "game_time_unix_ms": invalid}})
+    with pytest.raises(NormalizationError, match="sequence"):
+        frame_identity({"header": {"sequence": str(2**64)}})
+
+
 def test_normalization_rejects_invalid_shapes_and_non_finite_numbers() -> None:
     with pytest.raises(NormalizationError):
         normalize_sections({"game": []})

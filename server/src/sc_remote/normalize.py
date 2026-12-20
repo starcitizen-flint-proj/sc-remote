@@ -10,6 +10,7 @@ from collections.abc import Mapping
 from datetime import datetime
 from typing import Any, TypeGuard
 
+from .integers import MAX_STATE_VERSION, decimal64
 from .telemetry import (
     ConnectionClosed,
     ConnectionOpened,
@@ -236,19 +237,11 @@ def normalize_sections(frame: Mapping[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _decimal_uint64(value: Any, field: str) -> str:
-    if isinstance(value, bool):
-        raise NormalizationError(f"{field} 必须是非负整数或十进制字符串")
-    if isinstance(value, int):
-        if value < 0 or value > 2**64 - 1:
-            raise NormalizationError(f"{field} 超出 uint64 范围")
-        return str(value)
-    if isinstance(value, str) and value.isascii() and value.isdigit():
-        number = int(value)
-        if number < 0 or number > 2**64 - 1:
-            raise NormalizationError(f"{field} 超出 uint64 范围")
-        return str(number)
-    raise NormalizationError(f"{field} 必须是非负整数或十进制字符串")
+def _header_integer(value: object, field: str, *, signed: bool) -> str:
+    try:
+        return decimal64(value, signed=signed)
+    except ValueError as exc:
+        raise NormalizationError(f"header.{field} {exc}") from exc
 
 
 def frame_identity(frame: Mapping[str, Any]) -> tuple[str, str | None, str | None]:
@@ -257,16 +250,14 @@ def frame_identity(frame: Mapping[str, Any]) -> tuple[str, str | None, str | Non
     优先使用 header.sequence；没有时对除 game.debug 外的子帧做哈希。
     """
     header = frame.get("header")
+    game_time = None
     if _is_mapping(header):
+        time_raw = header.get("game_time_unix_ms")
+        if time_raw is not None:
+            game_time = _header_integer(time_raw, "game_time_unix_ms", signed=True)
         sequence_raw = header.get("sequence")
         if sequence_raw is not None:
-            sequence = _decimal_uint64(sequence_raw, "header.sequence")
-            time_raw = header.get("game_time_unix_ms")
-            game_time = (
-                _decimal_uint64(time_raw, "header.game_time_unix_ms")
-                if time_raw is not None
-                else None
-            )
+            sequence = _header_integer(sequence_raw, "sequence", signed=False)
             return f"seq:{sequence}", sequence, game_time
     comparable: dict[str, Any] = {}
     for key, value in frame.items():
@@ -278,7 +269,7 @@ def frame_identity(frame: Mapping[str, Any]) -> tuple[str, str | None, str | Non
             comparable[key] = value
     canonical = json.dumps(comparable, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-    return f"hash:{digest}", None, None
+    return f"hash:{digest}", None, game_time
 
 
 def diff_state(old: Mapping[str, Any], new: Mapping[str, Any]) -> dict[str, Any]:
@@ -403,6 +394,8 @@ class Normalizer:
         changes = diff_state(self._state, new_state)
         if not changes:
             return []
+        if self._version >= MAX_STATE_VERSION:
+            raise NormalizationError("状态版本已达上限，需重新建立游戏连接")
         base_version = self._version
         self._version += 1
         self._state = new_state
