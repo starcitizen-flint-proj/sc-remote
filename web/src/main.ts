@@ -1,9 +1,11 @@
-import { NormalizedStateStore } from "./state-store";
+import { createPinia } from "pinia";
+import { createApp } from "vue";
 
-const store = new NormalizedStateStore();
-const root = document.querySelector<HTMLElement>("#app");
-if (root !== null) {
-  root.textContent = store.needsSnapshot
-    ? "sc-remote：等待配对与只读遥测（Phase 0 仅提供契约与状态库）"
-    : "sc-remote";
-}
+import App from "./App.vue";
+import { router } from "./router";
+import "./styles/main.css";
+
+const app = createApp(App);
+app.use(createPinia());
+app.use(router);
+app.mount("#app");

@@ -51,3 +51,7 @@ jobs:
       - name: 前端测试
         working-directory: web
         run: npm test
+
+      - name: 前端构建
+        working-directory: web
+        run: npm run build

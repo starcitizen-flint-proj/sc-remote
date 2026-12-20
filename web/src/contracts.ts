@@ -14,6 +14,40 @@ export interface SessionInfo {
   reason?: "host_revoked" | "expired" | "server_restart" | "lan_disabled";
 }
 
+export interface SessionStateMessage {
+  schema_version: 1;
+  type: "session.state";
+  session: SessionInfo;
+}
+
+export type PairResultStatus = "approved" | "rejected" | "expired" | "cancelled";
+
+export interface PairRequestMessage {
+  schema_version: 1;
+  type: "pair.request";
+  request_id: string;
+  device_label?: string;
+}
+
+export interface PairPendingMessage {
+  schema_version: 1;
+  type: "pair.pending";
+  request_id: string;
+  pairing_id: string;
+  verification_code: string;
+  expires_at: string;
+}
+
+export interface PairResultMessage {
+  schema_version: 1;
+  type: "pair.result";
+  request_id: string;
+  pairing_id: string;
+  status: PairResultStatus;
+  permission?: Permission;
+  session?: SessionInfo;
+}
+
 export interface SnapshotMessage {
   schema_version: 1;
   type: "snapshot";
