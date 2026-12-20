@@ -7,7 +7,7 @@
 
 ## 当前阶段
 
-**Phase 1A 已完成（离线检查、实际进程冒烟、Windows 宿主机联调与浏览器验收均已确认通过）；Phase 1B 进行中——服务端 Action Guard、权限降权与最小审计已落地；前端显式动作按钮与保护盖确认交互已按确认方案实现，真实游戏动作实机验证待做。**
+**Phase 1A 已完成（离线检查、实际进程冒烟、Windows 宿主机联调与浏览器验收均已确认通过）；Phase 1B 已落地（服务端 Action Guard、权限降权、最小审计与前端保护盖动作交互，实机动作按钮导入确认可用）；Phase 2 设计提案已整理，尚未开始实现，待确认前端交互/UI 方向。**
 
 - Phase 0：目录与工具链、`contracts/v1/` 契约与跨语言校验用例、`TelemetrySource`、Mock、JSONL 回放、规范化状态与快照/增量生成、浏览器 `NormalizedStateStore`、会话权限判定与动作状态映射。
 - Phase 1A：Vue 3 + TypeScript + Vite 前端骨架与配对流程、WebSocket 连接 Store、四种只读显示组件与组件注册表、预设 schema/存储/导入导出；服务端管理入口、配对与会话、HTTP/WS、实时广播、录制、真实 `GameLink` 与启动器。
@@ -29,6 +29,11 @@
   - 启动前预检：`run.py --check` 校验游戏端点仅回环、口令已配置且隐藏显示、面板/管理端口可用、前端构建与局域网地址候选；管理入口 `/api/status` 与页面展示当前实时动作白名单（动作名/分类/是否可按住），连接成功时日志记录白名单数量。
   - 管理页新增“动作审计”区域，自动读取 `/api/audit` 展示时间、不可逆 `client_ref`、`request_id`、动作、`hold_ms`、outcome 与错误码。
   - 规范化状态补齐契约详情缓存：`actor.state.tracked_contract` 支持 `revision`、`details`、`details_revision`、`pending`；新修订详情迟到时保留旧详情并标记 `pending`，详情到达后更新并清除 `pending`；取消跟踪时显式清除；同步扩展消息与增量 schema、Python/浏览器共享校验用例。
+- Phase 2 设计提案（仅提案，未实现）：
+  - 首批 8 个上下文：`menu_loading`、`turret`、`quantum_travel`、`mining`、`salvage`、`ship_combat`、`ship_flight`、`on_foot`，含优先级与 `enter_debounce_ms` / `min_hold_ms` 默认建议；
+  - 首批需扩展规范化字段：`actor.state.locomotion`、`actor.state.operator_mode`、`vehicle.state.quantum_travel.state`、`turret` 子帧存在性/`light_amplification`、可选 `vehicle.state.master_mode.mode`；
+  - 前端自动切换与手动钉住行为提案：预设 `context_id` 映射、本地 `context_id -> preset_id` 偏好、钉住后不自动切换、上下文事件不触发动作；
+  - 待确认：钉住状态是否跨刷新持久化、同上下文多预设选择规则、具体 UI 呈现与视觉方向。
 - 本地检查结果：Python 侧 lint、format、mypy strict、pytest 覆盖率门槛全部通过；前端 typecheck、Vitest 与生产构建通过。具体数量与覆盖率以本地命令输出和 CI 为准，不在本文手写。
 
 ## 已确认决策
@@ -41,7 +46,7 @@
 
 ## 已知缺口 / 未开始
 
-- Phase 1B 真实游戏动作调用已确认动作按钮导入可用；完整异常结果码、限流与断线重试场景的实机覆盖可按需补验。
-- 本机管理入口审计查看界面已补齐；后续视觉与页面设计仍按用户方向另行确认。
+- Phase 1B 实机动作按钮导入已确认可用；完整异常结果码、限流与断线重试场景的实机覆盖可按需补验。
+- Phase 2 未开始实现：上下文引擎、遥测字段扩展、前端自动切换/钉住均待确认 UI 方向后实施。
 - 契约详情规范化缓存已实现，但前端尚无契约详情显示组件；后续按组件契约与用户 UI 方向扩展。
-- 真实浏览器端到端自动化测试、上下文自动切换（Phase 2）、录制管理/回放切换、HTTPS/WSS 等后续阶段未开始。
+- 真实浏览器端到端自动化测试、录制管理/回放切换、HTTPS/WSS 等后续阶段未开始。
