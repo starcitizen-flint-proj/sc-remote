@@ -323,6 +323,29 @@ def test_permission_downgrade_is_enforced_and_notifies_listener() -> None:
         manager.set_permission(session.session_id, "admin")  # type: ignore[arg-type]
 
 
+def test_current_action_specs_only_exposed_when_live_and_connected() -> None:
+    manager = SessionManager(now_fn=lambda: T0)
+    guard = ActionGuard(manager, now_fn=lambda: T0)
+    assert guard.live_connection_id is None
+    assert guard.current_action_specs() == {}
+
+    transport = FakeTransport()
+    guard.set_transport(transport)
+    assert guard.live_connection_id == "conn-live-1"
+    specs = guard.current_action_specs()
+    assert set(specs) == {"v_lights", "v_charge"}
+    assert specs["v_charge"].holdable is True
+
+    transport.connection_id = None
+    assert guard.live_connection_id is None
+    assert guard.current_action_specs() == {}
+
+    transport.connection_id = "conn-live-3"
+    guard.set_transport(transport, live_enabled=False)
+    assert guard.live_connection_id is None
+    assert guard.current_action_specs() == {}
+
+
 def test_audit_is_traceable_and_contains_no_auth_data() -> None:
     now = [T0]
     manager = SessionManager(now_fn=lambda: now[0])

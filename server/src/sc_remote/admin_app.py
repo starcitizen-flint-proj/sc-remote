@@ -47,6 +47,10 @@ ADMIN_HTML = """<!doctype html>
     <div id="sessions">加载中…</div>
   </section>
   <section>
+    <h2>实时动作白名单</h2>
+    <div id="actions">加载中…</div>
+  </section>
+  <section>
     <h2>状态</h2>
     <pre id="summary">加载中…</pre>
   </section>
@@ -112,9 +116,24 @@ ADMIN_HTML = """<!doctype html>
           sessions.appendChild(row);
         }
         if (!sessions.childElementCount) sessions.textContent = '当前没有活动会话';
+        const actions = document.getElementById('actions');
+        actions.replaceChildren();
+        for (const action of data.actions || []) {
+          const row = document.createElement('div');
+          row.className = 'row';
+          const info = document.createElement('span');
+          info.textContent = action.action_name + ' · ' + (action.category || '未分类') + ' · ' +
+            (action.holdable ? '可按住' : '普通点击');
+          row.append(info);
+          actions.appendChild(row);
+        }
+        if (!actions.childElementCount) {
+          actions.textContent = '当前无实时动作白名单（游戏未连接或非 live 模式）';
+        }
         const summary = Object.assign({}, data);
         delete summary.pending_pairings;
         delete summary.sessions;
+        delete summary.actions;
         document.getElementById('summary').textContent = JSON.stringify(summary, null, 2);
       } catch (error) {
         document.getElementById('summary').textContent = '加载失败：' + error;
@@ -146,6 +165,7 @@ def create_admin_app(service: RemoteService) -> FastAPI:
     def status_payload() -> dict[str, Any]:
         settings = service.access.settings
         window = service.sessions.pairing_window_expires_at
+        specs = service.actions.current_action_specs()
         return {
             "lan_enabled": service.access.lan_enabled,
             "panel_host": settings.panel_host,
@@ -157,7 +177,16 @@ def create_admin_app(service: RemoteService) -> FastAPI:
             "pending_pairings": service.sessions.list_pending_pairings(service.now()),
             "sessions": service.sessions.list_sessions(service.now()),
             "game_connection_id": service.normalizer.connection_id,
+            "live_connection_id": service.actions.live_connection_id,
             "has_state": service.normalizer.state is not None,
+            "actions": [
+                {
+                    "action_name": spec.action_name,
+                    "category": spec.category,
+                    "holdable": spec.holdable,
+                }
+                for spec in sorted(specs.values(), key=lambda item: item.action_name)
+            ],
         }
 
     @app.get("/", include_in_schema=False)

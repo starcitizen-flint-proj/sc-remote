@@ -263,6 +263,7 @@ class GrpcGameLink:
                 self._connection_id = connection_id
                 self._stub = stub
                 self._state = "connected"
+                self._logger.info("游戏遥测已连接：实时动作白名单 %d 项", len(self._action_specs))
                 await emit(ConnectionOpened(connection_id, session_started))
                 stream: Any = stub.TelemetryStream(
                     api_pb2.TelemetryStreamRequest(),

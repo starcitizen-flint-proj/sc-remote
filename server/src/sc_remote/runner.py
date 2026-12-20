@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import socket
 from pathlib import Path
 from typing import Any
 
@@ -117,6 +118,53 @@ class PanelListenerManager:
             if self._listener is not None:
                 await self._listener.stop()
                 self._listener = None
+
+
+def _port_available(host: str, port: int) -> bool:
+    probe = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        probe.bind((host, port))
+        return True
+    except OSError:
+        return False
+    finally:
+        probe.close()
+
+
+def preflight_report(settings: ServerSettings) -> tuple[bool, list[str]]:
+    """正式启动前的离线自检：配置、端口、前端构建与可选路径。不输出任何口令。"""
+    ok = True
+    lines: list[str] = []
+    try:
+        host, port = parse_loopback_endpoint(settings.game_endpoint)
+        lines.append(f"游戏端点：{host}:{port}（仅回环）")
+    except ValueError as exc:
+        lines.append(f"游戏端点：无效（{exc}）")
+        ok = False
+    if settings.game_passphrase is None:
+        lines.append("游戏口令：未配置（仅启动面板，不连接游戏）")
+    else:
+        lines.append("游戏口令：已配置（内容已隐藏）")
+    for label, host, port in (
+        ("面板", "127.0.0.1", settings.panel_port),
+        ("管理入口", settings.admin_host, settings.admin_port),
+    ):
+        if _port_available(host, port):
+            lines.append(f"{label}端口 {host}:{port}：可用")
+        else:
+            lines.append(f"{label}端口 {host}:{port}：已被占用")
+            ok = False
+    if (WEB_DIST / "index.html").is_file():
+        lines.append(f"前端构建：已就绪（{WEB_DIST}）")
+    else:
+        lines.append("前端构建：未找到 web/dist/index.html（请先在 web 目录执行 npm run build）")
+    if settings.lan_hosts:
+        lines.append("局域网地址候选：" + ", ".join(settings.lan_hosts))
+    else:
+        lines.append("局域网地址候选：未检测到（可在 SC_REMOTE_LAN_HOSTS 指定）")
+    if settings.record_path is not None:
+        lines.append(f"录制路径：{settings.record_path}")
+    return ok, lines
 
 
 def build_runtime(settings: ServerSettings) -> tuple[RemoteService, FastAPI, FastAPI]:

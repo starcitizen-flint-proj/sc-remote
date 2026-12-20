@@ -492,3 +492,20 @@ def test_websocket_controller_actions_downgrade_and_audit() -> None:
         assert token is not None and token not in dumped
     for entry in audit:
         assert entry["client_ref"] and len(entry["client_ref"]) == 12
+
+
+def test_admin_status_exposes_live_action_whitelist() -> None:
+    stack = Stack()
+    initial = stack.admin.get("/api/status").json()
+    assert initial["live_connection_id"] is None
+    assert initial["actions"] == []
+
+    transport = FakeActionTransport()
+    stack.service.set_action_transport(transport)
+    status = stack.admin.get("/api/status").json()
+    assert status["live_connection_id"] == "conn-live-web"
+    assert status["actions"] == [
+        {"action_name": "v_charge", "category": "charge", "holdable": True},
+        {"action_name": "v_lights", "category": "lights", "holdable": False},
+    ]
+    assert "实时动作白名单" in stack.admin.get("/").text

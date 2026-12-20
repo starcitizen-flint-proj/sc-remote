@@ -160,6 +160,18 @@ class ActionGuard:
         else:
             self._live_enabled = live_enabled
 
+    @property
+    def live_connection_id(self) -> str | None:
+        if not self._live_enabled or self._transport is None:
+            return None
+        return self._transport.connection_id
+
+    def current_action_specs(self) -> dict[str, TriggerableActionSpec]:
+        """当前实时连接可用的动作规格；非 live 或游戏未连接时为空。"""
+        if self.live_connection_id is None or self._transport is None:
+            return {}
+        return dict(self._transport.action_specs)
+
     async def execute(self, request: ActionRequest) -> dict[str, Any]:
         async with self._lock:
             now = self._now()
