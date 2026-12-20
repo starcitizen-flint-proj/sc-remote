@@ -9,11 +9,12 @@ from pathlib import Path
 from typing import Any
 
 from .access import AccessController, ListenerSettings
+from .actions import ActionGuard, ActionTransport
 from .contracts import validate_message
 from .hub import RealtimeHub
 from .normalize import Normalizer
 from .recording import JsonlRecorder
-from .sessions import SessionManager
+from .sessions import SessionManager, SessionRecord
 from .telemetry import SourceEvent
 
 
@@ -52,6 +53,21 @@ class RemoteService:
         if self.options.record_path is not None:
             self.recorder = JsonlRecorder(self.options.record_path)
         self.sessions.add_inactive_listener(self.hub.drop_session)
+        self.sessions.add_state_listener(self._on_session_state)
+        self.actions = ActionGuard(self.sessions, now_fn=now_fn)
+
+    def _on_session_state(self, session: SessionRecord) -> None:
+        message = self.sessions.session_state_message(session)
+        validate_message(message)
+        self.hub.send_to_session(session.session_id, message)
+
+    def set_action_transport(
+        self,
+        transport: ActionTransport | None,
+        *,
+        live_enabled: bool | None = None,
+    ) -> None:
+        self.actions.set_transport(transport, live_enabled=live_enabled)
 
     def now(self) -> datetime:
         return self._now()

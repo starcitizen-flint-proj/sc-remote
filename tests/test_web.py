@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -7,6 +8,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from sc_remote.access import ListenerSettings
+from sc_remote.actions import ActionTransportResponse, TriggerableActionSpec
 from sc_remote.admin_app import create_admin_app
 from sc_remote.contracts import validate_message
 from sc_remote.panel_app import create_panel_app
@@ -305,7 +307,7 @@ def test_websocket_snapshot_delta_action_rejected_and_revoke() -> None:
         validate_message(action_result)
         assert action_result["type"] == "action.result"
         assert action_result["outcome"] == "rejected"
-        assert action_result["error"]["code"] == "action_not_allowed"
+        assert action_result["error"]["code"] == "source_unavailable"
         assert action_result["request_id"] == "req-act-0001"
 
         ws.send_json(
@@ -353,6 +355,32 @@ def test_websocket_snapshot_delta_action_rejected_and_revoke() -> None:
     assert revoked_ws.value.code == 4401
 
 
+class FakeActionTransport:
+    def __init__(self) -> None:
+        self.connection_id: str | None = "conn-live-web"
+        self.calls: list[tuple[str, int | None]] = []
+        self._specs = {
+            "v_lights": TriggerableActionSpec("v_lights", "lights", False),
+            "v_charge": TriggerableActionSpec("v_charge", "charge", True),
+        }
+
+    @property
+    def action_specs(self) -> dict[str, TriggerableActionSpec]:
+        return self._specs
+
+    async def trigger_game_action(
+        self, action_name: str, hold_ms: int | None
+    ) -> ActionTransportResponse:
+        self.calls.append((action_name, hold_ms))
+        return ActionTransportResponse(status=1, message="")
+
+
+def _ws_headers(client: TestClient) -> dict[str, str]:
+    token = client.cookies.get("sc_remote_session")
+    assert token is not None
+    return {"Origin": PANEL_ORIGIN, "Cookie": f"sc_remote_session={token}"}
+
+
 def test_session_expiry_rejects_access() -> None:
     stack = Stack()
     client, _ = _pair_client(stack, "viewer")
@@ -361,3 +389,106 @@ def test_session_expiry_rejects_access() -> None:
     assert client.get("/api/session").status_code == 401
     session_response = stack.admin.get("/api/status").json()
     assert session_response["sessions"] == []
+
+
+def test_websocket_controller_actions_downgrade_and_audit() -> None:
+    stack = Stack()
+    controller, _ = _pair_client(stack, "controller")
+    viewer, _ = _pair_client(stack, "viewer")
+    transport = FakeActionTransport()
+    stack.service.set_action_transport(transport)
+
+    with controller.websocket_connect("/ws", headers=_ws_headers(controller)) as controller_ws:
+        controller_ws.send_json(
+            {
+                "schema_version": 1,
+                "type": "action.command",
+                "request_id": "req-act-2001",
+                "action_name": "v_lights",
+            }
+        )
+        result = controller_ws.receive_json()
+        validate_message(result)
+        assert result["outcome"] == "ok"
+        assert "error" not in result
+        assert transport.calls == [("v_lights", None)]
+
+        with viewer.websocket_connect("/ws", headers=_ws_headers(viewer)) as viewer_ws:
+            viewer_ws.send_json(
+                {
+                    "schema_version": 1,
+                    "type": "action.command",
+                    "request_id": "req-act-2002",
+                    "action_name": "v_lights",
+                }
+            )
+            viewer_result = viewer_ws.receive_json()
+            validate_message(viewer_result)
+            assert viewer_result["outcome"] == "rejected"
+            assert viewer_result["error"]["code"] == "action_not_allowed"
+            assert len(transport.calls) == 1
+
+        # 本机管理入口降权立即生效，并向已连接客户端推送 session.state
+        sessions = stack.admin.get("/api/status").json()["sessions"]
+        controller_id = next(
+            session["session_id"] for session in sessions if session["permission"] == "controller"
+        )
+        downgrade = _admin_post(
+            stack,
+            f"/api/sessions/{controller_id}/permission",
+            {"permission": "viewer"},
+        )
+        assert downgrade.status_code == 200
+        session_update = controller_ws.receive_json()
+        validate_message(session_update)
+        assert session_update["type"] == "session.state"
+        assert session_update["session"]["permission"] == "viewer"
+
+        controller_ws.send_json(
+            {
+                "schema_version": 1,
+                "type": "action.command",
+                "request_id": "req-act-2003",
+                "action_name": "v_lights",
+            }
+        )
+        downgraded_result = controller_ws.receive_json()
+        validate_message(downgraded_result)
+        assert downgraded_result["outcome"] == "rejected"
+        assert downgraded_result["error"]["code"] == "action_not_allowed"
+        assert len(transport.calls) == 1
+
+        upgrade = _admin_post(
+            stack,
+            f"/api/sessions/{controller_id}/permission",
+            {"permission": "controller"},
+        )
+        assert upgrade.status_code == 200
+        upgraded_update = controller_ws.receive_json()
+        assert upgraded_update["type"] == "session.state"
+        assert upgraded_update["session"]["permission"] == "controller"
+
+        stack.clock[0] = T0 + timedelta(milliseconds=300)
+        controller_ws.send_json(
+            {
+                "schema_version": 1,
+                "type": "action.command",
+                "request_id": "req-act-2004",
+                "action_name": "v_charge",
+                "hold_ms": 800,
+            }
+        )
+        hold_result = controller_ws.receive_json()
+        validate_message(hold_result)
+        assert hold_result["outcome"] == "ok"
+        assert transport.calls[-1] == ("v_charge", 800)
+
+    audit = stack.admin.get("/api/audit").json()["entries"]
+    assert len(audit) == 4
+    assert [entry["outcome"] for entry in audit] == ["ok", "rejected", "rejected", "ok"]
+    dumped = json.dumps(audit, ensure_ascii=False)
+    for client in (controller, viewer):
+        token = client.cookies.get("sc_remote_session")
+        assert token is not None and token not in dumped
+    for entry in audit:
+        assert entry["client_ref"] and len(entry["client_ref"]) == 12

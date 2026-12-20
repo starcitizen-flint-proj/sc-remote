@@ -170,6 +170,7 @@ async def serve(
 
         if settings.game_passphrase is not None:
             link = GrpcGameLink(settings.game_endpoint, settings.game_passphrase)
+            service.set_action_transport(link)
 
             async def emit(event: Any) -> None:
                 service.handle_source_event(event)

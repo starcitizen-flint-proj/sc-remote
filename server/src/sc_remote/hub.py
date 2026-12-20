@@ -88,6 +88,12 @@ class RealtimeHub:
             if subscriber.session_id == session_id:
                 self._drop(subscriber)
 
+    def send_to_session(self, session_id: str, message: dict[str, Any]) -> None:
+        """向同一会话的所有连接推送定向消息（如权限变更）；失败按慢客户端断开。"""
+        for subscriber in list(self._subscribers):
+            if subscriber.session_id == session_id and not subscriber.try_enqueue(message):
+                self._drop(subscriber)
+
     def close(self) -> None:
         for subscriber in list(self._subscribers):
             subscriber.closed.set()

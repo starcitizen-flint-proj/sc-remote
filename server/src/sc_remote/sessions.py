@@ -71,13 +71,21 @@ class SessionManager:
         self._sessions_by_token: dict[str, str] = {}
         self._window_expires_at: datetime | None = None
         self._inactive_listeners: list[Callable[[str], None]] = []
+        self._state_listeners: list[Callable[[SessionRecord], None]] = []
 
     def add_inactive_listener(self, callback: Callable[[str], None]) -> None:
         self._inactive_listeners.append(callback)
 
+    def add_state_listener(self, callback: Callable[[SessionRecord], None]) -> None:
+        self._state_listeners.append(callback)
+
     def _notify_inactive(self, session_id: str) -> None:
         for callback in list(self._inactive_listeners):
             callback(session_id)
+
+    def _notify_state(self, session: SessionRecord) -> None:
+        for callback in list(self._state_listeners):
+            callback(session)
 
     # ---- 配对窗口 ----
 
@@ -263,6 +271,25 @@ class SessionManager:
                 self._notify_inactive(session.session_id)
                 count += 1
         return count
+
+    def set_permission(
+        self,
+        session_id: str,
+        permission: Permission,
+        now: datetime | None = None,
+    ) -> SessionRecord | None:
+        """本机管理入口修改活动会话权限；变更立即通知已连接客户端。"""
+        if permission not in ("viewer", "controller"):
+            raise ValueError("未知权限")
+        current = now or self._now()
+        self.expire_due(current)
+        session = self._sessions.get(session_id)
+        if session is None or session.state != "active":
+            return None
+        if session.permission != permission:
+            session.permission = permission
+            self._notify_state(session)
+        return session
 
     def session_info(self, session: SessionRecord) -> dict[str, Any]:
         info: dict[str, Any] = {

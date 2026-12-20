@@ -74,6 +74,9 @@ ADMIN_HTML = """<!doctype html>
     async function revoke(id) {
       await call('/api/sessions/' + encodeURIComponent(id) + '/revoke');
     }
+    async function setPermission(id, permission) {
+      await call('/api/sessions/' + encodeURIComponent(id) + '/permission', { permission });
+    }
     async function refresh() {
       try {
         const res = await fetch('/api/status');
@@ -102,7 +105,10 @@ ADMIN_HTML = """<!doctype html>
           row.className = 'row';
           const info = document.createElement('span');
           info.textContent = s.session_id + ' · ' + s.permission + ' · 到期 ' + s.expires_at;
-          row.append(info, makeButton('撤销', () => revoke(s.session_id)));
+          row.append(info,
+            makeButton('授权控制', () => setPermission(s.session_id, 'controller')),
+            makeButton('降权只读', () => setPermission(s.session_id, 'viewer')),
+            makeButton('撤销', () => revoke(s.session_id)));
           sessions.appendChild(row);
         }
         if (!sessions.childElementCount) sessions.textContent = '当前没有活动会话';
@@ -207,6 +213,24 @@ def create_admin_app(service: RemoteService) -> FastAPI:
         if not service.sessions.revoke_session(session_id, now=service.now()):
             return JSONResponse(status_code=404, content={"error": "session_not_found"})
         return JSONResponse(content=status_payload())
+
+    @app.post("/api/sessions/{session_id}/permission")
+    async def set_session_permission(session_id: str, request: Request) -> JSONResponse:
+        try:
+            body: Any = await request.json()
+        except Exception:
+            return JSONResponse(status_code=400, content={"error": "invalid_json"})
+        permission = body.get("permission") if isinstance(body, dict) else None
+        if permission not in ("viewer", "controller"):
+            return JSONResponse(status_code=400, content={"error": "invalid_permission"})
+        session = service.sessions.set_permission(session_id, permission, now=service.now())
+        if session is None:
+            return JSONResponse(status_code=404, content={"error": "session_not_found"})
+        return JSONResponse(content=status_payload())
+
+    @app.get("/api/audit")
+    async def audit_entries() -> JSONResponse:
+        return JSONResponse(content={"entries": service.actions.audit.entries()})
 
     @app.post("/api/sessions/revoke-all")
     async def revoke_all() -> JSONResponse:

@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from types import SimpleNamespace
 from typing import Any
 
 import grpc
 import pytest
+from sc_remote.actions import ActionTransportError
 from sc_remote.config import Passphrase
 from sc_remote.game_link import (
     GrpcGameLink,
@@ -41,13 +42,16 @@ class FakeRpcError(Exception):
 
 
 class FakeStream:
-    def __init__(self, frames: list[Any]) -> None:
+    def __init__(self, frames: list[Any], gate: asyncio.Event | None = None) -> None:
         self._frames = frames
+        self._gate = gate
 
     def __aiter__(self) -> FakeStream:
         return self
 
     async def __anext__(self) -> Any:
+        if self._gate is not None and not self._gate.is_set():
+            await self._gate.wait()
         if not self._frames:
             raise StopAsyncIteration
         return self._frames.pop(0)
@@ -59,6 +63,14 @@ class FakeStub:
     list_error: Exception | None = None
     frames: list[Any] | None = None
     stream_actions: list[str] | None = None
+    action_holdable: set[str] = field(default_factory=set)
+    stream_gate: asyncio.Event | None = None
+    action_status: int = 1
+    action_message: str = ""
+    action_error: Exception | None = None
+    action_requests: list[tuple[str, int | None, tuple[tuple[str, str], ...]]] = field(
+        default_factory=list
+    )
 
     async def ListTriggerableActions(
         self,
@@ -71,7 +83,12 @@ class FakeStub:
         if self.list_error is not None:
             raise self.list_error
         actions = [
-            SimpleNamespace(action_name=name) for name in (self.stream_actions or ["v_lights"])
+            SimpleNamespace(
+                action_name=name,
+                category="test",
+                holdable=name in self.action_holdable,
+            )
+            for name in (self.stream_actions or ["v_lights"])
         ]
         return SimpleNamespace(actions=actions)
 
@@ -82,7 +99,20 @@ class FakeStub:
     ) -> FakeStream:
         _ = request
         self.calls.append(("stream", tuple(metadata or ())))
-        return FakeStream(list(self.frames or []))
+        return FakeStream(list(self.frames or []), gate=self.stream_gate)
+
+    async def TriggerGameAction(
+        self,
+        request: Any,
+        timeout: float | None = None,
+        metadata: tuple[tuple[str, str], ...] | None = None,
+    ) -> Any:
+        _ = timeout
+        hold_ms = request.hold_ms if request.HasField("hold_ms") else None
+        self.action_requests.append((request.action_name, hold_ms, tuple(metadata or ())))
+        if self.action_error is not None:
+            raise self.action_error
+        return SimpleNamespace(status=self.action_status, message=self.action_message)
 
 
 def _pb_frame(sequence: int) -> api_pb2.TelemetryStreamResponse:
@@ -300,3 +330,67 @@ def test_game_link_retries_on_unavailable_then_connects(
     assert isinstance(events[1], FrameReceived)
     assert isinstance(events[2], ConnectionClosed)
     assert "unavailable" in caplog.text
+
+
+def test_game_link_action_specs_and_trigger_during_active_connection() -> None:
+    async def run() -> None:
+        gate = asyncio.Event()
+        stub = FakeStub(
+            calls=[],
+            frames=[],
+            stream_actions=["v_lights", "v_charge"],
+            action_holdable={"v_charge"},
+            stream_gate=gate,
+            action_status=1,
+            action_message="done",
+        )
+        link = GrpcGameLink(
+            "127.0.0.1:2942",
+            Passphrase("secret-pass"),
+            stub_factory=lambda endpoint: (None, stub),
+            backoff_base_s=0.0,
+            jitter=0.0,
+        )
+        opened = asyncio.Event()
+        stop = asyncio.Event()
+
+        async def emit(event: SourceEvent) -> None:
+            if isinstance(event, ConnectionOpened):
+                opened.set()
+
+        task = asyncio.create_task(link.run(emit, stop))
+        await asyncio.wait_for(opened.wait(), timeout=2)
+        assert link.connection_id is not None
+        specs = link.action_specs
+        assert set(specs) == {"v_lights", "v_charge"}
+        assert specs["v_lights"].holdable is False
+        assert specs["v_charge"].holdable is True
+
+        response = await link.trigger_game_action("v_charge", 800)
+        assert response.status == 1
+        assert response.message == "done"
+        assert stub.action_requests[0] == (
+            "v_charge",
+            800,
+            (("authorization", "Bearer secret-pass"),),
+        )
+
+        await link.trigger_game_action("v_lights", None)
+        assert stub.action_requests[1][0] == "v_lights"
+        assert stub.action_requests[1][1] is None
+
+        stub.action_error = FakeRpcError(grpc.StatusCode.DEADLINE_EXCEEDED)
+        with pytest.raises(ActionTransportError) as error:
+            await link.trigger_game_action("v_lights", None)
+        assert error.value.kind == "deadline_exceeded"
+
+        stop.set()
+        gate.set()
+        await asyncio.wait_for(task, timeout=2)
+        assert link.connection_id is None
+        assert link.action_specs == {}
+        with pytest.raises(ActionTransportError) as disconnected:
+            await link.trigger_game_action("v_lights", None)
+        assert disconnected.value.kind == "source_unavailable"
+
+    asyncio.run(run())

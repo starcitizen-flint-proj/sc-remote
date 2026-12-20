@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 from starlette.responses import Response
 
+from .actions import ActionRequest
 from .contracts import ContractViolation, validate_message
 from .hub import Subscriber
 from .service import RemoteService
@@ -262,21 +263,15 @@ async def _receiver_loop(
                     ),
                 )
                 continue
-            request_id = str(message["request_id"])
-            action_name = str(message["action_name"])
-            result: dict[str, Any] = {
-                "schema_version": 1,
-                "type": "action.result",
-                "request_id": request_id,
-                "action_name": action_name,
-                "outcome": "rejected",
-                "error": {
-                    "code": "action_not_allowed",
-                    "message": "当前为只读阶段，拒绝所有动作请求",
-                },
-            }
-            validate_message(result)
-            # 仅返回给发起客户端，不改变状态；Phase 1A 不调用任何游戏动作。
+            raw_hold = message.get("hold_ms")
+            action_request = ActionRequest(
+                session_id=session.session_id,
+                request_id=str(message["request_id"]),
+                action_name=str(message["action_name"]),
+                hold_ms=raw_hold if isinstance(raw_hold, int) else None,
+            )
+            result = await service.actions.execute(action_request)
+            # 仅返回给发起客户端，不改变其他客户端状态；所有校验在 Action Guard 内完成。
             service.hub.send_to(subscriber, result)
             continue
         request_id = message.get("request_id")

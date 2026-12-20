@@ -7,7 +7,7 @@ import contextlib
 import logging
 import random
 import secrets
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 
@@ -15,6 +15,7 @@ import grpc
 from google.protobuf.json_format import MessageToDict
 from google.protobuf.message import Message
 
+from .actions import ActionTransportError, ActionTransportResponse, TriggerableActionSpec
 from .config import Passphrase
 from .generated.sc.game.telemetry.v1 import api_pb2, api_pb2_grpc
 from .telemetry import ConnectionClosed, ConnectionOpened, FrameReceived, SourceEvent
@@ -148,6 +149,7 @@ class GrpcGameLink:
         *,
         connect_timeout_s: float = 5.0,
         rpc_timeout_s: float = 5.0,
+        action_timeout_s: float = 3.0,
         backoff_base_s: float = BACKOFF_MIN_S,
         backoff_cap_s: float = BACKOFF_MAX_S,
         jitter: float = BACKOFF_JITTER,
@@ -161,6 +163,7 @@ class GrpcGameLink:
         self._passphrase = passphrase
         self._connect_timeout_s = connect_timeout_s
         self._rpc_timeout_s = rpc_timeout_s
+        self._action_timeout_s = action_timeout_s
         self._backoff_base_s = backoff_base_s
         self._backoff_cap_s = backoff_cap_s
         self._jitter = jitter
@@ -170,6 +173,9 @@ class GrpcGameLink:
         self._logger = logger or logging.getLogger("sc_remote.game_link")
         self._state: ConnectionState = "disconnected"
         self._actions: tuple[str, ...] = ()
+        self._action_specs: dict[str, TriggerableActionSpec] = {}
+        self._connection_id: str | None = None
+        self._stub: Any = None
 
     @property
     def state(self) -> ConnectionState:
@@ -180,8 +186,46 @@ class GrpcGameLink:
         return self._actions
 
     @property
+    def connection_id(self) -> str | None:
+        return self._connection_id
+
+    @property
+    def action_specs(self) -> Mapping[str, TriggerableActionSpec]:
+        return dict(self._action_specs)
+
+    @property
     def has_passphrase(self) -> bool:
         return self._passphrase is not None
+
+    def _clear_connection(self) -> None:
+        self._actions = ()
+        self._action_specs = {}
+        self._connection_id = None
+        self._stub = None
+
+    async def trigger_game_action(
+        self,
+        action_name: str,
+        hold_ms: int | None,
+    ) -> ActionTransportResponse:
+        stub = self._stub
+        if stub is None or self._connection_id is None:
+            raise ActionTransportError("source_unavailable")
+        request = api_pb2.TriggerGameActionRequest(action_name=action_name)
+        if hold_ms is not None:
+            request.hold_ms = hold_ms
+        try:
+            response: Any = await stub.TriggerGameAction(
+                request,
+                timeout=self._action_timeout_s,
+                metadata=self._metadata(),
+            )
+        except Exception as exc:
+            raise ActionTransportError(classify_error(exc)) from exc
+        return ActionTransportResponse(
+            status=int(response.status),
+            message=str(response.message),
+        )
 
     def _metadata(self) -> tuple[tuple[str, str], ...]:
         if self._passphrase is None:
@@ -205,9 +249,19 @@ class GrpcGameLink:
                     metadata=metadata,
                 )
                 actions = getattr(list_response, "actions", ())
-                self._actions = tuple(str(action.action_name) for action in actions)
+                self._action_specs = {
+                    str(action.action_name): TriggerableActionSpec(
+                        action_name=str(action.action_name),
+                        category=str(getattr(action, "category", "")),
+                        holdable=bool(getattr(action, "holdable", False)),
+                    )
+                    for action in actions
+                }
+                self._actions = tuple(self._action_specs)
                 connection_id = f"conn-{secrets.token_hex(8)}"
                 session_started = self._now()
+                self._connection_id = connection_id
+                self._stub = stub
                 self._state = "connected"
                 await emit(ConnectionOpened(connection_id, session_started))
                 stream: Any = stub.TelemetryStream(
@@ -223,7 +277,7 @@ class GrpcGameLink:
                 connection_id = None
             except asyncio.CancelledError:
                 if connection_id is not None:
-                    self._actions = ()
+                    self._clear_connection()
                     self._state = "disconnected"
                     with contextlib.suppress(Exception):
                         await asyncio.shield(
@@ -233,12 +287,13 @@ class GrpcGameLink:
             except Exception as exc:
                 failure = classify_error(exc)
                 if connection_id is not None:
-                    self._actions = ()
+                    self._clear_connection()
                     self._state = "disconnected"
                     with contextlib.suppress(Exception):
                         await emit(ConnectionClosed(connection_id, self._now(), failure))
                     connection_id = None
             finally:
+                self._clear_connection()
                 if channel is not None and hasattr(channel, "close"):
                     with contextlib.suppress(Exception):
                         close_result = channel.close()
@@ -249,7 +304,7 @@ class GrpcGameLink:
 
             if failure == "unauthenticated":
                 self._state = "unauthenticated"
-                self._actions = ()
+                self._clear_connection()
                 self._logger.error("游戏口令被拒绝：停止重连，需更新口令后重启服务")
                 return
             if stop.is_set():
@@ -279,7 +334,7 @@ class GrpcGameLink:
             )
             with contextlib.suppress(TimeoutError):
                 await asyncio.wait_for(stop.wait(), timeout=max(delay, 0.0))
-        self._actions = ()
+        self._clear_connection()
         if self._state != "unauthenticated":
             self._state = "disconnected"
 
