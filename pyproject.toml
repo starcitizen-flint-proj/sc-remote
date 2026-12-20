@@ -5,19 +5,24 @@ description = "Star Citizen 遥测与动作接口远程控制/显示面板服务
 requires-python = ">=3.14"
 dependencies = [
     "fastapi>=0.115.0",
+    "grpcio>=1.70.0",
     "jsonschema>=4.23.0",
+    "protobuf>=6.0.0",
     "uvicorn>=0.34.0",
 ]
 
 [dependency-groups]
 dev = [
+    "grpcio-tools>=1.70.0",
     "httpx2>=2.18.0",
     "mypy>=2.0.0",
     "pre-commit>=4.0.0",
     "pytest>=9.0.0",
     "pytest-cov>=7.0.0",
     "ruff>=0.17.0",
+    "types-grpcio>=1.0.0",
     "types-jsonschema",
+    "types-protobuf>=6.0.0",
     "websockets>=14.0",
 ]
 
@@ -29,6 +34,14 @@ strict = true
 python_version = "3.14"
 files = ["server/src", "tests"]
 mypy_path = ["server/src"]
+
+[[tool.mypy.overrides]]
+module = [
+    "sc_remote.generated.*",
+    "grpc_tools.*",
+]
+ignore_errors = true
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 minversion = "8.0"
@@ -45,6 +58,7 @@ addopts = [
 [tool.coverage.run]
 branch = true
 source = ["sc_remote"]
+omit = ["server/src/sc_remote/generated/*"]
 
 [tool.coverage.report]
 exclude_lines = [

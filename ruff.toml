@@ -1,1 +1,2 @@
 extend = "../ruff.toml"
+extend-exclude = ["server/src/sc_remote/generated"]

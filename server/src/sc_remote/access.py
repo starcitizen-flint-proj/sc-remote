@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from .sessions import SessionManager
@@ -33,6 +34,18 @@ class AccessController:
         self._settings = settings or ListenerSettings()
         self._logger = logger or logging.getLogger("sc_remote")
         self._lan_enabled = False
+        self._listeners: list[Callable[[bool], None]] = []
+
+    def add_listener(self, callback: Callable[[bool], None]) -> None:
+        """注册监听范围切换回调（参数为新的 lan_enabled 状态）。"""
+        self._listeners.append(callback)
+
+    def _notify(self) -> None:
+        for callback in list(self._listeners):
+            try:
+                callback(self._lan_enabled)
+            except Exception:
+                self._logger.exception("监听范围切换回调执行失败")
 
     @property
     def lan_enabled(self) -> bool:
@@ -63,6 +76,7 @@ class AccessController:
         self._lan_enabled = True
         self._logger.info(self._scope_text())
         self._logger.warning(LAN_WARNING)
+        self._notify()
         return True
 
     def disable_lan(self) -> bool:
@@ -72,4 +86,5 @@ class AccessController:
         self._sessions.close_pairing_window()
         self._sessions.revoke_all(reason="lan_disabled")
         self._logger.info(self._scope_text())
+        self._notify()
         return True
