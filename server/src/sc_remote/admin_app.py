@@ -51,6 +51,10 @@ ADMIN_HTML = """<!doctype html>
     <div id="actions">加载中…</div>
   </section>
   <section>
+    <h2>动作审计</h2>
+    <div id="audit">加载中…</div>
+  </section>
+  <section>
     <h2>状态</h2>
     <pre id="summary">加载中…</pre>
   </section>
@@ -130,6 +134,23 @@ ADMIN_HTML = """<!doctype html>
         if (!actions.childElementCount) {
           actions.textContent = '当前无实时动作白名单（游戏未连接或非 live 模式）';
         }
+        const auditRes = await fetch('/api/audit');
+        const auditData = await auditRes.json();
+        const audit = document.getElementById('audit');
+        audit.replaceChildren();
+        for (const entry of (auditData.entries || []).slice().reverse()) {
+          const row = document.createElement('div');
+          row.className = 'row';
+          const info = document.createElement('span');
+          info.textContent = entry.time + ' · ' + entry.client_ref + ' · ' +
+            entry.request_id + ' · ' + entry.action_name +
+            (entry.hold_ms != null ? (' · hold ' + entry.hold_ms + 'ms') : '') +
+            ' · ' + entry.outcome +
+            (entry.error_code ? (' · ' + entry.error_code) : '');
+          row.append(info);
+          audit.appendChild(row);
+        }
+        if (!audit.childElementCount) audit.textContent = '当前没有动作审计记录';
         const summary = Object.assign({}, data);
         delete summary.pending_pairings;
         delete summary.sessions;

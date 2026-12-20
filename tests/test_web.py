@@ -509,3 +509,5 @@ def test_admin_status_exposes_live_action_whitelist() -> None:
         {"action_name": "v_lights", "category": "lights", "holdable": False},
     ]
     assert "实时动作白名单" in stack.admin.get("/").text
+    assert "动作审计" in stack.admin.get("/").text
+    assert "/api/audit" in stack.admin.get("/").text
