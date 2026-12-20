@@ -184,7 +184,7 @@ def create_panel_app(service: RemoteService, *, static_dir: Path | None = None) 
                 task.cancel()
             await asyncio.gather(sender, receiver, close_task, return_exceptions=True)
             service.hub.unsubscribe(subscriber)
-            with contextlib.suppress(RuntimeError):
+            with contextlib.suppress(RuntimeError, WebSocketDisconnect):
                 await websocket.close()
 
     return app

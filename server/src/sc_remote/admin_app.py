@@ -22,6 +22,9 @@ ADMIN_HTML = """<!doctype html>
     section { margin-bottom: 1.5rem; padding: 1rem; border: 1px solid #243244; border-radius: 6px; background: #121a24; }
     button { margin: 0.25rem; padding: 0.4rem 0.8rem; cursor: pointer; }
     pre { white-space: pre-wrap; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding: 0.5rem 0; border-top: 1px solid #243244; }
+    .row:first-child { border-top: 0; }
+    .code { font-size: 1.4rem; letter-spacing: 0.2em; color: #7dd3fc; }
   </style>
 </head>
 <body>
@@ -32,13 +35,28 @@ ADMIN_HTML = """<!doctype html>
     <button onclick="call('/api/lan/disable')">关闭局域网访问</button>
     <button onclick="call('/api/pairing/open')">打开两分钟配对窗口</button>
     <button onclick="call('/api/pairing/close')">关闭配对窗口</button>
+    <button onclick="call('/api/sessions/revoke-all')">全部下线</button>
     <button onclick="refresh()">刷新</button>
   </section>
   <section>
+    <h2>待确认配对</h2>
+    <div id="pairings">加载中…</div>
+  </section>
+  <section>
+    <h2>活动会话</h2>
+    <div id="sessions">加载中…</div>
+  </section>
+  <section>
     <h2>状态</h2>
-    <pre id="status">加载中…</pre>
+    <pre id="summary">加载中…</pre>
   </section>
   <script>
+    function makeButton(label, handler) {
+      const btn = document.createElement('button');
+      btn.textContent = label;
+      btn.addEventListener('click', handler);
+      return btn;
+    }
     async function call(path, body) {
       await fetch(path, {
         method: 'POST',
@@ -57,13 +75,44 @@ ADMIN_HTML = """<!doctype html>
       await call('/api/sessions/' + encodeURIComponent(id) + '/revoke');
     }
     async function refresh() {
-      const res = await fetch('/api/status');
-      const data = await res.json();
-      let html = JSON.stringify(data, null, 2) + '\\n';
-      for (const p of data.pending_pairings || []) {
-        html += '\\n配对 ' + p.pairing_id + ' 核对码 ' + p.verification_code + ' ';
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        const pairings = document.getElementById('pairings');
+        const sessions = document.getElementById('sessions');
+        pairings.replaceChildren();
+        sessions.replaceChildren();
+        for (const p of data.pending_pairings || []) {
+          const row = document.createElement('div');
+          row.className = 'row';
+          const info = document.createElement('span');
+          info.textContent = (p.device_label || '未命名设备') + ' · 配对 ' + p.pairing_id + ' · 核对码 ';
+          const code = document.createElement('span');
+          code.className = 'code';
+          code.textContent = p.verification_code;
+          row.append(info, code,
+            makeButton('批准只读', () => approve(p.pairing_id, 'viewer')),
+            makeButton('批准控制', () => approve(p.pairing_id, 'controller')),
+            makeButton('拒绝', () => reject(p.pairing_id)));
+          pairings.appendChild(row);
+        }
+        if (!pairings.childElementCount) pairings.textContent = '当前没有待确认请求';
+        for (const s of data.sessions || []) {
+          const row = document.createElement('div');
+          row.className = 'row';
+          const info = document.createElement('span');
+          info.textContent = s.session_id + ' · ' + s.permission + ' · 到期 ' + s.expires_at;
+          row.append(info, makeButton('撤销', () => revoke(s.session_id)));
+          sessions.appendChild(row);
+        }
+        if (!sessions.childElementCount) sessions.textContent = '当前没有活动会话';
+        const summary = Object.assign({}, data);
+        delete summary.pending_pairings;
+        delete summary.sessions;
+        document.getElementById('summary').textContent = JSON.stringify(summary, null, 2);
+      } catch (error) {
+        document.getElementById('summary').textContent = '加载失败：' + error;
       }
-      document.getElementById('status').textContent = html;
     }
     refresh();
     setInterval(refresh, 2000);
