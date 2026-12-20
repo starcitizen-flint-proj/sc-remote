@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 
 import App from "../src/App.vue";
@@ -22,22 +22,73 @@ function loadPhase0Expected(): Phase0Expected {
   return JSON.parse(readFileSync(path, "utf8")) as Phase0Expected;
 }
 
+function sessionMessage(): SessionStateMessage {
+  return {
+    schema_version: 1,
+    type: "session.state",
+    session: {
+      permission: "viewer",
+      state: "active",
+      issued_at: "2026-12-20T00:00:00.000Z",
+      expires_at: "2026-12-20T08:00:00.000Z",
+    },
+  };
+}
+
+class FakeWebSocket {
+  onopen: ((event: Event) => void) | null = null;
+  onmessage: ((event: MessageEvent) => void) | null = null;
+  onclose: ((event: CloseEvent) => void) | null = null;
+  onerror: ((event: Event) => void) | null = null;
+  send(): void {}
+  close(): void {}
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe("Vue 应用骨架", () => {
-  it("挂载根组件并渲染面板占位", async () => {
+  it("未配对时重定向到配对页面", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        status: 401,
+        ok: false,
+        json: async () => ({}),
+      })),
+    );
     const pinia = createPinia();
     const router = createRouter({ history: createMemoryHistory(), routes });
     await router.push("/");
     await router.isReady();
 
-    const wrapper = mount(App, {
-      global: {
-        plugins: [pinia, router],
-      },
+    const wrapper = mount(App, { global: { plugins: [pinia, router] } });
+    await vi.waitFor(() => {
+      expect(router.currentRoute.value.name).toBe("pair");
     });
+    await flushPromises();
+    expect(wrapper.text()).toContain("与游戏机确认访问权限");
+    expect(wrapper.text()).toContain("开始配对");
+  });
+
+  it("已配对时挂载面板并渲染默认预设", async () => {
+    vi.stubGlobal("WebSocket", FakeWebSocket);
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const session = useSessionStore();
+    session.setSession(sessionMessage().session);
+    const router = createRouter({ history: createMemoryHistory(), routes });
+    await router.push("/");
+    await router.isReady();
+
+    const wrapper = mount(App, { global: { plugins: [pinia, router] } });
+    await flushPromises();
 
     expect(wrapper.text()).toContain("sc-remote");
-    expect(wrapper.text()).toContain("Phase 1A 骨架");
-    expect(wrapper.text()).toContain("等待快照");
+    expect(wrapper.text()).toContain("预设：默认只读面板");
+    expect(wrapper.text()).toContain("速度");
+    expect(wrapper.text()).toContain("只读权限");
   });
 
   it("Pinia 状态适配层复用领域 Store 的校验与合并", () => {
@@ -74,20 +125,11 @@ describe("Vue 应用骨架", () => {
     expect(session.permission).toBeNull();
     expect(session.canControl).toBe(false);
 
-    const message: SessionStateMessage = {
-      schema_version: 1,
-      type: "session.state",
-      session: {
-        permission: "controller",
-        state: "active",
-        issued_at: "2026-12-20T00:00:00.000Z",
-        expires_at: "2026-12-20T01:00:00.000Z",
-      },
-    };
+    const message = sessionMessage();
     session.applySessionState(message);
     expect(session.authenticated).toBe(true);
-    expect(session.permission).toBe("controller");
-    expect(session.canControl).toBe(true);
+    expect(session.permission).toBe("viewer");
+    expect(session.canControl).toBe(false);
 
     session.applySessionState({
       ...message,

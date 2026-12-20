@@ -123,3 +123,162 @@ body {
   display: flex;
   gap: 0.5rem;
 }
+
+.panel-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.panel-toolbar .hint {
+  margin: 0;
+}
+
+.panel-footnote {
+  margin-top: 1rem;
+}
+
+.error-text {
+  margin: 0 0 0.75rem;
+  color: #fca5a5;
+  line-height: 1.5;
+}
+
+.verification-code {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid rgb(56 189 248 / 45%);
+  border-radius: 8px;
+  background: rgb(56 189 248 / 8%);
+  color: #bae6fd;
+  font-size: clamp(2rem, 8vw, 3rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.preset-grid {
+  display: grid;
+  margin-top: 0.75rem;
+}
+
+.metric-card {
+  min-height: 5.5rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--sc-border);
+  border-radius: 6px;
+  background: rgb(11 16 22 / 55%);
+}
+
+.metric-card[data-stale="true"] {
+  border-color: rgb(251 191 36 / 45%);
+  opacity: 0.78;
+}
+
+.metric-card--placeholder {
+  border-style: dashed;
+  border-color: rgb(251 191 36 / 45%);
+}
+
+.metric-label {
+  color: var(--sc-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+.metric-label-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.metric-value {
+  margin-top: 0.35rem;
+  font-size: 1.65rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.metric-value-small {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-unit {
+  margin-left: 0.35rem;
+  color: var(--sc-muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.metric-stale {
+  margin-top: 0.35rem;
+  color: #fcd34d;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+}
+
+.progress-track {
+  height: 0.55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #1e293b;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+  transition: width 120ms linear;
+}
+
+.indicator-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.45rem;
+}
+
+.indicator-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--sc-muted);
+}
+
+.indicator-row[data-tone="ok"] .indicator-dot {
+  background: #34d399;
+}
+
+.indicator-row[data-tone="warn"] .indicator-dot {
+  background: #fbbf24;
+}
+
+.indicator-row[data-tone="danger"] .indicator-dot {
+  background: #f87171;
+}
+
+.indicator-label {
+  font-size: 1.05rem;
+  font-weight: 550;
+}
+
+.placeholder-message {
+  margin-top: 0.45rem;
+  color: #fcd34d;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}

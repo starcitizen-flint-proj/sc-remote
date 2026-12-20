@@ -1,23 +1,74 @@
 <script setup lang="ts">
 import { NButton, NCard } from "naive-ui";
-import { computed } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
+import PresetRenderer from "../components/PresetRenderer.vue";
 import StatusBadge from "../components/StatusBadge.vue";
+import { useRemoteConnection } from "../stores/connection";
 import { useNormalizedState } from "../stores/normalizedState";
+import { usePresetStore } from "../stores/preset";
 import { useSessionStore } from "../stores/session";
 
 const router = useRouter();
 const normalized = useNormalizedState();
 const session = useSessionStore();
+const connection = useRemoteConnection();
+const presetStore = usePresetStore();
+const fileInput = ref<HTMLInputElement | null>(null);
 
-const connectionLabel = computed(() =>
-  normalized.connectionId === null ? "游戏未连接" : `游戏连接 ${normalized.connectionId}`,
-);
+const connectionLabel = computed(() => {
+  if (connection.status === "connected") return "遥测已连接";
+  if (connection.status === "connecting") return "连接中…";
+  return "未连接";
+});
+const connectionTone = computed(() => {
+  if (connection.status === "connected") return "ok";
+  if (connection.status === "connecting") return "warn";
+  return "neutral";
+});
 const sessionLabel = computed(() => {
   if (!session.authenticated) return "未配对";
   return session.permission === "controller" ? "控制权限" : "只读权限";
 });
+
+onMounted(async () => {
+  if (!session.authenticated) {
+    await session.refreshSession();
+  }
+  if (!session.authenticated) {
+    await router.replace({ name: "pair" });
+    return;
+  }
+  connection.connect();
+});
+
+watch(
+  () => connection.sessionInvalid,
+  (invalid) => {
+    if (invalid) void router.replace({ name: "pair" });
+  },
+);
+
+onBeforeUnmount(() => connection.disconnect());
+
+async function onPresetFile(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+  presetStore.importJson(await file.text());
+  input.value = "";
+}
+
+function exportPreset(): void {
+  const blob = new Blob([presetStore.exportJson], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "sc-remote-preset.json";
+  link.click();
+  URL.revokeObjectURL(url);
+}
 </script>
 
 <template>
@@ -28,32 +79,39 @@ const sessionLabel = computed(() => {
         <h1 class="app-shell__title">sc-remote</h1>
       </div>
       <div class="app-shell__badges">
-        <StatusBadge :label="connectionLabel" :tone="normalized.connectionId ? 'ok' : 'neutral'" />
+        <StatusBadge :label="connectionLabel" :tone="connectionTone" />
         <StatusBadge :label="sessionLabel" :tone="session.canControl ? 'warn' : 'neutral'" />
       </div>
     </header>
 
-    <NCard title="只读面板 · Phase 1A 骨架" size="small" class="panel-card">
-      <dl class="facts">
-        <div>
-          <dt>状态版本</dt>
-          <dd>{{ normalized.version ?? "—" }}</dd>
+    <NCard :title="`预设：${presetStore.preset.name}`" size="small" class="panel-card">
+      <div class="panel-toolbar">
+        <span class="hint">
+          游戏连接：{{ normalized.connectionId ?? "未连接" }} · 状态版本：{{ normalized.version ?? "—" }}
+        </span>
+        <div class="actions">
+          <NButton size="tiny" @click="fileInput?.click()">导入预设</NButton>
+          <NButton size="tiny" @click="exportPreset">导出预设</NButton>
+          <NButton size="tiny" @click="presetStore.resetDefault()">恢复默认</NButton>
+          <input
+            ref="fileInput"
+            class="visually-hidden"
+            type="file"
+            accept="application/json,.json"
+            @change="onPresetFile"
+          />
         </div>
-        <div>
-          <dt>规范化状态</dt>
-          <dd>{{ normalized.state ? "已建立" : "等待快照" }}</dd>
-        </div>
-        <div>
-          <dt>本地预设</dt>
-          <dd>待接入组件注册表与预设读写</dd>
-        </div>
-      </dl>
-      <p class="hint">
-        当前仅提供路由、Pinia 与契约状态适配骨架；本页不提供任何真实游戏动作。
-      </p>
-      <div class="actions">
-        <NButton size="small" @click="router.push({ name: 'pair' })">配对页占位</NButton>
       </div>
+      <p v-if="presetStore.importError" class="error-text" role="alert">
+        预设导入失败：{{ presetStore.importError }}
+      </p>
+      <p v-if="connection.lastError" class="error-text">{{ connection.lastError }}</p>
+
+      <PresetRenderer :preset="presetStore.preset" :state="normalized.state" />
+
+      <p class="hint panel-footnote">
+        当前为只读阶段：所有动作请求都会被服务端拒绝，面板不提供任何游戏动作入口。
+      </p>
     </NCard>
   </main>
 </template>
