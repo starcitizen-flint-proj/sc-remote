@@ -5,8 +5,9 @@
 
 # 浏览器契约
 
-首版 schema 位于 [`v1/messages.schema.json`](v1/messages.schema.json)，示例位于 [`v1/examples/`](v1/examples/)。
-组件配置、预设与 Source/Replay 帧格式分别由后续阶段文档定义，不在本文重复。
+首版消息 schema 位于 [`v1/messages.schema.json`](v1/messages.schema.json)，示例位于 [`v1/examples/`](v1/examples/)；
+预设 schema 位于 [`presets/v1/preset.schema.json`](presets/v1/preset.schema.json)，示例位于 [`presets/v1/examples/`](presets/v1/examples/)。
+Source/Replay 帧格式由后续阶段文档定义，不在本文重复。
 
 ## 1. 消息信封
 
@@ -73,3 +74,11 @@
 - [`v1/examples/`](v1/examples/) 为每种消息提供一份合成示例。
 - [跨语言校验用例](../tests/fixtures/v1-message-cases.json) 用 `fields` 覆盖指定示例的顶层字段，Python 与浏览器均按 `valid` 校验接受或拒绝的结果。
 - [`v1/examples/source-frames.jsonl`](v1/examples/source-frames.jsonl) 与 [`v1/examples/phase0-expected.json`](v1/examples/phase0-expected.json) 是 Phase 0 共享样本：Python 侧依次用 Mock 与 JSONL 回放得到同一组 `messages` 与 `final_state`，浏览器状态 Store 消费同一组消息得到相同终态。
+
+## 8. 预设 schema
+
+- 预设是浏览器本地保存、导出、导入的版本化 JSON 文件；首版为 `schema_version: 1`，由 [`presets/v1/preset.schema.json`](presets/v1/preset.schema.json) 校验。
+- 预设只描述名称、可选绑定上下文、网格布局、组件实例（`id`、`component`、`component_version`、`config`、`binding.path`），不包含可执行代码或动作绑定。
+- 预设 schema 校验通过后，浏览器还会检查组件实例 `id` 唯一，并由组件注册表按 manifest 校验各自 `config`；未注册组件或非法配置显示占位与提示，不让整个预设失败。
+- 首版内置只读显示组件：`value_text`、`progress_bar`、`status_indicator`、`boolean_indicator`（均为 `component_version: 1`）。示例见 [`presets/v1/examples/default.json`](presets/v1/examples/default.json)。
+- 未知 `schema_version` 在导入时明确拒绝；后续版本迁移在浏览器预设模块中按版本逐步实现。
