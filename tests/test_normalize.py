@@ -280,3 +280,199 @@ def test_diff_state_handles_nested_set_clear_and_array_replace() -> None:
     # bool 与数字不混淆
     assert diff_state({"x": 1}, {"x": True}) == {"x": True}
     assert diff_state({"x": [1, True]}, {"x": [1, 1]}) == {"x": [1, 1]}
+
+
+def test_tracked_contract_details_cache_pending_and_clear() -> None:
+    normalizer = Normalizer()
+    normalizer.handle(ConnectionOpened("conn-contract", T0))
+    base_actor = {"vitals": {"health": {"current": 100, "max": 100}, "heart_rate": 70}}
+
+    def contract_frame(
+        sequence: str,
+        *,
+        actor_extra: dict[str, Any],
+    ) -> dict[str, Any]:
+        actor = copy.deepcopy(base_actor)
+        actor.update(actor_extra)
+        return _frame(sequence, actor=actor)
+
+    def feed(
+        sequence: str, received_at: datetime, actor_extra: dict[str, Any]
+    ) -> list[dict[str, Any]]:
+        messages = normalizer.handle(
+            FrameReceived(contract_frame(sequence, actor_extra=actor_extra), received_at)
+        )
+        for message in messages:
+            validate_message(message)
+        return messages
+
+    details_v1 = {
+        "contract_id": "contract-1",
+        "title": "Deliver cargo",
+        "giver_name": "Tadeo",
+        "current_objective": {"text": "Deliver 1/3 boxes"},
+        "objectives_completed": 1,
+        "objectives_total": 3,
+        "ends_at_unix_ms": 1766188800000,
+    }
+    first = feed(
+        "1",
+        T0,
+        {"state": {"tracked_contract": {"revision": 1, "details": details_v1}}},
+    )
+    assert first[0]["type"] == "snapshot"
+    assert first[0]["state"]["actor"]["state"]["tracked_contract"] == {
+        "revision": 1,
+        "details_revision": 1,
+        "pending": False,
+        "details": {
+            "contract_id": "contract-1",
+            "title": "Deliver cargo",
+            "giver_name": "Tadeo",
+            "current_objective": {"text": "Deliver 1/3 boxes"},
+            "objectives_completed": 1,
+            "objectives_total": 3,
+            "ends_at_unix_ms": "1766188800000",
+        },
+    }
+
+    # 同一 revision 后续帧不带 details：沿用缓存详情，不标记 pending
+    feed(
+        "2",
+        T0 + timedelta(milliseconds=50),
+        {"state": {"tracked_contract": {"revision": 1}}},
+    )
+    state = normalizer.state
+    assert state is not None
+    tracked = state["actor"]["state"]["tracked_contract"]
+    assert tracked["pending"] is False
+    assert tracked["details_revision"] == 1
+    assert tracked["details"]["title"] == "Deliver cargo"
+
+    # 新 revision 详情迟到：保留旧详情但标记 pending，并保留旧详情对应 revision
+    delta_pending = feed(
+        "3",
+        T0 + timedelta(milliseconds=100),
+        {"state": {"tracked_contract": {"revision": 2}}},
+    )
+    assert delta_pending[0]["type"] == "delta"
+    state = normalizer.state
+    assert state is not None
+    tracked = state["actor"]["state"]["tracked_contract"]
+    assert tracked["revision"] == 2
+    assert tracked["pending"] is True
+    assert tracked["details_revision"] == 1
+    assert tracked["details"]["title"] == "Deliver cargo"
+
+    # 详情到达：更新详情并清除 pending
+    delta_arrived = feed(
+        "4",
+        T0 + timedelta(milliseconds=150),
+        {
+            "state": {
+                "tracked_contract": {
+                    "revision": 2,
+                    "details": {
+                        **details_v1,
+                        "title": "Deliver cargo v2",
+                        "objectives_completed": 2,
+                    },
+                }
+            }
+        },
+    )
+    assert delta_arrived[0]["type"] == "delta"
+    state = normalizer.state
+    assert state is not None
+    tracked = state["actor"]["state"]["tracked_contract"]
+    assert tracked["revision"] == 2
+    assert tracked["details_revision"] == 2
+    assert tracked["pending"] is False
+    assert tracked["details"]["title"] == "Deliver cargo v2"
+    assert tracked["details"]["objectives_completed"] == 2
+
+    # 取消跟踪：显式清除 actor.state
+    cleared = feed("5", T0 + timedelta(milliseconds=200), {})
+    assert cleared[0]["type"] == "delta"
+    assert cleared[0]["changes"]["actor"]["state"] == {"$clear": True}
+    state = normalizer.state
+    assert state is not None
+    assert "state" not in state["actor"]
+
+
+def test_tracked_contract_initial_missing_details_then_arrives() -> None:
+    normalizer = Normalizer()
+    normalizer.handle(ConnectionOpened("conn-contract-2", T0))
+    first = normalizer.handle(
+        FrameReceived(
+            _frame(
+                "10",
+                actor={"state": {"tracked_contract": {"revision": 7}}},
+            ),
+            T0,
+        )
+    )
+    validate_message(first[0])
+    tracked = first[0]["state"]["actor"]["state"]["tracked_contract"]
+    assert tracked == {"revision": 7, "pending": True}
+    assert "details" not in tracked
+
+    second = normalizer.handle(
+        FrameReceived(
+            _frame(
+                "11",
+                actor={
+                    "state": {
+                        "tracked_contract": {
+                            "revision": 7,
+                            "details": {"title": "Late details"},
+                        }
+                    }
+                },
+            ),
+            T0 + timedelta(milliseconds=50),
+        )
+    )
+    validate_message(second[0])
+    state = normalizer.state
+    assert state is not None
+    tracked = state["actor"]["state"]["tracked_contract"]
+    assert tracked["revision"] == 7
+    assert tracked["pending"] is False
+    assert tracked["details_revision"] == 7
+    assert tracked["details"] == {"title": "Late details"}
+
+
+def test_tracked_contract_rejects_invalid_values() -> None:
+    with pytest.raises(NormalizationError):
+        normalize_sections({"actor": {"state": {"tracked_contract": {"revision": -1}}}})
+    with pytest.raises(NormalizationError):
+        normalize_sections({"actor": {"state": {"tracked_contract": {"revision": 2**32}}}})
+    with pytest.raises(NormalizationError):
+        normalize_sections({"actor": {"state": {"tracked_contract": {"revision": "1"}}}})
+    with pytest.raises(NormalizationError):
+        normalize_sections({"actor": {"state": {"tracked_contract": []}}})
+    with pytest.raises(NormalizationError):
+        normalize_sections(
+            {
+                "actor": {
+                    "state": {
+                        "tracked_contract": {"revision": 1, "details": {"objectives_total": -1}}
+                    }
+                }
+            }
+        )
+    with pytest.raises(NormalizationError):
+        normalize_sections(
+            {
+                "actor": {
+                    "state": {
+                        "tracked_contract": {"revision": 1, "details": {"ends_at_unix_ms": "bad"}}
+                    }
+                }
+            }
+        )
+    with pytest.raises(NormalizationError):
+        normalize_sections(
+            {"actor": {"state": {"tracked_contract": {"revision": 1, "details": []}}}}
+        )

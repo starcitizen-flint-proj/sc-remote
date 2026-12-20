@@ -188,41 +188,141 @@ def _normalize_vehicle(frame: Mapping[str, Any]) -> dict[str, Any] | None:
     return out or None
 
 
-def _normalize_actor(frame: Mapping[str, Any]) -> dict[str, Any] | None:
+def _clean_uint32(value: Any, field: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 2**32 - 1:
+        raise NormalizationError(f"{field} 必须是 uint32 整数")
+    return value
+
+
+def _normalize_contract_details(raw: Mapping[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for key in ("contract_id", "title", "giver_name"):
+        if key in raw:
+            out[key] = _clean_str(raw[key], key)
+    if "current_objective" in raw:
+        objective = raw["current_objective"]
+        if not _is_mapping(objective):
+            raise NormalizationError("current_objective 必须是对象")
+        objective_out: dict[str, Any] = {}
+        if "text" in objective:
+            objective_out["text"] = _clean_str(objective["text"], "current_objective.text")
+        if objective_out:
+            out["current_objective"] = objective_out
+    for key in ("objectives_completed", "objectives_total"):
+        if key in raw:
+            out[key] = _clean_uint32(raw[key], key)
+    if "ends_at_unix_ms" in raw:
+        try:
+            out["ends_at_unix_ms"] = decimal64(raw["ends_at_unix_ms"], signed=True)
+        except ValueError as exc:
+            raise NormalizationError(f"ends_at_unix_ms {exc}") from exc
+    return out
+
+
+def _normalize_tracked_contract(
+    raw: Mapping[str, Any],
+    previous: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    revision = _clean_uint32(raw.get("revision", 0), "tracked_contract.revision")
+    if "details" in raw:
+        details_raw = raw["details"]
+        if not _is_mapping(details_raw):
+            raise NormalizationError("tracked_contract.details 必须是对象")
+        return {
+            "revision": revision,
+            "details_revision": revision,
+            "pending": False,
+            "details": _normalize_contract_details(details_raw),
+        }
+
+    previous_details = previous.get("details") if _is_mapping(previous) else None
+    if _is_mapping(previous) and _is_mapping(previous_details):
+        out: dict[str, Any] = {
+            "revision": revision,
+            "details": copy.deepcopy(previous_details),
+        }
+        previous_details_revision = previous.get("details_revision")
+        if isinstance(previous_details_revision, int) and not isinstance(
+            previous_details_revision, bool
+        ):
+            out["details_revision"] = previous_details_revision
+        same_revision = previous.get("revision") == revision and previous.get("pending") is False
+        out["pending"] = not same_revision
+        return out
+    return {"revision": revision, "pending": True}
+
+
+def _normalize_actor(
+    frame: Mapping[str, Any],
+    previous_tracked: Mapping[str, Any] | None = None,
+) -> dict[str, Any] | None:
     if "actor" not in frame:
         return None
     actor = frame["actor"]
     if not _is_mapping(actor):
         raise NormalizationError("actor 必须是对象")
-    if "vitals" not in actor:
-        return None
-    vitals = actor["vitals"]
-    if not _is_mapping(vitals):
-        raise NormalizationError("actor.vitals 必须是对象")
-    vitals_out: dict[str, Any] = {}
-    if "health" in vitals:
-        health = vitals["health"]
-        if not _is_mapping(health):
-            raise NormalizationError("actor.vitals.health 必须是对象")
-        health_out: dict[str, Any] = {}
-        _copy_fields(
-            health,
-            health_out,
-            {
-                "current": _clean_number,
-                "max": _clean_number,
-            },
-        )
-        if health_out:
-            vitals_out["health"] = health_out
-    if "heart_rate" in vitals:
-        vitals_out["heart_rate"] = _clean_number(vitals["heart_rate"], "vitals.heart_rate")
-    if not vitals_out:
-        return None
-    return {"vitals": vitals_out}
+    out: dict[str, Any] = {}
+    if "vitals" in actor:
+        vitals = actor["vitals"]
+        if not _is_mapping(vitals):
+            raise NormalizationError("actor.vitals 必须是对象")
+        vitals_out: dict[str, Any] = {}
+        if "health" in vitals:
+            health = vitals["health"]
+            if not _is_mapping(health):
+                raise NormalizationError("actor.vitals.health 必须是对象")
+            health_out: dict[str, Any] = {}
+            _copy_fields(
+                health,
+                health_out,
+                {
+                    "current": _clean_number,
+                    "max": _clean_number,
+                },
+            )
+            if health_out:
+                vitals_out["health"] = health_out
+        if "heart_rate" in vitals:
+            vitals_out["heart_rate"] = _clean_number(vitals["heart_rate"], "vitals.heart_rate")
+        if vitals_out:
+            out["vitals"] = vitals_out
+    if "state" in actor:
+        actor_state = actor["state"]
+        if not _is_mapping(actor_state):
+            raise NormalizationError("actor.state 必须是对象")
+        state_out: dict[str, Any] = {}
+        if "tracked_contract" in actor_state:
+            contract_raw = actor_state["tracked_contract"]
+            if not _is_mapping(contract_raw):
+                raise NormalizationError("actor.state.tracked_contract 必须是对象")
+            state_out["tracked_contract"] = _normalize_tracked_contract(
+                contract_raw, previous_tracked
+            )
+        if state_out:
+            out["state"] = state_out
+    return out or None
 
 
-def normalize_sections(frame: Mapping[str, Any]) -> dict[str, Any]:
+def _previous_tracked_contract(
+    previous_state: Mapping[str, Any] | None,
+) -> Mapping[str, Any] | None:
+    if not _is_mapping(previous_state):
+        return None
+    actor = previous_state.get("actor")
+    if not _is_mapping(actor):
+        return None
+    actor_state = actor.get("state")
+    if not _is_mapping(actor_state):
+        return None
+    tracked = actor_state.get("tracked_contract")
+    return tracked if _is_mapping(tracked) else None
+
+
+def normalize_sections(
+    frame: Mapping[str, Any],
+    *,
+    previous_state: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
     """只保留契约已定义的规范化子域；缺失字段保持缺失，不用零值补齐。"""
     out: dict[str, Any] = {}
     game = _normalize_game(frame)
@@ -231,7 +331,7 @@ def normalize_sections(frame: Mapping[str, Any]) -> dict[str, Any]:
     vehicle = _normalize_vehicle(frame)
     if vehicle is not None:
         out["vehicle"] = vehicle
-    actor = _normalize_actor(frame)
+    actor = _normalize_actor(frame, _previous_tracked_contract(previous_state))
     if actor is not None:
         out["actor"] = actor
     return out
@@ -375,7 +475,7 @@ class Normalizer:
         if not _is_mapping(frame):
             raise NormalizationError("frame 必须是对象")
         identity, sequence, game_time = frame_identity(frame)
-        sections = normalize_sections(frame)
+        sections = normalize_sections(frame, previous_state=self._state)
         duplicate = self._last_identity is not None and identity == self._last_identity
         stale = self._update_stale(identity, sections, event.received_at)
         self._last_identity = identity

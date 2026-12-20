@@ -260,6 +260,66 @@
         }
       }
     },
+    "contractDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "giver_name": {
+          "type": "string"
+        },
+        "current_objective": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "objectives_completed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "objectives_total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "ends_at_unix_ms": {
+          "$ref": "#/$defs/int64Decimal"
+        }
+      }
+    },
+    "trackedContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "pending"],
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "details_revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "pending": {
+          "type": "boolean"
+        },
+        "details": {
+          "$ref": "#/$defs/contractDetails"
+        }
+      }
+    },
     "actorState": {
       "type": "object",
       "additionalProperties": false,
@@ -282,6 +342,15 @@
             },
             "heart_rate": {
               "type": "number"
+            }
+          }
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tracked_contract": {
+              "$ref": "#/$defs/trackedContract"
             }
           }
         }
@@ -324,6 +393,15 @@
     },
     "stringChange": {
       "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/clearMarker" }]
+    },
+    "uint32Change": {
+      "anyOf": [
+        { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        { "$ref": "#/$defs/clearMarker" }
+      ]
+    },
+    "int64Change": {
+      "anyOf": [{ "$ref": "#/$defs/int64Decimal" }, { "$ref": "#/$defs/clearMarker" }]
     },
     "enumChange": {
       "anyOf": [{ "$ref": "#/$defs/protoEnum" }, { "$ref": "#/$defs/clearMarker" }]
@@ -471,6 +549,67 @@
         }
       ]
     },
+    "contractObjectiveChanges": {
+      "anyOf": [
+        { "$ref": "#/$defs/clearMarker" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "text": { "$ref": "#/$defs/stringChange" }
+          }
+        }
+      ]
+    },
+    "contractDetailsChanges": {
+      "anyOf": [
+        { "$ref": "#/$defs/clearMarker" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "contract_id": { "$ref": "#/$defs/stringChange" },
+            "title": { "$ref": "#/$defs/stringChange" },
+            "giver_name": { "$ref": "#/$defs/stringChange" },
+            "current_objective": { "$ref": "#/$defs/contractObjectiveChanges" },
+            "objectives_completed": { "$ref": "#/$defs/uint32Change" },
+            "objectives_total": { "$ref": "#/$defs/uint32Change" },
+            "ends_at_unix_ms": { "$ref": "#/$defs/int64Change" }
+          }
+        }
+      ]
+    },
+    "trackedContractChanges": {
+      "anyOf": [
+        { "$ref": "#/$defs/clearMarker" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "revision": { "$ref": "#/$defs/uint32Change" },
+            "details_revision": { "$ref": "#/$defs/uint32Change" },
+            "pending": { "$ref": "#/$defs/booleanChange" },
+            "details": { "$ref": "#/$defs/contractDetailsChanges" }
+          }
+        }
+      ]
+    },
+    "actorStateChanges": {
+      "anyOf": [
+        { "$ref": "#/$defs/clearMarker" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "tracked_contract": { "$ref": "#/$defs/trackedContractChanges" }
+          }
+        }
+      ]
+    },
     "actorChanges": {
       "anyOf": [
         { "$ref": "#/$defs/clearMarker" },
@@ -479,7 +618,8 @@
           "minProperties": 1,
           "additionalProperties": false,
           "properties": {
-            "vitals": { "$ref": "#/$defs/vitalsChanges" }
+            "vitals": { "$ref": "#/$defs/vitalsChanges" },
+            "state": { "$ref": "#/$defs/actorStateChanges" }
           }
         }
       ]

@@ -89,3 +89,15 @@ Source/Replay 帧格式由后续阶段文档定义，不在本文重复。
   - **保护盖确认**：`confirm_window_ms > 0` 时首次点击只进入确认状态，不发送动作；在窗口内第二次明确点击才发送一次；超时只取消、绝不自动触发；降权、会话失效、断线、组件卸载均取消确认。
   - 浏览器端 5 秒未收到结果或发送中连接断开时标记 `result_unknown`，不自动重发；新的明确操作使用新的 `request_id`。
 - 未知 `schema_version` 在导入时明确拒绝；后续版本迁移在浏览器预设模块中按版本逐步实现。
+
+## 9. 契约详情缓存（`tracked_contract`）
+
+- 规范化状态 `actor.state.tracked_contract` 表示上游 `ActorState.tracked_contract`：
+  - `revision`：最近一帧观察到的修订号（uint32）；
+  - `details`：最近一次收到的契约详情（可能属于旧修订）；
+  - `details_revision`：`details` 对应的修订号，尚无详情时省略；
+  - `pending`：`true` 表示当前 `revision` 的详情尚未到达，此时保留旧 `details`/`details_revision` 供区分新旧；详情到达后更新为当前修订并置 `false`；
+  - 同一修订后续帧缺少 `details` 时沿用已缓存详情，不重复标记 `pending`；
+  - 帧中不再出现 `tracked_contract` 时显式清除 `actor.state`。
+- `contract_details` 字段：`contract_id`、`title`、`giver_name`、可选 `current_objective.text`、`objectives_completed`、`objectives_total`、可选 `ends_at_unix_ms`（int64 十进制字符串）；缺失字段保持缺失。
+- 增量 schema 对 `actor.state.tracked_contract` 提供字段级变更与 `$clear` 支持；契约修订切换与详情到达均按快照/增量版本规则下发。
