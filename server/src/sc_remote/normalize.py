@@ -332,6 +332,20 @@ class Normalizer:
     def state(self) -> dict[str, Any] | None:
         return copy.deepcopy(self._state)
 
+    def current_snapshot(self) -> dict[str, Any] | None:
+        """为晚加入/重连的客户端生成当前版本的完整快照。"""
+        if self._state is None or self._connection_id is None:
+            return None
+        sent_at = self._state["frame"]["received_at"]
+        return {
+            "schema_version": 1,
+            "type": "snapshot",
+            "game_connection_id": self._connection_id,
+            "state_version": self._version,
+            "sent_at": sent_at,
+            "state": copy.deepcopy(self._state),
+        }
+
     def handle(self, event: SourceEvent) -> list[dict[str, Any]]:
         if isinstance(event, ConnectionOpened):
             self._open_connection(event)

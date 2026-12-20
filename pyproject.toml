@@ -4,17 +4,21 @@ version = "0.1.0"
 description = "Star Citizen 遥测与动作接口远程控制/显示面板服务端"
 requires-python = ">=3.14"
 dependencies = [
+    "fastapi>=0.115.0",
     "jsonschema>=4.23.0",
+    "uvicorn>=0.34.0",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.0",
     "mypy>=2.0.0",
     "pre-commit>=4.0.0",
     "pytest>=9.0.0",
     "pytest-cov>=7.0.0",
     "ruff>=0.17.0",
     "types-jsonschema",
+    "websockets>=14.0",
 ]
 
 [tool.uv]

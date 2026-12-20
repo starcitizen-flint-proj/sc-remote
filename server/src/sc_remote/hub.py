@@ -1,0 +1,94 @@
+"""WebSocket 多客户端订阅、独立有界队列与慢客户端隔离。"""
+
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass, field
+from typing import Any
+
+from .normalize import Normalizer
+
+
+@dataclass(eq=False)
+class Subscriber:
+    session_id: str
+    queue: asyncio.Queue[dict[str, Any]]
+    closed: asyncio.Event = field(default_factory=asyncio.Event)
+
+    def try_enqueue(self, message: dict[str, Any]) -> bool:
+        if self.closed.is_set():
+            return False
+        try:
+            self.queue.put_nowait(message)
+        except asyncio.QueueFull:
+            return False
+        return True
+
+
+class RealtimeHub:
+    """向每个已授权客户端维护独立队列；队列满即断开慢客户端，不阻塞发布。"""
+
+    def __init__(self, normalizer: Normalizer, *, max_queue: int = 128) -> None:
+        if max_queue < 1:
+            raise ValueError("max_queue 必须大于 0")
+        self._normalizer = normalizer
+        self._max_queue = max_queue
+        self._subscribers: list[Subscriber] = []
+
+    @property
+    def subscriber_count(self) -> int:
+        return len(self._subscribers)
+
+    def subscribe(self, session_id: str) -> Subscriber:
+        subscriber = Subscriber(
+            session_id=session_id,
+            queue=asyncio.Queue(maxsize=self._max_queue),
+        )
+        snapshot = self._normalizer.current_snapshot()
+        if snapshot is not None:
+            # 新队列为空，当前快照一定可以入队。
+            subscriber.queue.put_nowait(snapshot)
+        self._subscribers.append(subscriber)
+        return subscriber
+
+    def unsubscribe(self, subscriber: Subscriber) -> None:
+        subscriber.closed.set()
+        if subscriber in self._subscribers:
+            self._subscribers.remove(subscriber)
+
+    def _drop(self, subscriber: Subscriber) -> None:
+        subscriber.closed.set()
+        if subscriber in self._subscribers:
+            self._subscribers.remove(subscriber)
+
+    def publish(self, message: dict[str, Any]) -> list[Subscriber]:
+        """广播消息并返回因队列无法容纳而被断开的慢客户端。"""
+        dropped: list[Subscriber] = []
+        for subscriber in list(self._subscribers):
+            if not subscriber.try_enqueue(message):
+                self._drop(subscriber)
+                dropped.append(subscriber)
+        return dropped
+
+    def send_to(self, subscriber: Subscriber, message: dict[str, Any]) -> bool:
+        """按 request_id 定向返回给发起客户端；失败即断开该客户端。"""
+        if subscriber.try_enqueue(message):
+            return True
+        self._drop(subscriber)
+        return False
+
+    def resend_snapshot(self, subscriber: Subscriber) -> bool:
+        snapshot = self._normalizer.current_snapshot()
+        if snapshot is None:
+            return True
+        return self.send_to(subscriber, snapshot)
+
+    def drop_session(self, session_id: str) -> None:
+        for subscriber in list(self._subscribers):
+            if subscriber.session_id == session_id:
+                self._drop(subscriber)
+
+    def close(self) -> None:
+        for subscriber in list(self._subscribers):
+            subscriber.closed.set()
+        self._subscribers.clear()
