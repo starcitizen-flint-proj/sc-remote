@@ -12,19 +12,19 @@
 ```text
 themes/v1/
 ├── hud-palette.schema.json   # JSON Schema（Draft 2020-12）
-├── palettes/<ID>.json        # 正式数据，主题 id 与文件名一致
+├── palettes/<ID>.json        # 正式数据，主题 id 与文件名一致；DEFAULT 为内置基线主题
 └── previews/<ID>.md|png      # 由 json 生成的色卡预览，非运行时输入
 ```
 
 ## 数据约定
 
 - `schema` 固定为 `sc-remote.hud-palette.v1`，与目录 `v1` 对应；不兼容变更必须新增 `v2/` 目录与新的 schema。
-- 每份数据包含 17 个槽位，槽位名按官方顺序固定为 `Base`、`Positive`、`Moderate`、`Critical`、`Accent1`、`Accent2`、`Bright`、`Selected`、`Disabled`、`Background`、`ContactNeutral`、`ContactParty`、`ContactPositiveRep`、`ContactNegativeRep`、`ContactAgressive`、`ContactUnknown`、`MissionObjectives`。
-- `game_version`、`build`、`style_record`、`style_path` 记录提取时的游戏版本与来源，版本变化后重新提取并覆盖对应 `id` 的文件。
+- `DEFAULT.json` 是面板内置基线深色主题，色值口径见 `docs/UI_STYLE.md` 第 2.2 节；它没有 `game_version`、`build`、`manufacturer`、`style_record`、`style_path` 字段，槽位 `source` 为 `baseline`，不是游戏解包产物。
+- 厂商色板每份包含 17 个槽位，槽位名按官方顺序固定为 `Base`、`Positive`、`Moderate`、`Critical`、`Accent1`、`Accent2`、`Bright`、`Selected`、`Disabled`、`Background`、`ContactNeutral`、`ContactParty`、`ContactPositiveRep`、`ContactNegativeRep`、`ContactAgressive`、`ContactUnknown`、`MissionObjectives`。
+- 厂商色板必须带 `game_version`、`build`、`manufacturer`、`style_record`、`style_path` 记录提取时的游戏版本与来源，版本变化后重新提取并覆盖对应 `id` 的文件。
 - 同一厂商不同年份样式使用带年份后缀的 `id`（如 `RSI_2025`）；`id` 作为稳定标识被预设或主题配置引用，不随提取更新变化。
-- `source` 为 `explicit` 表示颜色直接写在样式记录中；`default-reference` 表示样式未覆盖、使用 `reference` 指向的默认颜色。
+- `source` 为 `explicit` 表示颜色直接写在样式记录中；`default-reference` 表示样式未覆盖、使用 `reference` 指向的默认颜色；`baseline` 仅用于 `DEFAULT`。
 - `text_emphasis_colors` 记录该样式的文本强调色，允许为空数组。
-- 默认基线深色主题独立于厂商色板，数据口径暂以 `docs/UI_STYLE.md` 第 2.2 节为准。
 
 ## 校验
 

@@ -2,20 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sc-remote.local/schemas/hud-palette.v1.schema.json",
   "title": "sc-remote HUD palette v1",
-  "description": "从游戏 HUD BuildingBlocks 样式提取的厂商基础色板。",
+  "description": "内置基线主题（DEFAULT）或从游戏 HUD BuildingBlocks 样式提取的厂商基础色板。",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "schema",
-    "id",
-    "game_version",
-    "build",
-    "manufacturer",
-    "style_record",
-    "style_path",
-    "slots",
-    "text_emphasis_colors"
-  ],
+  "required": ["schema", "id", "slots", "text_emphasis_colors"],
   "properties": {
     "schema": {
       "const": "sc-remote.hud-palette.v1"
@@ -79,6 +69,34 @@
       }
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "id": { "const": "DEFAULT" } },
+        "required": ["id"]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            { "required": ["game_version"] },
+            { "required": ["build"] },
+            { "required": ["manufacturer"] },
+            { "required": ["style_record"] },
+            { "required": ["style_path"] }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "game_version",
+          "build",
+          "manufacturer",
+          "style_record",
+          "style_path"
+        ]
+      }
+    }
+  ],
   "$defs": {
     "slotName": {
       "type": "string",
@@ -137,13 +155,28 @@
         },
         "source": {
           "type": "string",
-          "enum": ["explicit", "default-reference"]
+          "enum": ["explicit", "default-reference", "baseline"]
         },
         "reference": {
           "type": ["string", "null"],
           "pattern": "^c_default_[a-z_]+$"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "source": { "const": "default-reference" } },
+            "required": ["source"]
+          },
+          "then": {
+            "properties": { "reference": { "type": "string" } },
+            "required": ["reference"]
+          },
+          "else": {
+            "properties": { "reference": { "type": "null" } }
+          }
+        }
+      ]
     }
   }
 }

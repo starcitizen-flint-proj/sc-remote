@@ -44,7 +44,7 @@ MissionObjectives
 
 ### 2.2 默认主题与已确认配色
 
-- 默认主题是自有基线深色主题，独立于厂商主题。
+- 默认主题是自有基线深色主题，独立于厂商主题，数据同步存放于 [`themes/v1/palettes/DEFAULT.json`](../themes/v1/palettes/DEFAULT.json)。
 
 | 标签名 | 值 |
 | ------ | ---- |
@@ -77,7 +77,7 @@ MissionObjectives
 
 ### 2.4 主题数据存放
 
-- 厂商色板正式数据存放于仓库顶层 [`themes/v1/`](../themes/README.md)：`palettes/<ID>.json` 为数据文件，`previews/<ID>.md` 与 `<ID>.png` 为由 json 生成的预览，`hud-palette.schema.json` 为 JSON Schema。
+- 厂商色板与默认基线主题的正式数据存放于仓库顶层 [`themes/v1/`](../themes/README.md)：`palettes/<ID>.json` 为数据文件（默认主题为 `DEFAULT.json`，无游戏来源字段，槽位 `source` 为 `baseline`），`previews/<ID>.md` 与 `<ID>.png` 为由 json 生成的预览，`hud-palette.schema.json` 为 JSON Schema。
 - 每份 json 的 `schema` 固定为 `sc-remote.hud-palette.v1`，`id` 与文件名一致；目录 `v1` 与 schema 版本对应，不兼容变更新建 `v2/`。
 - 运行时只读取 `palettes/` 下的 json；`web/design/` 仅存放概念稿与草稿，不承载正式主题数据。
 - 数据格式、提取来源与校验命令见 [`themes/README.md`](../themes/README.md)。
