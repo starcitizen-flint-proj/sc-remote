@@ -1,0 +1,1446 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>SC REMOTE · MFD 面板预览</title>
+  <style>
+    :root {
+      --base: #080f15;
+      --panel: #131e25;
+      --line: #304855;
+      --rule: #263f4c;
+      --ink: #e4eff0;
+      --soft: #a2bac5;
+      --dim: #7f9eab;
+      --cyan: #79e1eb;
+      --ice: #baf5f8;
+      --mint: #70ebbb;
+      --amber: #ffc173;
+      --gold: #ffda9e;
+      --red: #ff8a7b;
+      --sans: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      --display: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", var(--sans);
+      --mono: Consolas, "SFMono-Regular", "Liberation Mono", monospace;
+      font: 15px/1.4 var(--sans);
+      color: var(--ink);
+      background: var(--base);
+      font-variant-numeric: tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+    * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #41606e transparent }
+    body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; user-select: none }
+    h1, h2, h3, p { margin: 0 }
+    button, input, select { font: inherit; color: inherit }
+    button { cursor: pointer; padding: 0; margin: 0; border: 0; background: none; touch-action: manipulation }
+    button:disabled { cursor: default }
+    button:focus-visible, select:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--amber); outline-offset: -3px }
+    button:enabled:active { filter: brightness(1.35) }
+    button, input { accent-color: var(--cyan) }
+    [hidden] { display: none !important }
+    .icon { display: inline-block; flex: none; width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle }
+    .flex, .row, .tool { display: flex; align-items: center; gap: .55em }
+    .row { justify-content: space-between }
+    .mono { font: 500 .81em var(--mono); letter-spacing: .09em; color: var(--dim) }
+    .ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
+    .amber { color: var(--amber) }
+    .cyan { color: var(--cyan) }
+    .alarm { color: var(--red) }
+    .topbar {
+      display: flex; align-items: center; flex: none; position: relative; z-index: 4;
+      gap: clamp(8px, 1.35vw, 27px); padding: 0 var(--edge); padding-top: env(safe-area-inset-top);
+      min-height: calc(clamp(62px, 4.85vw, 80px) + env(safe-area-inset-top));
+      font-size: clamp(14px, 1.03vw, 18px); background: #0f1a22; border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .brand { font: 650 1.38em/1 var(--display); letter-spacing: .06em; display: flex; align-items: center; gap: .53em }
+    .brand svg { color: var(--amber); width: 1.68em; height: 1.54em }
+    .brand b { font-weight: 650; color: var(--ink) }
+    .brand span { transform: translateY(.07em) skew(-6deg); color: #9db5c1 }
+    .link-status { display: flex; align-items: center; color: #c5d7de; gap: 1.42em; font-size: .95em }
+    .link-status .icon { color: var(--soft); width: 1.23em }
+    .link-status .dot { color: var(--mint); width: .55em; height: .55em; background: currentColor; border-radius: 50%; box-shadow: 0 0 .65em #70ebbb80 }
+    .link-status .offline .dot { color: var(--red); box-shadow: 0 0 .65em #ff8a7b50 }
+    .sim { font: 600 .83em/1.28 var(--mono); letter-spacing: .06em; color: var(--amber); padding: 0 .36em; border: 1px solid #8c704d; border-radius: 3px; background: #ffc1730c }
+    .divider { width: 1px; height: 1.7em; background: var(--line) }
+    .tools { margin-left: auto; display: flex; align-items: center; gap: .62em }
+    .tools .divider { margin: 0 .5em }
+    .tool { font-weight: 500; height: 2.8em; padding: 0 1em; justify-content: center; background: #172630; border: 1px solid #374d59; border-radius: 4px }
+    .tool .icon { color: var(--soft); width: 1.21em }
+    .tool.square { width: 2.8em; padding: 0 }
+    .tool.square .icon { width: 1.4em; height: 1.4em }
+    .tool[aria-pressed="true"], .tool[aria-expanded="true"] { color: var(--gold); border-color: #bd915e; background: #372e24 }
+    .tool[aria-pressed="true"] .icon, .tool[aria-expanded="true"] .icon { color: var(--amber) }
+    #preset { min-width: 11em; padding: 0 .83em; gap: .75em; font-weight: 600; letter-spacing: .04em }
+    #preset .icon:first-child { color: var(--cyan) }
+    #preset .icon:last-child { margin-left: auto; width: .98em }
+    #pin { min-width: 6.2em }
+    .menu { background: #13242eee; border: 1px solid #4b6876; padding: 5px; border-radius: 5px; box-shadow: 0 16px 36px #02060bc0; backdrop-filter: blur(16px) }
+    #presets { position: absolute; right: 0; top: calc(100% + .65em); width: 15em }
+    .menu button { width: 100%; justify-content: start; gap: .8em; padding: .88em; border-radius: 2px; min-height: 2.9em }
+    .menu .icon { color: var(--soft) }
+    .menu button[aria-current="true"] { background: #ffc17316; color: var(--gold) }
+    .menu [aria-current="true"] .icon { color: var(--amber) }
+    .menu .icon:last-child { margin-left: auto; width: 1.1em }
+    #viewport { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; position: relative; background: #080f15 }
+    #extent { position: relative; overflow: clip; margin: auto }
+    #canvas { position: absolute; inset: 0 auto auto 0; transform-origin: top left }
+    .module {
+      --cut: clamp(7px, .75vw, 14px);
+      position: absolute; isolation: isolate; container-type: size; background: var(--line); border-radius: 3px;
+      clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+    }
+    .module::before {
+      content: ""; position: absolute; z-index: -1; inset: 1px;
+      clip-path: polygon(0 0, calc(100% - var(--cut) + .5px) 0, 100% calc(var(--cut) - .5px), 100% 100%, 0 100%);
+      background: linear-gradient(120deg, #17283266, transparent 68%), var(--panel);
+    }
+    .module::after {
+      content: ""; position: absolute; pointer-events: none; inset: 0;
+      background: repeating-linear-gradient(transparent 0 2px, #93daff03 2px 3px);
+    }
+    .module > .face { position: absolute; inset: 1px; overflow: hidden }
+    .instrument { display: flex; flex-direction: column; font-size: clamp(14px, min(4.18cqw, 3.64cqh), 22px) }
+    .head {
+      height: 3.15em; flex: none; padding: 0 1.05em; background: linear-gradient(100deg,#1d3541,#182933 80%);
+      border-bottom: 1px solid #385361; position: relative; gap: .75em;
+    }
+    .head::after { content: ""; position: absolute; left: 0; top: 30%; height: 40%; width: 3px; background: var(--cyan) }
+    .head h2 { font-size: 1.04em; font-weight: 600; letter-spacing: .075em; line-height: 1.25 }
+    .head h2 .icon { width: 1.19em; height: 1.19em; color: var(--cyan) }
+    .head .mono { font-size: .76em; white-space: nowrap; font-weight: bold; color: #99b5c1 }
+    .index { gap: 3px; margin-left: .5em }
+    .index i { width: .58em; background: #435d69; height: .43em; transform: skewX(-18deg) }
+    .index i.lit { background: var(--amber) }
+
+    /* Readouts and the miniature 30-second traces share one baseline. */
+    .readout { display: flex; flex-direction: column; justify-content: center; gap: 7cqh; padding: 0 6.3cqw; font-size: clamp(13px, min(5.4cqw, 17cqh), 22px) }
+    .metric-label { color: #c6d8de; font-size: .97em; font-weight: 500; letter-spacing: .045em }
+    .metric-label .icon { color: var(--cyan) }
+    .metric-line { display: flex; align-items: center; gap: 5cqw; justify-content: space-between }
+    .amount { display: flex; align-items: baseline; gap: .45em; white-space: nowrap; line-height: 1; font-family: var(--display); font-weight: 500 }
+    .amount b { font-weight: 500; font-size: min(13.2cqw, 42cqh); letter-spacing: .012em; padding-top: .08em; line-height: .92 }
+    .amount small { font-size: 1.1em; color: var(--soft); letter-spacing: .02em }
+    .trace { min-width: 0; flex: 1; height: 34cqh; max-width: 46%; overflow: visible; background: repeating-linear-gradient(to right,#68899a26 0 1px, transparent 1px 25%), linear-gradient(#6686951a 1px,transparent 1px) 0 0/100% 50% }
+    .meter { display: flex; align-items: stretch; flex: 1; gap: max(2px, .72cqw); height: min(23cqh, 6.4cqw); color: var(--cyan); --inactive: #2b434e }
+    .meter i { flex: 1; background: linear-gradient(90deg, currentColor var(--lit), var(--inactive) var(--lit)); border-radius: 1px }
+    .meter i.full { box-shadow: inset 0 1px 0 #f1ffff40 }
+    .metric-line .meter { margin-left: 1cqw }
+    .metric-line .meter i { transform: skewX(-9deg) }
+    .metric-line .fill { background: #2b434e; height: 13cqh; flex: 1; position: relative; border: 1px solid #557983 }
+    .fill i { position: absolute; inset: 0 auto 0 0; background: var(--cyan) }
+
+    /* Central shield display */
+    .vessel { font-size: clamp(14px, min(2.9cqw, 3.64cqh), 22px) }
+    .radar {
+      flex: 1; min-height: 0; position: relative; display: grid; place-items: center;
+      background: radial-gradient(ellipse closest-side, #20465978, transparent 115%),
+        linear-gradient(90deg, #518ba317 1px, transparent 1px) center / 1.77em 1.77em,
+        linear-gradient(#518ba317 1px, transparent 1px) center / 1.77em 1.77em, #0c1821;
+    }
+    .radar::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse,#0a151c00 52%,#09131ccf 100%) }
+    .schematic { position: absolute; height: 100%; width: 100%; inset: 0; overflow: visible }
+    .schematic text { font: 500 16px var(--display); text-anchor: middle; fill: var(--ice); letter-spacing: .5px }
+    .schematic tspan { font-size: 11.5px; fill: var(--cyan) }
+    .reticle { position: absolute; width: .77em; height: .77em; color: #547989; border: solid currentColor; border-width: 1px 0 0 1px; left: 1em; top: 1em }
+    .reticle:nth-of-type(2) { right: 1em; left: auto; transform: rotate(90deg) }
+    .reticle:nth-of-type(3) { top: auto; bottom: 1em; transform: rotate(-90deg) }
+    .reticle:nth-of-type(4) { inset: auto 1em 1em auto; transform: rotate(180deg) }
+    .hull { display: grid; grid-template-columns: 1fr 1fr; align-items: center; border-top: 1px solid var(--line); height: 4.6em; flex: none; background: #13232e }
+    .hull > div { padding: 0 1.2em; display: grid; gap: .57em }
+    .hull > div + div { border-left: 1px solid #344d59 }
+    .hull .row { font-size: .92em }
+    .hull .icon { color: var(--cyan); width: 1.2em }
+    .hull b { font: 550 1.24em/1 var(--display); letter-spacing: .015em }
+    .hull small { margin-left: .13em; color: var(--soft); font-size: .75em }
+    .hull .meter { gap: 2px; height: .38em }
+    .hull .meter i { border-radius: 0 }
+    .hull > div + div :is(.icon,.meter) { color: #a8c7d3 }
+
+    /* MFD page selector and content area */
+    .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: .85em 1.05em .75em; overflow: auto }
+    .page-nav { height: 2.8em; min-height: 39px; margin: 0 .75em .75em; display: grid; grid-template-columns: 3em 1fr 3em; gap: .32em; flex: none }
+    .page-nav button { background: #1b303b; color: #b2d7e1; border: 1px solid #40606f; border-radius: 3px }
+    .page-nav .page-name { font: 550 .88em var(--display); letter-spacing: .13em; color: var(--ice); display: flex; gap: .58em; align-items: center; justify-content: center; background: #213d49; min-width: 0 }
+    .page-name .icon { width: 1em; color: #8cbecd }
+    .page-nav .icon { stroke-width: 2 }
+    .page-menu { position: absolute; inset: auto .75em 3.9em; z-index: 2; max-height: calc(100% - 4.3em); overflow: auto }
+    .page-menu .mono { margin-left: auto; font-size: .7em }
+    .page-menu button { padding: .7em .8em }
+    .page-menu button .icon:last-child { margin-left: 0 }
+    .tab-row { display: flex; align-items: stretch; gap: .34em; flex-shrink: 0; height: 2.62em; min-height: 35px; margin-bottom: .35em }
+    .tab-row button { flex: 1; font-weight: 550; font-size: .96em; color: #b9d1da; letter-spacing: .08em; border: 1px solid #3d5b6a; border-radius: 3px; background: #1b2f3a }
+    .tab-row .on { background: var(--amber); color: #271b0d; border-color: var(--gold); font-weight: 700 }
+    .list { display: flex; flex-direction: column; min-height: max-content; flex: 1 }
+    .line { flex: 1; min-height: 2.65em; padding: .28em .35em; font-size: 1em; border-bottom: 1px solid var(--rule); letter-spacing: .035em }
+    .line:last-child { border-bottom: 0 }
+    .needle { display: inline-block; width: .46em; height: .65em; background: #6d97a7; clip-path: polygon(0 0,100% 50%,0 100%); flex: none; margin-right: .35em }
+    .switch { position: relative; width: 2.37em; height: 1.24em; flex: none; background: #1a2933; border: 1px solid #47626f; border-radius: .25em }
+    .switch::after { content: ""; position: absolute; left: .17em; inset-block: .16em; width: .8em; background: #7593a0; border-radius: .12em; transition: left .16s ease-out }
+    [aria-checked="true"] .switch { background: #266575; border-color: #71d4df }
+    [aria-checked="true"] .switch::after { left: calc(100% - .97em); background: #acfbfe; box-shadow: 0 0 .45em #65efff66 }
+    [aria-checked="true"] .needle { background: var(--cyan) }
+    .no-control [data-command] { opacity: .57 }
+    .busy { opacity: .65 }
+
+    /* Power pips */
+    .output { padding: .06em .18em .72em; border-bottom: 1px solid var(--line); color: #c2d4dc; gap: .3em }
+    .output strong { font: 500 1.25em/1 var(--display); color: var(--soft); white-space: nowrap }
+    .output strong b { font-weight: 500; font-size: 1.55em; color: var(--gold); margin-right: .13em }
+    .output .mono { margin-left: auto; margin-right: .65em; font-weight: 600 }
+    .distribution { flex: 1; min-height: 13.7em; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1em; padding: 1.1em .15em .18em }
+    .bank { display: flex; flex-direction: column; gap: .7em; text-align: center }
+    .bank .flex { justify-content: center; gap: .4em; font-size: .96em; letter-spacing: .04em; color: #d4e6eb }
+    .bank .icon { color: var(--cyan) }
+    .pips { flex: 1; display: flex; flex-direction: column-reverse; margin: 0 13%; position: relative; padding: 0 .05em }
+    .pip { flex: 1; position: relative; width: 100%; min-height: .85em }
+    .pip::before { content: ""; position: absolute; inset: 7% 0; border: 1px solid #3d5a69; background: #1d313c; border-radius: .16em }
+    .pip::after { content: ""; position: absolute; left: -.53em; width: .27em; height: 1px; top: 50%; background: #4c7384 }
+    .pip.active::before { border-color: #6bcedc; background: linear-gradient(110deg,#65ccd9,#459dae), repeating-linear-gradient(0deg,transparent 0 2px,#1e768594 2px 3px); background-blend-mode: soft-light; box-shadow: inset 0 0 .38em #abfcff38 }
+    .pip.peak::before { background: #88e4ee; border-color: #c9ffff; box-shadow: 0 0 .66em #5defef30 }
+    .pip.peak::after { width: .43em; height: .62em; margin-top: -.31em; left: -.68em; clip-path: polygon(0 0,100% 50%,0 100%); background: var(--ice) }
+    .stepper { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: stretch; border: 1px solid #3b5868; border-radius: 3px; overflow: hidden; height: 2.55em; min-height: 34px; background: #0e1a23 }
+    .stepper button { background: #1c323e; line-height: 1; color: #b9dce6 }
+    .stepper .icon { width: 1em; height: 1em; stroke-width: 2; color: inherit }
+    .stepper button:disabled { color: #566f7b }
+    .stepper b { font: 550 1.34em/1 var(--display); display: grid; align-items: center; padding-top: .12em }
+
+    /* Other MFD pages */
+    .gun { display: grid; grid-template-columns: 1fr 2.6em 1em repeat(4, 2.18em); align-items: center; gap: .1em; padding: .16em 0; font-size: .93em }
+    .gun.title { flex: none; font-size: .93em; min-height: 2.5em; text-align: center; color: var(--soft); white-space: nowrap; font-family: var(--mono); background: #192b36 }
+    .gun span:first-child { text-align: left; padding-left: .4em }
+    .gun strong { font: 550 1.06em var(--display); letter-spacing: .05em }
+    .gun .icon { width: 1.05em }
+    .gun button { height: 100%; display: grid; place-items: center; color: var(--dim) }
+    .gun [aria-pressed="true"] { color: var(--cyan) }
+    .square-check { width: 1.35em; height: 1.35em; display: grid; place-items: center; border: 1px solid #4b6877; border-radius: 3px }
+    [aria-pressed="true"] .square-check { color: #0c2027; background: var(--cyan); border-color: var(--ice) }
+    .gun-count { font: 600 1.13em var(--display); color: var(--ice); text-align: center }
+    .subline { font-size: .88em; color: #abc5cf; margin-bottom: .5em; background: #1c303c; padding: .65em .72em }
+    .subline .mono { color: var(--ice) }
+    .hail { align-self: stretch; justify-content: center; gap: .3em; padding: 0 .6em; min-height: 2.28em; font-size: .9em; border: 1px solid #46717d; color: var(--cyan); background: #142d38; border-radius: 3px }
+    .hail[aria-pressed="true"] { border-color: var(--amber); color: var(--amber) }
+    .equipment { font: 500 .82em var(--mono); display: block; margin-top: .16em; color: var(--dim) }
+    .diagnosis { min-height: 3.3em }
+    .diagnosis > .flex { gap: .78em }
+    .diagnosis .icon { color: #90becd; width: 1.32em; height: 1.32em }
+    .diagnosis .meter { width: 25%; flex: none; height: .6em; margin-left: auto; gap: 2px }
+    .diagnosis b { min-width: 3.1em; text-align: right; font: 500 1.13em var(--display) }
+
+    /* Touch targets */
+    .module[data-type="action"] { background: #3a5564 }
+    .module[data-type="action"]::before { background: linear-gradient(112deg,#1b303c,#142631) }
+    .module.active[data-type="action"] { background: #4d8f9c }
+    .module.active[data-type="action"]::before { background: linear-gradient(112deg,#1b414a,#132d37) }
+    .shortcut { display: flex; align-items: center; justify-content: flex-start; padding: 0 9.5cqw; gap: 7.3cqw; text-align: left; font-size: clamp(14px,min(7.95cqw,19cqh),24px) }
+    .shortcut > .icon { width: 2em; height: 2em; color: #a5c4d1; stroke-width: 1.35 }
+    .shortcut strong { font-size: 1.06em; font-weight: 600; letter-spacing: .055em; display: block }
+    .shortcut small { display: block; font-size: .8em; margin-top: .34em; color: var(--soft); white-space: nowrap; letter-spacing: .05em }
+    .shortcut::before { content: ""; position: absolute; top: 0; left: 9.5%; width: 14%; height: 3px; background: #608090 }
+    .active .shortcut > .icon, .active .shortcut small { color: var(--cyan) }
+    .active .shortcut::before { background: var(--cyan); box-shadow: 0 1px .65em #64eaff77 }
+    .module.warn[data-type="action"] { background: #976f41 }
+    .module.warn[data-type="action"]::before { background: linear-gradient(110deg,#392e22,#282621) }
+    .warn .shortcut::before { background: var(--amber) }
+    .warn .shortcut::after { content: ""; position: absolute; bottom: 0; right: 0; width: 2.4em; height: .42em; background: repeating-linear-gradient(-55deg, #e5aa60aa 0 3px,transparent 3px 6px) }
+    .warn .shortcut > .icon, .warn .shortcut strong { color: var(--amber) }
+    .warn .shortcut small { color: #cfb99a }
+    .module.armed[data-type="action"] { background: var(--amber) }
+    .armed .shortcut { background: #50391f; color: var(--gold) }
+    .armed .shortcut small, .armed .shortcut > .icon { color: var(--amber) }
+    .armed .shortcut::after, .armed .shortcut::before { display: none }
+    .countdown { position: absolute; inset: auto 0 0; height: 4px; transform-origin: left; background: var(--amber); animation: shrink 3s linear forwards }
+    @keyframes shrink { to { transform: scaleX(0) } }
+    .lamps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1.8cqw; align-items: center; padding: 0 3.5cqw; font-size: clamp(11px, min(2.7cqw,14cqh),22px) }
+    .lamp { text-align: center; display: grid; place-items: center; align-content: center; gap: .45em; height: 75%; color: #7894a0; background: #192b34; border: 1px solid #354854; border-radius: 3px }
+    .lamp .icon { width: 1.55em; height: 1.55em }
+    .lamp.lit { color: var(--amber); background: #382e24; border-color: #8c7049 }
+    .standby { display: grid; text-align: center; place-content: center; justify-items: center; gap: 1.3em; color: var(--soft) }
+    .standby .icon { width: 4em; height: 4em; color: var(--cyan); stroke-width: 1 }
+    .standby h2 { font-size: 1.65em; color: var(--ink); letter-spacing: .12em }
+
+    /* Editor, settings and narrow screens */
+    .editing.grid { background-image: linear-gradient(#75d7df2e 1px,transparent 1px), linear-gradient(90deg,#75d7df2e 1px,transparent 1px); background-size: var(--cw) var(--ch); background-position: var(--origin) var(--origin) }
+    .editing .module { cursor: move; touch-action: pan-x pan-y; clip-path: none; outline: 1px dashed #81cbd9; outline-offset: -2px }
+    .editing .face { pointer-events: none; opacity: .54 }
+    .edit-caption { display: none }
+    @container (height < 180px) {
+      .editing .face { visibility: hidden }
+      .editing .edit-caption { position: absolute; inset: 0 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .45em; font-size: clamp(12px,7cqw,17px); pointer-events: none }
+      .edit-caption strong { max-width: 100%; font-weight: 550 }
+      .edit-caption .mono { color: var(--soft) }
+      .editing .edit-handle.prop { width: 100%; height: 100%; opacity: 0 }
+      .editing .edit-handle.move, .editing .edit-handle.size { z-index: 2; width: 30px; height: 30px }
+    }
+    @container (height < 180px) and (width < 170px) {
+      .editing .edit-caption { inset: 0 6px; font-size: 12px; gap: .2em }
+      .editing .edit-caption .mono { display: none }
+    }
+    .editing .module:hover, .editing .module:focus-within { outline-color: var(--amber) }
+    .editing .module.dragging { z-index: 3; outline: 2px solid var(--amber); opacity: .89 }
+    .editing .module.blocked { outline-color: var(--red) }
+    .editing .module.swap { outline: 2px dashed var(--amber) }
+    .edit-handle { position: absolute; padding: 0; display: grid; place-items: center; width: 34px; height: 34px; color: var(--gold); background: #433625; border: 1px solid #b0854e; z-index: 1 }
+    .edit-handle.prop { right: 0; top: 0; border-bottom-left-radius: 5px }
+    .edit-handle.move { left: 0; top: 0; border-bottom-right-radius: 5px; cursor: grab; touch-action: none; color: var(--ice); background: #194253; border-color: #548594 }
+    .edit-handle.size { bottom: 0; right: 0; cursor: nwse-resize; border-top-left-radius: 5px; color: var(--ice); border-color: #548594; background: #194253; touch-action: none }
+    .edit-handle.size .icon { transform: rotate(90deg) }
+    .metric-line .warm, .metric-label .warm, .metric-label .warm .icon { color: var(--amber) }
+    .readout.large { font-size: clamp(14px,min(6.1cqw,10cqh),26px); gap: 10cqh }
+    .readout.large .metric-line { height: 34cqh }
+    .readout.large .amount b { font-size: min(14cqw,31cqh) }
+    .readout.large .meter { height: min(18cqh,7cqw) }
+    .readout.large .trace { max-width: 55%; height: 32cqh }
+    .summary { font-size: clamp(15px,min(3.3cqw,4cqh),28px) }
+    .summary .list { min-height: auto; overflow: auto; padding: .3em 1em }
+    .summary .meter { width: 32%; flex: none; height: .7em; gap: 3px; margin-left: auto }
+    .summary b { font: 500 1.2em var(--display); text-align: right; min-width: 3.75em }
+    .shortcut.large { justify-content: center; font-size: clamp(15px,min(6.3cqw,16cqh),26px) }
+    #drawer { position: fixed; inset: var(--top) 0 0 auto; padding: 0; margin: 0; width: min(100%,420px); height: calc(100% - var(--top)); max-width: none; max-height: none; background: #101d26; color: var(--ink); border: 0; border-left: 1px solid #48616d; box-shadow: -1em 0 3em #0005; overflow-y: auto; overscroll-behavior: contain }
+    #drawer::backdrop { background: linear-gradient(transparent var(--top), #02090f9e var(--top)) }
+    .drawer-head { padding: 13px 18px 13px 22px; background: #1b303b; position: sticky; top: 0; border-bottom: 1px solid var(--line); z-index: 2 }
+    .drawer-head h2 { font-size: 18px; font-weight: 600; letter-spacing: .06em }
+    .drawer-head .tool { width: 35px; height: 35px; background: transparent; border: 0 }
+    .drawer-content { padding: 0 22px max(env(safe-area-inset-bottom), 14px) }
+    .drawer-content section { display: grid; gap: 14px; padding: 22px 0; border-bottom: 1px solid var(--line) }
+    .drawer-content section:last-child { border-bottom: none }
+    .drawer-content h3 { font-weight: 600; font-size: 15px; color: var(--cyan); letter-spacing: .045em }
+    .drawer-content p { font-size: 13px; color: var(--soft); line-height: 1.75 }
+    .drawer-content input[type="range"] { width: 100%; margin: 0; min-height: 26px }
+    .drawer-content input[type="text"], .drawer-content input[type="number"], .drawer-content select { width: 100%; padding: .65em .8em; background: #0a161d; border: 1px solid #3e5e6e; border-radius: 3px; user-select: text }
+    .drawer-content label:has(select, input[type="text"]) { display: grid; gap: .55em; font-size: 14px }
+    .drawer-content .tool { font-size: 14px; height: 44px }
+    .drawer-content .tool.remove { color: var(--red); border-color: #724742; background: #2c2324 }
+    .drawer-content .tool.primary { color: #1b160e; background: var(--amber); border-color: #ffcf8d; font-weight: 600 }
+    .choices { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .55em }
+    .choices .tool { padding: 0 .55em }
+    .drawer-content input[type="checkbox"] { appearance: none; width: 2.65em; height: 1.4em; margin: 0; display: grid; align-items: center; border-radius: 4px; padding: 0 .16em; background: #1a2933; border: 1px solid #47626f; cursor: pointer }
+    .drawer-content input[type="checkbox"]::after { content: ""; width: .92em; height: .92em; border-radius: 2px; background: #7593a0 }
+    .drawer-content input[type="checkbox"]:checked { background: #266575; border-color: #71d4df }
+    .drawer-content input[type="checkbox"]:checked::after { justify-self: end; background: #acfbfe; box-shadow: 0 0 .45em #65efff66 }
+    .drawer-content .row:has(input[type="checkbox"]) { min-height: 28px; cursor: pointer; font-size: 14px }
+    .drawer-content input[type="number"] { margin-top: 6px; font: 16px var(--mono) }
+    .drawer-content section label { font-size: 14px; color: #c1d6df }
+    .drawer-content section label input, .drawer-content section label select { color: var(--ink) }
+    .drawer-content :disabled { opacity: .5 }
+    #drawer .notice { position: sticky; bottom: 12px; left: 0; margin: auto; transform: none }
+    .notice { position: fixed; z-index: 6; bottom: max(1.5em,env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: calc(100% - 20px); width: max-content; pointer-events: none; background: #172e37; box-shadow: 0 7px 25px #03070bbb; border: 1px solid #5e8e9c; border-left: 3px solid var(--cyan); padding: .9em 1.2em; border-radius: 3px; font-size: 14px }
+    .notice:empty { display: none }
+    @media (hover: hover) {
+      .tool:enabled:hover, .page-nav button:hover, .stepper button:enabled:hover, .hail:enabled:hover, .tab-row button:not(.on):hover, .menu button:hover { border-color: #76b0be; background: #264655; color: #edfeff }
+      button.line:enabled:hover, .gun button:enabled:hover { background: #89dcec0f }
+      .shortcut:enabled:hover { background: #a8dbee0e }
+      .pip:enabled:hover::before { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--amber) }
+    }
+    @container (width < 330px) {
+      .head { padding: 0 .8em }
+      .screen { padding: .68em .8em }
+      .distribution { gap: .55em }
+      .page-nav { margin-inline: .55em }
+      .page-nav .page-name { letter-spacing: .08em }
+      .gun { grid-template-columns: 1fr 2.6em .5em repeat(4,1.99em) }
+      .hull > div { padding: 0 .8em }
+      .stepper { grid-template-columns: 1fr .8fr 1fr }
+      .readout .mono { font-size: .77em }
+    }
+    @container (width < 225px) {
+      .readout .mono { display: none }
+      .amount b { font-size: min(16cqw,40cqh) }
+      .metric-line { gap: 3cqw }
+      .metric-line .meter { gap: 1px; height: 14cqh }
+      .trace { height: 23cqh }
+      .shortcut { gap: 6cqw; padding: 0 8cqw }
+    }
+    @container (width < 300px) {
+      .instrument { font-size: 13px }
+      .head .mono { letter-spacing: .04em }
+      .head .index { display: none }
+    }
+    @container (width < 157px) {
+      .shortcut { flex-direction: column; justify-content: center; gap: .32em; text-align: center; padding: 0 4cqw }
+      .shortcut > .icon { width: 1.7em; height: 1.7em }
+      .shortcut small { margin-top: .14em }
+      .metric-line .trace { display: none }
+    }
+    @container (width < 133px) {
+      .metric-line .meter, .metric-line .fill { display: none }
+    }
+    @media (max-width: 1170px) {
+      .topbar { gap: 12px }
+      .link-status { gap: 1em }
+      .tools { gap: 7px }
+      .tools .divider { margin: 0 3px }
+      .tool { padding-inline: .75em }
+      #preset { min-width: 9.6em }
+    }
+    @media (max-width: 1100px) {
+      .wide, .tools .divider, .topbar > .divider { display: none }
+      .topbar { gap: 1.25em }
+      .link-status { gap: .8em; font-size: .9em }
+      .tools .tool:not(#preset, #pin, #finish) { width: 2.8em; padding: 0 }
+      #pin { min-width: 5em }
+      .brand { font-size: 1.23em }
+    }
+    @media (max-width: 855px) {
+      .topbar { flex-wrap: wrap; gap: 8px; padding-block: calc(9px + env(safe-area-inset-top)) 9px; justify-content: space-between }
+      .tools { width: 100%; display: grid; grid-template-columns: minmax(0,1fr) auto auto auto; gap: 6px }
+      #preset { width: 100%; min-width: 0; padding-inline: .65em; gap: .45em }
+      #presets { left: 0; right: auto }
+      .link-status { margin-left: auto; font-size: 12px }
+      .brand { font-size: 16px; gap: .35em }
+      .sim { font-size: 10px }
+      #pin { padding-inline: .55em; min-width: 0 }
+      .tools:has(#add:not([hidden])) #pin { display: none }
+      .tools .tool#finish { height: 2.8em }
+    }
+    @media (max-width: 480px) {
+      .topbar { gap: 7px }
+      .brand { font-size: 14px }
+      .link-status { gap: .7em }
+      .link-status .flex { gap: .34em }
+      .link-status .icon { width: 1.1em }
+      .full-label { display: none }
+      #finish { padding-inline: .57em }
+    }
+    @media (max-width: 365px) {
+      .brand span, .link-status .icon, #preset .icon:first-child { display: none }
+      .tools { gap: 4px }
+    }
+    @media (max-height: 440px) {
+      #presets { max-height: calc(100dvh - var(--top) - 12px); overflow-y: auto }
+    }
+    @media (prefers-reduced-motion: reduce) { .switch::after { transition: none } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand" aria-label="SC Remote">
+      <svg viewBox="0 0 44 36" fill="currentColor" aria-hidden="true">
+        <path d="M0 32 19 3h6L12 24l10-5 3 5-13 7zm29-25 15 25-14-3-3-6 5 1-7-11z"/>
+        <path d="m15 34 9-6 4 5-5-1-3 2z" fill="#ffe5ba"/>
+      </svg>
+      <span><b>SC</b> REMOTE</span>
+    </h1>
+    <span class="divider"></span>
+    <div class="link-status" id="link" aria-live="polite"></div>
+    <div class="tools">
+      <div style="position:relative">
+        <button class="tool" id="preset" type="button" aria-expanded="false" aria-controls="presets" title="切换预设"></button>
+        <nav class="menu" id="presets" aria-label="选择预设" hidden></nav>
+      </div>
+      <button class="tool" id="pin" type="button"></button>
+      <span class="divider"></span>
+      <button class="tool" id="edit" type="button" aria-label="编辑布局" title="编辑布局"></button>
+      <button class="tool" id="add" type="button" aria-label="添加组件" title="添加组件" hidden></button>
+      <button class="tool" id="finish" type="button" hidden>完成</button>
+      <button class="tool square" id="settings" type="button" aria-label="面板设置" title="面板设置"></button>
+    </div>
+  </header>
+  <main id="viewport" aria-label="面板画布">
+    <div id="extent"><div id="canvas"></div></div>
+  </main>
+  <div id="notice" class="notice" role="status"></div>
+  <dialog id="drawer" aria-labelledby="drawer-title"></dialog>
+  <input id="import" type="file" accept=".json,application/json" hidden>
+
+  <script>
+    'use strict';
+    // Standalone, synthetic telemetry only. All paths and controls are local to this preview.
+    const $ = id => document.getElementById(id);
+    const canvas = $('canvas'), viewport = $('viewport'), drawer = $('drawer');
+    const escapeText = text => String(text).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[ch]);
+    const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+    const pad = n => String(n).padStart(2, '0');
+    const paths = {
+      grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+      pin: 'M9 3h6l-1 3v4l4 4v1H6v-1l4-4V6zM12 15v7',
+      auto: 'M20 9a8.5 8.5 0 0 0-14-3L3 9m0-5v5h5m-4 6a8.5 8.5 0 0 0 14 3l3-3m0 5v-5h-5',
+      edit: 'M4 20l1-5L17 3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L9 19zM14 6l4 4M13 21h8',
+      settings: 'M10 2h4l.6 2.5 2.2 1.2 2.5-.7 2.2 3.7-1.9 1.9v2.8l1.9 1.9-2.2 3.7-2.5-.7-2.2 1.2L14 22h-4l-.6-2.5-2.2-1.2-2.5.7-2.2-3.7 1.9-1.9v-2.8L2.5 8.7 4.7 5l2.5.7 2.2-1.2zM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+      controller: 'M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 12l2.5 2.5 5-5',
+      eye: 'M1 12q11-15 22 0-11 15-22 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+      flight: 'M12 2 2 21l10-5 10 5zM12 10v6',
+      combat: 'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 1v6m0 10v6M1 12h6m10 0h6M11 12h2',
+      mining: 'M4 6l4-3h8l4 5-1 9-6 4-7-1-3-6zM4 6l8 4 4-7m-4 7 1 11m-1-11 7 7M3 14l9-4',
+      onfoot: 'M5 16V9a7 7 0 0 1 14 0v7l-4 5H9zM5 10h14M5 13l4 2h6l4-2M2 11v5m20-5v5M10 18h4',
+      menu: 'M3 5h18M3 12h18M3 19h18',
+      speed: 'M3 18a10 10 0 1 1 18 0M12 14l5-6M5 10l2 1m5-6v2M4 18h16M9.8 16a2.2 2.2 0 1 1 4.4 0',
+      altitude: 'M3 20h18M12 3v13M7 8l5-5 5 5M4 16l3-3m13 3-3-3',
+      fuel: 'M3 21h12M5 21V4h9v17M5 10h9m0 2h2q1 0 1 2v2q0 2 2 2t2-2V8l-4-4m2 2v4h2',
+      quantum: 'M12 2 3 7v10l9 5 9-5V7zM14 6l-6 7h4l-2 5 6-8h-4z',
+      bolt: 'M13 2 4 14h7l-1 8 10-13h-8z',
+      shield: 'M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM12 6v11',
+      hull: 'M3 8l9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5',
+      ship: 'M12 2 9 9l-6 5-1 5 7-2 3 5 3-5 7 2-1-5-6-5zM12 9v5',
+      thruster: 'M3 6l5 6-5 6m6-12 5 6-5 6m6-12 5 6-5 6',
+      weapons: 'M3 17V8l2-5 2 5v9zM10 17V8l2-5 2 5v9zM17 17V8l2-5 2 5v9zM3 20h4m3 0h4m3 0h4',
+      config: 'M2 6h4m4 0h12M2 12h12m4 0h4M2 18h4m4 0h12M10 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0M10 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+      diag: 'M2 12h5l3-8 4 16 3-8h5',
+      radio: 'M4.5 4.5a10.5 10.5 0 0 0 0 15m15 0a10.5 10.5 0 0 0 0-15M8 8a5.5 5.5 0 0 0 0 8m8 0a5.5 5.5 0 0 0 0-8M13.5 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+      wave: 'M3 11v2m4-6v10m5-14v18m5-14v10m4-6v2',
+      gear: 'M2 5h20M6 5l6 9 6-9M12 5v9m-3 3a3 3 0 1 0 6 0 3 3 0 1 0-6 0M3 20h3m12 0h3',
+      vtol: 'M12 3v12M8 7l4-4 4 4M2 11l2 5h16l2-5M6 19v2m4-2v2m4-2v2m4-2v2',
+      light: 'M13 5C6 5 2 8 2 12s4 7 11 7q3-7 0-14M17 7l5-2m-5 6 5-2m-5 6 5-2m-5 6 5-2',
+      lock: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+      flare: 'M4 18 14 8M3 13l4-7M10 21l8-4M2 7h3M3.5 5.5v3M15 2l.8 2.5L18 5.5l-2.2.8L15 9l-.8-2.7-2.7-.8 2.7-1zM19 10v5m-2.5-2.5h5',
+      jump: 'M2 12a10 10 0 0 1 15-8.7M2 15a10 10 0 0 0 15 5.7M6 12a6 6 0 0 1 6-6m0 12a6 6 0 0 1-6-6m3 0h13m-5-5 5 5-5 5',
+      heat: 'M9 14V5a3 3 0 1 1 6 0v9a5 5 0 1 1-6 0M12 9v9M18 5h3m-3 4h2',
+      scan: 'M2 9V3h6m8 0h6v6m0 6v6h-6M8 21H2v-6M2 12h20M8 9l4-3 4 3m-8 6 4 3 4-3',
+      power: 'M6 5a9 9 0 1 0 12 0m-6-3v10',
+      plus: 'M4 12h16M12 4v16', minus: 'M4 12h16', down: 'M5 9l7 7 7-7', up: 'M5 15l7-7 7 7',
+      left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', close: 'M5 5l14 14M5 19 19 5', check: 'M4 12l5 5L20 6',
+      move: 'M12 2v20m-4-16 4-4 4 4M8 18l4 4 4-4M2 12h20m-16-4-4 4 4 4m12-8 4 4-4 4',
+      resize: 'M5 6h13v13M5 20 18 6', save: 'M3 15v6h18v-6M12 3v13l-5-5m5 5 5-5',
+      load: 'M3 15v6h18v-6M12 16V3L7 8m5-5 5 5'
+    };
+    const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name] || paths.grid}"/></svg>`;
+
+    // Presets share their instrument state. MFD page selection is local to each screen.
+    const pages = {
+      power: ['能源管理', 'POWER MANAGEMENT', 'bolt'],
+      weapons: ['武器分组', 'WEAPON CONFIG', 'weapons'],
+      config: ['系统设置', 'CONFIGURATION', 'config'],
+      radio: ['通讯', 'COMMUNICATIONS', 'radio'],
+      diag: ['故障诊断', 'DIAGNOSTICS', 'diag']
+    };
+    const pageIds = Object.keys(pages);
+    const profiles = {
+      flight: ['飞行总览', '飞船飞行'], combat: ['战斗控制', '飞船战斗'],
+      mining: ['采矿作业', '采矿'], onfoot: ['步行探索', '步行'], menu: ['待机面板', '菜单 / 加载']
+    };
+    const metrics = {
+      speed: ['飞行速度', 'VEL', 'speed', 142.8, 'm/s'], altitude: ['相对高度', 'ALT', 'altitude', 12.4, 'km'],
+      fuel: ['氢燃料', 'H-FUEL', 'fuel', 74, '%'], quantum: ['量子燃料', 'Q-FUEL', 'quantum', 52, '%'],
+      range: ['目标距离', 'RNG', 'combat', 2.4, 'km'], rate: ['提取速率', 'EXT', 'mining', 3.25, 'kg/s'],
+      cargo: ['矿石仓', 'CARGO', 'grid', 42, '%'], laser: ['激光功率', 'PWR', 'bolt', 61, '%'],
+      stability: ['岩石稳定性', 'STAB', 'diag', 82, '%'], health: ['生命体征', 'VIT', 'diag', 92, '%'],
+      oxygen: ['氧气余量', 'O₂', 'onfoot', 87, '%'], walk: ['移动速度', 'VEL', 'speed', 5.6, 'm/s'],
+      heart: ['心率', 'HR', 'diag', 86, 'bpm']
+    };
+    // label, icon, state on first display, on/off captions, optional protected highlight
+    const actions = {
+      gear: ['起落架', 'gear', false, '已放下', '已收起'], vtol: ['垂直起降', 'vtol', false, '已开启', '已关闭'],
+      light: ['外部照明', 'light', true, '已开启', '已关闭'], lock: ['舱门锁', 'lock', true, '已锁定', '已解锁'],
+      flare: ['干扰弹', 'flare', 24, '投放', '已耗尽'], jump: ['量子跃迁', 'jump', false, '已启动', '准备就绪', true],
+      scan: ['扫描', 'scan', false, '扫描中', '待机'], charge: ['武器充能', 'weapons', false, '充能中', '待机'],
+      target: ['锁定目标', 'combat', true, '已锁定', '未锁定'], shield: ['护盾电源', 'shield', true, '在线', '离线', true],
+      laser: ['采矿激光', 'power', true, '工作中', '待机', true], mode: ['激光模式', 'mining', true, '提取', '破碎'],
+      lamp: ['手电', 'light', false, '已开启', '已关闭'], helmet: ['头盔照明', 'onfoot', true, '已开启', '已关闭'],
+      sights: ['夜视', 'eye', false, '已开启', '已关闭']
+    };
+    const switches = {
+      '飞行': { coupled: '耦合模式', cruise: '巡航模式', gravity: '重力补偿', slow: '自动减速', gsafe: 'G 值保护', boost: '加速时解除 G 值保护' },
+      '射击': { assist: '瞄准辅助', stagger: '交替射击', lead: '提前量指示', convergence: '自动校准交汇点', alerts: '友军火力警告', hit: '命中反馈' },
+      'HUD': { horizon: '人工地平线', pitch: '俯仰刻度', velocity: '速度矢量', names: '目标名称', distance: '距离标记', tips: '操作提示' }
+    };
+    const sim = {
+      values: Object.fromEntries(Object.entries(actions).map(([k,a]) => [k,a[2]])),
+      toggles: new Set(['coupled','gravity','slow','boost','assist','lead','alerts','hit','pitch','velocity','distance','tips']),
+      power: [4, 6, 4], guns: [3, 3, 3, 3, 5, 5], call: '', connected: true, control: true
+    };
+    const telemetry = {
+      mining: [['花岗岩', 47], ['钛', 28], ['钨', 16], ['其他矿物', 9]],
+      onfoot: [['头部', 100], ['躯干', 94], ['左臂', 87], ['右臂', 96], ['左腿', 91], ['右腿', 85]]
+    };
+    const labels = { vessel: '舰船状态', lamps: '警示灯排', standby: '等待进入游戏', mining: '样本成分', onfoot: '部位状态' };
+    function component(id, type, key = type) {
+      const label = ({ metric: metrics[key], action: actions[key], mfd: pages[key] })[type]?.[0] || labels[key];
+      return { id, type, key, label, boxes: {} };
+    }
+    function makePreset(id) {
+      if (id === 'menu') return [component('idle', 'standby')];
+      const [data, shortcuts] = {
+        flight: [['speed','altitude','fuel','quantum'], ['gear','vtol','light','lock','flare','jump']],
+        combat: [['speed','range'], ['target','scan','charge','light','flare','shield']],
+        mining: [['rate','cargo','laser','stability'], ['scan','mode','light','laser']],
+        onfoot: [['walk','heart','health','oxygen'], ['scan','lamp','helmet','sights']]
+      }[id];
+      const modules = data.map((k, i) => component('r' + i, 'metric', k));
+      if (id === 'combat') modules.push(component('lights','lamps'));
+      if (id === 'flight' || id === 'combat') {
+        modules.push(component('center', 'vessel'), component('port','mfd', id === 'flight' ? 'power' : 'weapons'),
+          component('starboard','mfd', id === 'flight' ? 'config' : 'power'));
+      } else {
+        modules.push(component('summary','summary',id));
+      }
+      return [...modules, ...shortcuts.map((k, i) => component('a' + i, 'action', k))];
+    }
+    const presets = Object.fromEntries(Object.keys(profiles).map(k => [k,makePreset(k)]));
+    const store = {
+      get(key) { try { return localStorage.getItem('sc-mfd-demo:' + key) } catch { return null } },
+      set(key, value) { try { localStorage.setItem('sc-mfd-demo:' + key, value) } catch { /* file: storage can be disabled */ } }
+    };
+    const pinnedId = store.get('pinned');
+    const state = {
+      context: 'flight', id: Object.hasOwn(profiles, pinnedId) ? pinnedId : 'flight', pinned: Object.hasOwn(profiles,pinnedId),
+      editing: false, showGrid: true, snap: true, zoom: 1, fit: false, screens: new Map(),
+      motion: !matchMedia('(prefers-reduced-motion: reduce)').matches
+    };
+    const current = () => presets[state.id];
+    const byId = id => current().find(c => c.id === id);
+    const canAct = () => sim.control && sim.connected && !state.editing;
+    const off = () => canAct() ? '' : 'disabled';
+    const pageState = c => {
+      const k = state.id + ':' + c.id;
+      if (!state.screens.has(k)) state.screens.set(k, { page: c.key, tab: '飞行' });
+      return state.screens.get(k);
+    };
+    let armed = null, pending = false, notification, drag, geometry;
+    function toast(text) {
+      clearTimeout(notification);
+      const el = $('notice');
+      (drawer.open ? drawer : document.body).append(el);
+      el.textContent = text;
+      notification = setTimeout(() => { el.textContent = '' }, 2350);
+    }
+    function header(label, glyph, meta) {
+      return `<div class="row head"><h2 class="flex ellipsis">${icon(glyph)}<span class="ellipsis">${escapeText(label)}</span></h2>${meta}</div>`;
+    }
+    function meter(amount, n = 20, tone = '') {
+      return `<div class="meter ${tone}" aria-hidden="true">${Array.from({length:n}, (_,i) => {
+        const lit = clamp(amount * n - i * 100, 0, 100);
+        return `<i class="${lit === 100 ? 'full' : ''}" style="--lit:${lit}%"></i>`;
+      }).join('')}</div>`;
+    }
+    const histories = {};
+    const samples = {};
+    const seeds = {
+        speed: [27,26,27,23,22,16,16,12,14,15,19,21,19,15,17,15,11,12,8,9,5,7,6],
+        altitude: [24,24,19,19,17,18,18,15,12,10,11,15,15,12,13,9,9,7,8,4,5,5,6],
+        heart: [20,20,18,21,20,6,33,17,20,20,18,20,20,19,22,3,35,16,20,20,18,20,19],
+        default: [24,21,21,15,17,14,13,16,19,21,23,17,18,18,12,11,12,15,14,11,9,11,9]
+    };
+    function trace(c) {
+      const values = histories[c.key] ||= [...(seeds[c.key] || seeds.default)];
+      const path = values.map((v,i) => `${i ? 'L' : 'M'}${i*5} ${v}`).join(' ');
+      const name = 'graph-' + c.id;
+      return `<svg class="trace" viewBox="0 0 112 36" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="${name}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#65e6f2" stop-opacity=".34"/><stop offset="1" stop-color="#61def3" stop-opacity=".02"/></linearGradient></defs>
+        <path d="${path} V36 H0Z" fill="url(#${name})"/><path d="${path}" stroke="#74dfea" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-width="1.8" fill="none"/>
+        <circle cx="110" cy="${values.at(-1)}" r="2" fill="#cbffff"/></svg>`;
+    }
+    function metricView(c) {
+      const [,code,glyph,value,unit] = metrics[c.key];
+      const warm = c.key === 'quantum' ? 'warm' : '';
+      const reading = ['laser','rate'].includes(c.key) && !sim.values.laser ? 0 : (samples[c.key] ?? value);
+      const mode = c.style || (unit === '%' ? 'bar' : 'trace');
+      const graph = mode === 'bar' ? meter(reading, 18, warm) : mode === 'fill' ?
+        `<span class="fill"><i style="width:${reading}%"></i></span>` : mode === 'trace' ? trace(c) : '';
+      return `<div class="face readout">
+        <div class="row metric-label"><span class="flex ${warm} ellipsis">${icon(glyph)}<span class="ellipsis">${escapeText(c.label)}</span></span><span class="mono">${code}</span></div>
+        <div class="metric-line"><div class="amount"><b>${reading}</b><small>${unit}</small></div>${graph}</div>
+      </div>`;
+    }
+    // Synthetic samples only update readouts. No other controls subscribe to them.
+    let sampleNo = 0;
+    const variations = { speed:4.2, altitude:.5, range:.18, rate:.24, heart:4, walk:.6 };
+    function sampleReadouts() {
+      if (!state.motion || document.hidden || !sim.connected || state.editing) return;
+      sampleNo++;
+      const visible = current().filter(c => c.type==='metric' && Object.hasOwn(variations,c.key));
+      for (const key of new Set(visible.map(c=>c.key))) {
+        const points = histories[key] ||= [...(seeds[key] || seeds.default)];
+        const index = Object.keys(variations).indexOf(key);
+        const wave = .72*Math.cos(sampleNo*.42 + index*.18) + .2*Math.sin(sampleNo*1.35+index);
+        const next = clamp(Math.round(17-14*wave),2,34);
+        points.push(key==='heart' ? seeds.heart[sampleNo % seeds.heart.length] : next);
+        points.shift();
+        const digits = key==='heart' ? 0 : key==='rate' ? 2 : 1;
+        samples[key] = (metrics[key][3]+(6-next)*variations[key]/22).toFixed(digits);
+      }
+      for (const c of visible) {
+        if (c.key==='rate' && !sim.values.laser) continue;
+        const el = $('mod-'+c.id);
+        el.querySelector('.amount b').textContent = samples[c.key];
+        const graph = el.querySelector('.trace');
+        if (graph) graph.outerHTML = trace(c);
+      }
+    }
+    function shieldGraphic() {
+      const sectors = sim.values.shield ? [96,92,76,88] : [0,0,0,0];
+      const ticks = Array.from({length:120},(_,i) =>
+        `<path d="M0 -125v${i%5 ? 3 : 6}" transform="rotate(${i*3})" opacity="${i%5 ? .48 : .85}"/>`).join('');
+      const arcs = sectors.map((pct,i) => `<g transform="rotate(${i*90-130})" stroke-width="5.5" pathLength="360">
+        <circle r="132" pathLength="360" stroke="#294d5d" stroke-dasharray="80 280"/>
+        <circle r="132" pathLength="360" stroke="${i===2 ? '#ffc681' : '#77e6ee'}" stroke-dasharray="${pct*.8} 360"/>
+        <path d="M139 0h6M128 0h8" stroke="#86b5c7" stroke-width="1"/>
+      </g>`).join('');
+      const coords = [[230,17],[405,168],[230,320],[55,168]];
+      // One half of the airframe, reflected about the longitudinal axis.
+      const wing = `<g fill="#1e424e" stroke="#91d6e1" stroke-width="1" stroke-linejoin="round">
+        <path d="M10-43 24-26 43-16 91 26 102 31 102 48 62 43 47 56 30 58 12 40Z"/>
+        <path d="M35-14 84 26 93 38 66 34 44 26Z" fill="#2c5a66"/>
+        <path d="M44 2 72 26 57 21 47 16Z M49 31 62 36 55 41 47 40Z M66 37 96 43 73 42Z" fill="#508393"/>
+        <path d="M46 8 57 18 62 31M63 17 65 27 82 32M72 20 77 30M49 45l8 1M46 21l6 11" fill="none" stroke-width=".7"/>
+        <path d="M24-62 29-42 33 6 40 40 31 74 23 69 17 34 19-40Z" fill="#173744"/>
+        <path d="M24-48v24m-3 7 6-1 1 15-7 4zM20 11l8-2 1 8-10 4M24 27l8-4 5 18-12 12Z" fill="#34606f"/>
+        <path d="M34-33 38-29 44-2 48 40 43 67 31 67 27 37 29 1Z" fill="#254956"/>
+        <path d="M34-25 40 1 33 4Z M32 10l10-4 1 14-12 4z M32 31l10-3 2 14-8 8Z" fill="#4e808c"/>
+        <path d="M33 50h10v22H33z M35 73v5h6v-5" fill="#112934"/>
+        <path d="M34 55h8m-8 3h8m-8 3h8m-8 3h8M33 70h10" stroke="#bcffff"/>
+        <path d="M14 27 29 45 54 68 54 75 25 66 13 56Z" fill="#2c5260"/>
+        <path d="M22 44 46 66 27 60Z" fill="#487685"/>
+        <path d="M89 23v-5h6v10l4 2v19l-6 4-5-8zM92 18V0m-2 7h4m-4 4h4" fill="#173643"/>
+        <path d="M92 28h4v14h-4zM62 10l6 6v17l-6-2zM63 11V-4m4 17V1" fill="#66a5b5"/>
+        <path d="M6-76 13-54 18-44 20-6 28 22 26 48 17 78 8 85 3 63Z" fill="#17323e"/>
+        <path d="M12-48 16-30 15 2 10-10Z M15 9 23 24 21 39 13 33Z M13 47l9-1-6 17-7-2z" fill="#3d7281"/>
+        <path d="M8 68h9l-2 18H7zM7 88h8v4H7z" fill="#347282"/>
+        <path d="M9 71h7m-7 4h7m-8 4h8M9 85h6" stroke="#adfafe"/>
+      </g>`;
+      return `<svg class="schematic" viewBox="0 0 460 326" role="img" aria-label="护盾强度：前 ${sectors[0]}%，右 ${sectors[1]}%，后 ${sectors[2]}%，左 ${sectors[3]}%">
+        <g transform="translate(230 163)" fill="none">
+          <g stroke="#365c6d" stroke-width=".75"><circle r="143" stroke-dasharray="2 4"/><circle r="116"/><circle r="83" stroke-dasharray="5 4"/>
+            <path d="M-149 0h298M0-141v282M-100-100l200 200M-100 100l200-200" stroke-dasharray="3 6"/>
+            <path d="M-130-98h24l22 22m214-22h-24l-22 22M-130 98h24l22-22m214 22h-24l-22-22"/>
+          </g>
+          <g stroke="#6fa6b6">${ticks}</g>${arcs}
+          <g transform="translate(0 3) scale(1.01)">${wing}<g transform="scale(-1 1)">${wing}</g>
+            <g stroke="#c1f4f8" stroke-width="1.2" stroke-linejoin="round" fill="#356375">
+              <path d="M0-108 6-77 12-41 9-13 13 20 9 59 0 74-9 59-13 20-9-13-12-41-6-77Z"/>
+              <path d="M0-95v28M0-63l7 14v17l-7 9-7-9v-17Z" fill="#123644"/>
+              <path d="M-7-42 0-48l7 6M-7-35l7 4 7-4M0-23v15M-9-11 0 0l9-11M-10 6 0 10l10-4M-10 13 0 17l10-4M-9 36h18L0 56Z" fill="none"/>
+              <path d="M-5 21h10v10H-5zM-3 61h6v14h-6z" fill="#0e3441"/>
+            </g>
+          </g>
+        </g>
+        ${coords.map(([x,y],i) => `<text x="${x}" y="${y}" ${i===2 ? 'style="fill:var(--gold)"' : ''}>${sectors[i]}<tspan ${i===2 ? 'style="fill:var(--amber)"' : ''}>%</tspan></text>`).join('')}
+      </svg>`;
+    }
+    function vesselView(c) {
+      const stats = [['shield','护盾',sim.values.shield ? 88 : 0], ['hull','船体',96]];
+      return `<div class="face instrument vessel">${header(c.label, 'ship', '<span class="mono">SHIELD &nbsp;/&nbsp; HULL</span>')}
+        <div class="radar">${'<i class="reticle"></i>'.repeat(4)}${shieldGraphic()}</div>
+        <div class="hull">${stats.map(([glyph,label,v]) => `<div>
+          <span class="row"><span class="flex">${icon(glyph)}${label}</span><b>${v}<small>%</small></b></span>${meter(v,24)}
+        </div>`).join('')}</div>
+      </div>`;
+    }
+    function powerPage() {
+      const used = sim.power.reduce((a,b) => a + b, 0);
+      const banks = [['weapons','武器'],['thruster','推进'],['shield','护盾']];
+      return `<div class="row output"><span class="flex">总输出</span><span class="mono">OUTPUT</span><strong><b>${pad(used)}</b> / 20</strong></div>
+        <div class="distribution">${banks.map(([glyph,label], i) => {
+          const value = sim.power[i];
+          const cmd = n => `data-command="power" data-key="${i}" data-value="${n}" ${off()} ${n < 0 || n > 8 || used - value + n > 20 ? 'disabled' : ''}`;
+          return `<div class="bank">
+            <div class="pips">${Array.from({length:8},(_,k) => k+1).map(n => `<button ${cmd(n)} aria-label="${label}分配 ${n} 格" class="pip ${n<=value?'active':''} ${value===n?'peak':''}"></button>`).join('')}</div>
+            <span class="flex">${icon(glyph)}${label}</span>
+            <div class="stepper"><button ${cmd(value-1)} aria-label="减少${label}供电">${icon('minus')}</button><b>${value}</b><button ${cmd(value+1)} aria-label="增加${label}供电">${icon('plus')}</button></div>
+          </div>`;
+        }).join('')}</div>`;
+    }
+    function configPage({tab}) {
+      return `<div class="tab-row">${Object.keys(switches).map(k => `<button class="${k===tab?'on':''}" data-tab="${k}" aria-pressed="${k===tab}">${k}</button>`).join('')}</div>
+        <div class="list">${Object.entries(switches[tab]).map(([key,label]) => `
+          <button class="row line" role="switch" aria-checked="${sim.toggles.has(key)}" data-command="toggle" data-key="${key}" ${off()}>
+            <span class="flex"><i class="needle"></i>${label}</span><i class="switch"></i>
+          </button>`).join('')}</div>`;
+    }
+    function weaponsPage() {
+      return `<div class="row subline">武器组<span class="mono">0. GUNS (ALL)</span></div>
+        <div class="list"><div class="gun line title"><span>名称</span><span>余量</span><span></span><span>0</span><span>1</span><span>2</span><span>3</span></div>
+          ${sim.guns.map((mask,i) => `<div class="gun line"><strong class="flex"><i class="needle"></i>${i<4 ? 'BULLDOG' : 'BADGER'}</strong><span class="gun-count">25</span><span></span>
+            ${[0,1,2,3].map(n => {
+              const on = !!(mask & (1<<n));
+              return `<button aria-pressed="${on}" aria-label="武器 ${i+1} · 分组 ${n}" data-command="group" data-key="${i}" data-value="${n}" ${off()}><i class="square-check">${on ? icon('check') : ''}</i></button>`;
+            }).join('')}</div>`).join('')}</div>`;
+    }
+    function radioPage() {
+      const contacts = ['Everus Harbor','Flight Control','Arclight 01','Arclight 02','Echo 07','Nomad 12'];
+      return `<div class="row subline">${sim.call ? '正在通话' : '可用频道'}<span class="mono">${sim.call || 'COMMS / 06'}</span></div>
+        <div class="list">${contacts.map(name => `<div class="line row"><span class="flex"><i class="needle"></i>${name}</span>
+          <button class="hail flex" data-command="call" data-key="${name}" aria-pressed="${sim.call===name}" ${off()}>${icon('wave')}${sim.call===name?'挂断':'呼叫'}</button></div>`).join('')}</div>`;
+    }
+    function diagPage() {
+      const parts = [['hull','船体装甲','Hull Armor',96], ['heat','冷却器','Boreal',100], ['quantum','跳跃模块','Excelsior',100], ['bolt','发电机','Regulus',98], ['shield','护盾发生器','Palisade',100]];
+      return `<div class="row subline">组件健康度<span class="mono">${parts.length} UNITS</span></div>
+        <div class="list">${parts.map(([glyph,name,model,n]) => `<div class="row line diagnosis">
+          <span class="flex">${icon(glyph)}<span>${name}<small class="equipment">${model}</small></span></span>${meter(n,10)}<b>${n}%</b>
+        </div>`).join('')}</div>`;
+    }
+    function mfdView(c) {
+      const screen = pageState(c);
+      const [title,name,glyph] = pages[screen.page];
+      const count = pageIds.indexOf(screen.page);
+      const index = `<span class="mono flex">${pad(count+1)} / ${pad(pageIds.length)}<span class="index flex">${pageIds.map((k,i) => `<i class="${i===count?'lit':''}"></i>`).join('')}</span></span>`;
+      const draw = { power: powerPage, config: configPage, weapons: weaponsPage, radio: radioPage, diag: diagPage };
+      return `<div class="face instrument">${header(c.key===screen.page ? c.label : title,glyph,index)}
+        <div class="screen">${draw[screen.page](screen)}</div>
+        <div class="page-nav">
+          <button aria-label="上一页" data-turn="-1">${icon('left')}</button>
+          <button class="page-name" data-picker aria-label="${title} · 选择页面" aria-expanded="false">${name}${icon('up')}</button>
+          <button aria-label="下一页" data-turn="1">${icon('right')}</button>
+        </div>
+        <nav class="menu page-menu" aria-label="多功能显示器页面" hidden>
+          ${pageIds.map(k => `<button class="flex" data-page="${k}" aria-current="${screen.page===k}">${icon(pages[k][2])}${pages[k][0]}<span class="mono">${pages[k][1]}</span></button>`).join('')}
+        </nav>
+      </div>`;
+    }
+    function actionView(c) {
+      const [,glyph,,on,offText] = actions[c.key];
+      const value = sim.values[c.key];
+      const ready = armed?.id === c.id;
+      const empty = c.key==='flare' && !value;
+      const unavailable = !sim.connected ? '遥测断开' : !sim.control ? '只读' : '';
+      const text = c.key==='flare' && value ? `剩余 ${pad(value)} 枚` : value ? on : offText;
+      const hint = ready ? '再次点击确认' : text;
+      return `<button class="face shortcut" data-command="action" data-key="${c.key}" ${off()} ${empty?'disabled':''}
+          title="${unavailable || (empty ? offText : '点击后，在 3 秒内再次点击确认')}">
+        ${icon(glyph)}<span class="ellipsis"><strong class="ellipsis">${escapeText(c.label)}</strong><small>${hint}</small></span>
+        ${ready ? '<span class="countdown"></span>' : ''}</button>`;
+    }
+    function lampsView() {
+      const lamps = [['shield','护盾低',!sim.values.shield],['hull','船体损伤',false],['heat','武器过热',false],['combat','目标锁定',sim.values.target],['radio','雷达告警',true]];
+      return `<div class="face lamps">${lamps.map(([glyph,label,lit]) => `<div class="lamp ${lit?'lit':''}" aria-label="${label}${lit?'亮':'灭'}">${icon(glyph)}${label}</div>`).join('')}</div>`;
+    }
+    function summaryView(c) {
+      return `<div class="face instrument summary">${header(c.label,c.key,`<span class="mono">${c.key==='mining'?'COMPOSITION':'VITALS'}</span>`)}
+        <div class="list">${telemetry[c.key].map(([name,n]) => `<div class="line row"><span class="flex"><i class="needle"></i>${name}</span>${meter(n,16)}<b>${n}%</b></div>`).join('')}</div></div>`;
+    }
+    function standbyView(c) {
+      return `<div class="face standby">${icon('radio')}<h2>${escapeText(c.label)}</h2><p>菜单 / 加载中</p></div>`;
+    }
+
+    // Grid coordinates are independent for the three device layouts. Zoom scales the whole grid.
+    function layoutMetrics() {
+      const width = viewport.clientWidth, height = viewport.clientHeight;
+      const mode = width < 700 ? 'phone' : width < 990 || width < height * 1.17 ? 'portrait' : 'wide';
+      const phone = mode==='phone', portrait = mode==='portrait';
+      const cols = phone ? 12 : 24;
+      const gap = Math.round(clamp(width * .009, phone ? 8 : 10, 20));
+      const edge = Math.round(clamp(width * .0135, phone ? 9 : 12, 32));
+      const rows = portrait ? 24 : 20;
+      const cw = (width - 2*edge + gap) / cols;
+      const ch = phone ? clamp(Math.min(cw*1.1,(height-edge*2)/22),30,48) : Math.max((height - edge*2 + gap) / rows, portrait ? 36 : 30);
+      return { width,height,mode,cols,rows,gap,edge,cw,ch };
+    }
+    function defaults(g) {
+      const boxes = {}, put = (id,x,y,w,h) => { boxes[id] = {x,y,w,h} };
+      const flight = state.id==='flight' || state.id==='combat';
+      const count = flight ? 6 : 4;
+      const phone = g.mode==='phone', portrait = g.mode==='portrait';
+      const countX = phone || !flight ? 2 : 4;
+      const metricW = flight || phone ? g.cols/countX : 6;
+      const metricH = phone ? 3 : flight ? 3 : portrait ? 10 : 8;
+      for (let i=0; i<4; i++) put('r'+i, (i%countX)*metricW, Math.floor(i/countX)*metricH, metricW, metricH);
+      put('lights',phone?0:12,phone?3:0,12,3);
+      put('idle',0,0,g.cols,phone ? Math.max(10,Math.floor((g.height - 2*g.edge)/g.ch)) : g.rows);
+      if (phone) {
+        put('center',0,6,12,10);
+        put('summary',0,6,12,10);
+        for (let i=0; i<count; i++) put('a'+i, (i%(count/2))*(24/count), 16+Math.floor(i/(count/2))*3,24/count,3);
+        put('port',0,22,12,14);
+        put('starboard',0,36,12,14);
+      } else if (!flight) {
+        put('summary',12,0,12,g.rows-4);
+        for (let i=0; i<4; i++) put('a'+i,i*6,g.rows-4,6,4);
+      } else if (portrait) {
+        put('center',0,3,14,9);
+        for (let i=0; i<6; i++) put('a'+i,14+(i%2)*5,3+Math.floor(i/2)*3,5,3);
+        put('port',0,12,12,12);
+        put('starboard',12,12,12,12);
+      } else {
+        put('port',0,3,7,14);
+        put('center',7,3,10,14);
+        put('starboard',17,3,7,14);
+        for (let i=0; i<6; i++) put('a'+i,i*4,17,4,3);
+      }
+      return boxes;
+    }
+    function minimum(c, g) {
+      const [width,height] = ({ metric:[128,72], mfd:[255,358], action:[86,70], vessel:[248,253],
+        lamps:[240,70], summary:[250,280], standby:[250,240] })[c.type];
+      return [Math.ceil((width+g.gap)/g.cw),Math.ceil((height+g.gap)/g.ch)];
+    }
+    const overlaps = (a,b) => a.x < b.x+b.w-.001 && b.x < a.x+a.w-.001 && a.y < b.y+b.h-.001 && b.y < a.y+a.h-.001;
+    function vacant(boxes, w, h, cols) {
+      for (let y=0;;y++) {
+        for (let x=0;x<=cols-w;x++) {
+          const slot = {x,y,w,h};
+          if (!boxes.some(b => overlaps(slot,b))) return slot;
+        }
+      }
+    }
+    function setBounds(el, box) {
+      const { cw,ch,gap,edge } = geometry;
+      const px = v => v+'px';
+      Object.assign(el.style, { left:px(edge+box.x*cw), top:px(edge+box.y*ch), width:px(box.w*cw-gap), height:px(box.h*ch-gap) });
+      const note = el.querySelector('.edit-caption .mono');
+      if (note) note.textContent = `${box.w} × ${box.h}`;
+    }
+    function paintLayout() {
+      const g = geometry = layoutMetrics();
+      const boxes = defaults(g);
+      const taken = [];
+      let bottom = 0;
+      for (const c of current()) {
+        let box = c.boxes[g.mode] || boxes[c.id];
+        const [w,h] = minimum(c,g);
+        if (box && (box.w<w || box.h<h)) box = normalizeBox(box,c);
+        if (!box || taken.some(b => overlaps(b,box))) {
+          box = vacant(taken,Math.min(Math.max(w,g.cols/3),g.cols),Math.max(h,3),g.cols);
+        }
+        c.boxes[g.mode] = box;
+        taken.push(box);
+        bottom = Math.max(bottom,box.y+box.h);
+        const el = $('mod-'+c.id);
+        setBounds(el,box);
+        el.querySelector('.face').classList.toggle('large',box.h>5 && (c.type==='metric' || c.type==='action'));
+      }
+      const contentHeight = Math.ceil(2*g.edge+bottom*g.ch-g.gap-.001);
+      g.zoom = state.fit ? Math.min(1,g.height/contentHeight) : state.zoom;
+      const height = Math.max(contentHeight, Math.floor(g.height/g.zoom));
+      const width = g.width;
+      Object.assign($('extent').style, { width:`${Math.floor(width*g.zoom)}px`, height:`${Math.floor(height*g.zoom)}px` });
+      Object.assign(canvas.style, { width:width+'px', height:height+'px', transform:`scale(${g.zoom})` });
+      for (const [name,val] of Object.entries({cw:g.cw,ch:g.ch,origin:g.edge-g.gap/2})) canvas.style.setProperty('--'+name,val+'px');
+      canvas.classList.toggle('grid',state.showGrid);
+      canvas.classList.toggle('editing',state.editing);
+      canvas.classList.toggle('no-control',!sim.connected || !sim.control);
+      if ($('zoom-display')) $('zoom-display').textContent = `${Math.round(g.zoom*100)}%`;
+    }
+    function renderModule(c) {
+      const view = { metric:metricView, vessel:vesselView, mfd:mfdView, action:actionView, lamps:lampsView, summary:summaryView, standby:standbyView }[c.type];
+      const act = c.type==='action';
+      const active = act && sim.values[c.key]===true;
+      const warn = act && actions[c.key][5];
+      const label = c.type==='mfd' && pageState(c).page!==c.key ? pages[pageState(c).page][0] : c.label;
+      const handles = state.editing ? `<span class="edit-caption"><strong class="ellipsis">${escapeText(label)}</strong><span class="mono"></span></span>
+        <span class="edit-handle move" title="按住移动">${icon('move')}</span>
+        <button class="edit-handle prop" aria-label="编辑${escapeText(c.label)}" title="组件属性">${icon('edit')}</button>
+        <span class="edit-handle size" title="调整大小">${icon('resize')}</span>` : '';
+      return `<section class="module ${active?'active':''} ${warn?'warn':''} ${armed?.id===c.id?'armed':''}" id="mod-${c.id}" data-id="${c.id}" data-type="${c.type}" aria-label="${escapeText(label)}">${view(c)}${handles}</section>`;
+    }
+    function renderCanvas() {
+      const focus = document.activeElement;
+      const owner = focus?.closest('.module')?.id;
+      const slot = owner ? [...$(owner).querySelectorAll('button')].indexOf(focus) : -1;
+      const scrolls = [...canvas.querySelectorAll('.screen')].map(el => el.scrollTop);
+      canvas.innerHTML = current().map(renderModule).join('');
+      if (state.editing) canvas.querySelectorAll('.face').forEach(el => el.inert = true);
+      paintLayout();
+      if (slot>=0) $(owner)?.querySelectorAll('button')[slot]?.focus({preventScroll:true});
+      canvas.querySelectorAll('.screen').forEach((el,i) => { el.scrollTop = scrolls[i] || 0 });
+    }
+    function topbar() {
+      const mode = state.pinned ? '' : '<span class="mono cyan">/ 自动</span>';
+      $('link').innerHTML = `
+        <span class="flex ${sim.connected?'':'offline'}" title="本地模拟遥测，不连接游戏"><i class="dot"></i><span>${sim.connected?'<span class="full-label">遥测</span>在线':'已断开'}</span><span class="sim">SIM</span></span>
+        <span class="flex">${icon(sim.control?'controller':'eye')}<span>${sim.control?'控制':'只读'}<span class="wide">权限</span></span></span>
+        <span class="flex" title="当前上下文">${icon(state.context)}${profiles[state.context][1]} ${mode}</span>`;
+      $('preset').innerHTML = `${icon('grid')}<span class="ellipsis">${profiles[state.id][0]}</span>${icon('down')}`;
+      $('presets').innerHTML = Object.entries(profiles).map(([id,[name]]) => `<button class="flex" data-preset="${id}" aria-current="${id===state.id}">${icon(id)}${name}${state.id===id ? icon('check'):''}</button>`).join('');
+      $('pin').innerHTML = `${icon('pin')}${state.pinned ? '已钉住':'钉住'}`;
+      $('pin').title = state.pinned ? '解除钉住，恢复自动跟随' : '钉住当前预设';
+      $('pin').setAttribute('aria-pressed',state.pinned);
+      $('edit').innerHTML = icon('edit')+'<span class="wide">编辑布局</span>';
+      $('settings').innerHTML = icon('settings');
+      $('add').innerHTML = icon('plus')+'<span class="wide">添加组件</span>';
+      $('finish').setAttribute('aria-pressed',state.editing);
+      $('edit').hidden = state.editing;
+      $('add').hidden = $('finish').hidden = !state.editing;
+      document.documentElement.style.setProperty('--top',viewport.offsetTop+'px');
+    }
+    function closeMenus() {
+      $('presets').hidden = true;
+      $('preset').setAttribute('aria-expanded', 'false');
+      canvas.querySelectorAll('.page-menu:not([hidden])').forEach(el => {
+        el.hidden = true;
+        el.parentElement.querySelector('[data-picker]').setAttribute('aria-expanded','false');
+      });
+    }
+    function changePreset(id, pin) {
+      cancelArm();
+      closeMenus();
+      state.id = id;
+      state.pinned = pin;
+      store.set('pinned',pin ? id : '');
+      canvas.replaceChildren();
+      topbar();
+      renderCanvas();
+      viewport.scrollTo(0,0);
+    }
+    function toggleEditing(enabled) {
+      closeDrawer();
+      closeMenus();
+      cancelArm();
+      state.editing = enabled;
+      if (enabled) state.fit = false;
+      topbar();
+      renderCanvas();
+      toast(enabled ? '拖左上角移动，拖右下角缩放，轻点编辑属性' : '编辑完成 · 布局已锁定');
+    }
+    $('preset').onclick = () => {
+      const open = $('presets').hidden;
+      closeMenus();
+      cancelArm(true);
+      $('presets').hidden = !open;
+      $('preset').setAttribute('aria-expanded',open);
+    };
+    $('presets').onclick = e => {
+      const id = e.target.closest('[data-preset]')?.dataset.preset;
+      if (!id) return;
+      changePreset(id,true);
+      $('preset').focus();
+      toast('已钉住预设 · '+ profiles[id][0]);
+    };
+    $('pin').onclick = () => {
+      changePreset(state.pinned ? state.context : state.id,!state.pinned);
+      toast(state.pinned ? '已钉住当前预设' : '已恢复自动跟随 · '+profiles[state.id][0]);
+    };
+    $('edit').onclick = () => toggleEditing(true);
+    $('finish').onclick = () => toggleEditing(false);
+    $('settings').onclick = () => showDrawer('settings');
+    $('add').onclick = () => showDrawer('add');
+    document.addEventListener('click',e => {
+      if (!e.target.closest('#preset,#presets,[data-picker],.page-menu')) closeMenus();
+    });
+    document.addEventListener('keydown',e => {
+      if (e.key==='Escape' && !drawer.open) {
+        closeMenus();
+        cancelArm(true);
+      }
+    });
+    // A timeout can only close the cover. Simulated feedback never dispatches commands.
+    function cancelArm(refresh = false) {
+      if (!armed) return;
+      clearTimeout(armed.timer);
+      armed = null;
+      if (refresh) renderCanvas();
+    }
+    function arm(c) {
+      cancelArm();
+      armed = { id: c.id, until: performance.now()+3000, timer: setTimeout(() => {
+        cancelArm(true);
+        toast('确认超时，操作已取消');
+      },3000) };
+      renderCanvas();
+    }
+    function simulate(button, c) {
+      if (!canAct() || pending || button.disabled) return;
+      const {command,key,value} = button.dataset;
+      if (command==='action' && (armed?.id!==c.id || armed.until < performance.now())) {
+        arm(c);
+        return;
+      }
+      cancelArm(true);
+      let feedback = '';
+      // The mock data source prepares the next frame only after the explicit gesture.
+      const next = structuredClone(sim);
+      switch (command) {
+        case 'toggle':
+          if (sim.toggles.has(key)) next.toggles.delete(key); else next.toggles.add(key);
+          break;
+        case 'power':
+          next.power[key] = Number(value);
+          if (next.power.reduce((a,b) => a+b,0)>20) return;
+          break;
+        case 'group': next.guns[key] ^= (1<<Number(value)); break;
+        case 'call': next.call = key===sim.call ? '' : key; break;
+        case 'action':
+          next.values[key] = key==='flare' ? Math.max(0,sim.values[key]-1) : !sim.values[key];
+          feedback = `${c.label} · 模拟操作完成`;
+          break;
+        default: return;
+      }
+      pending = true;
+      button.classList.add('busy');
+      setTimeout(() => {
+        pending = false;
+        if (!sim.control || !sim.connected) return;
+        const {toggles,power,guns,call,values} = next;
+        Object.assign(sim,{toggles,power,guns,call,values});
+        if (!drag) renderCanvas();
+        if (feedback) toast(feedback);
+      }, command==='action' ? 320 : 110);
+    }
+    canvas.addEventListener('click',e => {
+      if (state.editing) {
+        const el = e.target.closest('.module');
+        if (el && !e.target.closest('.move,.size') && !ignoreDragClick) showDrawer('edit',byId(el.dataset.id));
+        return;
+      }
+      const button = e.target.closest('button');
+      if (!button) return;
+      const el = button.closest('.module');
+      const c = byId(el.dataset.id);
+      const data = button.dataset;
+      if (data.command) return simulate(button,c);
+      if (c.type!=='mfd') return;
+      cancelArm(true);
+      const screen = pageState(c);
+      if ('picker' in data) {
+        const menu = $('mod-'+c.id).querySelector('.page-menu');
+        const open = menu.hidden;
+        closeMenus();
+        menu.hidden = !open;
+        menu.parentElement.querySelector('[data-picker]').setAttribute('aria-expanded',open);
+        return;
+      }
+      if (data.tab) screen.tab = data.tab;
+      if (data.page) screen.page = data.page;
+      if (data.turn) screen.page = pageIds[(pageIds.indexOf(screen.page)+Number(data.turn)+pageIds.length)%pageIds.length];
+      renderCanvas();
+      $('mod-'+c.id).querySelector('.screen').scrollTop = 0;
+    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) cancelArm(true) });
+    window.addEventListener('blur', () => cancelArm(true));
+
+    // Editor: only explicit edits mutate layouts. Same-size modules can exchange slots.
+    const boxOf = c => c.boxes[geometry.mode];
+    function normalizeBox(box,c) {
+      const [mw,mh] = minimum(c,geometry);
+      const w = clamp(box.w,mw,geometry.cols);
+      return { x:clamp(box.x,0,geometry.cols-w), y:clamp(box.y,0,220), w, h:clamp(box.h,mh,40) };
+    }
+    const collision = (box,c) => current().filter(other => other!==c && overlaps(box,boxOf(other)));
+    let ignoreDragClick = false;
+    canvas.addEventListener('pointerdown',e => {
+      ignoreDragClick = false;
+      const el = e.target.closest('.module');
+      if (!state.editing || drag || !el || e.button!==0) return;
+      if (e.pointerType==='touch' && !e.target.closest('.move,.size')) return;
+      const c = byId(el.dataset.id);
+      drag = { el, c, start:boxOf(c), x:e.clientX, y:e.clientY, pointer:e.pointerId,
+        resizing:!!e.target.closest('.size'), left:viewport.scrollLeft, top:viewport.scrollTop };
+      el.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove',e => {
+      if (!drag || drag.pointer!==e.pointerId) return;
+      const {c,el,start,resizing} = drag, g = geometry;
+      if (!ignoreDragClick && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5) return;
+      ignoreDragClick = true;
+      const snap = v => state.snap ? Math.round(v) : Math.round(v*10)/10;
+      const dx = (e.clientX-drag.x + viewport.scrollLeft-drag.left) / (g.cw*g.zoom);
+      const dy = (e.clientY-drag.y + viewport.scrollTop-drag.top) / (g.ch*g.zoom);
+      const candidate = resizing ?
+        { ...start,w:Math.min(g.cols-start.x,snap(start.w+dx)),h:snap(start.h+dy) } :
+        { ...start,x:snap(start.x+dx),y:snap(start.y+dy) };
+      const box = normalizeBox(candidate,c);
+      if (drag.swap) $('mod-'+drag.swap.id).classList.remove('swap');
+      drag.swap = null;
+      const hits = collision(box,c);
+      if (!resizing && hits.length===1) {
+        const target = boxOf(hits[0]);
+        if (target.w===box.w && target.h===box.h && Math.abs(box.x-target.x)<=box.w*.45 && Math.abs(box.y-target.y)<=box.h*.45) {
+          drag.swap = hits[0];
+          $('mod-'+drag.swap.id).classList.add('swap');
+        }
+      }
+      drag.box = hits.length ? null : box;
+      el.classList.add('dragging');
+      el.classList.toggle('blocked',!drag.box && !drag.swap);
+      setBounds(el,box);
+      const bottom = (g.edge+(box.y+box.h)*g.ch)*g.zoom;
+      if (bottom > $('extent').clientHeight) $('extent').style.height = Math.ceil(bottom)+'px';
+      if (e.clientY > innerHeight-25) viewport.scrollTop += 12;
+      if (e.clientY < viewport.offsetTop+25) viewport.scrollTop -= 12;
+    });
+    function endDrag(e) {
+      if (!drag || drag.pointer!==e.pointerId) return;
+      const {c,swap,start,box} = drag;
+      drag = null;
+      if (!ignoreDragClick) return;
+      if (e.type==='pointerup') {
+        if (swap) {
+          c.boxes[geometry.mode] = boxOf(swap);
+          swap.boxes[geometry.mode] = start;
+        } else if (box) c.boxes[geometry.mode] = box;
+        else toast('与其他组件重叠，已还原位置');
+        saveLayout();
+      }
+      // Keep the captured element mounted through touchend, including on mobile browsers.
+      canvas.querySelectorAll('.dragging,.swap').forEach(el => el.classList.remove('dragging','blocked','swap'));
+      paintLayout();
+    }
+    canvas.addEventListener('pointerup',endDrag);
+    canvas.addEventListener('pointercancel',endDrag);
+
+    const library = { metric:'遥测磁贴', action:'动作磁贴', mfd:'多功能屏', vessel:'舰船状态', lamps:'警示灯排' };
+    const sources = { metric:metrics, action:actions, mfd:pages };
+    const styles = { text:'数值', trace:'趋势线', bar:'分段条', fill:'进度条' };
+    function makeOptions(choices,selected) {
+      return Object.entries(choices).map(([k,label]) => `<option value="${k}" ${selected===k?'selected':''}>${escapeText(Array.isArray(label)?label[0]:label)}</option>`).join('');
+    }
+    const toggle = (name,label,on) => `<label class="row">${label}<input type="checkbox" data-setting="${name}" ${on?'checked':''}></label>`;
+    const choice = (setting,value,label,active) => `<button class="tool" data-${setting}="${value}" aria-pressed="${active}">${label}</button>`;
+    function settingsContent() {
+      return `<section>
+          <h3 class="row">画布缩放 <span id="zoom-display" class="mono">${Math.round(geometry.zoom*100)}%</span></h3>
+          <input id="zoom" type="range" aria-label="缩放比例" min="30" max="160" step="5" value="${geometry.zoom*100}">
+          <div class="choices">${choice('zoom','fit','适应屏幕',state.fit)}${choice('zoom','reset','还原 100%',!state.fit && state.zoom===1)}</div>
+          ${toggle('motion','模拟数值变化',state.motion)}
+        </section>
+        <section>
+          <h3>布局编辑</h3>
+          <button class="tool" data-task="edit">${icon('edit')}${state.editing?'完成编辑':'编辑布局'}</button>
+          ${state.editing?`<button class="tool" data-task="add">${icon('plus')}添加组件</button>
+            ${toggle('snap','网格吸附',state.snap)}${toggle('showGrid','显示网格',state.showGrid)}
+            <p>拖左上角移动组件，同尺寸组件可互换位置。拖右下角调整尺寸，轻点组件可改属性。</p>`:''}
+        </section>
+        <section>
+          <h3 class="row">模拟会话 <span class="sim">SIM</span></h3>
+          ${toggle('connected','遥测连接',sim.connected)}
+          <div class="choices">${choice('role','control','控制',sim.control)}${choice('role','read','只读',!sim.control)}</div>
+          <p>本地预览使用模拟数据。快捷动作需在 3 秒内再次点击确认，所有操作仅在本页生效。</p>
+          <label>当前上下文<select id="context">${makeOptions(Object.fromEntries(Object.entries(profiles).map(([id,v]) => [id,v[1]])),state.context)}</select></label>
+          <p>${state.pinned?'当前预设已钉住。解除钉住后将恢复自动切换。':'切换上下文时，画布会自动跟随。手动选择预设即可钉住。'}</p>
+        </section>
+        <section><h3>预设 · ${profiles[state.id][0]}</h3>
+          <div class="choices"><button class="tool" data-task="save">${icon('save')}导出 JSON</button><button class="tool" data-task="load">${icon('load')}导入 JSON</button></div>
+          <button class="tool remove" data-task="reset">重置当前预设</button>
+          <p>编辑结果保存在此浏览器。JSON 仅适用于本预览，导入会替换文件对应的预设。</p>
+        </section>`;
+    }
+    function addContent() {
+      return `<section><h3>选择组件</h3>${Object.entries(library).map(([type,name],i) =>
+        `<button class="tool" data-new="${type}">${icon(['speed','gear','grid','ship','radio'][i])}${name}</button>`).join('')}
+        <p>组件会放在画布的第一个空位。空间不足时，画布可向下延伸。</p></section>`;
+    }
+    function editContent(c) {
+      const source = sources[c.type], box = boxOf(c);
+      const [minW,minH] = minimum(c,geometry);
+      return `<section><h3>${library[c.type] || labels[c.key]}</h3>
+        <label>标题<input id="caption" type="text" maxlength="18" value="${escapeText(c.label)}"></label>
+        ${source ? `<label>${({mfd:'默认页面',metric:'模拟数据',action:'绑定动作'})[c.type]}<select id="source">${makeOptions(source,c.key)}</select></label>` : ''}
+        ${c.type==='metric'?`<label>呈现方式<select id="style"></select></label>`:''}
+        ${c.type==='action'?'<p>磁贴随模拟状态显示当前值。轻点打开保护盖，再次点击确认。</p>':''}
+      </section>
+      <section><h3 class="row">网格尺寸 <span class="mono">${geometry.cols} COL</span></h3>
+        <div class="choices">${[['w','宽度',minW,geometry.cols],['h','高度',minH,40]].map(([k,label,min,max]) =>
+          `<label>${label}<input id="size-${k}" type="number" min="${min}" max="${max}" step="0.1" value="${box[k]}"></label>`).join('')}</div>
+        <button class="tool primary" data-task="apply">应用更改</button>
+        <button class="tool remove" data-task="remove">删除组件</button>
+      </section>`;
+    }
+    function updateStyles(selected) {
+      if (!$('style')) return;
+      const percentage = metrics[$('source').value][4]==='%';
+      const available = percentage ? {bar:styles.bar,fill:styles.fill,text:styles.text} : {trace:styles.trace,text:styles.text};
+      $('style').innerHTML = makeOptions(available,selected);
+    }
+    function detachNotice() {
+      const notice = $('notice');
+      notice.textContent = '';
+      document.body.append(notice);
+    }
+    function closeDrawer() {
+      if (!drawer.open) return;
+      detachNotice();
+      drawer.close();
+      $('settings').setAttribute('aria-expanded','false');
+    }
+    function showDrawer(view, c, keepScroll = false) {
+      cancelArm(true);
+      closeMenus();
+      detachNotice();
+      const top = drawer.scrollTop;
+      drawer.dataset.view = view;
+      drawer.dataset.id = c?.id || '';
+      const title = { edit:'组件属性',add:'添加组件',settings:'面板设置' }[view];
+      const content = view==='settings' ? settingsContent() : view==='add' ? addContent() : editContent(c);
+      drawer.innerHTML = `<div class="drawer-head row"><h2 class="flex" id="drawer-title">${icon(view==='add'?'plus':view)}${title}</h2>
+        <button class="tool square" aria-label="关闭" data-task="close">${icon('close')}</button></div><div class="drawer-content">${content}</div>`;
+      if (view==='edit') updateStyles(c.style);
+      if (!drawer.open) drawer.showModal();
+      $('settings').setAttribute('aria-expanded',view==='settings');
+      drawer.scrollTop = keepScroll ? top : 0;
+    }
+    function addModule(type) {
+      if (!state.editing || current().length>=48) return toast('本预设的组件已达上限');
+      const key = {metric:'speed',action:'gear',mfd:'power'}[type];
+      const c = component('u'+Date.now().toString(36),type,key);
+      current().push(c);
+      closeDrawer();
+      renderCanvas();
+      saveLayout();
+      $('mod-'+c.id).scrollIntoView({block:'nearest'});
+      showDrawer('edit',c);
+    }
+    function applyEdits(c) {
+      const label = $('caption').value.trim();
+      if (!label) return toast('请输入标题');
+      const w = $('size-w').valueAsNumber, h = $('size-h').valueAsNumber;
+      if (!$('size-w').value || !$('size-h').value || !$('size-w').reportValidity() || !$('size-h').reportValidity()) return toast('请检查网格尺寸');
+      const box = normalizeBox({...boxOf(c),w,h},c);
+      if (collision(box,c).length) return toast('空间不足，请先移动相邻组件');
+      c.boxes[geometry.mode] = box;
+      c.label = label;
+      if ($('source')) c.key = $('source').value;
+      if ($('style')) c.style = $('style').value;
+      state.screens.delete(state.id+':'+c.id);
+      saveLayout();
+      closeDrawer();
+      renderCanvas();
+      toast('组件已更新');
+    }
+    drawer.addEventListener('cancel',e => { e.preventDefault(); closeDrawer() });
+    drawer.addEventListener('click',e => {
+      if (e.target===drawer && (e.clientX < drawer.getBoundingClientRect().left || e.clientY < viewport.offsetTop)) return closeDrawer();
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const d = btn.dataset;
+      if (d.zoom) {
+        state.fit = d.zoom==='fit';
+        state.zoom = 1;
+        paintLayout();
+        viewport.scrollTo(0,0);
+        return showDrawer('settings',null,true);
+      }
+      if (d.role) {
+        sim.control = d.role==='control';
+        cancelArm();
+        topbar();
+        renderCanvas();
+        return showDrawer('settings',null,true);
+      }
+      if (d.new) return addModule(d.new);
+      const c = byId(drawer.dataset.id);
+      switch (d.task) {
+        case 'close': return closeDrawer();
+        case 'edit': return toggleEditing(!state.editing);
+        case 'add': return showDrawer('add');
+        case 'apply': if (state.editing && c) applyEdits(c); break;
+        case 'remove':
+          if (!state.editing || !c) return;
+          if (current().length===1) return toast('请至少保留一个组件');
+          if (!confirmButton(btn,'确认删除组件')) return;
+          presets[state.id] = current().filter(item=>item!==c);
+          saveLayout();
+          closeDrawer();
+          renderCanvas();
+          toast('组件已删除');
+          break;
+        case 'reset':
+          if (!confirmButton(btn,'确认恢复默认布局')) return;
+          replacePreset(state.id,makePreset(state.id));
+          toast('已恢复默认布局');
+          break;
+        case 'save': exportLayout(); break;
+        case 'load': $('import').click(); break;
+      }
+    });
+    function confirmButton(btn,text) {
+      if (btn.dataset.confirmed) return true;
+      const old = btn.textContent;
+      btn.dataset.confirmed = '1';
+      btn.textContent = text;
+      setTimeout(() => { delete btn.dataset.confirmed; btn.textContent = old },3000);
+      return false;
+    }
+    drawer.addEventListener('input',e => {
+      if (e.target.id!=='zoom') return;
+      state.fit = false;
+      state.zoom = Number(e.target.value)/100;
+      paintLayout();
+      drawer.querySelectorAll('[data-zoom]').forEach(b => b.setAttribute('aria-pressed',b.dataset.zoom==='reset' && state.zoom===1));
+    });
+    drawer.addEventListener('change',e => {
+      const t = e.target, name = t.dataset.setting;
+      if (name==='connected') {
+        sim.connected = t.checked;
+        cancelArm();
+        topbar();
+        renderCanvas();
+      } else if (['motion','snap','showGrid'].includes(name)) {
+        state[name] = t.checked;
+        paintLayout();
+      } else if (t.id==='context') {
+        state.context = t.value;
+        if (!state.pinned) changePreset(state.context,false);
+        else topbar();
+        closeDrawer();
+        toast(`上下文：${profiles[state.context][1]} · ${state.pinned?'保持钉住':'已自动切换'}`);
+      } else if (t.id==='source') {
+        $('caption').value = t.selectedOptions[0].textContent;
+        updateStyles();
+      }
+    });
+
+    // The preview format only stores layout and built-in source names, never executable content.
+    function pack() {
+      return { format:'sc-remote.mfd-preview', version:1, preset:state.id, modules:current() };
+    }
+    function unpack(text) {
+      const {format,version,preset,modules} = JSON.parse(text);
+      if (format!=='sc-remote.mfd-preview' || version!==1 || !Object.hasOwn(profiles,preset) || typeof preset!=='string' ||
+          !Array.isArray(modules) || modules.length<1 || modules.length>48) throw Error('预览格式或版本不匹配');
+      const ids = new Set();
+      const result = modules.map(({id,type,key,label,style,boxes}) => {
+        const choices = Object.hasOwn(sources,type) ? sources[type] : null;
+        const validKey = choices ? Object.hasOwn(choices,key) : type==='summary' ? Object.hasOwn(telemetry,key) :
+          ['vessel','lamps','standby'].includes(type) && key===type;
+        if (typeof id!=='string' || !/^[a-z][a-z\d]{0,22}$/.test(id) || ids.has(id) || typeof key!=='string' ||
+            typeof type!=='string' || !validKey || typeof label!=='string' || !label.trim() || label.length>18) throw Error('组件信息有误');
+        ids.add(id);
+        const c = component(id,type,key);
+        c.label = label;
+        if (typeof style==='string' && Object.hasOwn(styles,style) && type==='metric') c.style=style;
+        for (const mode of ['phone','portrait','wide']) {
+          if (!boxes?.[mode]) continue;
+          const {x,y,w,h} = boxes[mode];
+          if (![x,y,w,h].every(Number.isFinite) || x<0 || y<0 || y>260 || w<1 || h<1 || h>40 || x+w>(mode==='phone'?12:24)+.001) throw Error('网格参数有误');
+          c.boxes[mode] = {x,y,w,h};
+        }
+        return c;
+      });
+      return {preset,modules:result};
+    }
+    function saveLayout() {
+      store.set('layout-'+state.id,JSON.stringify(pack()));
+    }
+    function replacePreset(id,modules) {
+      closeDrawer();
+      presets[id] = modules;
+      for (const k of state.screens.keys()) if (k.startsWith(id+':')) state.screens.delete(k);
+      changePreset(id,state.pinned || id!==state.id);
+      saveLayout();
+    }
+    function exportLayout() {
+      const file = new Blob([JSON.stringify(pack(),null,2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file);
+      a.download = `sc-mfd-${state.id}.json`;
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    }
+    $('import').addEventListener('change',async e => {
+      const input = e.target;
+      const file = input.files[0];
+      if (!file) return;
+      try {
+        if (file.size>100000) throw Error('文件过大');
+        const data = unpack(await file.text());
+        replacePreset(data.preset,data.modules);
+        toast('已导入预设 · '+profiles[state.id][0]);
+      } catch { toast('导入失败，请选择本预览导出的有效 JSON') }
+      finally { input.value=''; }
+    });
+    for (const id of Object.keys(profiles)) {
+      const saved = store.get('layout-'+id);
+      if (!saved) continue;
+      try {
+        const data = unpack(saved);
+        if (data.preset===id) presets[id] = data.modules;
+      } catch { /* Keep the built-in layout if a saved draft is incompatible. */ }
+    }
+
+    function syncViewport() {
+      const edge = clamp(innerWidth*.0135, innerWidth<700 ? 9:12, 32);
+      document.documentElement.style.setProperty('--edge',edge+'px');
+      document.documentElement.style.setProperty('--top',viewport.offsetTop+'px');
+      paintLayout();
+    }
+    topbar();
+    renderCanvas();
+    syncViewport();
+    new ResizeObserver(syncViewport).observe(viewport);
+    setInterval(sampleReadouts,1250);
+  </script>
+</body>
+</html>

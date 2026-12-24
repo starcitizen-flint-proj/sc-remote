@@ -1,0 +1,175 @@
+# 奥波亚 · 舰船 HUD 色板
+
+- 厂商代码：`XNAA`
+- 厂商记录：`SCItemManufacturer.XNAA`
+- HUD 样式：`BuildingBlocks_Style.S_XNAA_HUD`
+- 数据版本：5.0.0 build 13468618
+- 槽位数：17
+
+> 主要使用颜色：**Base** `#2b92cc`（主色 / 常规文字）、**Bright** `#f9faf7`（亮色文字）、**Critical** `#be2626`（警报 / 严重状态）。
+
+## 色卡预览
+
+<div style="max-width:940px;padding:16px;border-radius:10px;background:#0b1016;color:#e6edf3;font-family:system-ui,sans-serif;">
+  <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:12px;">
+    <strong style="font-size:16px;color:#ffffff;">奥波亚 · Aopoa</strong>
+    <code style="font-size:12px;color:#9ecbff;">BuildingBlocks_Style.S_XNAA_HUD</code>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;">
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
+      <span style="width:34px;height:34px;border-radius:6px;background:#2b92cc;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="min-width:0;line-height:1.35;">
+        <strong style="display:block;font-size:13px;color:#e6edf3;">Base</strong>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#2b92cc</code>
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
+      <span style="width:34px;height:34px;border-radius:6px;background:#27a84a;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="min-width:0;line-height:1.35;">
+        <strong style="display:block;font-size:13px;color:#e6edf3;">Positive</strong>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#27a84a</code>
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
+      <span style="width:34px;height:34px;border-radius:6px;background:#e7ab22;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="min-width:0;line-height:1.35;">
+        <strong style="display:block;font-size:13px;color:#e6edf3;">Moderate</strong>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#e7ab22</code>
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
+      <span style="width:34px;height:34px;border-radius:6px;background:#be2626;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="min-width:0;line-height:1.35;">
+        <strong style="display:block;font-size:13px;color:#e6edf3;">Critical</strong>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#be2626</code>
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
+      <span style="width:34px;height:34px;border-radius:6px;background:#a0d223;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="min-width:0;line-height:1.35;">
+        <strong style="display:block;font-size:13px;color:#e6edf3;">Accent1</strong>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#a0d223</code>
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
+      <span style="width:34px;height:34px;border-radius:6px;background:#a0d223;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="min-width:0;line-height:1.35;">
+        <strong style="display:block;font-size:13px;color:#e6edf3;">Accent2</strong>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#a0d223</code>
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
+      <span style="width:34px;height:34px;border-radius:6px;background:#f9faf7;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="min-width:0;line-height:1.35;">
+        <strong style="display:block;font-size:13px;color:#e6edf3;">Bright</strong>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#f9faf7</code>
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
+      <span style="width:34px;height:34px;border-radius:6px;background:#819b34;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="min-width:0;line-height:1.35;">
+        <strong style="display:block;font-size:13px;color:#e6edf3;">Selected</strong>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#819b34</code>
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
+      <span style="width:34px;height:34px;border-radius:6px;background:#0e3649;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="min-width:0;line-height:1.35;">
+        <strong style="display:block;font-size:13px;color:#e6edf3;">Disabled</strong>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#0e3649</code>
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
+      <span style="width:34px;height:34px;border-radius:6px;background:#111f19;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="min-width:0;line-height:1.35;">
+        <strong style="display:block;font-size:13px;color:#e6edf3;">Background</strong>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#111f19</code>
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
+      <span style="width:34px;height:34px;border-radius:6px;background:#e1e1e1;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="min-width:0;line-height:1.35;">
+        <strong style="display:block;font-size:13px;color:#e6edf3;">ContactNeutral</strong>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#e1e1e1</code>
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
+      <span style="width:34px;height:34px;border-radius:6px;background:#5ab0ff;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="min-width:0;line-height:1.35;">
+        <strong style="display:block;font-size:13px;color:#e6edf3;">ContactParty</strong>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#5ab0ff</code>
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
+      <span style="width:34px;height:34px;border-radius:6px;background:#04b80f;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="min-width:0;line-height:1.35;">
+        <strong style="display:block;font-size:13px;color:#e6edf3;">ContactPositiveRep</strong>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#04b80f</code>
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
+      <span style="width:34px;height:34px;border-radius:6px;background:#ff7300;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="min-width:0;line-height:1.35;">
+        <strong style="display:block;font-size:13px;color:#e6edf3;">ContactNegativeRep</strong>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#ff7300</code>
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
+      <span style="width:34px;height:34px;border-radius:6px;background:#b20000;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="min-width:0;line-height:1.35;">
+        <strong style="display:block;font-size:13px;color:#e6edf3;">ContactAgressive</strong>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#b20000</code>
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
+      <span style="width:34px;height:34px;border-radius:6px;background:#e1e1e1;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="min-width:0;line-height:1.35;">
+        <strong style="display:block;font-size:13px;color:#e6edf3;">ContactUnknown</strong>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#e1e1e1</code>
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
+      <span style="width:34px;height:34px;border-radius:6px;background:#f3dc6e;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="min-width:0;line-height:1.35;">
+        <strong style="display:block;font-size:13px;color:#e6edf3;">MissionObjectives</strong>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#f3dc6e</code>
+      </span>
+    </div>
+  </div>
+  <div style="margin-top:12px;padding:14px 16px;border:1px solid #243241;border-radius:8px;background:#111f19;">
+  <div style="font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.16em;color:#2b92cc;">AOPOA · HUD PREVIEW</div>
+  <div style="margin-top:8px;font-family:system-ui,sans-serif;font-size:13px;color:#f9faf7;">SHIELD 100% · HULL 92% · QUANTUM READY</div>
+  <div style="margin-top:6px;font-family:system-ui,sans-serif;font-size:12px;color:#2b92cc;">TARGET: XNAA SHIP · SYSTEM ONLINE</div>
+  <div style="margin-top:6px;font-family:system-ui,sans-serif;font-size:12px;">
+    <span style="color:#27a84a;">POSITIVE</span>
+    <span style="color:#e7ab22;"> · MODERATE</span>
+    <span style="color:#be2626;"> · CRITICAL</span>
+  </div>
+</div>
+</div>
+
+## 色值表
+
+| # | 槽位 | Hex | RGB | 来源 |
+| ---: | --- | --- | --- | --- |
+| 0 | Base | `#2b92cc` | 43, 146, 204 | 样式内定义 |
+| 1 | Positive | `#27a84a` | 39, 168, 74 | 样式内定义 |
+| 2 | Moderate | `#e7ab22` | 231, 171, 34 | 样式内定义 |
+| 3 | Critical | `#be2626` | 190, 38, 38 | 样式内定义 |
+| 4 | Accent1 | `#a0d223` | 160, 210, 35 | 样式内定义 |
+| 5 | Accent2 | `#a0d223` | 160, 210, 35 | 样式内定义 |
+| 6 | Bright | `#f9faf7` | 249, 250, 247 | 样式内定义 |
+| 7 | Selected | `#819b34` | 129, 155, 52 | 样式内定义 |
+| 8 | Disabled | `#0e3649` | 14, 54, 73 | 样式内定义 |
+| 9 | Background | `#111f19` | 17, 31, 25 | 样式内定义 |
+| 10 | ContactNeutral | `#e1e1e1` | 225, 225, 225 | 样式内定义 |
+| 11 | ContactParty | `#5ab0ff` | 90, 176, 255 | 样式内定义 |
+| 12 | ContactPositiveRep | `#04b80f` | 4, 184, 15 | 样式内定义 |
+| 13 | ContactNegativeRep | `#ff7300` | 255, 115, 0 | 样式内定义 |
+| 14 | ContactAgressive | `#b20000` | 178, 0, 0 | 样式内定义 |
+| 15 | ContactUnknown | `#e1e1e1` | 225, 225, 225 | 样式内定义 |
+| 16 | MissionObjectives | `#f3dc6e` | 243, 220, 110 | 样式内定义 |
+
+## 文本强调色
+
+<span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#94faff;font-family:ui-monospace,monospace;font-size:12px;">#94faff</span> <span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#00ff00;font-family:ui-monospace,monospace;font-size:12px;">#00ff00</span> <span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#fcfc7b;font-family:ui-monospace,monospace;font-size:12px;">#fcfc7b</span> <span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#d8294c;font-family:ui-monospace,monospace;font-size:12px;">#d8294c</span>

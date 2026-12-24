@@ -1,0 +1,243 @@
+{
+  "schema": "sc-remote.hud-palette.v1",
+  "id": "MRAI_2025",
+  "game_version": "5.0.0",
+  "build": "13468618",
+  "manufacturer": {
+    "code": "MRAI",
+    "name_zh": "未来",
+    "name_en": "Mirai",
+    "record": "SCItemManufacturer.MRAI_2025"
+  },
+  "style_record": "BuildingBlocks_Style.S_MRAI_HUD",
+  "style_path": "libs/foundry/records/ui/buildingblocks/styles/s_mrai_hud.json",
+  "slots": [
+    {
+      "index": 0,
+      "name": "Base",
+      "hex": "#2e7797",
+      "rgb": [
+        46,
+        119,
+        151
+      ],
+      "alpha": 255,
+      "source": "explicit",
+      "reference": null
+    },
+    {
+      "index": 1,
+      "name": "Positive",
+      "hex": "#51b267",
+      "rgb": [
+        81,
+        178,
+        103
+      ],
+      "alpha": 255,
+      "source": "explicit",
+      "reference": null
+    },
+    {
+      "index": 2,
+      "name": "Moderate",
+      "hex": "#fee752",
+      "rgb": [
+        254,
+        231,
+        82
+      ],
+      "alpha": 255,
+      "source": "explicit",
+      "reference": null
+    },
+    {
+      "index": 3,
+      "name": "Critical",
+      "hex": "#fc3333",
+      "rgb": [
+        252,
+        51,
+        51
+      ],
+      "alpha": 255,
+      "source": "explicit",
+      "reference": null
+    },
+    {
+      "index": 4,
+      "name": "Accent1",
+      "hex": "#58e4ff",
+      "rgb": [
+        88,
+        228,
+        255
+      ],
+      "alpha": 255,
+      "source": "explicit",
+      "reference": null
+    },
+    {
+      "index": 5,
+      "name": "Accent2",
+      "hex": "#ff3478",
+      "rgb": [
+        255,
+        52,
+        120
+      ],
+      "alpha": 255,
+      "source": "explicit",
+      "reference": null
+    },
+    {
+      "index": 6,
+      "name": "Bright",
+      "hex": "#fffefd",
+      "rgb": [
+        255,
+        254,
+        253
+      ],
+      "alpha": 255,
+      "source": "explicit",
+      "reference": null
+    },
+    {
+      "index": 7,
+      "name": "Selected",
+      "hex": "#54172f",
+      "rgb": [
+        84,
+        23,
+        47
+      ],
+      "alpha": 255,
+      "source": "explicit",
+      "reference": null
+    },
+    {
+      "index": 8,
+      "name": "Disabled",
+      "hex": "#1a1a35",
+      "rgb": [
+        26,
+        26,
+        53
+      ],
+      "alpha": 255,
+      "source": "explicit",
+      "reference": null
+    },
+    {
+      "index": 9,
+      "name": "Background",
+      "hex": "#10102f",
+      "rgb": [
+        16,
+        16,
+        47
+      ],
+      "alpha": 255,
+      "source": "explicit",
+      "reference": null
+    },
+    {
+      "index": 10,
+      "name": "ContactNeutral",
+      "hex": "#e1e1e1",
+      "rgb": [
+        225,
+        225,
+        225
+      ],
+      "alpha": 255,
+      "source": "explicit",
+      "reference": null
+    },
+    {
+      "index": 11,
+      "name": "ContactParty",
+      "hex": "#5ab0ff",
+      "rgb": [
+        90,
+        176,
+        255
+      ],
+      "alpha": 255,
+      "source": "explicit",
+      "reference": null
+    },
+    {
+      "index": 12,
+      "name": "ContactPositiveRep",
+      "hex": "#04b80f",
+      "rgb": [
+        4,
+        184,
+        15
+      ],
+      "alpha": 255,
+      "source": "explicit",
+      "reference": null
+    },
+    {
+      "index": 13,
+      "name": "ContactNegativeRep",
+      "hex": "#ff7300",
+      "rgb": [
+        255,
+        115,
+        0
+      ],
+      "alpha": 255,
+      "source": "explicit",
+      "reference": null
+    },
+    {
+      "index": 14,
+      "name": "ContactAgressive",
+      "hex": "#b20000",
+      "rgb": [
+        178,
+        0,
+        0
+      ],
+      "alpha": 255,
+      "source": "explicit",
+      "reference": null
+    },
+    {
+      "index": 15,
+      "name": "ContactUnknown",
+      "hex": "#e1e1e1",
+      "rgb": [
+        225,
+        225,
+        225
+      ],
+      "alpha": 255,
+      "source": "explicit",
+      "reference": null
+    },
+    {
+      "index": 16,
+      "name": "MissionObjectives",
+      "hex": "#f3dc6e",
+      "rgb": [
+        243,
+        220,
+        110
+      ],
+      "alpha": 255,
+      "source": "explicit",
+      "reference": null
+    }
+  ],
+  "text_emphasis_colors": [
+    "#94faff",
+    "#00ff00",
+    "#fcfc7b",
+    "#d8294c"
+  ]
+}

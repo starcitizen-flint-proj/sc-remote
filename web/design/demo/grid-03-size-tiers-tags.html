@@ -1,0 +1,925 @@
+<!doctype html>
+<!-- 按钮图标来自 Lucide v1.95.0 (https://lucide.dev)，ISC License -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>sc-remote · 尺寸档位探索 · 横屏 48×24</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #080808;
+    --surface: #161616;
+    --surface-2: #1d2630;
+    --surface-3: #232e3a;
+    --line: #2d3945;
+    --line-strong: #425262;
+    --line-bright: #B3E5FC;
+    /* 按钮面：由基础色按 color-mix 派生（沿用 DRAFT 规则） */
+    --face-default: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    --face-accent: color-mix(in srgb, var(--accent) 27%, var(--bg));
+    --face-ok: color-mix(in srgb, var(--ok) 27%, var(--bg));
+    --face-warn: color-mix(in srgb, var(--warn) 25%, var(--bg));
+    --face-danger: color-mix(in srgb, var(--danger) 25%, var(--bg));
+    --text: #e8edf2;
+    --muted: #8b98a5;
+    --dim: #67737f;
+    --accent: #4aa8ff;
+    --accent-soft: #1d3349;
+    --ok: #4cc38a;
+    --ok-soft: #18382c;
+    --warn: #f0b429;
+    --warn-soft: #3d3218;
+    --danger: #e5544b;
+    --danger-soft: #3d2322;
+    --fs-caption: 14px;
+    --fs-body: 18px;
+    --fs-title: 24px;
+    --fs-display: 40px;
+    --sans: "Source Han Sans SC", "SourceHanSansSC-Regular", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: var(--fs-caption);
+  }
+
+  /* ---------------- 顶栏 ---------------- */
+  .topbar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .brand .dot { width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+  .brand .sep { color: var(--dim); }
+  .brand .sub { color: var(--muted); font-weight: 500; }
+  .chip {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .04em;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 3px 7px;
+    flex: none;
+  }
+  .chip.mode-edit { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+  .sel-info {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--dim);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .spacer { flex: 1; min-width: 4px; }
+  .tb-btn, .zoom-btn {
+    flex: none;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  .tb-btn:hover, .zoom-btn:hover { border-color: var(--line-strong); background: var(--surface-2); }
+  .tb-btn.active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+  .zoom-group, .pad-group { display: flex; align-items: center; gap: 4px; flex: none; }
+  .zoom-btn { padding: 7px 9px; min-width: 30px; text-align: center; }
+  .zoom-label { min-width: 54px; font-family: var(--mono); }
+  .pad-group { gap: 3px; }
+  .pad-label { font-size: 12px; color: var(--muted); margin-right: 2px; }
+  .pad-val { min-width: 40px; text-align: center; font-family: var(--mono); font-size: 12px; color: var(--text); }
+
+  /* ---------------- 工作区与视口 ---------------- */
+  .workspace { position: relative; flex: 1; min-height: 0; }
+  .viewport {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    overflow: auto;
+    background: var(--bg);
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+  .stage-space { position: relative; margin: auto; flex: 0 0 auto; }
+  .stage { position: relative; transform-origin: top left; }
+  .canvas {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .canvas.no-lines { box-shadow: none; }
+
+  /* ---------------- 组件占格与分隔线 ----------------
+     组件占满自身网格单元；1px 外阴影落在 gap/padding 中。
+     相邻组件共享同一个 1px gap，因此分隔线重叠为一条；空单元格无格线。 */
+  .comp {
+    position: absolute;
+    display: flex;
+    overflow: hidden;
+    background: #080808;
+    box-shadow: 0 0 0 1px var(--line);
+    user-select: none;
+    container-type: size;
+  }
+  .canvas.no-lines .comp { box-shadow: none; }
+  .canvas.editing .comp { cursor: grab; touch-action: none; }
+  .canvas.editing .comp.selected {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    z-index: 2;
+  }
+  .comp .resize-handle {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 18px;
+    height: 18px;
+    display: none;
+    cursor: nwse-resize;
+    background: linear-gradient(135deg, transparent 50%, var(--accent) 50%);
+    z-index: 3;
+  }
+  .canvas.editing .comp.selected .resize-handle { display: block; }
+
+  /* 编辑态完整格线叠层 */
+  .edit-grid { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+  .edit-grid .gl { position: absolute; background: rgb(74 168 255 / 15%); }
+  .edit-grid .gl.v { width: 1px; top: 0; bottom: 0; }
+  .edit-grid .gl.h { height: 1px; left: 0; right: 0; }
+
+  /* ---------------- 占位内容样式（组件内部视觉待定） ---------------- */
+  .t-title { align-items: center; gap: 10px; padding: 0 16px; }
+  .t-title .bar { flex: none; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+  .t-title .tt { font-size: 20px; font-weight: 700; line-height: 1.15; }
+  .t-title .ts { margin-top: 3px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--muted); }
+  .t-title.tier-small { gap: 8px; padding: 0 12px; }
+  .t-title.tier-small .bar { width: 6px; height: 6px; }
+  .t-title.tier-small .tt { font-size: 17px; }
+  .t-title.tier-small .ts { font-size: 10px; }
+  .t-title.tier-large { gap: 12px; padding: 0 18px; }
+  .t-title.tier-large .bar { width: 8px; height: 8px; }
+  .t-title.tier-large .tt { font-size: 32px; }
+  .t-title.tier-large .ts { font-size: 12px; }
+
+  .t-text { flex-direction: column; justify-content: center; padding: 0 16px; gap: 4px; }
+  .t-text .body { font-size: 15px; line-height: 1.35; }
+  .t-text .small { font-size: 12px; color: var(--muted); }
+  .t-text.tier-caption { padding: 0 10px; }
+  .t-text.tier-caption .body { font-family: var(--mono); font-size: 11px; letter-spacing: .03em; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-text.tier-large .body { font-size: 20px; }
+  .t-text.tier-large .small { font-size: 14px; }
+
+  .t-value { flex-direction: column; justify-content: center; padding: 0 14px; gap: 4px; }
+  .t-value .label { font-size: 13px; color: var(--muted); }
+  .t-value .reading { display: flex; align-items: baseline; gap: 5px; }
+  .t-value .num { font-family: var(--mono); font-size: 30px; font-weight: 700; line-height: 1; }
+  .t-value .unit { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .t-value.tier-large .label { font-size: 14px; }
+  .t-value.tier-large .num { font-size: 44px; }
+  .t-value.tier-large .unit { font-size: 13px; }
+  .t-value.tier-xl .label { font-size: 14px; }
+  .t-value.tier-xl .num { font-size: 52px; }
+  .t-value.tier-xl .unit { font-size: 14px; }
+
+  .t-progress { flex-direction: column; justify-content: center; gap: 9px; padding: 0 16px; }
+  .t-progress .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .t-progress .name { font-size: 13px; color: var(--muted); }
+  .t-progress .val { font-family: var(--mono); font-size: 14px; font-weight: 700; }
+  .bar-track { height: 12px; background: var(--surface-2); overflow: hidden; }
+  .bar-track > i { display: block; height: 100%; background: var(--accent); }
+  .segments { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; height: 12px; }
+  .segments > i { background: var(--surface-2); }
+  .segments > i.on { background: var(--accent); }
+  .fill-bar { position: relative; height: 100%; min-height: 48px; background: var(--surface-2); display: flex; align-items: center; padding: 0 14px; }
+  .fill-bar .fill { position: absolute; inset: 0 auto 0 0; width: var(--p); background: var(--accent-soft); border-right: 2px solid var(--accent); }
+  .fill-bar .meta { position: relative; display: flex; align-items: baseline; gap: 8px; }
+  .fill-bar .name { font-size: 13px; color: var(--muted); }
+  .fill-bar .val { font-family: var(--mono); font-size: 18px; font-weight: 700; }
+  .t-progress.fill { padding: 10px 12px; }
+  .t-progress.fill .fill-bar { flex: 1; height: auto; }
+  .t-progress.tier-large { gap: 12px; padding: 0 18px; }
+  .t-progress.tier-large .name { font-size: 15px; }
+  .t-progress.tier-large .val { font-size: 18px; }
+  .t-progress.tier-large .bar-track { height: 16px; }
+  .t-progress.tier-large .segments { height: 16px; }
+  .t-progress.tier-large.fill { padding: 12px 14px; }
+  .t-progress.tier-large.fill .name { font-size: 15px; }
+  .t-progress.tier-large.fill .val { font-size: 24px; }
+  .t-progress.vertical { flex-direction: row; align-items: stretch; gap: 12px; padding: 12px 14px; }
+  .t-progress.vertical .meta { display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .v-track { width: 14px; background: var(--surface-2); position: relative; margin-left: auto; overflow: hidden; }
+  .v-track > i { position: absolute; left: 0; right: 0; bottom: 0; height: var(--p); background: var(--accent); }
+
+  .t-trace { flex-direction: column; padding: 10px 14px 8px; gap: 4px; }
+  .t-trace .head { display: flex; justify-content: space-between; align-items: baseline; }
+  .t-trace .name { font-size: 13px; color: var(--muted); }
+  .t-trace .val { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .t-trace svg { flex: 1; width: 100%; min-height: 0; display: block; }
+  .t-trace .gridline { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .t-trace .curve { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+
+  .t-lamps { align-items: center; gap: 6px; padding: 0 12px; }
+  .lamp { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 7px 8px; background: var(--surface-2); }
+  .lamp .led { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--surface-3); }
+  .lamp.on .led { background: var(--ok); }
+  .lamp.warn .led { background: var(--warn); }
+  .lamp.danger .led { background: var(--danger); }
+  .lamp .lb { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lamp.on .lb, .lamp.warn .lb, .lamp.danger .lb { color: var(--text); }
+
+  .t-switch { align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; }
+  .t-switch .meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .t-switch .lb { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-switch .sub { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .t-switch.tier-standard { padding: 0 18px; }
+  .t-switch.tier-standard .lb { font-size: 18px; }
+  .t-switch.tier-standard .sub { font-size: 12px; }
+  .toggle { flex: none; position: relative; width: 46px; height: 24px; border-radius: 999px; background: var(--surface-3); }
+  .toggle::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--muted); }
+  .toggle.on { background: var(--accent); }
+  .toggle.on::after { left: 25px; background: var(--surface); }
+
+  /* ---------------- 尺寸档位与按钮样式 ----------------
+     按钮沿用前探索稿：外底 #080808、::before 按钮面（color-mix）、
+     上/左/右 1px 混合边框 + 下边 4px 原色；圆环与文案按档位缩放。 */
+  .comp.t-tap, .comp.t-hold, .comp.t-timed_hold { isolation: isolate; }
+  .comp.btn {
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px 17px;
+    --btn-face: var(--face-default);
+    --btn-line: var(--line-bright);
+  }
+  .comp.btn::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    z-index: -1;
+    box-sizing: border-box;
+    background: var(--btn-face);
+    border: 1px solid var(--btn-line);
+    border-top-color: color-mix(in srgb, var(--btn-line) 50%, var(--btn-face) 50%);
+    border-left-color: color-mix(in srgb, var(--btn-line) 50%, var(--btn-face) 50%);
+    border-right-color: color-mix(in srgb, var(--btn-line) 50%, var(--btn-face) 50%);
+    border-bottom-width: 4px;
+    border-radius: 0;
+    pointer-events: none;
+  }
+  .comp.btn:active::before { filter: brightness(1.12); }
+  .comp.btn .icon {
+    flex: none;
+    display: block;
+    width: var(--label-fs, 28px);
+    height: var(--label-fs, 28px);
+    color: var(--btn-line);
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .comp.btn .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+  .comp.btn .txt strong {
+    display: block;
+    max-width: 100%;
+    font-size: var(--label-fs, 28px);
+    line-height: 1.1;
+    font-weight: 700;
+    transform: translateY(-1.5px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .comp.btn .tag {
+    flex: none;
+    align-self: center;
+    margin-left: auto;
+    font-size: calc(var(--label-fs, 28px) - 2px);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--btn-line);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .comp.btn.tier-standard:has(.tag) { padding-left: 12px; padding-right: 12px; gap: 6px; }
+  .comp.btn.tone-normal { --btn-face: var(--face-default); --btn-line: var(--line-bright); }
+  .comp.btn.tone-blue { --btn-face: var(--face-accent); --btn-line: var(--accent); }
+  .comp.btn.tone-yellow { --btn-face: var(--face-warn); --btn-line: var(--warn); }
+  .comp.btn.tone-red { --btn-face: var(--face-danger); --btn-line: var(--danger); }
+  .comp.btn.tone-green { --btn-face: var(--face-ok); --btn-line: var(--ok); }
+  .comp.btn.tier-compact { gap: 8px; padding: 0 12px 3px; }
+  .comp.btn.tier-compact .txt strong { transform: translateY(-1px); }
+  .comp.btn.disabled::before,
+  .comp.btn.disabled .icon,
+  .comp.btn.disabled .txt { opacity: .45; }
+
+  /* ---------------- 提示与警告 ---------------- */
+  .hint {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    padding: 6px 10px;
+    background: rgb(8 8 8 / 82%);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    color: var(--muted);
+    font-size: 12px;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .warnings {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    max-width: 340px;
+    padding: 8px 10px;
+    background: rgb(46 34 10 / 94%);
+    border: 1px solid var(--warn);
+    border-radius: 3px;
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1.55;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .warnings strong { display: block; color: var(--warn); margin-bottom: 2px; }
+  .warnings .foot { color: var(--muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <strong>sc-remote</strong>
+    <span class="sep">/</span>
+    <span class="sub">尺寸档位探索</span>
+  </div>
+  <span class="chip">横屏 48×24</span>
+  <span class="chip" id="metrics">—</span>
+  <span class="chip" id="mode-chip">运行态</span>
+  <span class="sel-info" id="sel-info">布局锁定</span>
+  <div class="spacer"></div>
+  <div class="pad-group" aria-label="画布留白">
+    <span class="pad-label">留白</span>
+    <button class="zoom-btn" id="pad-minus" type="button" title="减少 4px">−</button>
+    <span class="pad-val" id="pad-val">0px</span>
+    <button class="zoom-btn" id="pad-plus" type="button" title="增加 4px">+</button>
+  </div>
+  <button class="tb-btn" id="toggle-lines" type="button">分隔线：显示</button>
+  <div class="zoom-group" aria-label="缩放控制">
+    <button class="zoom-btn" id="zoom-out" type="button" title="缩小">−</button>
+    <button class="zoom-btn zoom-label" id="zoom-label" type="button" title="点击适应屏幕">100%</button>
+    <button class="zoom-btn" id="zoom-in" type="button" title="放大">+</button>
+    <button class="tb-btn" id="zoom-fit" type="button">适应屏幕</button>
+  </div>
+  <button class="tb-btn" id="toggle-edit" type="button">进入编辑</button>
+</header>
+
+<div class="workspace">
+  <div class="viewport" id="viewport">
+    <div class="stage-space" id="stage-space">
+      <div class="stage" id="stage">
+        <div class="canvas" id="canvas"></div>
+        <div class="edit-grid" id="edit-grid"></div>
+      </div>
+    </div>
+  </div>
+  <div class="hint" id="hint">运行态：布局锁定，只有动作组件响应点击</div>
+  <div class="warnings" id="warnings" hidden></div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // 预设 layout 基线：横屏 48×24，padding 为画布四周可选留白（px）。
+  // 示例 placement 与 min 均为 24×12 版的 2 倍。
+  const LAYOUT = { type: "grid", cols: 48, rows: 24, padding: 0 };
+  const COLS = LAYOUT.cols;
+  const ROWS = LAYOUT.rows;
+  const PAD = 1;   // 网格外框线 1px
+  const GAP = 1;   // 单元格之间 1px 分隔线间隙
+  const PADDING_STEP = 4;
+  const PADDING_MAX = 48;
+
+  // 内置图标注册表：Lucide v1.95.0 (https://lucide.dev，ISC License，Copyright (c) 2026 Lucide Icons and Contributors)
+  // 路径数据与 Lucide 官方 SVG 一致；生产接入使用 @lucide/vue 按图标导入。
+  const LUCIDE_ICONS = {
+    flame: '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />',
+    crosshair: '<circle cx="12" cy="12" r="10" /><line x1="22" x2="18" y1="12" y2="12" /><line x1="6" x2="2" y1="12" y2="12" /><line x1="12" x2="12" y1="6" y2="2" /><line x1="12" x2="12" y1="22" y2="18" />',
+    orbit: '<path d="M20.341 6.484A10 10 0 0 1 10.266 21.85" /><path d="M3.659 17.516A10 10 0 0 1 13.74 2.152" /><circle cx="12" cy="12" r="3" /><circle cx="19" cy="5" r="2" /><circle cx="5" cy="19" r="2" />',
+    radar: '<path d="M19.07 4.93A10 10 0 0 0 6.99 3.34" /><path d="M4 6h.01" /><path d="M2.29 9.62a10 10 0 1 0 19.02-1.27" /><path d="M16.24 7.76a6 6 0 1 0-8.01 8.91" /><path d="M12 18h.01" /><path d="M17.99 11.66a6 6 0 0 1-2.22 5.01" /><circle cx="12" cy="12" r="2" /><path d="m13.41 10.59 5.66-5.66" />',
+    'triangle-exclamation-point': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" />',
+    shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />',
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const workspace = document.querySelector(".workspace");
+  const stageSpace = $("stage-space");
+  const stage = $("stage");
+  const canvas = $("canvas");
+  const editGrid = $("edit-grid");
+  const modeChip = $("mode-chip");
+  const selInfo = $("sel-info");
+  const hint = $("hint");
+  const warnings = $("warnings");
+  const toggleLines = $("toggle-lines");
+  const toggleEdit = $("toggle-edit");
+  const zoomLabel = $("zoom-label");
+  const padVal = $("pad-val");
+  const metrics = $("metrics");
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  const state = {
+    zoom: 1,
+    editing: false,
+    lines: true,
+    selectedId: null,
+    padding: LAYOUT.padding,
+    baseW: 1,
+    baseH: 1,
+    cellW: 1,
+    cellH: 1,
+  };
+
+  // 尺寸档位探索预设：同一个 48×24 画布内并排对照 compact / standard / 大组件档位。
+  const components = [
+    // 标题与说明
+    { id: "page-title", type: "title", tier: "large", title: "尺寸档位探索", sub: "SIZE TIERS · 48×24 横屏基线",
+      placement: { col: 0, row: 0, cols: 16, rows: 2 }, min: { cols: 4, rows: 1 } },
+    { id: "page-intro", type: "text", tier: "large", text: "网格管几何，组件档位管排版", small: "下方对照 1 行 compact 按钮、2 行 standard 按钮与大组件字号档位；大组件不继承按钮的小字号。",
+      placement: { col: 16, row: 0, cols: 32, rows: 2 }, min: { cols: 4, rows: 1 } },
+
+    // A · compact 按钮（h=1）
+    { id: "sec-a", type: "title", tier: "small", title: "A · 按钮 compact（h=1，桌面密集档）", sub: "COMPACT · 1 ROW",
+      placement: { col: 0, row: 2, cols: 24, rows: 1 }, min: { cols: 4, rows: 1 } },
+    { id: "note-a", type: "text", tier: "caption", text: "约 42px @1080p · 14 / 16 / 18px 固定与容器自适应对照；不建议作为主触控按钮",
+      placement: { col: 24, row: 2, cols: 24, rows: 1 }, min: { cols: 4, rows: 1 } },
+    { id: "cap-c14", type: "text", tier: "caption", text: "compact 14px",
+      placement: { col: 0, row: 3, cols: 6, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-c16", type: "text", tier: "caption", text: "compact 16px",
+      placement: { col: 6, row: 3, cols: 6, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-c18", type: "text", tier: "caption", text: "compact 18px",
+      placement: { col: 12, row: 3, cols: 6, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-cauto", type: "text", tier: "caption", text: "compact auto (clamp 13–18)",
+      placement: { col: 18, row: 3, cols: 6, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "btn-c14", type: "tap", tier: "compact", fs: 14, tag: "HOLD", icon: "flame", label: "投放干扰弹",
+      placement: { col: 0, row: 4, cols: 6, rows: 1 }, min: { cols: 4, rows: 1 } },
+    { id: "btn-c16", type: "tap", tier: "compact", fs: 16, tag: "TIMED", icon: "crosshair", label: "锁定目标",
+      placement: { col: 6, row: 4, cols: 6, rows: 1 }, min: { cols: 4, rows: 1 } },
+    { id: "btn-c18", type: "tap", tier: "compact", fs: 18, tag: "ON", icon: "orbit", label: "量子跃迁",
+      placement: { col: 12, row: 4, cols: 6, rows: 1 }, min: { cols: 4, rows: 1 } },
+    { id: "btn-cauto", type: "tap", tier: "compact", fs: "auto", tag: "OFF", icon: "radar", label: "脉冲扫描",
+      placement: { col: 18, row: 4, cols: 6, rows: 1 }, min: { cols: 4, rows: 1 } },
+
+    // B · standard 按钮（h=2）
+    { id: "sec-b", type: "title", tier: "small", title: "B · 按钮 standard（h=2，标准档）", sub: "STANDARD · 2 ROWS",
+      placement: { col: 0, row: 6, cols: 24, rows: 1 }, min: { cols: 4, rows: 1 } },
+    { id: "note-b", type: "text", tier: "caption", text: "约 85px @1080p · 22 / 24 / 28px 固定与容器自适应对照；沿用探索稿双层按钮面与 4px 底边",
+      placement: { col: 24, row: 6, cols: 24, rows: 1 }, min: { cols: 4, rows: 1 } },
+    { id: "cap-s22", type: "text", tier: "caption", text: "standard 22px",
+      placement: { col: 0, row: 7, cols: 6, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-s24", type: "text", tier: "caption", text: "standard 24px",
+      placement: { col: 6, row: 7, cols: 6, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-s28", type: "text", tier: "caption", text: "standard 28px",
+      placement: { col: 12, row: 7, cols: 6, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-sauto", type: "text", tier: "caption", text: "standard auto (clamp 18–28)",
+      placement: { col: 18, row: 7, cols: 6, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "btn-s22", type: "tap", tier: "standard", fs: 22, tag: "HOLD", icon: "flame", label: "投放干扰弹",
+      placement: { col: 0, row: 8, cols: 6, rows: 2 }, min: { cols: 4, rows: 2 } },
+    { id: "btn-s24", type: "tap", tier: "standard", fs: 24, tag: "TIMED", icon: "triangle-exclamation-point", label: "紧急脱离",
+      placement: { col: 6, row: 8, cols: 6, rows: 2 }, min: { cols: 4, rows: 2 } },
+    { id: "btn-s28", type: "tap", tier: "standard", fs: 28, tag: "ON", icon: "orbit", label: "量子跃迁",
+      placement: { col: 12, row: 8, cols: 6, rows: 2 }, min: { cols: 4, rows: 2 } },
+    { id: "btn-sauto", type: "tap", tier: "standard", fs: "auto", tag: "OFF", icon: "crosshair", label: "锁定目标",
+      placement: { col: 18, row: 8, cols: 6, rows: 2 }, min: { cols: 4, rows: 2 } },
+
+    // C · 大组件档位
+    { id: "sec-c", type: "title", tier: "small", title: "C · 大组件使用自己的字号档位", sub: "DISPLAY TIERS",
+      placement: { col: 0, row: 11, cols: 24, rows: 1 }, min: { cols: 4, rows: 1 } },
+    { id: "note-c", type: "text", tier: "caption", text: "按钮 compact 字号不扩散到标题、读数和进度；大组件按自身尺寸档取值",
+      placement: { col: 24, row: 11, cols: 24, rows: 1 }, min: { cols: 4, rows: 1 } },
+    { id: "cap-vm", type: "text", tier: "caption", text: "value · medium 30px",
+      placement: { col: 0, row: 12, cols: 8, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-vl", type: "text", tier: "caption", text: "value · large 44px",
+      placement: { col: 8, row: 12, cols: 8, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-tl", type: "text", tier: "caption", text: "title · large 32px",
+      placement: { col: 16, row: 12, cols: 8, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-pl", type: "text", tier: "caption", text: "progress bar · large",
+      placement: { col: 24, row: 12, cols: 12, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-fl", type: "text", tier: "caption", text: "progress fill · large",
+      placement: { col: 36, row: 12, cols: 12, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "val-m", type: "value", tier: "medium", label: "速度", num: "142.8", unit: "m/s",
+      placement: { col: 0, row: 13, cols: 8, rows: 2 }, min: { cols: 4, rows: 1 } },
+    { id: "val-l", type: "value", tier: "large", label: "高度", num: "12.4", unit: "km",
+      placement: { col: 8, row: 13, cols: 8, rows: 2 }, min: { cols: 4, rows: 1 } },
+    { id: "title-l", type: "title", tier: "large", title: "飞行状态", sub: "FLIGHT STATE · 03",
+      placement: { col: 16, row: 13, cols: 8, rows: 2 }, min: { cols: 4, rows: 1 } },
+    { id: "prog-bar-l", type: "progress", tier: "large", variant: "bar", label: "氢燃料", value: 74,
+      placement: { col: 24, row: 13, cols: 12, rows: 2 }, min: { cols: 4, rows: 1 } },
+    { id: "prog-fill-l", type: "progress", tier: "large", variant: "fill", label: "货舱", value: 42,
+      placement: { col: 36, row: 13, cols: 12, rows: 2 }, min: { cols: 4, rows: 1 } },
+
+    // D · 混合层级检查
+    { id: "sec-d", type: "title", tier: "small", title: "D · 混合层级检查", sub: "HIERARCHY MIX",
+      placement: { col: 0, row: 16, cols: 24, rows: 1 }, min: { cols: 4, rows: 1 } },
+    { id: "note-d", type: "text", tier: "caption", text: "同一屏混合不同档位；进入编辑模式拖动/缩放可观察容器自适应",
+      placement: { col: 24, row: 16, cols: 24, rows: 1 }, min: { cols: 4, rows: 1 } },
+    { id: "cap-d1", type: "text", tier: "caption", text: "text · large 20px",
+      placement: { col: 0, row: 17, cols: 8, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-d2", type: "text", tier: "caption", text: "switch · standard 18px",
+      placement: { col: 8, row: 17, cols: 8, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-d3", type: "text", tier: "caption", text: "value · XL 52px",
+      placement: { col: 16, row: 17, cols: 8, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-d4", type: "text", tier: "caption", text: "progress segmented · large",
+      placement: { col: 24, row: 17, cols: 12, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-d5", type: "text", tier: "caption", text: "text · standard",
+      placement: { col: 36, row: 17, cols: 12, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "text-l", type: "text", tier: "large", text: "引擎温度偏高", small: "建议降低推力或开启散热",
+      placement: { col: 0, row: 18, cols: 8, rows: 2 }, min: { cols: 2, rows: 1 } },
+    { id: "switch-s", type: "switch", tier: "standard", label: "外部照明", sub: "开 · ON", on: true,
+      placement: { col: 8, row: 18, cols: 8, rows: 2 }, min: { cols: 4, rows: 1 } },
+    { id: "val-xl", type: "value", tier: "xl", label: "船体完整度", num: "86", unit: "%",
+      placement: { col: 16, row: 18, cols: 8, rows: 2 }, min: { cols: 4, rows: 1 } },
+    { id: "prog-seg-l", type: "progress", tier: "large", variant: "segmented", label: "推进剂", value: 62,
+      placement: { col: 24, row: 18, cols: 12, rows: 2 }, min: { cols: 4, rows: 1 } },
+    { id: "text-tip", type: "text", text: "测试提示", small: "改变窗口尺寸或留白看各档实际字号；进入编辑模式拖动/缩放可观察容器自适应。",
+      placement: { col: 36, row: 18, cols: 12, rows: 2 }, min: { cols: 2, rows: 1 } },
+
+    // E · 按钮颜色变体（普通 / 蓝 / 黄 / 红 / 绿）
+    { id: "sec-e", type: "title", tier: "small", title: "E · 按钮颜色变体（普通 / 蓝 / 黄 / 红 / 绿）", sub: "COLOR VARIANTS",
+      placement: { col: 0, row: 20, cols: 24, rows: 1 }, min: { cols: 4, rows: 1 } },
+    { id: "note-e", type: "text", tier: "caption", text: "图标继承底边颜色 --btn-line；按钮面与边框随变体派生（standard 档 28px 对照）",
+      placement: { col: 24, row: 20, cols: 24, rows: 1 }, min: { cols: 4, rows: 1 } },
+    { id: "cap-tone-normal", type: "text", tier: "caption", text: "normal · 普通",
+      placement: { col: 4, row: 21, cols: 8, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-tone-blue", type: "text", tier: "caption", text: "blue · 蓝",
+      placement: { col: 12, row: 21, cols: 8, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-tone-yellow", type: "text", tier: "caption", text: "yellow · 黄",
+      placement: { col: 20, row: 21, cols: 8, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-tone-red", type: "text", tier: "caption", text: "red · 红",
+      placement: { col: 28, row: 21, cols: 8, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "cap-tone-green", type: "text", tier: "caption", text: "green · 绿",
+      placement: { col: 36, row: 21, cols: 8, rows: 1 }, min: { cols: 2, rows: 1 } },
+    { id: "btn-tone-normal", type: "tap", tier: "standard", tone: "normal", fs: 28, icon: "flame", label: "投放干扰弹",
+      placement: { col: 4, row: 22, cols: 8, rows: 2 }, min: { cols: 4, rows: 2 } },
+    { id: "btn-tone-blue", type: "tap", tier: "standard", tone: "blue", fs: 28, icon: "orbit", label: "量子跃迁",
+      placement: { col: 12, row: 22, cols: 8, rows: 2 }, min: { cols: 4, rows: 2 } },
+    { id: "btn-tone-yellow", type: "tap", tier: "standard", tone: "yellow", fs: 28, icon: "radar", label: "脉冲扫描",
+      placement: { col: 20, row: 22, cols: 8, rows: 2 }, min: { cols: 4, rows: 2 } },
+    { id: "btn-tone-red", type: "tap", tier: "standard", tone: "red", fs: 28, icon: "triangle-exclamation-point", label: "紧急脱离",
+      placement: { col: 28, row: 22, cols: 8, rows: 2 }, min: { cols: 4, rows: 2 } },
+    { id: "btn-tone-green", type: "tap", tier: "standard", tone: "green", fs: 28, icon: "shield", label: "护盾充能",
+      placement: { col: 36, row: 22, cols: 8, rows: 2 }, min: { cols: 4, rows: 2 } },
+  ];
+
+  function measure() {
+    state.baseW = Math.max(1, workspace.clientWidth);
+    state.baseH = Math.max(1, workspace.clientHeight);
+    // 留白从可用区域四周扣除，网格与 1px 外框完整铺在剩余区域内。
+    const canvasW = Math.max(1, state.baseW - state.padding * 2);
+    const canvasH = Math.max(1, state.baseH - state.padding * 2);
+    const innerW = canvasW - PAD * 2 - GAP * (COLS - 1);
+    const innerH = canvasH - PAD * 2 - GAP * (ROWS - 1);
+    state.cellW = Math.max(1, innerW / COLS);
+    state.cellH = Math.max(1, innerH / ROWS);
+    metrics.textContent = `画布 ${state.baseW}×${state.baseH} · 格 ${state.cellW.toFixed(1)}×${state.cellH.toFixed(1)}px`;
+  }
+
+  function applyPadding() {
+    const inset = `${state.padding}px`;
+    canvas.style.inset = inset;
+    editGrid.style.inset = inset;
+    padVal.textContent = `${state.padding}px`;
+  }
+
+  function rectOf(p) {
+    return {
+      left: PAD + p.col * (state.cellW + GAP),
+      top: PAD + p.row * (state.cellH + GAP),
+      width: p.cols * state.cellW + (p.cols - 1) * GAP,
+      height: p.rows * state.cellH + (p.rows - 1) * GAP,
+    };
+  }
+
+  function labelOf(comp) {
+    return comp.label || comp.title || comp.text || comp.id;
+  }
+
+  function iconSvg(name) {
+    const body = LUCIDE_ICONS[name];
+    const inner = body || '<circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" />';
+    const extra = body ? "lucide-icon" : "icon-missing";
+    return `<svg class="icon ${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
+  }
+
+  function contentHtml(comp) {
+    switch (comp.type) {
+      case "title":
+        return `<span class="bar"></span><div><div class="tt">${comp.title}</div>${comp.sub ? `<div class="ts">${comp.sub}</div>` : ""}</div>`;
+      case "text":
+        return `<div class="body">${comp.text}</div>${comp.small ? `<div class="small">${comp.small}</div>` : ""}`;
+      case "value":
+        return `<div class="label">${comp.label}</div><div class="reading"><span class="num">${comp.num}</span><span class="unit">${comp.unit}</span></div>`;
+      case "progress": {
+        if (comp.variant === "fill") {
+          return `<div class="fill-bar"><div class="fill" style="--p:${comp.value}%"></div><div class="meta"><span class="name">${comp.label}</span><span class="val">${comp.value}%</span></div></div>`;
+        }
+        if (comp.variant === "vertical") {
+          return `<div class="meta"><span class="name">${comp.label}</span><span class="val">${comp.value}%</span></div><div class="v-track"><i style="--p:${comp.value}%"></i></div>`;
+        }
+        if (comp.variant === "segmented") {
+          const cells = Array.from({ length: 16 }, (_, i) => `<i class="${i < Math.round(comp.value / 100 * 16) ? "on" : ""}"></i>`).join("");
+          return `<div class="head"><span class="name">${comp.label}</span><span class="val">${comp.value}%</span></div><div class="segments">${cells}</div>`;
+        }
+        return `<div class="head"><span class="name">${comp.label}</span><span class="val">${comp.value}%</span></div><div class="bar-track"><i style="width:${comp.value}%"></i></div>`;
+      }
+      case "trace":
+        return `<div class="head"><span class="name">${comp.label}</span><span class="val">${comp.num} ${comp.unit}</span></div>` +
+          `<svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">` +
+          `<line class="gridline" x1="0" y1="25" x2="600" y2="25"/><line class="gridline" x1="0" y1="50" x2="600" y2="50"/><line class="gridline" x1="0" y1="75" x2="600" y2="75"/>` +
+          `<polyline class="curve" points="0,70 50,62 100,58 150,66 200,54 250,46 300,52 350,60 400,64 450,60 500,55 550,56 600,58"/>` +
+          `</svg>`;
+      case "lamps":
+        return comp.lamps.map((l) => `<div class="lamp ${l.tone || ""}"><span class="led"></span><span class="lb">${l.label}</span></div>`).join("");
+      case "switch":
+        return `<div class="meta"><span class="lb">${comp.label}</span><span class="sub">${comp.sub || ""}</span></div><div class="toggle ${comp.on ? "on" : ""}"></div>`;
+      case "tap":
+      case "hold":
+      case "timed_hold":
+        return `${iconSvg(comp.icon)}<span class="txt"><strong>${comp.label}</strong></span>` +
+          (comp.tag ? `<span class="tag">${comp.tag}</span>` : "");
+      default:
+        return `<span class="lb">${labelOf(comp)}</span>`;
+    }
+  }
+
+  function render() {
+    canvas.classList.toggle("editing", state.editing);
+    canvas.classList.toggle("no-lines", !state.lines);
+    canvas.innerHTML = "";
+
+    for (const comp of components) {
+      const el = document.createElement("div");
+      const p = comp.placement;
+      const r = rectOf(p);
+      const cls = ["comp", `t-${comp.type}`];
+      if (["tap", "hold", "timed_hold"].includes(comp.type)) cls.push("btn");
+      if (comp.tone) cls.push(`tone-${comp.tone}`);
+      if (comp.tier) cls.push(`tier-${comp.tier}`);
+      if (comp.variant) cls.push(comp.variant);
+      if (comp.disabled) cls.push("disabled");
+      if (state.selectedId === comp.id) cls.push("selected");
+      el.className = cls.join(" ");
+      el.dataset.id = comp.id;
+      el.style.left = `${r.left}px`;
+      el.style.top = `${r.top}px`;
+      el.style.width = `${r.width}px`;
+      el.style.height = `${r.height}px`;
+      if (comp.fs !== undefined) {
+        const fs = comp.fs === "auto"
+          ? (comp.tier === "compact" ? "clamp(13px, 38cqh, 18px)" : "clamp(18px, 32cqh, 28px)")
+          : `${comp.fs}px`;
+        el.style.setProperty("--label-fs", fs);
+      }
+      el.innerHTML = contentHtml(comp) + (state.editing ? `<span class="resize-handle"></span>` : "");
+      canvas.appendChild(el);
+    }
+  }
+
+  function renderEditGrid() {
+    editGrid.innerHTML = "";
+    if (!state.editing) return;
+    const { baseW, baseH, cellW, cellH } = state;
+    for (let i = 1; i < COLS; i++) {
+      const line = document.createElement("span");
+      line.className = "gl v";
+      line.style.left = `${PAD + i * (cellW + GAP) - GAP / 2 - 0.5}px`;
+      editGrid.appendChild(line);
+    }
+    for (let j = 1; j < ROWS; j++) {
+      const line = document.createElement("span");
+      line.className = "gl h";
+      line.style.top = `${PAD + j * (cellH + GAP) - GAP / 2 - 0.5}px`;
+      editGrid.appendChild(line);
+    }
+  }
+
+  function applyZoom() {
+    const { baseW, baseH, zoom } = state;
+    stageSpace.style.width = `${baseW * zoom}px`;
+    stageSpace.style.height = `${baseH * zoom}px`;
+    stage.style.width = `${baseW}px`;
+    stage.style.height = `${baseH}px`;
+    stage.style.transform = `scale(${zoom})`;
+    zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
+  }
+
+  function overlapPairs() {
+    const map = new Map();
+    for (const comp of components) {
+      const p = comp.placement;
+      for (let r = p.row; r < p.row + p.rows; r++) {
+        for (let c = p.col; c < p.col + p.cols; c++) {
+          const k = `${c},${r}`;
+          if (!map.has(k)) map.set(k, []);
+          map.get(k).push(comp);
+        }
+      }
+    }
+    const pairs = [];
+    const seen = new Set();
+    for (const arr of map.values()) {
+      for (let i = 0; i < arr.length; i++) {
+        for (let j = i + 1; j < arr.length; j++) {
+          const a = arr[i];
+          const b = arr[j];
+          const key = [a.id, b.id].sort().join("|");
+          if (!seen.has(key)) {
+            seen.add(key);
+            pairs.push([a, b]);
+          }
+        }
+      }
+    }
+    return pairs;
+  }
+
+  function updateWarnings() {
+    const pairs = overlapPairs();
+    if (!state.editing || pairs.length === 0) {
+      warnings.hidden = true;
+      warnings.innerHTML = "";
+      return;
+    }
+    warnings.hidden = false;
+    warnings.innerHTML =
+      `<strong>重叠警告（${pairs.length}）</strong>` +
+      pairs.map(([a, b]) => `<div>${labelOf(a)} 与 ${labelOf(b)} 占格重叠</div>`).join("") +
+      `<div class="foot">层级按 components 数组顺序，后者在上；不阻止保存/加载。</div>`;
+  }
+
+  function updateChrome() {
+    modeChip.textContent = state.editing ? "编辑模式" : "运行态";
+    modeChip.classList.toggle("mode-edit", state.editing);
+    toggleEdit.textContent = state.editing ? "退出编辑" : "进入编辑";
+    toggleEdit.classList.toggle("active", state.editing);
+    toggleLines.textContent = state.lines ? "分隔线：显示" : "分隔线：隐藏";
+    toggleLines.classList.toggle("active", !state.lines);
+    hint.textContent = state.editing
+      ? "编辑模式：整格拖动/缩放；拖动/缩放后观察容器自适应与字号变化"
+      : "尺寸档位探索：改变窗口尺寸或留白看各档实际字号；进入编辑可拖动/缩放";
+    const selected = components.find((c) => c.id === state.selectedId);
+    if (!state.editing) {
+      selInfo.textContent = "布局锁定";
+    } else if (selected) {
+      const p = selected.placement;
+      selInfo.textContent = `${labelOf(selected)} · (${p.col}, ${p.row}) ${p.cols}×${p.rows}`;
+    } else {
+      selInfo.textContent = "编辑模式 · 未选择组件";
+    }
+  }
+
+  function refreshAll() {
+    applyPadding();
+    applyZoom();
+    render();
+    renderEditGrid();
+    updateWarnings();
+    updateChrome();
+  }
+
+  // ---------------- 交互 ----------------
+  toggleEdit.addEventListener("click", () => {
+    state.editing = !state.editing;
+    state.selectedId = null;
+    refreshAll();
+  });
+
+  toggleLines.addEventListener("click", () => {
+    state.lines = !state.lines;
+    render();
+    updateChrome();
+  });
+
+  function setZoom(z) {
+    state.zoom = clamp(Math.round(z * 10) / 10, 0.5, 2);
+    applyZoom();
+  }
+  $("zoom-out").addEventListener("click", () => setZoom(state.zoom - 0.1));
+  $("zoom-in").addEventListener("click", () => setZoom(state.zoom + 0.1));
+  $("zoom-fit").addEventListener("click", () => setZoom(1));
+  zoomLabel.addEventListener("click", () => setZoom(1));
+
+  function setPadding(v) {
+    state.padding = clamp(Math.round(v), 0, PADDING_MAX);
+    measure();
+    refreshAll();
+  }
+  $("pad-minus").addEventListener("click", () => setPadding(state.padding - PADDING_STEP));
+  $("pad-plus").addEventListener("click", () => setPadding(state.padding + PADDING_STEP));
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!state.editing) return;
+    const el = e.target.closest(".comp");
+    if (!el) {
+      state.selectedId = null;
+      render();
+      updateChrome();
+      return;
+    }
+    if (e.button !== undefined && e.button !== 0) return;
+
+    const comp = components.find((c) => c.id === el.dataset.id);
+    if (!comp) return;
+    const resizing = !!e.target.closest(".resize-handle");
+    state.selectedId = comp.id;
+    e.preventDefault();
+
+    canvas.querySelectorAll(".comp.selected").forEach((node) => node.classList.remove("selected"));
+    el.classList.add("selected");
+
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const orig = { ...comp.placement };
+    const stepX = state.cellW + GAP;
+    const stepY = state.cellH + GAP;
+    const z = state.zoom;
+
+    updateChrome();
+
+    const onMove = (ev) => {
+      const dx = Math.round((ev.clientX - startX) / z / stepX);
+      const dy = Math.round((ev.clientY - startY) / z / stepY);
+      if (resizing) {
+        comp.placement.cols = clamp(orig.cols + dx, comp.min.cols, COLS - orig.col);
+        comp.placement.rows = clamp(orig.rows + dy, comp.min.rows, ROWS - orig.row);
+      } else {
+        comp.placement.col = clamp(orig.col + dx, 0, COLS - orig.cols);
+        comp.placement.row = clamp(orig.row + dy, 0, ROWS - orig.rows);
+      }
+      const r = rectOf(comp.placement);
+      el.style.left = `${r.left}px`;
+      el.style.top = `${r.top}px`;
+      el.style.width = `${r.width}px`;
+      el.style.height = `${r.height}px`;
+      updateWarnings();
+      updateChrome();
+    };
+
+    const onEnd = () => {
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", onEnd);
+      el.removeEventListener("pointercancel", onEnd);
+      updateWarnings();
+      updateChrome();
+    };
+
+    el.setPointerCapture(e.pointerId);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onEnd);
+    el.addEventListener("pointercancel", onEnd);
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && state.editing) {
+      state.selectedId = null;
+      render();
+      updateChrome();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    measure();
+    refreshAll();
+  });
+
+  measure();
+  refreshAll();
+})();
+</script>
+</body>
+</html>
