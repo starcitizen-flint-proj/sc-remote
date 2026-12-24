@@ -55,6 +55,7 @@ tmp/
 node_modules/
 .vite/
 *.tsbuildinfo
+web/design/demo/
 
 # ---- 编辑器 / 操作系统 ----
 .idea/

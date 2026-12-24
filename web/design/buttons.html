@@ -1,0 +1,1070 @@
+<!doctype html>
+<!-- 按钮图标来自 Lucide v1.95.0 (https://lucide.dev)，ISC License -->
+<!-- 本页记录当前已确定的按钮设计；探索稿见 web/design/demo/ -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>sc-remote · 按钮设计（当前确定）</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #080808;
+    --base: #b3e5fc;
+    --bright: #e8edf2;
+    --accent1: #4aa8ff;
+    --positive: #4cc38a;
+    --moderate: #f0b429;
+    --critical: #e5544b;
+    --disabled: #526675;
+    --text: var(--bright);
+    --muted: #93a1ae;
+    --dim: #67737f;
+    --line: #2d3945;
+    --line-strong: #425262;
+    --face-normal-base: color-mix(in srgb, var(--base) 20%, var(--bg) 80%);
+    --face-active-base: color-mix(in srgb, var(--base) 30%, var(--bg) 70%);
+    --outline-line: color-mix(in srgb, var(--base) 25%, var(--bg) 75%);
+    --sans: "Source Han Sans SC", "SourceHanSansSC-Regular", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    transition: background-color 180ms ease-out, color 180ms ease-out;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: color-mix(in srgb, var(--base) 7%, var(--bg) 93%);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .brand .dot { width: 8px; height: 8px; border-radius: 2px; background: var(--base); }
+  .brand .sep { color: var(--dim); }
+  .brand .sub { color: var(--muted); font-weight: 500; }
+  .chip {
+    padding: 4px 8px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .chip.key { color: var(--base); border-color: color-mix(in srgb, var(--base) 55%, var(--bg) 45%); }
+  .spacer { flex: 1; }
+  .theme-pick {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .theme-pick select {
+    appearance: none;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 4px 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    outline: none;
+  }
+  .wrap {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 16px 16px 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .note {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.75;
+  }
+  .note strong { color: var(--text); }
+  .note code {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+    background: color-mix(in srgb, var(--base) 12%, var(--bg) 88%);
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+  .panel { border: 1px solid var(--line); background: var(--bg); }
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 14px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .panel-head h2 { margin: 0; font-size: 15px; line-height: 1.2; }
+  .panel-head .hint { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .panel-head .spacer { flex: 1; }
+
+  /* 色板 */
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    padding: 14px;
+  }
+  .swatch {
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--base) 4%, var(--bg) 96%);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .swatch .bar { height: 28px; border: 1px solid var(--line); border-radius: 2px; }
+  .swatch b { font-size: 12px; }
+  .swatch span { font-family: var(--mono); font-size: 10px; color: var(--muted); line-height: 1.4; }
+
+  /* 卡片 */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 12px;
+    padding: 14px;
+  }
+  .card {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .card-head b { font-size: 12px; }
+  .card-head span { font-family: var(--mono); font-size: 10px; color: var(--dim); }
+  .card-stage { padding: 18px 14px; overflow-x: auto; display: flex; justify-content: center; align-items: center; min-height: 92px; }
+  .card-foot {
+    padding: 8px 10px;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+  .card-foot .key { color: var(--base); }
+  .card-foot .path { display: block; font-family: var(--mono); font-size: 10px; color: var(--dim); margin-top: 2px; }
+
+  /* 状态与交互 */
+  .states-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; }
+  .state-block { padding: 16px 14px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .state-block + .state-block { border-left: 1px solid var(--line); }
+  .state-block h3 { margin: 0; font-size: 13px; }
+  .state-block p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+  .state-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+  .state-swatch { flex: 1 1 160px; border: 1px solid var(--line); padding: 8px; display: flex; align-items: center; gap: 10px; }
+  .state-swatch .chip-color { width: 44px; height: 44px; flex: none; border: 1px solid var(--base); }
+  .state-swatch .meta { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .state-swatch .meta b { font-size: 11px; }
+  .state-swatch .meta span { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .state-stage { min-height: 112px; display: flex; align-items: center; justify-content: center; padding: 8px 0; }
+
+  .outline-toggle { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text); cursor: pointer; width: fit-content; }
+  .outline-toggle input { accent-color: var(--accent1); }
+  .outline-frame {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    padding: 1px;
+    background: transparent;
+    width: fit-content;
+    margin: 0 auto;
+  }
+  .outline-frame.show-border { background: var(--outline-line); }
+  .outline-cell { background: var(--bg); display: flex; }
+
+  .pending-list { margin: 0; padding: 14px 18px; color: var(--muted); font-size: 12px; line-height: 1.75; }
+  .pending-list strong { color: var(--text); }
+
+  /* ---------------- 按钮 ---------------- */
+  .btn {
+    --btn-theme: var(--base);
+    --btn-text: var(--bright);
+    --face-normal: color-mix(in srgb, var(--btn-theme) 20%, var(--bg) 80%);
+    --face-active: color-mix(in srgb, var(--btn-theme) 30%, var(--bg) 70%);
+    --corner-edge: color-mix(in srgb, var(--btn-theme) 50%, var(--face-normal) 50%);
+    position: relative;
+    isolation: isolate;
+    appearance: none;
+    display: block;
+    flex: none;
+    width: var(--w);
+    height: var(--h);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: transparent;
+    color: var(--btn-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .btn.tone-base { --btn-theme: var(--base); }
+  .btn.tone-accent1 { --btn-theme: var(--accent1); }
+  .btn.tone-positive { --btn-theme: var(--positive); }
+  .btn.tone-moderate { --btn-theme: var(--moderate); }
+  .btn.tone-critical { --btn-theme: var(--critical); }
+  .btn.tone-disabled { --btn-theme: var(--disabled); cursor: not-allowed; }
+  .btn:focus-visible { outline: 1px solid var(--btn-theme); outline-offset: -1px; }
+
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    z-index: -1;
+    box-sizing: border-box;
+    background-color: var(--face-normal);
+    border: 1px solid var(--btn-theme);
+    border-top-color: var(--corner-edge);
+    border-left-color: var(--corner-edge);
+    border-right-color: var(--corner-edge);
+    border-bottom: var(--bottom-bw) solid var(--btn-theme);
+    border-radius: 0;
+    transition: background-color 80ms ease-out;
+    pointer-events: none;
+  }
+  .btn:active::before { background-color: var(--face-active); }
+
+  /* 右上角类型标记（hold 切角 / timed_hold 细边派生三角 / confirm 主题色三角） */
+  .btn.type-hold::before {
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--corner)) 0,
+      100% var(--corner),
+      100% 100%,
+      0 100%
+    );
+  }
+  .btn.type-hold::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: var(--corner);
+    height: var(--corner);
+    background: linear-gradient(
+      to bottom left,
+      transparent 50%,
+      var(--corner-edge) 50%,
+      var(--corner-edge) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    );
+    pointer-events: none;
+  }
+  .btn.type-timed_hold::after,
+  .btn.type-confirm::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: var(--corner);
+    height: var(--corner);
+    background: var(--corner-edge);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+    pointer-events: none;
+  }
+  .btn.type-confirm::after { background: var(--btn-theme); }
+
+  .btn .content {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    right: 4px;
+    bottom: calc(3px + var(--bottom-bw));
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 0 var(--pad-x);
+    pointer-events: none;
+  }
+  .btn svg.icon {
+    flex: none;
+    display: block;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    margin-right: var(--icon-gap);
+    color: var(--btn-theme);
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .btn .main {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    text-align: left;
+    transform: translateY(calc(var(--main-fs) * -0.05));
+  }
+  .btn .main.clamp {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .btn .tag {
+    flex: none;
+    margin-left: 8px;
+    font-size: var(--sub-fs);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: color-mix(in srgb, var(--btn-theme) 70%, var(--bg) 30%);
+    white-space: nowrap;
+  }
+
+  /* ---------------- 开关型按钮（switch） ---------------- */
+  .sw-btn {
+    --state-color: var(--critical);
+    --bg-theme: var(--state-color);
+    --btn-theme: var(--bg-theme);
+    --icon-color: var(--state-color);
+    --face-normal: color-mix(in srgb, var(--btn-theme) 20%, var(--bg) 80%);
+    --face-active: color-mix(in srgb, var(--btn-theme) 30%, var(--bg) 70%);
+    position: relative;
+    isolation: isolate;
+    appearance: none;
+    display: block;
+    flex: none;
+    width: var(--w);
+    height: var(--h);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: transparent;
+    color: var(--bright);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .sw-btn.state-off { --state-color: var(--critical); }
+  .sw-btn.state-on { --state-color: var(--positive); }
+  .sw-btn.state-opening,
+  .sw-btn.state-closing { --state-color: var(--moderate); }
+  .sw-btn.bg-follow { --bg-theme: var(--state-color); }
+  .sw-btn.bg-base { --bg-theme: var(--base); }
+  .sw-btn.bg-accent1 { --bg-theme: var(--accent1); }
+  .sw-btn.bg-positive { --bg-theme: var(--positive); }
+  .sw-btn.bg-moderate { --bg-theme: var(--moderate); }
+  .sw-btn.bg-critical { --bg-theme: var(--critical); }
+  .sw-btn:focus-visible { outline: 1px solid var(--state-color); outline-offset: -1px; }
+  .sw-btn::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    z-index: -1;
+    box-sizing: border-box;
+    background-color: var(--face-normal);
+    border: 1px solid var(--btn-theme);
+    border-top-color: color-mix(in srgb, var(--btn-theme) 50%, var(--face-normal) 50%);
+    border-right-color: color-mix(in srgb, var(--btn-theme) 50%, var(--face-normal) 50%);
+    border-bottom-color: color-mix(in srgb, var(--btn-theme) 50%, var(--face-normal) 50%);
+    border-left: var(--edge-bw) solid var(--state-color);
+    border-radius: 0;
+    transition: background-color 80ms ease-out;
+    pointer-events: none;
+  }
+  .sw-btn:active::before { background-color: var(--face-active); }
+  .sw-btn .content {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    bottom: 4px;
+    left: calc(3px + var(--edge-bw));
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 0 var(--pad-x);
+    pointer-events: none;
+  }
+  .sw-btn svg.icon {
+    flex: none;
+    display: block;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    margin-right: var(--icon-gap);
+    color: var(--icon-color);
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sw-btn svg.icon.spin-cw { animation: sw-spin 1.2s linear infinite; }
+  .sw-btn svg.icon.spin-ccw { animation: sw-spin 1.2s linear infinite reverse; }
+  @keyframes sw-spin { to { transform: rotate(360deg); } }
+  .sw-btn .main {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transform: translateY(calc(var(--main-fs) * -0.05));
+  }
+  .sw-btn .tag {
+    flex: none;
+    margin-left: 8px;
+    font-size: var(--sub-fs);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: color-mix(in srgb, var(--btn-theme) 70%, var(--bg) 30%);
+    white-space: nowrap;
+  }
+  .sw-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .sw-subhead { font-size: 12px; color: var(--muted); }
+  .sw-row { display: flex; flex-wrap: wrap; gap: 18px 24px; align-items: flex-end; }
+  .sw-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .sw-item .caption { font-family: var(--mono); font-size: 10px; color: var(--dim); text-align: center; line-height: 1.55; }
+  @media (max-width: 860px) {
+    .states-body { grid-template-columns: 1fr; }
+    .state-block + .state-block { border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <strong>sc-remote</strong>
+    <span class="sep">/</span>
+    <span class="sub">按钮设计（当前确定）</span>
+  </div>
+  <span class="chip key">横向布局</span>
+  <span class="chip">来自 UI_STYLE 3.2</span>
+  <span class="spacer"></span>
+  <label class="theme-pick">主题色板
+    <select id="theme-select" aria-label="选择主题色板"></select>
+  </label>
+</header>
+
+<main class="wrap">
+  <p class="note">
+    本页整理当前已确定的按钮设计，供实现对照；探索过程与未确定方案放在 <code>web/design/demo/</code>。
+    按住任意按钮可查看 <code>active</code> 态：按钮面背景由 <code>主题色 20% + 页面背景 80%</code> 以 80ms 简单渐变到 <code>主题色 30% + 页面背景 70%</code>，不使用 ripple。
+  </p>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>当前主题色值</h2>
+      <span class="hint">一般颜色使用规则见 UI_STYLE 3.1.3；派生色均为对应主题色与 Background 混合</span>
+    </div>
+    <div class="swatch-grid" id="swatch-grid"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>按钮类型与副文本</h2>
+      <span class="hint">tap 不显示副文本 · switch 另行规定</span>
+    </div>
+    <div class="card-grid" id="types-grid"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>色彩变体</h2>
+      <span class="hint">Base / Accent1 / Positive / Moderate / Critical / Disabled</span>
+    </div>
+    <div class="card-grid" id="tones-grid"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>尺寸档位</h2>
+      <span class="hint">档位按实际组件高度判定，不按网格行数判定</span>
+    </div>
+    <div class="card-grid" id="tiers-grid"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>文本溢出处理（横向布局）</h2>
+      <span class="hint">换行 → 降一级字号 → 隐藏副文本 → 截断</span>
+    </div>
+    <div class="card-grid" id="overflow-grid"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>状态与交互</h2>
+      <span class="hint">按下态 / 组件外边框</span>
+    </div>
+    <div class="states-body">
+      <div class="state-block">
+        <h3>按下（active）</h3>
+        <p>80ms 简单过渡只改变按钮面背景（20% 派生 → 30% 派生），松开后恢复；边框、图标、文本与副文本等其他视觉属性保持不变。内边框与装饰层只负责绘制、不响应指针事件，交互命中区域以组件边界为准。</p>
+        <div class="state-swatches">
+          <div class="state-swatch">
+            <span class="chip-color" style="background: var(--face-normal-base)"></span>
+            <div class="meta"><b>常态 · 主题色 20% 派生</b><span id="val-normal">—</span></div>
+          </div>
+          <div class="state-swatch">
+            <span class="chip-color" style="background: var(--face-active-base)"></span>
+            <div class="meta"><b>按下 · 主题色 30% 派生</b><span id="val-active">—</span></div>
+          </div>
+        </div>
+        <div class="state-stage" id="press-stage"></div>
+      </div>
+      <div class="state-block">
+        <h3>组件外边框</h3>
+        <p>外边框描边为 <code>Base 25% + Background 75%</code> 派生色，默认不显示；<br>外边框和实际组件之间留 3px，不填充，直接露出页面背景；相邻组件共享同一条 1px 外边框，不叠加为 2px。</p>
+        <label class="outline-toggle">
+          <input type="checkbox" id="toggle-outline" /> 显示外边框描边（默认不显示）
+        </label>
+        <div class="outline-frame" id="outline-frame"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>开关型按钮（switch）</h2>
+      <span class="hint">沿用按钮规则，加厚边移到左侧；左侧加厚边与图标颜色统一表示状态</span>
+    </div>
+    <div class="sw-body">
+      <div class="sw-subhead">默认：按钮主题色跟随状态 —— 关 Critical / 开 Positive / 正在开与正在关 Moderate</div>
+      <div class="sw-row" id="sw-states"></div>
+      <div class="sw-subhead">可指定固定按钮主题色覆盖（允许值 Base / Accent1 / Positive / Moderate / Critical），左侧加厚边与图标仍随状态</div>
+      <div class="sw-row" id="sw-fixed"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>待定项</h2>
+      <span class="hint">尚未写入 UI_STYLE 的按钮设计</span>
+    </div>
+    <div class="pending-list">
+      <strong>纵向布局</strong>（待横向完全确定后再约）。
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const THEMES = [
+    ["AEGS", "#6cb8c7", "#ddf0f4", "#63f6ff", "#00ff00", "#fffd6c", "#db193b", "#253d42", "#1a1a1a"],
+    ["ANVL", "#36ffd0", "#86e3fc", "#5ca9de", "#76d96e", "#ffea53", "#fa1b1f", "#132d44", "#08111c"],
+    ["ARGO", "#f16604", "#c0dec2", "#887d1c", "#59ff65", "#ffd726", "#db3432", "#21292b", "#181b1b"],
+    ["BANU", "#ff4300", "#ffffc9", "#eef73d", "#21ab64", "#fecf21", "#d31f5c", "#48170c", "#11090f"],
+    ["CNOU", "#ebfafb", "#efefef", "#dbf73d", "#4fb12e", "#fed352", "#ed3132", "#252d31", "#080919"],
+    ["CRUS", "#0084dd", "#d3deea", "#0be3f9", "#51b267", "#fee752", "#ce2127", "#373a3d", "#000657"],
+    ["DEFAULT", "#b3e5fc", "#e8edf2", "#4aa8ff", "#4cc38a", "#f0b429", "#e5544b", "#526675", "#080808"],
+    ["DRAK", "#ff9e39", "#ffffe0", "#f3504d", "#cfd300", "#ff9e39", "#fd3326", "#140d05", "#261b0a"],
+    ["ESPR", "#f70c2d", "#fffefd", "#788ca7", "#52b187", "#fee752", "#ce2127", "#2b3135", "#0f1014"],
+    ["GAMA", "#a56dfd", "#fffefd", "#71def7", "#52b167", "#fee752", "#ce2127", "#331e53", "#110d24"],
+    ["GAMA_2026", "#a56dfd", "#fffefd", "#71def7", "#52b167", "#fee752", "#ce2127", "#331e53", "#110d24"],
+    ["GREY", "#7ebf3f", "#e3ffe0", "#7ebf3f", "#7ebf3f", "#ffff00", "#c1342b", "#051406", "#000a00"],
+    ["GRIN", "#93caa0", "#fffefd", "#fcf19e", "#52b167", "#fee752", "#f93838", "#302f21", "#120d1b"],
+    ["KRIG", "#dddbb7", "#48e4ac", "#48e4ac", "#51b267", "#fee752", "#ce2127", "#1e261e", "#161f19"],
+    ["MISC", "#c2a957", "#fffefd", "#00d7c8", "#40e031", "#ffe100", "#ff0049", "#281b16", "#1b1a17"],
+    ["MRAI", "#4488ea", "#fffefd", "#20edf8", "#52b167", "#fee752", "#ce2127", "#262c56", "#0e0e2e"],
+    ["MRAI_2025", "#2e7797", "#fffefd", "#58e4ff", "#51b267", "#fee752", "#fc3333", "#1a1a35", "#10102f"],
+    ["ORIG", "#77a9f4", "#fffefd", "#78b0de", "#78c263", "#e0e675", "#ea7b61", "#202020", "#172232"],
+    ["ORIG_2026", "#a1ccff", "#fffefc", "#77153d", "#41c889", "#f9f871", "#d11562", "#202020", "#0e1213"],
+    ["RSI", "#918dd1", "#fffefd", "#f19220", "#60bc59", "#fee777", "#f26722", "#2c3560", "#0e1213"],
+    ["RSI_2025", "#aba7d5", "#fffefd", "#ff9300", "#00b462", "#ffe856", "#ff3535", "#233261", "#040a0b"],
+    ["TMBL", "#ee4925", "#fffefd", "#13b4e3", "#34a85e", "#eabc31", "#db0035", "#2d424b", "#0e0909"],
+    ["VNCL", "#b982fb", "#e3d0f9", "#9ea8f9", "#c9ff91", "#ffbb00", "#f50900", "#2d2438", "#302142"],
+    ["XNAA", "#2b92cc", "#f9faf7", "#a0d223", "#27a84a", "#e7ab22", "#be2626", "#0e3649", "#111f19"],
+  ].map(([id, base, bright, accent1, positive, moderate, critical, disabled, bg]) => ({
+    id, base, bright, accent1, positive, moderate, critical, disabled, bg,
+  }));
+
+  const ICONS = {
+    flame: '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />',
+    crosshair: '<circle cx="12" cy="12" r="10" /><line x1="22" x2="18" y1="12" y2="12" /><line x1="6" x2="2" y1="12" y2="12" /><line x1="12" x2="12" y1="6" y2="2" /><line x1="12" x2="12" y1="22" y2="18" />',
+    orbit: '<path d="M20.341 6.484A10 10 0 0 1 10.266 21.85" /><path d="M3.659 17.516A10 10 0 0 1 13.74 2.152" /><circle cx="12" cy="12" r="3" /><circle cx="19" cy="5" r="2" /><circle cx="5" cy="19" r="2" />',
+    radar: '<path d="M19.07 4.93A10 10 0 0 0 6.99 3.34" /><path d="M4 6h.01" /><path d="M2.29 9.62a10 10 0 1 0 19.02-1.27" /><path d="M16.24 7.76a6 6 0 1 0-8.01 8.91" /><path d="M12 18h.01" /><path d="M17.99 11.66a6 6 0 0 1-2.22 5.01" /><circle cx="12" cy="12" r="2" /><path d="m13.41 10.59 5.66-5.66" />',
+    'triangle-exclamation-point': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" />',
+    shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />',
+    loader: '<path d="M21 12a9 9 0 1 1-6.219-8.56" />',
+  };
+
+  const TIERS = [
+    { name: "micro",    main: 12, sub: 10, bw: 2, pad: 6,  min: 0,   max: 23,   range: "< 24px" },
+    { name: "compact",  main: 14, sub: 11, bw: 2, pad: 8,  min: 24,  max: 31,   range: "24–31px" },
+    { name: "small",    main: 16, sub: 12, bw: 3, pad: 10, min: 32,  max: 43,   range: "32–43px" },
+    { name: "standard", main: 20, sub: 14, bw: 4, pad: 12, min: 44,  max: 59,   range: "44–59px" },
+    { name: "large",    main: 24, sub: 16, bw: 4, pad: 16, min: 60,  max: 79,   range: "60–79px" },
+    { name: "xlarge",   main: 28, sub: 18, bw: 4, pad: 20, min: 80,  max: 119,  range: "80–119px" },
+    { name: "display",  main: 32, sub: 20, bw: 4, pad: 24, min: 120, max: 9999, range: "≥ 120px" },
+  ];
+
+  const SUBTEXT = { tap: "", hold: "HOLD", timed_hold: "DELY", confirm: "CONF" };
+  const SW_STATES = {
+    off:     { label: "关",     icon: "shield", spin: "",        sub: "OFF",  colorName: "Critical" },
+    on:      { label: "开",     icon: "shield", spin: "",        sub: "ON",   colorName: "Positive" },
+    opening: { label: "正在开", icon: "loader", spin: "spin-cw",  sub: "BUSY", colorName: "Moderate" },
+    closing: { label: "正在关", icon: "loader", spin: "spin-ccw", sub: "BUSY", colorName: "Moderate" },
+  };
+  const SW_BG_OVERRIDES = [
+    { key: "base",     name: "白 · Base" },
+    { key: "accent1",  name: "蓝 · Accent1" },
+    { key: "positive", name: "绿 · Positive" },
+    { key: "moderate", name: "黄 · Moderate" },
+    { key: "critical", name: "红 · Critical" },
+  ];
+  const LINE_HEIGHT = 1.1;
+  const RESOLVED_LABEL = {
+    single: "单行放下",
+    wrap: "换行放下",
+    shrink: "降一级字号后放下",
+    hide: "隐藏副文本后放下",
+    truncate: "截断并显示 …",
+  };
+
+  const DEFAULT_TEXT = "投放干扰弹并保持按住以确认锁定目标";
+  const LONG_TEXT = "投放干扰弹并保持按住以确认锁定目标同时维持护盾与能量分配稳定";
+
+  // ---------------- 文本测量与溢出布局 ----------------
+  const measureEl = document.createElement("div");
+  measureEl.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;";
+  document.body.appendChild(measureEl);
+
+  function textWidth(text, fontSize, opts) {
+    const o = opts || {};
+    measureEl.style.width = "auto";
+    measureEl.style.whiteSpace = "nowrap";
+    measureEl.style.fontFamily = getComputedStyle(document.body).fontFamily;
+    measureEl.style.fontWeight = "700";
+    measureEl.style.fontSize = `${fontSize}px`;
+    measureEl.style.lineHeight = "1";
+    measureEl.style.letterSpacing = o.letterSpacing || "normal";
+    measureEl.style.overflowWrap = "normal";
+    measureEl.style.wordBreak = "normal";
+    measureEl.textContent = text || "";
+    return measureEl.getBoundingClientRect().width;
+  }
+
+  function wrappedHeight(text, fontSize, width) {
+    measureEl.style.width = `${Math.max(1, width)}px`;
+    measureEl.style.whiteSpace = "normal";
+    measureEl.style.fontFamily = getComputedStyle(document.body).fontFamily;
+    measureEl.style.fontWeight = "700";
+    measureEl.style.fontSize = `${fontSize}px`;
+    measureEl.style.lineHeight = String(LINE_HEIGHT);
+    measureEl.style.letterSpacing = "normal";
+    measureEl.style.overflowWrap = "anywhere";
+    measureEl.style.wordBreak = "break-word";
+    measureEl.textContent = text || " ";
+    return measureEl.getBoundingClientRect().height;
+  }
+
+  function computeLayout(cfg) {
+    const tierIdx = TIERS.findIndex((t) => cfg.height >= t.min && cfg.height <= t.max);
+    const idx = tierIdx >= 0 ? tierIdx : TIERS.length - 1;
+    const tier = TIERS[idx];
+    const prevFont = idx > 0 ? TIERS[idx - 1].main : null;
+    const innerW = Math.max(1, cfg.width - 8 - tier.pad * 2);
+    const innerH = Math.max(1, cfg.height - 7 - tier.bw);
+    const iconSize = tier.main;
+    const iconGap = Math.round(tier.main * 0.5);
+    const hasSub = !!(cfg.sub && cfg.sub.trim().length > 0);
+    const tagWidth = hasSub ? textWidth(cfg.sub, tier.sub, { letterSpacing: "0.06em" }) : 0;
+    const baseWidth = innerW - iconSize - iconGap;
+    const widthWithSub = Math.max(1, baseWidth - (hasSub ? tagWidth + 8 : 0));
+    const widthNoSub = Math.max(1, baseWidth);
+    const lineHeight = (fs) => fs * LINE_HEIGHT;
+    const linesOf = (h, fs) => Math.max(1, Math.round(h / lineHeight(fs)));
+    const clampFor = (fs) => Math.max(1, Math.floor((innerH + 0.01) / lineHeight(fs)));
+
+    const result = {
+      tier,
+      innerW,
+      innerH,
+      fontSize: tier.main,
+      subVisible: hasSub,
+      resolvedBy: "single",
+      lines: 1,
+      truncated: false,
+      clampLines: 1,
+      path: "",
+    };
+
+    // 换行
+    let h = wrappedHeight(cfg.text, tier.main, widthWithSub);
+    if (h <= innerH + 0.01) {
+      result.fontSize = tier.main;
+      result.subVisible = hasSub;
+      result.resolvedBy = linesOf(h, tier.main) > 1 ? "wrap" : "single";
+      result.lines = linesOf(h, tier.main);
+      result.path = result.resolvedBy === "wrap" ? `换行 ${result.lines} 行放下` : "单行放下";
+      return result;
+    }
+    const pathParts = ["换行后高度超限"];
+
+    // 降一级字号
+    if (prevFont != null) {
+      h = wrappedHeight(cfg.text, prevFont, widthWithSub);
+      pathParts.push(`降一级至 ${prevFont}px`);
+      if (h <= innerH + 0.01) {
+        result.fontSize = prevFont;
+        result.subVisible = hasSub;
+        result.resolvedBy = "shrink";
+        result.lines = linesOf(h, prevFont);
+        result.path = pathParts.join(" → ") + ` · 换行 ${result.lines} 行放下`;
+        return result;
+      }
+    } else {
+      pathParts.push("无上一档字号");
+    }
+    const currentFont = prevFont != null ? prevFont : tier.main;
+
+    // 隐藏副文本
+    if (hasSub) {
+      pathParts.push("隐藏副文本");
+      h = wrappedHeight(cfg.text, currentFont, widthNoSub);
+      if (h <= innerH + 0.01) {
+        result.fontSize = currentFont;
+        result.subVisible = false;
+        result.resolvedBy = "hide";
+        result.lines = linesOf(h, currentFont);
+        result.path = pathParts.join(" → ") + ` · ${result.lines} 行放下`;
+        return result;
+      }
+    } else {
+      pathParts.push("无副文本可隐藏");
+    }
+
+    // 截断
+    pathParts.push("截断显示 …");
+    result.fontSize = currentFont;
+    result.subVisible = false;
+    result.resolvedBy = "truncate";
+    result.truncated = true;
+    result.clampLines = clampFor(currentFont);
+    result.lines = result.clampLines;
+    result.path = pathParts.join(" → ");
+    return result;
+  }
+
+  // ---------------- 按钮构建 ----------------
+  function buildButton(spec) {
+    const sub = spec.sub !== undefined ? spec.sub : (SUBTEXT[spec.type] || "");
+    const res = computeLayout({
+      text: spec.label,
+      sub,
+      width: spec.width,
+      height: spec.height,
+    });
+    const tier = res.tier;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `btn tone-${spec.tone || "base"} type-${spec.type || "tap"}`;
+    if (spec.disabled) btn.disabled = true;
+    btn.title = spec.label + (res.subVisible ? `  [${sub}]` : "");
+    const cornerSize = tier.bw >= 4 ? 12 : 8;
+    btn.setAttribute(
+      "style",
+      `--w:${spec.width}px; --h:${spec.height}px; --main-fs:${res.fontSize}px; --icon-size:${tier.main}px; --icon-gap:${Math.round(tier.main * 0.5)}px; --sub-fs:${tier.sub}px; --bottom-bw:${tier.bw}px; --pad-x:${tier.pad}px; --corner:${cornerSize}px;`
+    );
+    btn.innerHTML = `<span class="content"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[spec.icon || "flame"]}</svg><span class="main"></span>${res.subVisible ? '<span class="tag"></span>' : ""}</span>`;
+    const main = btn.querySelector(".main");
+    main.textContent = spec.label;
+    main.style.fontSize = `${res.fontSize}px`;
+    if (res.truncated) {
+      main.classList.add("clamp");
+      main.style.webkitLineClamp = String(res.clampLines);
+    }
+    if (res.subVisible) btn.querySelector(".tag").textContent = sub;
+    return { el: btn, res };
+  }
+
+  function makeCard(title, meta, spec, footHtml) {
+    const card = document.createElement("div");
+    card.className = "card";
+    const head = document.createElement("div");
+    head.className = "card-head";
+    head.innerHTML = `<b>${title}</b><span>${meta}</span>`;
+    const stage = document.createElement("div");
+    stage.className = "card-stage";
+    stage.appendChild(buildButton(spec).el);
+    card.append(head, stage);
+    if (footHtml) {
+      const foot = document.createElement("div");
+      foot.className = "card-foot";
+      foot.innerHTML = footHtml;
+      card.appendChild(foot);
+    }
+    return card;
+  }
+
+  // ---------------- 各分区渲染 ----------------
+  const state = { theme: THEMES.find((t) => t.id === "DEFAULT") };
+
+  const $ = (id) => document.getElementById(id);
+  const root = document.documentElement;
+
+  function mixHex(hexA, hexB, p) {
+    const a = [1, 3, 5].map((i) => parseInt(hexA.slice(i, i + 2), 16));
+    const b = [1, 3, 5].map((i) => parseInt(hexB.slice(i, i + 2), 16));
+    const c = a.map((v, i) => Math.round(v * p + b[i] * (1 - p)));
+    return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
+  }
+
+  function applyTheme(theme) {
+    state.theme = theme;
+    root.style.setProperty("--bg", theme.bg);
+    root.style.setProperty("--base", theme.base);
+    root.style.setProperty("--bright", theme.bright);
+    root.style.setProperty("--accent1", theme.accent1);
+    root.style.setProperty("--positive", theme.positive);
+    root.style.setProperty("--moderate", theme.moderate);
+    root.style.setProperty("--critical", theme.critical);
+    root.style.setProperty("--disabled", theme.disabled);
+    renderSwatches();
+  }
+
+  function renderSwatches() {
+    const t = state.theme;
+    const entries = [
+      ["Base", t.base, "一般组件主题色"],
+      ["Bright", t.bright, "主要文本颜色"],
+      ["Accent1", t.accent1, "变体 · 蓝"],
+      ["Positive", t.positive, "变体 · 绿"],
+      ["Moderate", t.moderate, "变体 · 黄"],
+      ["Critical", t.critical, "变体 · 红"],
+      ["Disabled", t.disabled, "禁用组件主题色"],
+      ["Background", t.bg, "页面背景颜色"],
+    ];
+    const derived = [
+      ["常态按钮面", mixHex(t.base, t.bg, 0.2), "Base 20% + Background 80%", "var(--face-normal-base)"],
+      ["按下按钮面", mixHex(t.base, t.bg, 0.3), "Base 30% + Background 70%", "var(--face-active-base)"],
+      ["组件外边框", mixHex(t.base, t.bg, 0.25), "Base 25% + Background 75%", "var(--outline-line)"],
+    ];
+    $("swatch-grid").innerHTML = entries.map(([name, hex, role]) => `
+      <div class="swatch">
+        <span class="bar" style="background:${hex}"></span>
+        <b>${name}</b>
+        <span>${hex}<br>${role}</span>
+      </div>
+    `).join("") + derived.map(([name, hex, formula, bgVar]) => `
+      <div class="swatch">
+        <span class="bar" style="background:${bgVar}"></span>
+        <b>${name}</b>
+        <span>${hex}<br>${formula}</span>
+      </div>
+    `).join("");
+    $("val-normal").textContent = mixHex(t.base, t.bg, 0.2);
+    $("val-active").textContent = mixHex(t.base, t.bg, 0.3);
+  }
+
+  function renderTypes() {
+    const grid = $("types-grid");
+    grid.innerHTML = "";
+    const types = [
+      { type: "tap", title: "tap · 点按", meta: "无副文本", label: "锁定目标", icon: "crosshair" },
+      { type: "hold", title: "hold · 长按", meta: "副文本 HOLD", label: "投放干扰弹", icon: "flame" },
+      { type: "timed_hold", title: "timed_hold · 定时自锁", meta: "副文本 DELY", label: "引擎预热", icon: "orbit" },
+      { type: "confirm", title: "confirm · 确认", meta: "副文本 CONF", label: "紧急脱离", icon: "triangle-exclamation-point" },
+    ];
+    types.forEach((t) => {
+      grid.appendChild(makeCard(t.title, t.meta, {
+        type: t.type, tone: "base", width: 360, height: 58, label: t.label, icon: t.icon,
+      }, `<span class="key">副文本：${SUBTEXT[t.type] || "无"}</span> · 标准高度 58px（standard 档）`));
+    });
+  }
+
+  function renderTones() {
+    const grid = $("tones-grid");
+    grid.innerHTML = "";
+    const tones = [
+      { tone: "base", title: "普通 · Base", label: "锁定目标", icon: "crosshair" },
+      { tone: "accent1", title: "蓝 · Accent1", label: "脉冲扫描", icon: "radar" },
+      { tone: "positive", title: "绿 · Positive", label: "护盾校准", icon: "shield" },
+      { tone: "moderate", title: "黄 · Moderate", label: "能量分配", icon: "flame" },
+      { tone: "critical", title: "红 · Critical", label: "紧急脱离", icon: "triangle-exclamation-point" },
+      { tone: "disabled", title: "禁用 · Disabled", label: "不可用", icon: "shield", disabled: true },
+    ];
+    tones.forEach((t) => {
+      grid.appendChild(makeCard(t.title, t.tone === "disabled" ? "禁用态" : "按钮主题色", {
+        type: "tap", tone: t.tone, width: 300, height: 52, label: t.label, icon: t.icon, disabled: t.disabled,
+      }));
+    });
+  }
+
+  function renderTiers() {
+    const grid = $("tiers-grid");
+    grid.innerHTML = "";
+    const heights = [23, 28, 36, 52, 68, 92, 128];
+    TIERS.forEach((tier, i) => {
+      grid.appendChild(makeCard(
+        tier.name,
+        tier.range,
+        { type: "confirm", tone: "base", width: 380, height: heights[i], label: "紧急脱离", icon: "triangle-exclamation-point" },
+        `主字号 ${tier.main}px · 副字号 ${tier.sub}px · 底边 ${tier.bw}px · 水平内边距 ${tier.pad}px · 演示高度 ${heights[i]}px`
+      ));
+    });
+  }
+
+  function renderOverflow() {
+    const grid = $("overflow-grid");
+    grid.innerHTML = "";
+    const samples = [
+      { title: "1 · 换行", icon: "flame", type: "hold", width: 420, height: 58, label: DEFAULT_TEXT },
+      { title: "2 · 降一级字号", icon: "flame", type: "hold", width: 360, height: 58, label: LONG_TEXT },
+      { title: "3 · 隐藏副文本", icon: "flame", type: "hold", width: 312, height: 58, label: LONG_TEXT },
+      { title: "4 · 截断", icon: "flame", type: "hold", width: 240, height: 34, label: LONG_TEXT },
+    ];
+    samples.forEach((s) => {
+      const res = computeLayout({ text: s.label, sub: "HOLD", width: s.width, height: s.height });
+      const foot = `<span class="key">${RESOLVED_LABEL[res.resolvedBy]}</span> · 字号 ${res.fontSize}px · ${res.lines} 行${res.truncated ? "（末尾省略）" : ""} · 副文本${res.subVisible ? "保留" : "隐藏"}<span class="path">${res.path}</span>`;
+      grid.appendChild(makeCard(s.title, `${s.width} × ${s.height} · 带 HOLD`, {
+        type: s.type, tone: "base", width: s.width, height: s.height, label: s.label, icon: s.icon,
+      }, foot));
+    });
+  }
+
+  function renderStateStage() {
+    const stage = $("press-stage");
+    stage.innerHTML = "";
+    stage.appendChild(buildButton({
+      type: "tap", tone: "base", width: 420, height: 68, label: "按住查看 80ms 渐变", icon: "flame",
+    }).el);
+  }
+
+  function renderOutline() {
+    const frame = $("outline-frame");
+    frame.innerHTML = "";
+    ["投放干扰弹", "锁定目标"].forEach((label, i) => {
+      const cell = document.createElement("div");
+      cell.className = "outline-cell";
+      cell.appendChild(buildButton({
+        type: i === 0 ? "hold" : "tap", tone: "base", width: 240, height: 52, label, icon: i === 0 ? "flame" : "crosshair",
+      }).el);
+      frame.appendChild(cell);
+    });
+  }
+
+  function buildSwitchButton(spec) {
+    const st = SW_STATES[spec.state];
+    const tierIdx = TIERS.findIndex((t) => spec.height >= t.min && spec.height <= t.max);
+    const tier = TIERS[tierIdx >= 0 ? tierIdx : TIERS.length - 1];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `sw-btn state-${spec.state} bg-${spec.bg || "follow"}`;
+    btn.title = `${spec.label} · ${st.label} · 副文本 ${st.sub}`;
+    btn.setAttribute(
+      "style",
+      `--w:${spec.width}px; --h:${spec.height}px; --main-fs:${tier.main}px; --sub-fs:${tier.sub}px; --icon-size:${tier.main}px; --icon-gap:${Math.round(tier.main * 0.5)}px; --edge-bw:${tier.bw}px; --pad-x:${tier.pad}px;`
+    );
+    btn.innerHTML = `<span class="content"><svg class="icon ${st.spin}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[st.icon]}</svg><span class="main"></span><span class="tag"></span></span>`;
+    btn.querySelector(".main").textContent = spec.label;
+    btn.querySelector(".tag").textContent = st.sub;
+    return btn;
+  }
+
+  function renderSwitches() {
+    const statesRow = $("sw-states");
+    statesRow.innerHTML = "";
+    ["off", "on", "opening", "closing"].forEach((stateName) => {
+      const st = SW_STATES[stateName];
+      const item = document.createElement("div");
+      item.className = "sw-item";
+      item.appendChild(buildSwitchButton({ state: stateName, bg: "follow", width: 320, height: 58, label: "护盾" }));
+      const cap = document.createElement("div");
+      cap.className = "caption";
+      cap.innerHTML = `${st.label} · 状态色 ${st.colorName} · 副文本 ${st.sub}`;
+      item.appendChild(cap);
+      statesRow.appendChild(item);
+    });
+
+    const fixedRow = $("sw-fixed");
+    fixedRow.innerHTML = "";
+    SW_BG_OVERRIDES.forEach((bg) => {
+      const item = document.createElement("div");
+      item.className = "sw-item";
+      item.appendChild(buildSwitchButton({ state: "off", bg: bg.key, width: 260, height: 58, label: "护盾" }));
+      const cap = document.createElement("div");
+      cap.className = "caption";
+      cap.innerHTML = `固定背景 ${bg.name}<br>状态：关（红）· OFF`;
+      item.appendChild(cap);
+      fixedRow.appendChild(item);
+    });
+  }
+
+  // ---------------- 初始化 ----------------
+  const select = $("theme-select");
+  select.innerHTML = THEMES.map((t) => `<option value="${t.id}">${t.id}</option>`).join("");
+  select.value = "DEFAULT";
+  select.addEventListener("change", () => {
+    const t = THEMES.find((x) => x.id === select.value) || THEMES[0];
+    applyTheme(t);
+  });
+
+  $("toggle-outline").addEventListener("change", (e) => {
+    $("outline-frame").classList.toggle("show-border", e.target.checked);
+  });
+
+  applyTheme(state.theme);
+  renderTypes();
+  renderTones();
+  renderTiers();
+  renderOverflow();
+  renderStateStage();
+  renderOutline();
+  renderSwitches();
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      renderTypes();
+      renderTones();
+      renderTiers();
+      renderOverflow();
+      renderStateStage();
+      renderOutline();
+      renderSwitches();
+    });
+  }
+})();
+</script>
+</body>
+</html>
