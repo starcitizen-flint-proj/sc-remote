@@ -17,6 +17,7 @@ Star Citizen 遥测与动作接口的远程控制/显示面板项目：游戏所
 | `web/` | Vue 3 + TypeScript + Vite 浏览器面板与状态消费库 |
 | `contracts/` | 浏览器 ↔ 服务端版本化 JSON 契约与共享样本 |
 | `proto/` | 上游官方 SDK proto 来源与说明 |
+| `themes/` | 上游提取的厂商 HUD 色板数据（schema、palettes、previews） |
 | `tools/` | 本地工具（`gen_proto.py` 从 `proto/` 生成 gRPC 桩代码） |
 | `tests/` | Python 服务端测试（与 `server/src/` 结构对应） |
 | `docs/` | 权威文档与状态 |

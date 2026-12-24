@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sc-remote.local/schemas/hud-palette.v1.schema.json",
+  "title": "sc-remote HUD palette v1",
+  "description": "从游戏 HUD BuildingBlocks 样式提取的厂商基础色板。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "game_version",
+    "build",
+    "manufacturer",
+    "style_record",
+    "style_path",
+    "slots",
+    "text_emphasis_colors"
+  ],
+  "properties": {
+    "schema": {
+      "const": "sc-remote.hud-palette.v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]+(_[A-Z0-9]+)*$"
+    },
+    "game_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "build": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
+    },
+    "manufacturer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "name_zh", "name_en", "record"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_zh": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "record": {
+          "type": "string",
+          "pattern": "^SCItemManufacturer\\.[A-Za-z0-9_]+$"
+        }
+      }
+    },
+    "style_record": {
+      "type": "string",
+      "pattern": "^BuildingBlocks_Style\\.[A-Za-z0-9_]+$"
+    },
+    "style_path": {
+      "type": "string",
+      "pattern": "^libs/foundry/records/ui/buildingblocks/styles/[a-z0-9_]+\\.json$"
+    },
+    "slots": {
+      "type": "array",
+      "minItems": 17,
+      "maxItems": 17,
+      "items": {
+        "$ref": "#/$defs/slot"
+      }
+    },
+    "text_emphasis_colors": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+    }
+  },
+  "$defs": {
+    "slotName": {
+      "type": "string",
+      "enum": [
+        "Base",
+        "Positive",
+        "Moderate",
+        "Critical",
+        "Accent1",
+        "Accent2",
+        "Bright",
+        "Selected",
+        "Disabled",
+        "Background",
+        "ContactNeutral",
+        "ContactParty",
+        "ContactPositiveRep",
+        "ContactNegativeRep",
+        "ContactAgressive",
+        "ContactUnknown",
+        "MissionObjectives"
+      ]
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "name", "hex", "rgb", "alpha", "source", "reference"],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "name": {
+          "$ref": "#/$defs/slotName"
+        },
+        "hex": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "rgb": {
+          "type": "array",
+          "prefixItems": [
+            { "type": "integer", "minimum": 0, "maximum": 255 },
+            { "type": "integer", "minimum": 0, "maximum": 255 },
+            { "type": "integer", "minimum": 0, "maximum": 255 }
+          ],
+          "items": false,
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "alpha": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "source": {
+          "type": "string",
+          "enum": ["explicit", "default-reference"]
+        },
+        "reference": {
+          "type": ["string", "null"],
+          "pattern": "^c_default_[a-z_]+$"
+        }
+      }
+    }
+  }
+}
