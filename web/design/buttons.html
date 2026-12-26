@@ -214,6 +214,9 @@
     --btn-text: var(--bright);
     --face-normal: color-mix(in srgb, var(--btn-theme) 20%, var(--bg) 80%);
     --face-active: color-mix(in srgb, var(--btn-theme) 30%, var(--bg) 70%);
+    --face-fill: color-mix(in srgb, var(--btn-theme) 50%, var(--bg) 50%);
+    --thin-edge: color-mix(in srgb, var(--btn-theme) 50%, var(--face-normal) 50%);
+    --thin-edge-hi: color-mix(in srgb, var(--btn-theme) 67%, var(--face-normal) 33%);
     --corner-edge: color-mix(in srgb, var(--btn-theme) 50%, var(--face-normal) 50%);
     position: relative;
     isolation: isolate;
@@ -240,8 +243,14 @@
   .btn.tone-positive { --btn-theme: var(--positive); }
   .btn.tone-moderate { --btn-theme: var(--moderate); }
   .btn.tone-critical { --btn-theme: var(--critical); }
-  .btn.tone-disabled { --btn-theme: var(--disabled); cursor: not-allowed; }
-  .btn:focus-visible { outline: 1px solid var(--btn-theme); outline-offset: -1px; }
+  .btn.is-disabled,
+  .sw-btn.is-disabled { opacity: var(--disabled-opacity, 0.5); cursor: not-allowed; }
+  .btn.state-hover,
+  .sw-btn.state-hover { --thin-edge: var(--thin-edge-hi); }
+  @media (hover: hover) {
+    .btn:not(.is-disabled):hover,
+    .sw-btn:not(.is-disabled):hover { --thin-edge: var(--thin-edge-hi); }
+  }
 
   .btn::before {
     content: "";
@@ -251,15 +260,80 @@
     box-sizing: border-box;
     background-color: var(--face-normal);
     border: 1px solid var(--btn-theme);
-    border-top-color: var(--corner-edge);
-    border-left-color: var(--corner-edge);
-    border-right-color: var(--corner-edge);
+    border-top-color: var(--thin-edge);
+    border-left-color: var(--thin-edge);
+    border-right-color: var(--thin-edge);
     border-bottom: var(--bottom-bw) solid var(--btn-theme);
     border-radius: 0;
-    transition: background-color 80ms ease-out;
+    transition: background-color 80ms ease-out, border-color 80ms ease-out;
     pointer-events: none;
   }
   .btn:active::before { background-color: var(--face-active); }
+  .btn.state-active::before,
+  .btn.holding::before,
+  .btn.running::before,
+  .btn.armed::before { background-color: var(--face-active); }
+  .btn .fill {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    right: 4px;
+    bottom: calc(3px + var(--bottom-bw));
+    z-index: -1;
+    background: var(--face-fill);
+    clip-path: inset(0 calc(100% - var(--stop, 0%)) 0 0);
+    transition: opacity 160ms ease-out;
+    pointer-events: none;
+  }
+  .btn.running .fill,
+  .btn.armed .fill { opacity: 1; }
+  .btn.fade-back::before {
+    background-color: var(--face-normal);
+    transition-duration: 160ms;
+  }
+  .btn.fade-back .fill {
+    opacity: 0;
+    transition-duration: 160ms;
+  }
+  .btn.end-fade::before { transition-duration: 160ms; }
+  .btn svg.icon.icon-loader,
+  .btn svg.icon.icon-confirm { display: none; }
+  .btn.holding svg.icon.icon-normal { display: none; }
+  .btn.holding svg.icon.icon-loader { display: block; animation: btn-spin 1.2s linear infinite; }
+  @keyframes btn-spin { to { transform: rotate(360deg); } }
+  .btn.armed svg.icon.icon-orig { display: none; }
+  .btn.armed svg.icon.icon-confirm {
+    display: block;
+    transform-origin: center;
+    animation: confirm-pulse 0.8s ease-in-out infinite;
+  }
+
+  /* 动作请求反馈：发送中图标变 50% 派生；结果图标双图标叠放交叉淡化 */
+  .btn .fb-icon {
+    position: relative;
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    margin-right: var(--icon-gap);
+  }
+  .btn .fb-icon svg.icon {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    transition: opacity 50ms ease-out;
+  }
+  .btn .fb-icon svg.fb-result { opacity: 0; }
+  .btn.is-sending .fb-icon svg.icon { color: color-mix(in srgb, var(--btn-theme) 50%, var(--bg) 50%); }
+  .btn.show-feedback .fb-icon svg.fb-orig { opacity: 0; }
+  .btn.show-feedback .fb-icon svg.fb-result { opacity: 1; }
+  @keyframes confirm-pulse {
+    0% { transform: scale(1); }
+    15% { transform: scale(0.88); } /* 120ms 缩小 */
+    30% { transform: scale(1); }    /* 120ms 放大恢复 */
+    100% { transform: scale(1); }   /* 剩余 560ms 不动 */
+  }
 
   /* 右上角类型标记（hold 切角 / timed_hold 细边派生三角 / confirm 主题色三角） */
   .btn.type-hold::before {
@@ -361,6 +435,8 @@
     --icon-color: var(--state-color);
     --face-normal: color-mix(in srgb, var(--btn-theme) 20%, var(--bg) 80%);
     --face-active: color-mix(in srgb, var(--btn-theme) 30%, var(--bg) 70%);
+    --thin-edge: color-mix(in srgb, var(--btn-theme) 50%, var(--face-normal) 50%);
+    --thin-edge-hi: color-mix(in srgb, var(--btn-theme) 67%, var(--face-normal) 33%);
     position: relative;
     isolation: isolate;
     appearance: none;
@@ -391,7 +467,6 @@
   .sw-btn.bg-positive { --bg-theme: var(--positive); }
   .sw-btn.bg-moderate { --bg-theme: var(--moderate); }
   .sw-btn.bg-critical { --bg-theme: var(--critical); }
-  .sw-btn:focus-visible { outline: 1px solid var(--state-color); outline-offset: -1px; }
   .sw-btn::before {
     content: "";
     position: absolute;
@@ -400,12 +475,12 @@
     box-sizing: border-box;
     background-color: var(--face-normal);
     border: 1px solid var(--btn-theme);
-    border-top-color: color-mix(in srgb, var(--btn-theme) 50%, var(--face-normal) 50%);
-    border-right-color: color-mix(in srgb, var(--btn-theme) 50%, var(--face-normal) 50%);
-    border-bottom-color: color-mix(in srgb, var(--btn-theme) 50%, var(--face-normal) 50%);
+    border-top-color: var(--thin-edge);
+    border-right-color: var(--thin-edge);
+    border-bottom-color: var(--thin-edge);
     border-left: var(--edge-bw) solid var(--state-color);
     border-radius: 0;
-    transition: background-color 80ms ease-out;
+    transition: background-color 80ms ease-out, border-color 80ms ease-out;
     pointer-events: none;
   }
   .sw-btn:active::before { background-color: var(--face-active); }
@@ -456,6 +531,65 @@
     color: color-mix(in srgb, var(--btn-theme) 70%, var(--bg) 30%);
     white-space: nowrap;
   }
+
+  /* ---------------- 纵向布局 ---------------- */
+  .btn.vertical .content,
+  .sw-btn.vertical .content {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding: var(--pad-x);
+  }
+  .btn.vertical svg.icon,
+  .sw-btn.vertical svg.icon {
+    margin-right: 0;
+    margin-bottom: var(--icon-gap);
+  }
+  .btn.vertical .main,
+  .sw-btn.vertical .main {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    transform: none;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .btn.vertical .label,
+  .sw-btn.vertical .label {
+    display: block;
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 100%;
+    min-width: min-content;
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    transform: translateY(calc(var(--main-fs) * -0.05));
+  }
+  .btn.vertical .label.clamp,
+  .sw-btn.vertical .label.clamp {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+  }
+  .btn.vertical .tag,
+  .sw-btn.vertical .tag {
+    margin-left: 0;
+    margin-top: 8px;
+    align-self: center;
+    min-height: var(--sub-fs);
+  }
+  .btn.vertical .tag.tag-hidden,
+  .sw-btn.vertical .tag.tag-hidden { visibility: hidden; }
   .sw-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
   .sw-subhead { font-size: 12px; color: var(--muted); }
   .sw-row { display: flex; flex-wrap: wrap; gap: 18px 24px; align-items: flex-end; }
@@ -475,7 +609,7 @@
     <span class="sep">/</span>
     <span class="sub">按钮设计（当前确定）</span>
   </div>
-  <span class="chip key">横向布局</span>
+  <span class="chip key">横向 + 纵向布局</span>
   <span class="chip">来自 UI_STYLE 3.2</span>
   <span class="spacer"></span>
   <label class="theme-pick">主题色板
@@ -485,8 +619,14 @@
 
 <main class="wrap">
   <p class="note">
-    本页整理当前已确定的按钮设计，供实现对照；探索过程与未确定方案放在 <code>web/design/demo/</code>。
+    本页整理当前已确定的按钮设计（横向与纵向），供实现对照；探索过程与未确定方案放在 <code>web/design/demo/</code>。
     按住任意按钮可查看 <code>active</code> 态：按钮面背景由 <code>主题色 20% + 页面背景 80%</code> 以 80ms 简单渐变到 <code>主题色 30% + 页面背景 70%</code>，不使用 ripple。
+    纵向布局默认 <code>orientation: auto</code>：实际组件高度 ≥ 宽度 × 1.2 时纵向；图标向上对齐、主文本居中、副文本向下对齐。
+    禁用态保留自身原有配色，对整个组件统一叠加 <code>opacity: 0.5</code>。
+    鼠标悬停时 1px 细边框由 50% 混合色提亮为 67% 按钮主题色 + 33% 按钮面背景；当前版本不专门支持键盘操作（不设 :focus-visible 焦点态，不实现键盘触发）。
+    纵向布局固定保留副文本槽位：tap 无副文本或副文本被隐藏时槽位仍占位，保证主文本垂直位置与其它形态按钮一致。
+    输入组件未配置图标时默认使用 Lucide <code>circle</code>（switch 状态图标除外）。
+    权限类与动作条件类不可操作统一按禁用态 <code>opacity: 0.5</code> 处理，只读展示不算禁用；过程态（switch 过渡、confirm 确认窗口、timed_hold 冷却）不套用禁用态。
   </p>
 
   <section class="panel">
@@ -508,7 +648,7 @@
   <section class="panel">
     <div class="panel-head">
       <h2>色彩变体</h2>
-      <span class="hint">Base / Accent1 / Positive / Moderate / Critical / Disabled</span>
+      <span class="hint">Base / Accent1 / Positive / Moderate / Critical · 禁用态为整体 opacity 0.5</span>
     </div>
     <div class="card-grid" id="tones-grid"></div>
   </section>
@@ -563,8 +703,69 @@
 
   <section class="panel">
     <div class="panel-head">
+      <h2>悬停（细边框 67%）</h2>
+      <span class="hint">仅 1px 细边由 50% 混合色提亮为 67% 按钮主题色 + 33% 按钮面背景 · 80ms ease-out · 当前不做键盘操作</span>
+    </div>
+    <div class="sw-body">
+      <div class="sw-subhead">普通按钮：5 种主题色的悬停静态对照</div>
+      <div class="sw-row" id="hover-focus-buttons"></div>
+      <div class="sw-subhead">开关型按钮：常态 / 悬停，仅上/右/下细边变化，左侧状态粗边不变</div>
+      <div class="sw-row" id="hover-focus-switches"></div>
+      <div class="sw-subhead">下方按钮可直接用鼠标悬停体验真实的 :hover 效果</div>
+      <div class="sw-row" id="hover-focus-live"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>禁用状态（整体透明度 0.5）</h2>
+      <span class="hint">保留组件自身主题色与状态色，整体叠加 opacity 0.5；不切换 Disabled 主题色 · 权限类/动作条件类不可操作统一归一化为该禁用态</span>
+    </div>
+    <div class="sw-body">
+      <div class="sw-subhead">普通按钮：按钮面、边框、加粗边、图标、文本、副文本与类型标记一起变暗</div>
+      <div class="sw-row" id="disabled-row"></div>
+      <div class="sw-subhead">开关型按钮：保留状态色或固定按钮主题色，整体变暗（横向 260 × 58）</div>
+      <div class="sw-row" id="disabled-switch-row"></div>
+      <div class="sw-subhead">纵向示例：96 × 220 / 96 × 200</div>
+      <div class="sw-row" id="disabled-vertical-row"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>输入组件状态动效（hold / timed_hold / confirm）</h2>
+      <span class="hint">未覆盖部分保持 active 30% 派生 · 覆盖/加载条 50% 派生 · 最终恢复 160ms</span>
+    </div>
+    <div class="sw-body">
+      <div class="sw-subhead">hold：按住期间图标替换为 Lucide refresh-cw（1.2s 顺时针旋转），背景保持 active 30% 派生，松开恢复</div>
+      <div class="sw-row" id="anim-hold-row"></div>
+
+      <div class="sw-subhead">timed_hold：按下后 50% 派生从左到右覆盖（演示 2000ms），覆盖过程即冷却期、铺满即冷却结束，随后 160ms 渐变回 20% 派生</div>
+      <div class="sw-row" id="anim-timed-row"></div>
+
+      <div class="sw-subhead">confirm：初次点按后加载条满格并从右向左耗尽（演示 3000ms），图标切换为食指提示并按 0.8s 周期缩放（缩 120ms / 放 120ms / 停 560ms）；再次点按瞬满后 160ms 恢复</div>
+      <div class="sw-row" id="anim-confirm-row"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>动作请求反馈（发送中 / 结果）</h2>
+      <span class="hint">发送中仅图标变 50% 派生 · 结果图标 50ms 淡入 + 100ms 静态 + 50ms 淡出 · 限流 / 结果异常弹框见 UI_STYLE 3.3</span>
+    </div>
+    <div class="sw-body">
+      <div class="sw-subhead">发送中：仅图标颜色由 100% 按钮主题色瞬切为主题色 50% 派生（50% 按钮主题色 + 50% 页面背景），按钮面、边框与主文本不变</div>
+      <div class="sw-row" id="feedback-sending-row"></div>
+
+      <div class="sw-subhead">结果反馈：图标位双图标叠放交叉淡化——成功 Lucide check / 失败 x / result_unknown question-mark（无圆圈版本）</div>
+      <div class="sw-row" id="feedback-result-row"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
       <h2>开关型按钮（switch）</h2>
-      <span class="hint">沿用按钮规则，加厚边移到左侧；左侧加厚边与图标颜色统一表示状态</span>
+      <span class="hint">沿用按钮规则，加厚边移到左侧；左侧加厚边与图标颜色统一表示状态 · 动作绑定同时支持单动作切换与拆分开/关两动作（配置 schema 待定）</span>
     </div>
     <div class="sw-body">
       <div class="sw-subhead">默认：按钮主题色跟随状态 —— 关 Critical / 开 Positive / 正在开与正在关 Moderate</div>
@@ -576,12 +777,33 @@
 
   <section class="panel">
     <div class="panel-head">
-      <h2>待定项</h2>
-      <span class="hint">尚未写入 UI_STYLE 的按钮设计</span>
+      <h2>纵向布局 · 内容与对齐</h2>
+      <span class="hint">图标上对齐 / 主文本居中 / 副文本下对齐 · 高 ≥ 宽 × 1.2 时纵向</span>
     </div>
-    <div class="pending-list">
-      <strong>纵向布局</strong>（待横向完全确定后再约）。
+    <div class="sw-body">
+      <div class="sw-subhead">同一行纵向按钮：高度相同、主文本行数不同时，图标顶部对齐，副文本底部对齐</div>
+      <div class="sw-row" id="v-align-row"></div>
+      <div class="sw-subhead">按钮类型（纵向，96 × 220，display 档）</div>
+      <div class="card-grid" id="v-types-grid" style="padding:0"></div>
+      <div class="sw-subhead">开关型按钮（纵向，96 × 200，display 档）</div>
+      <div class="sw-row" id="v-switch-row"></div>
     </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>纵向尺寸档位（按宽度）</h2>
+      <span class="hint">W &lt; 48 micro · 48–55 compact · 56–63 small · 64–71 standard · 72–87 large · 88–95 xlarge · ≥ 96 display</span>
+    </div>
+    <div class="card-grid" id="v-width-grid"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>文本溢出处理（纵向布局）</h2>
+      <span class="hint">副文本过窄隐藏（保留槽位）→ 换行 → 降一级字号 → 隐藏图标 → 截断</span>
+    </div>
+    <div class="card-grid" id="v-overflow-grid"></div>
   </section>
 </main>
 
@@ -620,12 +842,21 @@
 
   const ICONS = {
     flame: '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />',
+    // Lucide v1.96.0 · pointer（伸出食指的手，ISC License）
+    pointer: '<path d="M22 14a8 8 0 0 1-8 8" /><path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2" /><path d="M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1" /><path d="M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10" /><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />',
     crosshair: '<circle cx="12" cy="12" r="10" /><line x1="22" x2="18" y1="12" y2="12" /><line x1="6" x2="2" y1="12" y2="12" /><line x1="12" x2="12" y1="6" y2="2" /><line x1="12" x2="12" y1="22" y2="18" />',
     orbit: '<path d="M20.341 6.484A10 10 0 0 1 10.266 21.85" /><path d="M3.659 17.516A10 10 0 0 1 13.74 2.152" /><circle cx="12" cy="12" r="3" /><circle cx="19" cy="5" r="2" /><circle cx="5" cy="19" r="2" />',
     radar: '<path d="M19.07 4.93A10 10 0 0 0 6.99 3.34" /><path d="M4 6h.01" /><path d="M2.29 9.62a10 10 0 1 0 19.02-1.27" /><path d="M16.24 7.76a6 6 0 1 0-8.01 8.91" /><path d="M12 18h.01" /><path d="M17.99 11.66a6 6 0 0 1-2.22 5.01" /><circle cx="12" cy="12" r="2" /><path d="m13.41 10.59 5.66-5.66" />',
     'triangle-exclamation-point': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" />',
     shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />',
-    loader: '<path d="M21 12a9 9 0 1 1-6.219-8.56" />',
+    // Lucide v1.96.0 · refresh-cw / refresh-ccw（ISC License）
+    'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" />',
+    'refresh-ccw': '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" /><path d="M16 16h5v5" />',
+    // Lucide · check / x / question-mark（ISC License）
+    check: '<path d="M20 6 9 17l-5-5" />',
+    x: '<path d="M18 6 6 18" /><path d="m6 6 12 12" />',
+    'question-mark': '<path d="M12 15c0-2.48 5-2.99 5-6.5a5 4.5 0 0 0-10 0" /><path d="M12 20h.01" />',
+    circle: '<circle cx="12" cy="12" r="10" />',
   };
 
   const TIERS = [
@@ -637,13 +868,23 @@
     { name: "xlarge",   main: 28, sub: 18, bw: 4, pad: 20, min: 80,  max: 119,  range: "80–119px" },
     { name: "display",  main: 32, sub: 20, bw: 4, pad: 24, min: 120, max: 9999, range: "≥ 120px" },
   ];
+  // 纵向按组件宽度判档；主/副字号与粗边厚度沿用同一档位阶梯，内边距按 round(主字号 × 0.25)
+  const V_TIERS = [
+    { name: "micro",    main: 12, sub: 10, bw: 2, pad: 3, minW: 0,  maxW: 47,   range: "W < 48px" },
+    { name: "compact",  main: 14, sub: 11, bw: 2, pad: 4, minW: 48, maxW: 55,   range: "48 ≤ W < 56px" },
+    { name: "small",    main: 16, sub: 12, bw: 3, pad: 4, minW: 56, maxW: 63,   range: "56 ≤ W < 64px" },
+    { name: "standard", main: 20, sub: 14, bw: 4, pad: 5, minW: 64, maxW: 71,   range: "64 ≤ W < 72px" },
+    { name: "large",    main: 24, sub: 16, bw: 4, pad: 6, minW: 72, maxW: 87,   range: "72 ≤ W < 88px" },
+    { name: "xlarge",   main: 28, sub: 18, bw: 4, pad: 7, minW: 88, maxW: 95,   range: "88 ≤ W < 96px" },
+    { name: "display",  main: 32, sub: 20, bw: 4, pad: 8, minW: 96, maxW: 9999, range: "W ≥ 96px" },
+  ];
 
   const SUBTEXT = { tap: "", hold: "HOLD", timed_hold: "DELY", confirm: "CONF" };
   const SW_STATES = {
     off:     { label: "关",     icon: "shield", spin: "",        sub: "OFF",  colorName: "Critical" },
     on:      { label: "开",     icon: "shield", spin: "",        sub: "ON",   colorName: "Positive" },
-    opening: { label: "正在开", icon: "loader", spin: "spin-cw",  sub: "BUSY", colorName: "Moderate" },
-    closing: { label: "正在关", icon: "loader", spin: "spin-ccw", sub: "BUSY", colorName: "Moderate" },
+    opening: { label: "正在开", icon: "refresh-cw", spin: "spin-cw",  sub: "BUSY", colorName: "Moderate" },
+    closing: { label: "正在关", icon: "refresh-ccw", spin: "spin-ccw", sub: "BUSY", colorName: "Moderate" },
   };
   const SW_BG_OVERRIDES = [
     { key: "base",     name: "白 · Base" },
@@ -658,6 +899,7 @@
     wrap: "换行放下",
     shrink: "降一级字号后放下",
     hide: "隐藏副文本后放下",
+    hideIcon: "隐藏图标后放下",
     truncate: "截断并显示 …",
   };
 
@@ -786,7 +1028,117 @@
     return result;
   }
 
+  // ---------------- 纵向文本测量与布局 ----------------
+  function computeVerticalLayout(cfg) {
+    const kind = cfg.kind || "button";
+    const found = V_TIERS.findIndex((t) => cfg.width >= t.minW && cfg.width <= t.maxW);
+    const idx = found >= 0 ? found : V_TIERS.length - 1;
+    const tier = V_TIERS[idx];
+    const prevFont = idx > 0 ? V_TIERS[idx - 1].main : null;
+
+    const hasSub = !!(cfg.sub && cfg.sub.trim().length > 0);
+    const iconSize = tier.main;
+    const iconGap = Math.round(tier.main * 0.5);
+    const tagGap = 8;
+
+    const contentW = kind === "switch"
+      ? cfg.width - (3 + tier.bw) - 4
+      : cfg.width - 4 - 4;
+    const contentH = kind === "switch"
+      ? cfg.height - 4 - 4
+      : cfg.height - 4 - (3 + tier.bw);
+    const innerW = Math.max(1, contentW - tier.pad * 2);
+    const innerH = Math.max(1, contentH - tier.pad * 2);
+
+    const tagWidth = hasSub ? textWidth(cfg.sub, tier.sub, { letterSpacing: "0.06em" }) : 0;
+    const tagHiddenByWidth = hasSub && tagWidth > innerW + 0.01;
+    let fs = tier.main;
+    let iconVisible = true;
+    let tagVisible = hasSub && !tagHiddenByWidth;
+    const lineHeight = (size) => size * LINE_HEIGHT;
+    const availH = () =>
+      innerH
+      - (iconVisible ? iconSize + iconGap : 0)
+      - (tier.sub + tagGap);
+    const linesOf = (h, size) => Math.max(1, Math.round(h / lineHeight(size)));
+
+    const result = {
+      kind, tier, innerW, innerH,
+      fontSize: fs,
+      iconVisible: true,
+      tagVisible,
+      tagHiddenByWidth,
+      resolvedBy: "single",
+      lines: 1,
+      truncated: false,
+      clampLines: 1,
+      path: "",
+    };
+
+    const prefix = tagHiddenByWidth ? ["副文本过窄直接隐藏"] : [];
+    let h = wrappedHeight(cfg.text, fs, innerW);
+    if (h <= availH() + 0.01) {
+      result.resolvedBy = linesOf(h, fs) > 1 ? "wrap" : "single";
+      result.lines = linesOf(h, fs);
+      result.iconVisible = iconVisible;
+      result.tagVisible = tagVisible;
+      result.path = prefix.concat(result.resolvedBy === "wrap" ? `换行 ${result.lines} 行放下` : "单行放下").join(" → ");
+      return result;
+    }
+    const pathParts = prefix.concat(["换行后高度超限"]);
+
+    if (prevFont != null) {
+      fs = prevFont;
+      pathParts.push(`降一级至 ${prevFont}px`);
+      h = wrappedHeight(cfg.text, fs, innerW);
+      if (h <= availH() + 0.01) {
+        result.fontSize = fs;
+        result.resolvedBy = "shrink";
+        result.lines = linesOf(h, fs);
+        result.iconVisible = iconVisible;
+        result.tagVisible = tagVisible;
+        result.path = pathParts.join(" → ") + ` · 换行 ${result.lines} 行放下`;
+        return result;
+      }
+    } else {
+      pathParts.push("无上一档字号");
+    }
+
+    if (iconVisible) {
+      iconVisible = false;
+      pathParts.push("隐藏图标");
+      if (h <= availH() + 0.01) {
+        result.fontSize = fs;
+        result.resolvedBy = "hideIcon";
+        result.lines = linesOf(h, fs);
+        result.tagVisible = tagVisible;
+        result.iconVisible = false;
+        result.path = pathParts.join(" → ") + ` · ${result.lines} 行放下`;
+        return result;
+      }
+    }
+
+    pathParts.push("截断显示 …");
+    result.fontSize = fs;
+    result.tagVisible = tagVisible;
+    result.iconVisible = false;
+    result.resolvedBy = "truncate";
+    result.truncated = true;
+    result.clampLines = Math.max(1, Math.floor((availH() + 0.01) / lineHeight(fs)));
+    result.lines = result.clampLines;
+    result.path = pathParts.join(" → ");
+    return result;
+  }
+
   // ---------------- 按钮构建 ----------------
+  function feedbackIcons(type, iconKey) {
+    const primary = ICONS[iconKey] || ICONS.flame;
+    const wrap = (cls, path) => `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${path}</svg>`;
+    if (type === "hold") return wrap("icon-normal", primary) + wrap("icon-loader", ICONS["refresh-cw"]);
+    if (type === "confirm") return wrap("icon-orig", primary) + wrap("icon-confirm", ICONS.pointer);
+    return wrap("", primary);
+  }
+
   function buildButton(spec) {
     const sub = spec.sub !== undefined ? spec.sub : (SUBTEXT[spec.type] || "");
     const res = computeLayout({
@@ -798,15 +1150,15 @@
     const tier = res.tier;
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = `btn tone-${spec.tone || "base"} type-${spec.type || "tap"}`;
+    btn.className = `btn tone-${spec.tone || "base"} type-${spec.type || "tap"}${spec.disabled ? " is-disabled" : ""}${spec.stateClass ? " " + spec.stateClass : ""}`;
     if (spec.disabled) btn.disabled = true;
     btn.title = spec.label + (res.subVisible ? `  [${sub}]` : "");
     const cornerSize = tier.bw >= 4 ? 12 : 8;
     btn.setAttribute(
       "style",
-      `--w:${spec.width}px; --h:${spec.height}px; --main-fs:${res.fontSize}px; --icon-size:${tier.main}px; --icon-gap:${Math.round(tier.main * 0.5)}px; --sub-fs:${tier.sub}px; --bottom-bw:${tier.bw}px; --pad-x:${tier.pad}px; --corner:${cornerSize}px;`
+      `--w:${spec.width}px; --h:${spec.height}px; --main-fs:${res.fontSize}px; --icon-size:${tier.main}px; --icon-gap:${Math.round(tier.main * 0.5)}px; --sub-fs:${tier.sub}px; --bottom-bw:${tier.bw}px; --pad-x:${tier.pad}px; --corner:${cornerSize}px;${spec.stop !== undefined ? ` --stop:${spec.stop}%;` : ""}`
     );
-    btn.innerHTML = `<span class="content"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[spec.icon || "flame"]}</svg><span class="main"></span>${res.subVisible ? '<span class="tag"></span>' : ""}</span>`;
+    btn.innerHTML = `<span class="fill"></span><span class="content">${feedbackIcons(spec.type || "tap", spec.icon || "flame")}<span class="main"></span>${res.subVisible ? '<span class="tag"></span>' : ""}</span>`;
     const main = btn.querySelector(".main");
     main.textContent = spec.label;
     main.style.fontSize = `${res.fontSize}px`;
@@ -818,7 +1170,66 @@
     return { el: btn, res };
   }
 
-  function makeCard(title, meta, spec, footHtml) {
+  function buildVerticalButton(spec) {
+    const sub = spec.sub !== undefined ? spec.sub : (SUBTEXT[spec.type] || "");
+    const res = computeVerticalLayout({
+      kind: "button", text: spec.label, sub, width: spec.width, height: spec.height,
+    });
+    const tier = res.tier;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `btn vertical tone-${spec.tone || "base"} type-${spec.type || "tap"}${spec.disabled ? " is-disabled" : ""}${spec.stateClass ? " " + spec.stateClass : ""}`;
+    if (spec.disabled) btn.disabled = true;
+    btn.title = spec.label + (res.tagVisible ? `  [${sub}]` : "");
+    const cornerSize = tier.bw >= 4 ? 12 : 8;
+    btn.setAttribute(
+      "style",
+      `--w:${spec.width}px; --h:${spec.height}px; --main-fs:${res.fontSize}px; --icon-size:${tier.main}px; --icon-gap:${Math.round(tier.main * 0.5)}px; --sub-fs:${tier.sub}px; --bottom-bw:${tier.bw}px; --pad-x:${tier.pad}px; --corner:${cornerSize}px;${spec.stop !== undefined ? ` --stop:${spec.stop}%;` : ""}`
+    );
+    const iconHtml = res.iconVisible ? feedbackIcons(spec.type || "tap", spec.icon || "flame") : "";
+    btn.innerHTML = `<span class="fill"></span><span class="content">${iconHtml}<span class="main"><span class="label"></span></span><span class="tag${res.tagVisible ? "" : " tag-hidden"}"></span></span>`;
+    const label = btn.querySelector(".label");
+    label.textContent = spec.label;
+    label.style.fontSize = `${res.fontSize}px`;
+    if (res.truncated) {
+      label.classList.add("clamp");
+      label.style.webkitLineClamp = String(res.clampLines);
+    }
+    if (res.tagVisible) btn.querySelector(".tag").textContent = sub;
+    return { el: btn, res };
+  }
+
+  function buildVerticalSwitch(spec) {
+    const st = SW_STATES[spec.state];
+    const res = computeVerticalLayout({
+      kind: "switch", text: spec.label, sub: st.sub, width: spec.width, height: spec.height,
+    });
+    const tier = res.tier;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `sw-btn vertical state-${spec.state} bg-${spec.bg || "follow"}${spec.disabled ? " is-disabled" : ""}${spec.stateClass ? " " + spec.stateClass : ""}`;
+    if (spec.disabled) btn.disabled = true;
+    btn.title = `${spec.label} · ${st.label} · 副文本 ${st.sub}`;
+    btn.setAttribute(
+      "style",
+      `--w:${spec.width}px; --h:${spec.height}px; --main-fs:${res.fontSize}px; --sub-fs:${tier.sub}px; --icon-size:${tier.main}px; --icon-gap:${Math.round(tier.main * 0.5)}px; --edge-bw:${tier.bw}px; --pad-x:${tier.pad}px;`
+    );
+    const iconHtml = res.iconVisible
+      ? `<svg class="icon ${st.spin}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[st.icon]}</svg>`
+      : "";
+    btn.innerHTML = `<span class="content">${iconHtml}<span class="main"><span class="label"></span></span><span class="tag${res.tagVisible ? "" : " tag-hidden"}"></span></span>`;
+    const label = btn.querySelector(".label");
+    label.textContent = spec.label;
+    label.style.fontSize = `${res.fontSize}px`;
+    if (res.truncated) {
+      label.classList.add("clamp");
+      label.style.webkitLineClamp = String(res.clampLines);
+    }
+    if (res.tagVisible) btn.querySelector(".tag").textContent = st.sub;
+    return { el: btn, res };
+  }
+
+  function makeBuiltCard(title, meta, built, footHtml) {
     const card = document.createElement("div");
     card.className = "card";
     const head = document.createElement("div");
@@ -826,7 +1237,7 @@
     head.innerHTML = `<b>${title}</b><span>${meta}</span>`;
     const stage = document.createElement("div");
     stage.className = "card-stage";
-    stage.appendChild(buildButton(spec).el);
+    stage.appendChild(built.el);
     card.append(head, stage);
     if (footHtml) {
       const foot = document.createElement("div");
@@ -835,6 +1246,10 @@
       card.appendChild(foot);
     }
     return card;
+  }
+
+  function makeCard(title, meta, spec, footHtml) {
+    return makeBuiltCard(title, meta, buildButton(spec), footHtml);
   }
 
   // ---------------- 各分区渲染 ----------------
@@ -872,7 +1287,7 @@
       ["Positive", t.positive, "变体 · 绿"],
       ["Moderate", t.moderate, "变体 · 黄"],
       ["Critical", t.critical, "变体 · 红"],
-      ["Disabled", t.disabled, "禁用组件主题色"],
+      ["Disabled", t.disabled, "色板槽位（不再用于按钮禁用主题色）"],
       ["Background", t.bg, "页面背景颜色"],
     ];
     const derived = [
@@ -905,6 +1320,7 @@
       { type: "hold", title: "hold · 长按", meta: "副文本 HOLD", label: "投放干扰弹", icon: "flame" },
       { type: "timed_hold", title: "timed_hold · 定时自锁", meta: "副文本 DELY", label: "引擎预热", icon: "orbit" },
       { type: "confirm", title: "confirm · 确认", meta: "副文本 CONF", label: "紧急脱离", icon: "triangle-exclamation-point" },
+      { type: "tap", title: "tap · 未配置图标", meta: "默认 Lucide circle", label: "锁定目标", icon: "circle" },
     ];
     types.forEach((t) => {
       grid.appendChild(makeCard(t.title, t.meta, {
@@ -922,10 +1338,10 @@
       { tone: "positive", title: "绿 · Positive", label: "护盾校准", icon: "shield" },
       { tone: "moderate", title: "黄 · Moderate", label: "能量分配", icon: "flame" },
       { tone: "critical", title: "红 · Critical", label: "紧急脱离", icon: "triangle-exclamation-point" },
-      { tone: "disabled", title: "禁用 · Disabled", label: "不可用", icon: "shield", disabled: true },
+      { tone: "base", title: "禁用 · 整体 opacity 0.5", label: "不可用", icon: "shield", disabled: true },
     ];
     tones.forEach((t) => {
-      grid.appendChild(makeCard(t.title, t.tone === "disabled" ? "禁用态" : "按钮主题色", {
+      grid.appendChild(makeCard(t.title, t.disabled ? "禁用态 · 保留原主题色" : "按钮主题色", {
         type: "tap", tone: t.tone, width: 300, height: 52, label: t.label, icon: t.icon, disabled: t.disabled,
       }));
     });
@@ -990,7 +1406,8 @@
     const tier = TIERS[tierIdx >= 0 ? tierIdx : TIERS.length - 1];
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = `sw-btn state-${spec.state} bg-${spec.bg || "follow"}`;
+    btn.className = `sw-btn state-${spec.state} bg-${spec.bg || "follow"}${spec.disabled ? " is-disabled" : ""}${spec.stateClass ? " " + spec.stateClass : ""}`;
+    if (spec.disabled) btn.disabled = true;
     btn.title = `${spec.label} · ${st.label} · 副文本 ${st.sub}`;
     btn.setAttribute(
       "style",
@@ -1031,6 +1448,474 @@
     });
   }
 
+  function verticalFoot(res) {
+    const resolved = res.tagHiddenByWidth && (res.resolvedBy === "single" || res.resolvedBy === "wrap")
+      ? "副文本过窄隐藏"
+      : RESOLVED_LABEL[res.resolvedBy];
+    return `<span class="key">${resolved}</span> · 字号 ${res.fontSize}px · ${res.lines} 行 · 图标${res.iconVisible ? "显示" : "隐藏"} · 副文本${res.tagVisible ? "保留" : "隐藏"}${res.truncated ? "（末尾省略）" : ""}<span class="path">${res.path}</span>`;
+  }
+
+  function renderVerticalContent() {
+    const align = $("v-align-row");
+    align.innerHTML = "";
+    const variants = [
+      { type: "tap", label: "锁定目标", icon: "crosshair" },
+      { type: "hold", label: "投放干扰弹", icon: "flame" },
+      { type: "timed_hold", label: "引擎预热", icon: "orbit" },
+      { type: "confirm", label: "紧急脱离", icon: "triangle-exclamation-point" },
+    ];
+    variants.forEach((item) => {
+      const built = buildVerticalButton({
+        type: item.type, tone: "base", width: 96, height: 220, label: item.label, icon: item.icon,
+      });
+      const wrap = document.createElement("div");
+      wrap.className = "sw-item";
+      wrap.appendChild(built.el);
+      const cap = document.createElement("div");
+      cap.className = "caption";
+      cap.innerHTML = `${item.type}<br>副文本 ${SUBTEXT[item.type] || "无"}`;
+      wrap.appendChild(cap);
+      align.appendChild(wrap);
+    });
+
+    const grid = $("v-types-grid");
+    grid.innerHTML = "";
+    const types = [
+      { type: "tap", title: "tap · 点按", label: "锁定目标", icon: "crosshair" },
+      { type: "hold", title: "hold · 长按", label: "投放干扰弹", icon: "flame" },
+      { type: "timed_hold", title: "timed_hold · 定时自锁", label: "引擎预热", icon: "orbit" },
+      { type: "confirm", title: "confirm · 确认", label: "紧急脱离", icon: "triangle-exclamation-point" },
+    ];
+    types.forEach((t) => {
+      const built = buildVerticalButton({
+        type: t.type, tone: "base", width: 96, height: 220, label: t.label, icon: t.icon,
+      });
+      grid.appendChild(makeBuiltCard(
+        t.title,
+        "96 × 220",
+        built,
+        `<span class="key">副文本：${SUBTEXT[t.type] || "无"}</span> · display 档（主 32 / 副 20）<span class="path">${built.res.path}</span>`
+      ));
+    });
+
+    const swRow = $("v-switch-row");
+    swRow.innerHTML = "";
+    ["off", "on", "opening", "closing"].forEach((stateName) => {
+      const st = SW_STATES[stateName];
+      const built = buildVerticalSwitch({
+        state: stateName, bg: "follow", width: 96, height: 200, label: "护盾",
+      });
+      const wrap = document.createElement("div");
+      wrap.className = "sw-item";
+      wrap.appendChild(built.el);
+      const cap = document.createElement("div");
+      cap.className = "caption";
+      cap.innerHTML = `${st.label} · 状态色 ${st.colorName}<br>副文本 ${st.sub}`;
+      wrap.appendChild(cap);
+      swRow.appendChild(wrap);
+    });
+  }
+
+  function renderVerticalWidths() {
+    const grid = $("v-width-grid");
+    grid.innerHTML = "";
+    const widths = [40, 48, 56, 64, 72, 88, 96, 120];
+    widths.forEach((w) => {
+      const built = buildVerticalButton({
+        type: "tap", tone: "base", width: w, height: 200, label: "护盾校准", icon: "shield",
+      });
+      const tier = built.res.tier;
+      const foot = `<span class="key">${tier.name}</span>（${tier.range}）· 主字号 ${tier.main}px · 副字号 ${tier.sub}px · 边厚 ${tier.bw}px · 单侧内边距 ${tier.pad}px<span class="path">内容宽 ${built.res.innerW}px · ${built.res.path}</span>`;
+      grid.appendChild(makeBuiltCard(`宽 ${w}px`, `${w} × 200`, built, foot));
+    });
+  }
+
+  function renderVerticalOverflow() {
+    const grid = $("v-overflow-grid");
+    grid.innerHTML = "";
+    const samples = [
+      { title: "1 · 副文本过窄隐藏", width: 36, height: 200, label: "护盾", icon: "shield" },
+      { title: "2 · 换行", width: 96, height: 200, label: "护盾校准", icon: "shield" },
+      { title: "3 · 降一级字号", width: 96, height: 240, label: "投放干扰弹装置", icon: "flame" },
+      { title: "4 · 隐藏图标", width: 96, height: 240, label: "投放干扰弹保持按住", icon: "flame" },
+      { title: "5 · 截断", width: 96, height: 240, label: "投放干扰弹并保持按住以确认", icon: "flame" },
+    ];
+    samples.forEach((s) => {
+      const built = buildVerticalButton({
+        type: "hold", tone: "base", width: s.width, height: s.height, label: s.label, icon: s.icon,
+      });
+      grid.appendChild(makeBuiltCard(
+        s.title,
+        `${s.width} × ${s.height} · 带 HOLD`,
+        built,
+        verticalFoot(built.res)
+      ));
+    });
+  }
+
+  function renderFeedbackAnimations() {
+    const TIMED_MS = 2000;
+    const CONFIRM_MS = 3000;
+    const FADE_MS = 160;
+
+    function addAnimItem(row, el, captionHtml) {
+      const item = document.createElement("div");
+      item.className = "sw-item";
+      item.appendChild(el);
+      const cap = document.createElement("div");
+      cap.className = "caption";
+      cap.innerHTML = captionHtml;
+      item.appendChild(cap);
+      row.appendChild(item);
+    }
+
+    function attachHold(btn) {
+      let holding = false;
+      const start = (e) => {
+        if (e && e.type === "keydown") {
+          if (e.repeat || (e.key !== " " && e.key !== "Enter")) return;
+          e.preventDefault();
+        }
+        if (holding) return;
+        holding = true;
+        btn.classList.add("holding");
+      };
+      const stop = () => {
+        if (!holding) return;
+        holding = false;
+        btn.classList.remove("holding");
+      };
+      btn.addEventListener("pointerdown", start);
+      btn.addEventListener("keydown", start);
+      window.addEventListener("pointerup", stop);
+      window.addEventListener("pointercancel", stop);
+      btn.addEventListener("pointerleave", stop);
+      btn.addEventListener("keyup", stop);
+      btn.addEventListener("blur", stop);
+    }
+
+    function attachTimedHold(btn) {
+      let raf = 0;
+      let cooling = false;
+      const trigger = (e) => {
+        if (e && e.type === "keydown") {
+          if (e.repeat || (e.key !== " " && e.key !== "Enter")) return;
+          e.preventDefault();
+        }
+        if (cooling) return;
+        cooling = true;
+        btn.classList.add("running", "is-cooling");
+        btn.classList.remove("fade-back");
+        btn.style.setProperty("--stop", "0%");
+        btn.setAttribute("aria-disabled", "true");
+        const t0 = performance.now();
+        const tick = (now) => {
+          const p = Math.min(1, (now - t0) / TIMED_MS);
+          btn.style.setProperty("--stop", `${(p * 100).toFixed(2)}%`);
+          if (p < 1) {
+            raf = requestAnimationFrame(tick);
+            return;
+          }
+          btn.style.setProperty("--stop", "100%");
+          btn.classList.add("fade-back");
+          window.setTimeout(() => {
+            btn.classList.remove("running", "fade-back", "is-cooling");
+            btn.style.setProperty("--stop", "0%");
+            btn.removeAttribute("aria-disabled");
+            cooling = false;
+            cancelAnimationFrame(raf);
+          }, FADE_MS);
+        };
+        raf = requestAnimationFrame(tick);
+      };
+      btn.addEventListener("pointerdown", trigger);
+      btn.addEventListener("keydown", trigger);
+      btn.addEventListener("click", (e) => e.preventDefault());
+    }
+
+    function attachConfirm(btn) {
+      let armed = false;
+      let locking = false;
+      let raf = 0;
+      const arm = () => {
+        if (armed || locking) return;
+        armed = true;
+        btn.classList.add("armed");
+        btn.classList.remove("fade-back", "end-fade");
+        btn.style.setProperty("--stop", "100%");
+        btn.setAttribute("aria-pressed", "true");
+        const t0 = performance.now();
+        const tick = (now) => {
+          if (!armed) return;
+          const remain = Math.max(0, 1 - (now - t0) / CONFIRM_MS);
+          btn.style.setProperty("--stop", `${(remain * 100).toFixed(2)}%`);
+          if (remain <= 0) {
+            armed = false;
+            locking = true;
+            btn.classList.remove("armed");
+            btn.classList.add("end-fade");
+            btn.style.setProperty("--stop", "0%");
+            btn.removeAttribute("aria-pressed");
+            window.setTimeout(() => {
+              btn.classList.remove("end-fade");
+              locking = false;
+            }, FADE_MS);
+            return;
+          }
+          raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      };
+      const confirm = () => {
+        if (!armed || locking) return;
+        armed = false;
+        cancelAnimationFrame(raf);
+        locking = true;
+        btn.classList.remove("armed", "end-fade");
+        btn.classList.add("fade-back");
+        btn.style.setProperty("--stop", "100%");
+        btn.removeAttribute("aria-pressed");
+        window.setTimeout(() => {
+          btn.classList.remove("fade-back");
+          btn.style.setProperty("--stop", "0%");
+          locking = false;
+        }, FADE_MS);
+      };
+      btn.addEventListener("click", () => {
+        if (locking) return;
+        if (armed) confirm();
+        else arm();
+      });
+    }
+
+    const holdRow = $("anim-hold-row");
+    holdRow.innerHTML = "";
+    const holdStatic = buildButton({
+      type: "hold", tone: "base", width: 240, height: 58, label: "投放干扰弹", icon: "flame", stateClass: "holding",
+    });
+    addAnimItem(holdRow, holdStatic.el, "按住中（静态）<br>active 30% + refresh-cw 1.2s 顺时针");
+    const holdLive = buildButton({
+      type: "hold", tone: "base", width: 240, height: 58, label: "投放干扰弹", icon: "flame",
+    });
+    attachHold(holdLive.el);
+    addAnimItem(holdRow, holdLive.el, "按住测试<br>按住不放 / 松开恢复");
+
+    const timedRow = $("anim-timed-row");
+    timedRow.innerHTML = "";
+    [0, 25, 50, 75, 100].forEach((p) => {
+      const built = buildButton({
+        type: "timed_hold", tone: "base", width: 200, height: 58, label: "引擎预热", icon: "orbit",
+        stateClass: "state-active", stop: p,
+      });
+      let cap;
+      if (p === 0) cap = "0% 按下瞬间<br>未覆盖 active 30%";
+      else if (p === 100) cap = "100% 铺满<br>随后 160ms 回 20%";
+      else cap = `${p}%<br>左 50% / 右 active 30%`;
+      addAnimItem(timedRow, built.el, cap);
+    });
+    const timedLive = buildButton({
+      type: "timed_hold", tone: "base", width: 240, height: 58, label: "引擎预热", icon: "orbit",
+    });
+    attachTimedHold(timedLive.el);
+    addAnimItem(timedRow, timedLive.el, "按下测试<br>2000ms 覆盖 + 160ms 回退");
+
+    const confirmRow = $("anim-confirm-row");
+    confirmRow.innerHTML = "";
+    [100, 75, 50, 25].forEach((p) => {
+      const built = buildButton({
+        type: "confirm", tone: "base", width: 200, height: 58, label: "紧急脱离", icon: "triangle-exclamation-point",
+        stateClass: "armed", stop: p,
+      });
+      const cap = p === 100
+        ? "100% 初次点按<br>active 30% + 图标缩放"
+        : `倒计时 ${p}%<br>右 ${100 - p}% 为 active 30%`;
+      addAnimItem(confirmRow, built.el, cap);
+    });
+    const successFrame = buildButton({
+      type: "confirm", tone: "base", width: 200, height: 58, label: "紧急脱离", icon: "triangle-exclamation-point",
+      stateClass: "state-active", stop: 100,
+    });
+    addAnimItem(confirmRow, successFrame.el, "再次点按 · 瞬满 50%<br>随后 160ms 回 20%，图标恢复");
+    const confirmLive = buildButton({
+      type: "confirm", tone: "base", width: 240, height: 58, label: "紧急脱离", icon: "triangle-exclamation-point",
+    });
+    attachConfirm(confirmLive.el);
+    addAnimItem(confirmRow, confirmLive.el, "点按测试<br>再次点按确认 · 3000ms 超时恢复");
+  }
+
+  function renderActionResultFeedback() {
+    function addItem(row, el, captionHtml) {
+      const item = document.createElement("div");
+      item.className = "sw-item";
+      item.appendChild(el);
+      const cap = document.createElement("div");
+      cap.className = "caption";
+      cap.innerHTML = captionHtml;
+      item.appendChild(cap);
+      row.appendChild(item);
+    }
+
+    function wrapIcon(btn, resultIcon) {
+      const content = btn.querySelector(".content");
+      const orig = content.querySelector("svg.icon");
+      const wrap = document.createElement("span");
+      wrap.className = "fb-icon";
+      orig.replaceWith(wrap);
+      orig.classList.add("fb-orig");
+      wrap.appendChild(orig);
+      if (resultIcon) {
+        wrap.insertAdjacentHTML(
+          "beforeend",
+          `<svg class="icon fb-result" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[resultIcon]}</svg>`
+        );
+      }
+    }
+
+    const sendingRow = $("feedback-sending-row");
+    sendingRow.innerHTML = "";
+    const normal = buildButton({ type: "tap", tone: "base", width: 240, height: 58, label: "锁定目标", icon: "crosshair" });
+    wrapIcon(normal.el);
+    addItem(sendingRow, normal.el, "常态<br>图标 100% 按钮主题色");
+    const sending = buildButton({ type: "tap", tone: "base", width: 240, height: 58, label: "锁定目标", icon: "crosshair", stateClass: "is-sending" });
+    wrapIcon(sending.el);
+    addItem(sendingRow, sending.el, "发送中（静态）<br>图标 50% 派生");
+    const sendingLive = buildButton({ type: "tap", tone: "base", width: 240, height: 58, label: "锁定目标", icon: "crosshair" });
+    wrapIcon(sendingLive.el);
+    let sendTimer = 0;
+    sendingLive.el.addEventListener("click", () => {
+      window.clearTimeout(sendTimer);
+      sendingLive.el.classList.add("is-sending");
+      sendTimer = window.setTimeout(() => {
+        sendingLive.el.classList.remove("is-sending");
+        sendTimer = 0;
+      }, 800);
+    });
+    addItem(sendingRow, sendingLive.el, "点击测试<br>进入发送中约 800ms 后恢复");
+
+    const resultRow = $("feedback-result-row");
+    resultRow.innerHTML = "";
+    [
+      { icon: "check", title: "成功 · check" },
+      { icon: "x", title: "失败 · x" },
+      { icon: "question-mark", title: "result_unknown · question-mark" },
+    ].forEach((o) => {
+      const built = buildButton({ type: "tap", tone: "base", width: 260, height: 58, label: "锁定目标", icon: "crosshair" });
+      wrapIcon(built.el, o.icon);
+      let timer = 0;
+      built.el.addEventListener("click", () => {
+        window.clearTimeout(timer);
+        built.el.classList.add("show-feedback");
+        timer = window.setTimeout(() => {
+          built.el.classList.remove("show-feedback");
+          timer = 0;
+        }, 150);
+      });
+      addItem(resultRow, built.el, `${o.title}<br>50ms 淡入 / 100ms 静态 / 50ms 淡出`);
+    });
+  }
+
+  function renderHoverFocus() {
+    function addItem(row, el, captionHtml) {
+      const item = document.createElement("div");
+      item.className = "sw-item";
+      item.appendChild(el);
+      const cap = document.createElement("div");
+      cap.className = "caption";
+      cap.innerHTML = captionHtml;
+      item.appendChild(cap);
+      row.appendChild(item);
+    }
+
+    const btnRow = $("hover-focus-buttons");
+    btnRow.innerHTML = "";
+    const items = [
+      { tone: "base", name: "Base", label: "锁定目标", icon: "crosshair" },
+      { tone: "accent1", name: "Accent1", label: "脉冲扫描", icon: "shield" },
+      { tone: "positive", name: "Positive", label: "护盾校准", icon: "shield" },
+      { tone: "moderate", name: "Moderate", label: "能量分配", icon: "flame" },
+      { tone: "critical", name: "Critical", label: "紧急脱离", icon: "triangle-exclamation-point" },
+    ];
+    items.forEach((t) => {
+      const hover = buildButton({
+        type: "tap", tone: t.tone, width: 220, height: 52, label: t.label, icon: t.icon, stateClass: "state-hover",
+      });
+      addItem(btnRow, hover.el, `${t.name} · 悬停<br>细边 67%`);
+    });
+
+    const swRow = $("hover-focus-switches");
+    swRow.innerHTML = "";
+    ["off", "on"].forEach((stateName) => {
+      const st = SW_STATES[stateName];
+      const normal = buildSwitchButton({ state: stateName, bg: "follow", width: 220, height: 58, label: "护盾" });
+      addItem(swRow, normal, `${st.label} · 常态<br>细边 50%`);
+      const hover = buildSwitchButton({ state: stateName, bg: "follow", width: 220, height: 58, label: "护盾", stateClass: "state-hover" });
+      addItem(swRow, hover, `${st.label} · 悬停<br>细边 67%`);
+    });
+
+    const liveRow = $("hover-focus-live");
+    liveRow.innerHTML = "";
+    items.forEach((t) => {
+      const built = buildButton({
+        type: "tap", tone: t.tone, width: 200, height: 52, label: t.label, icon: t.icon,
+      });
+      addItem(liveRow, built.el, `${t.name} · 交互测试`);
+    });
+    addItem(liveRow, buildSwitchButton({ state: "off", bg: "follow", width: 200, height: 58, label: "护盾" }), "switch · 交互测试");
+  }
+
+  function renderDisabled() {
+    function addItem(row, el, captionHtml) {
+      const item = document.createElement("div");
+      item.className = "sw-item";
+      item.appendChild(el);
+      const cap = document.createElement("div");
+      cap.className = "caption";
+      cap.innerHTML = captionHtml;
+      item.appendChild(cap);
+      row.appendChild(item);
+    }
+
+    const row = $("disabled-row");
+    row.innerHTML = "";
+    const items = [
+      { tone: "base", name: "Base", type: "tap", label: "锁定目标", icon: "crosshair" },
+      { tone: "accent1", name: "Accent1", type: "tap", label: "脉冲扫描", icon: "shield" },
+      { tone: "positive", name: "Positive", type: "hold", label: "护盾校准", icon: "shield" },
+      { tone: "moderate", name: "Moderate", type: "timed_hold", label: "能量分配", icon: "flame" },
+      { tone: "critical", name: "Critical", type: "confirm", label: "紧急脱离", icon: "triangle-exclamation-point" },
+    ];
+    items.forEach((t) => {
+      const built = buildButton({
+        type: t.type, tone: t.tone, width: 280, height: 58, label: t.label, icon: t.icon, disabled: true,
+      });
+      addItem(row, built.el, `${t.name}${t.type === "tap" ? "" : " · " + t.type}<br>禁用 · opacity 0.5`);
+    });
+
+    const swRow = $("disabled-switch-row");
+    swRow.innerHTML = "";
+    ["off", "on", "opening", "closing"].forEach((stateName) => {
+      const st = SW_STATES[stateName];
+      const el = buildSwitchButton({ state: stateName, bg: "follow", width: 260, height: 58, label: "护盾", disabled: true });
+      addItem(swRow, el, `${st.label} · 状态色 ${st.colorName}<br>禁用 · opacity 0.5`);
+    });
+    addItem(swRow, buildSwitchButton({ state: "off", bg: "base", width: 260, height: 58, label: "护盾", disabled: true }), "固定 Base 主题色<br>禁用 · opacity 0.5");
+
+    const vRow = $("disabled-vertical-row");
+    vRow.innerHTML = "";
+    addItem(vRow, buildVerticalButton({
+      type: "hold", tone: "base", width: 96, height: 220, label: "投放干扰弹", icon: "flame", disabled: true,
+    }).el, "hold · 96 × 220<br>禁用 · opacity 0.5");
+    addItem(vRow, buildVerticalButton({
+      type: "confirm", tone: "critical", width: 96, height: 220, label: "紧急脱离", icon: "triangle-exclamation-point", disabled: true,
+    }).el, "confirm · Critical · 96 × 220<br>禁用 · opacity 0.5");
+    addItem(vRow, buildVerticalSwitch({
+      state: "off", bg: "follow", width: 96, height: 200, label: "护盾", disabled: true,
+    }).el, "switch 关 · 96 × 200<br>禁用 · opacity 0.5");
+    addItem(vRow, buildVerticalSwitch({
+      state: "on", bg: "follow", width: 96, height: 200, label: "护盾", disabled: true,
+    }).el, "switch 开 · 96 × 200<br>禁用 · opacity 0.5");
+  }
+
   // ---------------- 初始化 ----------------
   const select = $("theme-select");
   select.innerHTML = THEMES.map((t) => `<option value="${t.id}">${t.id}</option>`).join("");
@@ -1051,7 +1936,14 @@
   renderOverflow();
   renderStateStage();
   renderOutline();
+  renderHoverFocus();
+  renderDisabled();
+  renderFeedbackAnimations();
+  renderActionResultFeedback();
   renderSwitches();
+  renderVerticalContent();
+  renderVerticalWidths();
+  renderVerticalOverflow();
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
@@ -1061,7 +1953,14 @@
       renderOverflow();
       renderStateStage();
       renderOutline();
+      renderHoverFocus();
+      renderDisabled();
+      renderFeedbackAnimations();
+      renderActionResultFeedback();
       renderSwitches();
+      renderVerticalContent();
+      renderVerticalWidths();
+      renderVerticalOverflow();
     });
   }
 })();
