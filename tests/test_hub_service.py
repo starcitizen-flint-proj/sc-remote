@@ -10,6 +10,7 @@ from sc_remote.normalize import Normalizer
 from sc_remote.recording import JsonlRecorder
 from sc_remote.service import RemoteService, ServiceOptions
 from sc_remote.telemetry import (
+    ConnectionClosed,
     ConnectionOpened,
     FrameReceived,
     JsonlReplaySource,
@@ -177,3 +178,173 @@ def test_recorder_writes_replayable_jsonl_without_secrets(tmp_path: Path) -> Non
     assert direct.normalizer.state == replayed.normalizer.state
     direct.close()
     replayed.close()
+
+
+def _on_foot_frame(sequence: str) -> dict[str, Any]:
+    return _frame(
+        sequence,
+        actor={"state": {"locomotion": "ACTOR_LOCOMOTION_STATE_ON_FOOT"}},
+    )
+
+
+def _ship_flight_frame(sequence: str) -> dict[str, Any]:
+    return _frame(
+        sequence,
+        vehicle={"state": {"type": "VEHICLE_TYPE_SPACESHIP"}},
+        actor={"state": {"locomotion": "ACTOR_LOCOMOTION_STATE_SEATED"}},
+    )
+
+
+async def _drain(subscriber: Any) -> list[dict[str, Any]]:
+    got: list[dict[str, Any]] = []
+    while not subscriber.queue.empty():
+        got.append(await subscriber.queue.get())
+    return got
+
+
+def test_context_event_follows_snapshot_and_late_join_replays() -> None:
+    service = RemoteService(options=ServiceOptions(max_client_queue=4))
+    service.handle_source_event(ConnectionOpened("conn-ctx", T0))
+    messages = service.handle_source_event(FrameReceived(_on_foot_frame("1"), T0))
+    assert [message["type"] for message in messages] == ["snapshot", "context.changed"]
+    snapshot, context = messages
+    assert snapshot["state_version"] == 1
+    validate_message(context)
+    assert context == {
+        "schema_version": 1,
+        "type": "context.changed",
+        "game_connection_id": "conn-ctx",
+        "state_version": 1,
+        "context_id": "on_foot",
+        "priority": 40,
+        "reason": "initial",
+        "occurred_at": "2026-12-20T00:00:00.000Z",
+    }
+
+    async def collect() -> list[list[dict[str, Any]]]:
+        first = service.hub.subscribe("sess-first")
+        second = service.hub.subscribe("sess-second")
+        got_first = await _drain(first)
+        got_second = await _drain(second)
+        service.hub.unsubscribe(first)
+        service.hub.unsubscribe(second)
+        return [got_first, got_second]
+
+    first_messages, second_messages = asyncio.run(collect())
+    assert [message["type"] for message in first_messages] == ["snapshot", "context.changed"]
+    assert first_messages == second_messages
+    assert first_messages[1]["reason"] == "initial"
+    assert first_messages[1]["occurred_at"] == snapshot["sent_at"]
+    assert "previous_context_id" not in first_messages[1]
+    service.close()
+
+
+def test_context_switch_broadcast_order_and_version() -> None:
+    service = RemoteService(options=ServiceOptions(max_client_queue=8))
+    service.handle_source_event(ConnectionOpened("conn-switch", T0))
+    service.handle_source_event(FrameReceived(_on_foot_frame("1"), T0))
+
+    async def run() -> list[list[dict[str, Any]]]:
+        subscriber = service.hub.subscribe("sess-switch")
+        initial = await _drain(subscriber)
+        assert [message["type"] for message in initial] == ["snapshot", "context.changed"]
+
+        assert service.handle_source_event(
+            FrameReceived(_ship_flight_frame("2"), T0 + timedelta(milliseconds=1500))
+        )
+        first = await _drain(subscriber)
+        assert [message["type"] for message in first] == ["delta"]
+
+        switched = service.handle_source_event(
+            FrameReceived(_ship_flight_frame("3"), T0 + timedelta(milliseconds=2000))
+        )
+        second = await _drain(subscriber)
+        service.hub.unsubscribe(subscriber)
+        return [first, second, switched]
+
+    _, second, switched = asyncio.run(run())
+    assert [message["type"] for message in second] == ["delta", "context.changed"]
+    assert second == switched
+    context = second[1]
+    validate_message(context)
+    assert context["context_id"] == "ship_flight"
+    assert context["previous_context_id"] == "on_foot"
+    assert context["reason"] == "priority"
+    assert context["state_version"] == 3
+    assert context["occurred_at"] == "2026-12-20T00:00:02.000Z"
+    service.close()
+
+
+def test_context_reconnect_resets_and_replays_initial() -> None:
+    service = RemoteService()
+    service.handle_source_event(ConnectionOpened("conn-a", T0))
+    service.handle_source_event(FrameReceived(_on_foot_frame("1"), T0))
+    assert service.context.current_context_id == "on_foot"
+
+    closed = service.handle_source_event(ConnectionClosed("conn-a", T0 + timedelta(seconds=1)))
+    assert closed == []
+    assert service.context.current_context_id is None
+
+    messages: list[dict[str, Any]] = []
+    messages.extend(
+        service.handle_source_event(ConnectionOpened("conn-b", T0 + timedelta(seconds=2)))
+    )
+    messages.extend(
+        service.handle_source_event(
+            FrameReceived(_ship_flight_frame("1"), T0 + timedelta(seconds=2))
+        )
+    )
+    assert [message["type"] for message in messages] == ["snapshot", "context.changed"]
+    context = messages[1]
+    validate_message(context)
+    assert context["game_connection_id"] == "conn-b"
+    assert context["context_id"] == "ship_flight"
+    assert context["reason"] == "initial"
+    assert context["state_version"] == 1
+    assert "previous_context_id" not in context
+
+    async def collect() -> list[dict[str, Any]]:
+        subscriber = service.hub.subscribe("sess-reconnected")
+        got = await _drain(subscriber)
+        service.hub.unsubscribe(subscriber)
+        return got
+
+    replayed = asyncio.run(collect())
+    assert [message["type"] for message in replayed] == ["snapshot", "context.changed"]
+    assert replayed[1]["game_connection_id"] == "conn-b"
+    assert replayed[1]["reason"] == "initial"
+    service.close()
+
+
+def test_context_events_are_deterministic_across_replay() -> None:
+    events: list[SourceEvent] = [
+        ConnectionOpened("conn-det", T0),
+        FrameReceived(_on_foot_frame("1"), T0),
+        FrameReceived(_on_foot_frame("2"), T0 + timedelta(milliseconds=100)),
+        FrameReceived(_ship_flight_frame("3"), T0 + timedelta(milliseconds=1600)),
+        FrameReceived(_ship_flight_frame("4"), T0 + timedelta(milliseconds=2100)),
+        FrameReceived(_ship_flight_frame("5"), T0 + timedelta(milliseconds=2200)),
+        ConnectionClosed("conn-det", T0 + timedelta(milliseconds=2300)),
+        ConnectionOpened("conn-det-2", T0 + timedelta(milliseconds=2400)),
+        FrameReceived(_on_foot_frame("1"), T0 + timedelta(milliseconds=2400)),
+    ]
+
+    def run_service() -> list[dict[str, Any]]:
+        service = RemoteService()
+        messages: list[dict[str, Any]] = []
+        for event in events:
+            messages.extend(service.handle_source_event(event))
+        service.close()
+        return messages
+
+    first = run_service()
+    second = run_service()
+    assert first == second
+    context_messages = [message for message in first if message["type"] == "context.changed"]
+    assert [(m["context_id"], m["reason"]) for m in context_messages] == [
+        ("on_foot", "initial"),
+        ("ship_flight", "priority"),
+        ("on_foot", "initial"),
+    ]
+    for message in first:
+        validate_message(message)

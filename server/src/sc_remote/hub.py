@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from .context import ContextEngine
 
 from .normalize import Normalizer
+from .timestamps import parse_timestamp
 
 
 @dataclass(eq=False)
@@ -28,11 +32,20 @@ class Subscriber:
 class RealtimeHub:
     """向每个已授权客户端维护独立队列；队列满即断开慢客户端，不阻塞发布。"""
 
-    def __init__(self, normalizer: Normalizer, *, max_queue: int = 128) -> None:
+    def __init__(
+        self,
+        normalizer: Normalizer,
+        *,
+        max_queue: int = 128,
+        context_engine: ContextEngine | None = None,
+    ) -> None:
         if max_queue < 1:
             raise ValueError("max_queue 必须大于 0")
         self._normalizer = normalizer
         self._max_queue = max_queue
+        self._context_engine = context_engine
+        # 初始入队包含快照与可选上下文补发，容量至少容纳这两条。
+        self._queue_capacity = max(max_queue, 2) if context_engine is not None else max_queue
         self._subscribers: list[Subscriber] = []
 
     @property
@@ -42,12 +55,19 @@ class RealtimeHub:
     def subscribe(self, session_id: str) -> Subscriber:
         subscriber = Subscriber(
             session_id=session_id,
-            queue=asyncio.Queue(maxsize=self._max_queue),
+            queue=asyncio.Queue(maxsize=self._queue_capacity),
         )
         snapshot = self._normalizer.current_snapshot()
         if snapshot is not None:
-            # 新队列为空，当前快照一定可以入队。
+            # 新队列为空，初始快照与当前上下文补发一定可以入队。
             subscriber.queue.put_nowait(snapshot)
+            if self._context_engine is not None:
+                replay = self._context_engine.replay_for_subscriber(
+                    snapshot["state_version"],
+                    parse_timestamp(snapshot["sent_at"]),
+                )
+                if replay is not None:
+                    subscriber.queue.put_nowait(replay)
         self._subscribers.append(subscriber)
         return subscriber
 

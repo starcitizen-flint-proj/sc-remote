@@ -10,12 +10,14 @@ from typing import Any
 
 from .access import AccessController, ListenerSettings
 from .actions import ActionGuard, ActionTransport
+from .context import ContextEngine
+from .context_rules import builtin_context_rules
 from .contracts import validate_message
 from .hub import RealtimeHub
 from .normalize import Normalizer
 from .recording import JsonlRecorder
 from .sessions import SessionManager, SessionRecord
-from .telemetry import SourceEvent
+from .telemetry import ConnectionClosed, ConnectionOpened, FrameReceived, SourceEvent
 from .themes import load_theme_catalog
 
 
@@ -40,6 +42,7 @@ class RemoteService:
         options: ServiceOptions | None = None,
         now_fn: Callable[[], datetime] = utcnow,
         normalizer: Normalizer | None = None,
+        context_engine: ContextEngine | None = None,
     ) -> None:
         self.options = options or ServiceOptions()
         self._now = now_fn
@@ -50,7 +53,12 @@ class RemoteService:
         )
         self.access = AccessController(self.sessions, self.options.listeners)
         self.normalizer = normalizer or Normalizer()
-        self.hub = RealtimeHub(self.normalizer, max_queue=self.options.max_client_queue)
+        self.context = context_engine or ContextEngine(builtin_context_rules())
+        self.hub = RealtimeHub(
+            self.normalizer,
+            max_queue=self.options.max_client_queue,
+            context_engine=self.context,
+        )
         self.recorder: JsonlRecorder | None = None
         if self.options.record_path is not None:
             self.recorder = JsonlRecorder(self.options.record_path)
@@ -79,6 +87,22 @@ class RemoteService:
         if self.recorder is not None:
             self.recorder.record(event)
         messages = self.normalizer.handle(event)
+        if isinstance(event, ConnectionOpened):
+            self.context.connection_opened(event.connection_id)
+        elif isinstance(event, ConnectionClosed):
+            if self.normalizer.connection_id is None:
+                self.context.connection_closed()
+        elif isinstance(event, FrameReceived):
+            state = self.normalizer.state_view()
+            if state is not None:
+                messages.extend(
+                    transition.to_message()
+                    for transition in self.context.observe(
+                        state,
+                        self.normalizer.state_version,
+                        event.received_at,
+                    )
+                )
         for message in messages:
             validate_message(message)
             self.hub.publish(message)

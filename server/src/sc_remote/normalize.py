@@ -507,6 +507,10 @@ class Normalizer:
     def state(self) -> dict[str, Any] | None:
         return copy.deepcopy(self._state)
 
+    def state_view(self) -> Mapping[str, Any] | None:
+        """当前规范化状态的只读视图，供领域模块逐帧读取；调用方不得修改。"""
+        return self._state
+
     def current_snapshot(self) -> dict[str, Any] | None:
         """为晚加入/重连的客户端生成当前版本的完整快照。"""
         if self._state is None or self._connection_id is None:

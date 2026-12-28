@@ -158,3 +158,18 @@ Source/Replay 帧格式由后续阶段文档定义，不在本文重复。
 - `themes` 始终包含 `DEFAULT` 与全部当前生效主题（含用户新增）；每个主题的 `slots` 为完整 17 个槽位 `name → #rrggbb`；`source` 为 `builtin` 或 `user`；只有厂商主题带 `manufacturer`。
 - `manufacturer_themes` 为内置厂商码到当前生效四字母主题 ID 的映射；独立自定义主题不进入该映射。
 - 主题选择模式（跟随厂商 / 指定主题）与指定主题保存在浏览器本地，不写入本接口或 WebSocket 契约。
+
+## 13. 上下文事件语义（`context.changed`）
+
+- 上下文由服务端 Context Engine 根据规范化状态推导；浏览器只消费事件并做“上下文 → 预设”映射，不重复解析遥测字段。上下文只描述场景，不携带动作触发能力。
+- 同一帧内先下发 `snapshot` / `delta`，再下发 `context.changed`；`state_version` 取该帧规范化后的当前版本（无状态变化的帧沿用当前版本），`occurred_at` 使用该帧 `received_at`；防抖与最小保持同样按帧 `received_at` 计时，不使用墙钟，回放与 Mock 可重现。
+- 每帧取匹配规则中优先级最高的目标（同优先级按注册顺序）；无候选时保持当前上下文且不产生事件；连接断开清空当前上下文、挂起栈与计时器且不发事件，新连接首帧重新以 `initial` 建立。
+- 从当前上下文切换到不同目标需同时满足：目标连续保持其 `enter_debounce_ms`，且当前上下文已满足 `min_hold_ms`（或目标规则声明可越过最小保持）。目标中途消失则清空待定计时。
+- `reason` 取值语义：
+  - `initial`：连接内首次建立上下文，或向新订阅者补发当前上下文；
+  - `priority`：目标优先级高于当前上下文时的抢占，当前上下文压入挂起栈；
+  - `restored`：目标等于挂起栈顶，恢复此前被抢占的上下文并出栈；
+  - `entered`：其它正常切换，清空挂起栈；
+  - `debounced`：v1 保留枚举值，服务端不产出。
+- 新订阅（首次连接、重连或刷新复用会话）：服务端先下发完整快照；若已有当前上下文，紧接只向该订阅者补发一条 `reason: "initial"` 的 `context.changed`，不带 `previous_context_id`，`state_version` 与 `occurred_at` 取快照的状态版本与 `sent_at`；不广播给其他客户端。
+- 首批内置上下文 ID 与优先级见 [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) 第 3.3 节；具体判定与阈值由服务端配置维护，不开放用户自定义规则 DSL。
