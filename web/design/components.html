@@ -681,7 +681,15 @@
   .textx-content { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.4; color: inherit; text-align: left; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; }
   .textx-empty { font-size: 16px; font-weight: 400; line-height: 1.4; color: color-mix(in srgb, var(--text-color) 50%, var(--bg) 50%); white-space: nowrap; }
 
-  .tracex { --tone: var(--base); width: 240px; height: 56px; padding: 3px; flex: none; user-select: none; }
+  .tracex {
+    --tone: var(--base);
+    --num-stroke-surface: var(--data-surface);
+    width: 240px;
+    height: 56px;
+    padding: 3px;
+    flex: none;
+    user-select: none;
+  }
   .tracex-inner { position: relative; width: 100%; height: 100%; background: var(--data-surface); overflow: hidden; }
   .tracex svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .tracex-area { fill: color-mix(in srgb, var(--tone) 20%, var(--bg) 80%); }
@@ -689,7 +697,7 @@
   .tracex-head { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 2px 10px 0; }
   .tracex-label { min-width: 0; font-size: 14px; line-height: 1; color: var(--bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tracex-reading { flex: none; display: inline-flex; align-items: baseline; gap: 0.35em; white-space: nowrap; }
-  .tracex-num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: var(--tone); }
+  .tracex-num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: var(--tone); -webkit-text-stroke: 0.3px var(--num-stroke-surface); }
   .tracex-unit { font-family: var(--mono); font-size: 18px; line-height: 1; color: color-mix(in srgb, var(--bright) 80%, var(--bg) 20%); }
 
   .iconx { --icon-color: var(--bright); width: 56px; height: 56px; padding: 3px; flex: none; color: var(--icon-color); }
@@ -863,7 +871,7 @@
       <span class="hint">面积折线 · 铺满内框 · 标题叠在曲线上方</span>
     </div>
     <div class="std-grid">
-      <div class="demo-card"><div class="demo-card-head"><b>trace · 面积折线</b><span>Base</span></div><div class="demo-stage"><div class="tracex"><div class="tracex-inner"><svg viewBox="0 0 240 56" preserveAspectRatio="none" aria-hidden="true"><path class="tracex-area" d="M0 40 L30 24 L60 34 L90 14 L120 28 L150 18 L180 32 L210 20 L240 12 L240 56 L0 56 Z" /><path class="tracex-path" d="M0 40 L30 24 L60 34 L90 14 L120 28 L150 18 L180 32 L210 20 L240 12" /></svg><div class="tracex-head"><span class="tracex-label">速度</span><span class="tracex-reading"><span class="tracex-num">421</span><span class="tracex-unit">m/s</span></span></div></div></div></div><div class="demo-foot">面积 = 20% 主题色派生；折线 2px；不画采样点与坐标网格</div></div>
+      <div class="demo-card"><div class="demo-card-head"><b>trace · 面积折线</b><span>Base</span></div><div class="demo-stage"><div class="tracex"><div class="tracex-inner"><svg viewBox="0 0 240 56" preserveAspectRatio="none" aria-hidden="true"><path class="tracex-area" d="M0 40 L30 24 L60 34 L90 14 L120 28 L150 18 L180 32 L210 20 L240 12 L240 56 L0 56 Z" /><path class="tracex-path" d="M0 40 L30 24 L60 34 L90 14 L120 28 L150 18 L180 32 L210 20 L240 12" /></svg><div class="tracex-head"><span class="tracex-label">速度</span><span class="tracex-reading"><span class="tracex-num">421</span><span class="tracex-unit">m/s</span></span></div></div></div></div><div class="demo-foot">面积 = 20% 主题色派生；折线 2px；不画采样点与坐标网格；数值 0.3px 描边取组件背景色（关闭背景时取页面背景色）</div></div>
     </div>
   </section>
 
