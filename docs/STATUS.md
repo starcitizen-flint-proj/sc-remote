@@ -69,7 +69,8 @@
   - 不可用原因提示已确认：运行态轻点被禁用的输入组件时，以界面级弹框（`Moderate` + Lucide `ban`）提示具体原因，不发送动作；过程态不提示（见 `docs/UI_STYLE.md` 第 3.2.1 / 3.3 节）。
   - 普通按钮（`tap` / `hold` / `timed_hold` / `confirm`）只绑定一个固定动作，不随状态切换动作；`switch` 例外，支持单动作切换与拆分开、关两动作（动作结构统一为 `on` / `off` 两字段）。状态映射（简化版）覆盖主文本、图标、`color`、可用性与固定不可用原因，按条件列表顺序第一条命中生效（见 `docs/UI_COMPONENTS.md` 第 1.4 节、`docs/UI_ARCHITECTURE.md` 第 3.1 节与 `docs/UI_SCHEMA.md`）。
   - 通用组件配置与绑定 schema 已定（见 `docs/UI_SCHEMA.md`）：预设顶层全局 `style`、网格布局与 `placement`、`title` / `text` 单字符串绑定、显示与静态组件、进度条系列、`value` / `warning_lamp`、`lamp`、`trace`、输入组件与 `switch` 的 `config` / `binding` / `action`；未定项见该文档与 `docs/UI_ARCHITECTURE.md` 第 5 节。
-  - 待确认：缩放具体参数、Availability 字段规范化与 `switch` 多路径匹配、特化组件清单、可视化编辑范围、同上下文多预设匹配度细则及缩放持久化粒度。
+  - 画布缩放与适配已定（见 `docs/UI_ARCHITECTURE.md` 第 2.3 节）：`zoom_mode: "manual" | "fit"` + `zoom`，手动范围 `50%..200%`、步进 `5%`、默认 `100%`；`fit` 按视口可用宽高计算并夹取到 `50%..200%`，视口变化时自动重算，手动调整切回 `manual` 保留当前比例；画布小于视口居中、超出滚动；全局浏览器本地持久化，不写入预设。
+  - 待确认：Availability 字段规范化与 `switch` 多路径匹配、特化组件清单、可视化编辑范围、同上下文多预设匹配度细则及钉住状态持久化粒度。
 - 本地检查结果：Python 侧 lint、format、mypy strict、pytest 覆盖率门槛全部通过；前端 typecheck、Vitest 与生产构建通过。具体数量与覆盖率以本地命令输出和 CI 为准，不在本文手写。
 
 ## 已确认决策

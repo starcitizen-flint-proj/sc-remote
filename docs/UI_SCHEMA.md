@@ -434,5 +434,4 @@
 ## 未定细则
 
 - Availability 字段的规范化表示与 `switch` 多路径匹配（待 `enabled` / `active` 语义测试完成后确定）。
-- 缩放范围、步进与持久化粒度。
 - 同上下文多预设匹配度细则、可视化编辑范围等见 [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md) 第 5 节。
