@@ -70,6 +70,7 @@ def test_load_settings_env_overrides_file(tmp_path: Path) -> None:
             "SC_REMOTE_ADMIN_PORT": "9001",
             "SC_REMOTE_LAN_HOSTS": "192.168.8.10, 192.168.8.11",
             "SC_REMOTE_RECORD_PATH": str(tmp_path / "rec.jsonl"),
+            "SC_REMOTE_THEME_DIR": str(tmp_path / "themes"),
             "SC_REMOTE_SESSION_TTL_SECONDS": "60",
             "SC_REMOTE_PAIRING_WINDOW_SECONDS": "30",
             "SC_REMOTE_MAX_CLIENT_QUEUE": "16",
@@ -83,6 +84,7 @@ def test_load_settings_env_overrides_file(tmp_path: Path) -> None:
     assert settings.game_endpoint == "127.0.0.1:2943"
     assert settings.lan_hosts == ("192.168.8.10", "192.168.8.11")
     assert settings.record_path == tmp_path / "rec.jsonl"
+    assert settings.theme_dir == tmp_path / "themes"
     assert settings.session_ttl_seconds == 60
     assert settings.pairing_window_seconds == 30
     assert settings.max_client_queue == 16

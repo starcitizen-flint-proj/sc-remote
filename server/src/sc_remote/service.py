@@ -16,6 +16,7 @@ from .normalize import Normalizer
 from .recording import JsonlRecorder
 from .sessions import SessionManager, SessionRecord
 from .telemetry import SourceEvent
+from .themes import load_theme_catalog
 
 
 def utcnow() -> datetime:
@@ -29,6 +30,7 @@ class ServiceOptions:
     pairing_window_seconds: int = 120
     max_client_queue: int = 128
     record_path: Path | None = None
+    theme_dir: Path | None = None
 
 
 class RemoteService:
@@ -55,6 +57,7 @@ class RemoteService:
         self.sessions.add_inactive_listener(self.hub.drop_session)
         self.sessions.add_state_listener(self._on_session_state)
         self.actions = ActionGuard(self.sessions, now_fn=now_fn)
+        self.themes = load_theme_catalog(user_dir=self.options.theme_dir)
 
     def _on_session_state(self, session: SessionRecord) -> None:
         message = self.sessions.session_state_message(session)

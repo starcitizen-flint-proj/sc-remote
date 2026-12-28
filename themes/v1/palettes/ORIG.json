@@ -7,19 +7,19 @@
     "code": "ORIG",
     "name_zh": "起源跃动",
     "name_en": "Origin Jumpworks",
-    "record": "SCItemManufacturer.ORIG"
+    "record": "SCItemManufacturer.ORIG_2026"
   },
-  "style_record": "BuildingBlocks_Style.S_ORIG_HUD",
-  "style_path": "libs/foundry/records/ui/buildingblocks/styles/s_orig_hud.json",
+  "style_record": "BuildingBlocks_Style.S_ORIG_HUD_2026",
+  "style_path": "libs/foundry/records/ui/buildingblocks/styles/s_orig_hud_2026.json",
   "slots": [
     {
       "index": 0,
       "name": "Base",
-      "hex": "#77a9f4",
+      "hex": "#a1ccff",
       "rgb": [
-        119,
-        169,
-        244
+        161,
+        204,
+        255
       ],
       "alpha": 255,
       "source": "explicit",
@@ -28,11 +28,11 @@
     {
       "index": 1,
       "name": "Positive",
-      "hex": "#78c263",
+      "hex": "#41c889",
       "rgb": [
-        120,
-        194,
-        99
+        65,
+        200,
+        137
       ],
       "alpha": 255,
       "source": "explicit",
@@ -41,11 +41,11 @@
     {
       "index": 2,
       "name": "Moderate",
-      "hex": "#e0e675",
+      "hex": "#f9f871",
       "rgb": [
-        224,
-        230,
-        117
+        249,
+        248,
+        113
       ],
       "alpha": 255,
       "source": "explicit",
@@ -54,11 +54,11 @@
     {
       "index": 3,
       "name": "Critical",
-      "hex": "#ea7b61",
+      "hex": "#d11562",
       "rgb": [
-        234,
-        123,
-        97
+        209,
+        21,
+        98
       ],
       "alpha": 255,
       "source": "explicit",
@@ -67,11 +67,11 @@
     {
       "index": 4,
       "name": "Accent1",
-      "hex": "#78b0de",
+      "hex": "#77153d",
       "rgb": [
-        120,
-        176,
-        222
+        119,
+        21,
+        61
       ],
       "alpha": 255,
       "source": "explicit",
@@ -80,11 +80,11 @@
     {
       "index": 5,
       "name": "Accent2",
-      "hex": "#4f72ee",
+      "hex": "#dee4ff",
       "rgb": [
-        79,
-        114,
-        238
+        222,
+        228,
+        255
       ],
       "alpha": 255,
       "source": "explicit",
@@ -93,11 +93,11 @@
     {
       "index": 6,
       "name": "Bright",
-      "hex": "#fffefd",
+      "hex": "#fffefc",
       "rgb": [
         255,
         254,
-        253
+        252
       ],
       "alpha": 255,
       "source": "explicit",
@@ -132,11 +132,11 @@
     {
       "index": 9,
       "name": "Background",
-      "hex": "#172232",
+      "hex": "#0e1213",
       "rgb": [
-        23,
-        34,
-        50
+        14,
+        18,
+        19
       ],
       "alpha": 255,
       "source": "explicit",

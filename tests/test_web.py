@@ -494,6 +494,25 @@ def test_websocket_controller_actions_downgrade_and_audit() -> None:
         assert entry["client_ref"] and len(entry["client_ref"]) == 12
 
 
+def test_themes_endpoint_requires_session_and_returns_catalog() -> None:
+    stack = Stack()
+    anonymous = TestClient(create_panel_app(stack.service), base_url=PANEL_ORIGIN)
+    response = anonymous.get("/api/themes")
+    assert response.status_code == 401
+    assert response.json()["code"] == "unauthenticated"
+
+    client, _ = _pair_client(stack, "viewer")
+    response = client.get("/api/themes")
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    data = response.json()
+    assert data["default"] == "DEFAULT"
+    ids = [theme["id"] for theme in data["themes"]]
+    assert "DEFAULT" in ids
+    assert "AEGS" in ids
+    assert data["manufacturer_themes"]["AEGS"] == "AEGS"
+
+
 def test_admin_status_exposes_live_action_whitelist() -> None:
     stack = Stack()
     initial = stack.admin.get("/api/status").json()

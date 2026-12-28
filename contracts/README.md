@@ -125,3 +125,36 @@ Source/Replay 帧格式由后续阶段文档定义，不在本文重复。
 - `vehicle.manufacturer` 不是厂商稳定键：跟随载具主题按厂商多语言别名集合匹配，未知时回退指定主题或 `DEFAULT`；新增语言只扩别名表，不改契约。
 - 本地化显示文本变化按普通字符串增量处理（例如 `destination.display_name` 改变不影响以 `id` 为准的业务判断）。
 - 浏览器自有界面文本默认中文，后续按消息键提供英文等语言；用户输入文本原样保存。
+
+## 12. 主题目录 HTTP 接口
+
+- `GET /api/themes` 位于面板应用，要求有效面板会话 Cookie（`sc_remote_session`）；`Viewer` 与 `Controller` 均可读取，未配对或会话失效返回 `401` 错误消息（`code: "unauthenticated"`）。
+- 响应带 `Cache-Control: no-store`，内容为服务端启动时加载的内存主题目录：
+
+```json
+{
+  "default": "DEFAULT",
+  "themes": [
+    {
+      "id": "AEGS",
+      "slots": {
+        "Base": "#6cb8c7",
+        "...": "其余 16 个槽位"
+      },
+      "manufacturer": {
+        "code": "AEGS",
+        "name_zh": "圣盾动力",
+        "name_en": "Aegis Dynamics"
+      },
+      "source": "builtin"
+    }
+  ],
+  "manufacturer_themes": {
+    "AEGS": "AEGS"
+  }
+}
+```
+
+- `themes` 始终包含 `DEFAULT` 与全部当前生效主题（含用户新增）；每个主题的 `slots` 为完整 17 个槽位 `name → #rrggbb`；`source` 为 `builtin` 或 `user`；只有厂商主题带 `manufacturer`。
+- `manufacturer_themes` 为内置厂商码到当前生效四字母主题 ID 的映射；独立自定义主题不进入该映射。
+- 主题选择模式（跟随厂商 / 指定主题）与指定主题保存在浏览器本地，不写入本接口或 WebSocket 契约。

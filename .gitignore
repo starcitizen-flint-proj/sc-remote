@@ -41,6 +41,9 @@ htmlcov/
 *.pem
 *.key
 
+# ---- 用户主题色卡 ----
+themes/user/
+
 # ---- 日志 / 临时文件 ----
 *.log
 logs/

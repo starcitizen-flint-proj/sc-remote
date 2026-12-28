@@ -1,33 +1,33 @@
 # 未来 · 舰船 HUD 色板
 
 - 厂商代码：`MRAI`
-- 厂商记录：`SCItemManufacturer.MRAI_2025`
-- HUD 样式：`BuildingBlocks_Style.S_MRAI_HUD`
+- 厂商记录：`SCItemManufacturer.MRAI`
+- HUD 样式：`BuildingBlocks_Style.S_MIRAI_HUD`
 - 数据版本：5.0.0 build 13468618
 - 槽位数：17
 
-> 主要使用颜色：**Base** `#2e7797`（主色 / 常规文字）、**Bright** `#fffefd`（亮色文字）、**Critical** `#fc3333`（警报 / 严重状态）。
+> 主要使用颜色：**Base** `#4488ea`（主色 / 常规文字）、**Bright** `#fffefd`（亮色文字）、**Critical** `#ce2127`（警报 / 严重状态）。
 
 ## 色卡预览
 
 <div style="max-width:940px;padding:16px;border-radius:10px;background:#0b1016;color:#e6edf3;font-family:system-ui,sans-serif;">
   <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:12px;">
     <strong style="font-size:16px;color:#ffffff;">未来 · Mirai</strong>
-    <code style="font-size:12px;color:#9ecbff;">BuildingBlocks_Style.S_MRAI_HUD</code>
+    <code style="font-size:12px;color:#9ecbff;">BuildingBlocks_Style.S_MIRAI_HUD</code>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;">
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
-      <span style="width:34px;height:34px;border-radius:6px;background:#2e7797;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="width:34px;height:34px;border-radius:6px;background:#4488ea;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
       <span style="min-width:0;line-height:1.35;">
         <strong style="display:block;font-size:13px;color:#e6edf3;">Base</strong>
-        <code style="display:block;font-size:12px;color:#9ecbff;">#2e7797</code>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#4488ea</code>
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
-      <span style="width:34px;height:34px;border-radius:6px;background:#51b267;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="width:34px;height:34px;border-radius:6px;background:#52b167;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
       <span style="min-width:0;line-height:1.35;">
         <strong style="display:block;font-size:13px;color:#e6edf3;">Positive</strong>
-        <code style="display:block;font-size:12px;color:#9ecbff;">#51b267</code>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#52b167</code>
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
@@ -38,24 +38,24 @@
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
-      <span style="width:34px;height:34px;border-radius:6px;background:#fc3333;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="width:34px;height:34px;border-radius:6px;background:#ce2127;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
       <span style="min-width:0;line-height:1.35;">
         <strong style="display:block;font-size:13px;color:#e6edf3;">Critical</strong>
-        <code style="display:block;font-size:12px;color:#9ecbff;">#fc3333</code>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#ce2127</code>
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
-      <span style="width:34px;height:34px;border-radius:6px;background:#58e4ff;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="width:34px;height:34px;border-radius:6px;background:#20edf8;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
       <span style="min-width:0;line-height:1.35;">
         <strong style="display:block;font-size:13px;color:#e6edf3;">Accent1</strong>
-        <code style="display:block;font-size:12px;color:#9ecbff;">#58e4ff</code>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#20edf8</code>
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
-      <span style="width:34px;height:34px;border-radius:6px;background:#ff3478;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="width:34px;height:34px;border-radius:6px;background:#c9005b;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
       <span style="min-width:0;line-height:1.35;">
         <strong style="display:block;font-size:13px;color:#e6edf3;">Accent2</strong>
-        <code style="display:block;font-size:12px;color:#9ecbff;">#ff3478</code>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#c9005b</code>
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
@@ -66,24 +66,24 @@
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
-      <span style="width:34px;height:34px;border-radius:6px;background:#54172f;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="width:34px;height:34px;border-radius:6px;background:#f83c6d;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
       <span style="min-width:0;line-height:1.35;">
         <strong style="display:block;font-size:13px;color:#e6edf3;">Selected</strong>
-        <code style="display:block;font-size:12px;color:#9ecbff;">#54172f</code>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#f83c6d</code>
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
-      <span style="width:34px;height:34px;border-radius:6px;background:#1a1a35;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="width:34px;height:34px;border-radius:6px;background:#262c56;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
       <span style="min-width:0;line-height:1.35;">
         <strong style="display:block;font-size:13px;color:#e6edf3;">Disabled</strong>
-        <code style="display:block;font-size:12px;color:#9ecbff;">#1a1a35</code>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#262c56</code>
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
-      <span style="width:34px;height:34px;border-radius:6px;background:#10102f;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="width:34px;height:34px;border-radius:6px;background:#0e0e2e;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
       <span style="min-width:0;line-height:1.35;">
         <strong style="display:block;font-size:13px;color:#e6edf3;">Background</strong>
-        <code style="display:block;font-size:12px;color:#9ecbff;">#10102f</code>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#0e0e2e</code>
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
@@ -136,14 +136,14 @@
       </span>
     </div>
   </div>
-  <div style="margin-top:12px;padding:14px 16px;border:1px solid #243241;border-radius:8px;background:#10102f;">
-  <div style="font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.16em;color:#2e7797;">MIRAI · HUD PREVIEW</div>
+  <div style="margin-top:12px;padding:14px 16px;border:1px solid #243241;border-radius:8px;background:#0e0e2e;">
+  <div style="font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.16em;color:#4488ea;">MIRAI · HUD PREVIEW</div>
   <div style="margin-top:8px;font-family:system-ui,sans-serif;font-size:13px;color:#fffefd;">SHIELD 100% · HULL 92% · QUANTUM READY</div>
-  <div style="margin-top:6px;font-family:system-ui,sans-serif;font-size:12px;color:#2e7797;">TARGET: MRAI SHIP · SYSTEM ONLINE</div>
+  <div style="margin-top:6px;font-family:system-ui,sans-serif;font-size:12px;color:#4488ea;">TARGET: MRAI SHIP · SYSTEM ONLINE</div>
   <div style="margin-top:6px;font-family:system-ui,sans-serif;font-size:12px;">
-    <span style="color:#51b267;">POSITIVE</span>
+    <span style="color:#52b167;">POSITIVE</span>
     <span style="color:#fee752;"> · MODERATE</span>
-    <span style="color:#fc3333;"> · CRITICAL</span>
+    <span style="color:#ce2127;"> · CRITICAL</span>
   </div>
 </div>
 </div>
@@ -152,16 +152,16 @@
 
 | # | 槽位 | Hex | RGB | 来源 |
 | ---: | --- | --- | --- | --- |
-| 0 | Base | `#2e7797` | 46, 119, 151 | 样式内定义 |
-| 1 | Positive | `#51b267` | 81, 178, 103 | 样式内定义 |
+| 0 | Base | `#4488ea` | 68, 136, 234 | 样式内定义 |
+| 1 | Positive | `#52b167` | 82, 177, 103 | 样式内定义 |
 | 2 | Moderate | `#fee752` | 254, 231, 82 | 样式内定义 |
-| 3 | Critical | `#fc3333` | 252, 51, 51 | 样式内定义 |
-| 4 | Accent1 | `#58e4ff` | 88, 228, 255 | 样式内定义 |
-| 5 | Accent2 | `#ff3478` | 255, 52, 120 | 样式内定义 |
+| 3 | Critical | `#ce2127` | 206, 33, 39 | 样式内定义 |
+| 4 | Accent1 | `#20edf8` | 32, 237, 248 | 样式内定义 |
+| 5 | Accent2 | `#c9005b` | 201, 0, 91 | 样式内定义 |
 | 6 | Bright | `#fffefd` | 255, 254, 253 | 样式内定义 |
-| 7 | Selected | `#54172f` | 84, 23, 47 | 样式内定义 |
-| 8 | Disabled | `#1a1a35` | 26, 26, 53 | 样式内定义 |
-| 9 | Background | `#10102f` | 16, 16, 47 | 样式内定义 |
+| 7 | Selected | `#f83c6d` | 248, 60, 109 | 样式内定义 |
+| 8 | Disabled | `#262c56` | 38, 44, 86 | 样式内定义 |
+| 9 | Background | `#0e0e2e` | 14, 14, 46 | 样式内定义 |
 | 10 | ContactNeutral | `#e1e1e1` | 225, 225, 225 | 样式内定义 |
 | 11 | ContactParty | `#5ab0ff` | 90, 176, 255 | 样式内定义 |
 | 12 | ContactPositiveRep | `#04b80f` | 4, 184, 15 | 样式内定义 |
@@ -172,4 +172,4 @@
 
 ## 文本强调色
 
-<span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#94faff;font-family:ui-monospace,monospace;font-size:12px;">#94faff</span> <span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#00ff00;font-family:ui-monospace,monospace;font-size:12px;">#00ff00</span> <span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#fcfc7b;font-family:ui-monospace,monospace;font-size:12px;">#fcfc7b</span> <span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#d8294c;font-family:ui-monospace,monospace;font-size:12px;">#d8294c</span>
+<span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#94faff;font-family:ui-monospace,monospace;font-size:12px;">#94faff</span> <span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#00ff21;font-family:ui-monospace,monospace;font-size:12px;">#00ff21</span> <span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#fcfc7b;font-family:ui-monospace,monospace;font-size:12px;">#fcfc7b</span> <span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#d8294c;font-family:ui-monospace,monospace;font-size:12px;">#d8294c</span>

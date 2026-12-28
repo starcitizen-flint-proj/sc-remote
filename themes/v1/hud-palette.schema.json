@@ -12,7 +12,7 @@
     },
     "id": {
       "type": "string",
-      "pattern": "^[A-Z0-9]+(_[A-Z0-9]+)*$"
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
     },
     "game_version": {
       "type": "string",

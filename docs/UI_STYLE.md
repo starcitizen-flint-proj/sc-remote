@@ -79,12 +79,14 @@ MissionObjectives
 
 特殊派生色：`Background` + `(14, 14, 14)`，用于组件背景底色；使用该背景的组件可关闭此背景（见 3.1.2）。派生色规则固定以**页面背景**为混合基底，不随组件背景开启或关闭而变化。
 
-### 2.4 主题数据存放
+### 2.4 主题数据存放与加载
 
-- 厂商色板与默认基线主题的正式数据存放于仓库顶层 [`themes/v1/`](../themes/README.md)：`palettes/<ID>.json` 为数据文件（默认主题为 `DEFAULT.json`，无游戏来源字段，槽位 `source` 为 `baseline`），`previews/<ID>.md` 与 `<ID>.png` 为由 json 生成的预览，`hud-palette.schema.json` 为 JSON Schema。
-- 每份 json 的 `schema` 固定为 `sc-remote.hud-palette.v1`，`id` 与文件名一致；目录 `v1` 与 schema 版本对应，不兼容变更新建 `v2/`。
-- 运行时只读取 `palettes/` 下的 json；`web/design/` 存放当前确定设计的对照页面（如 `buttons.html`），`web/design/demo/` 仅存放探索稿与草稿，均不承载正式主题数据。
-- 数据格式、提取来源与校验命令见 [`themes/README.md`](../themes/README.md)。
+- 厂商色板与默认基线主题的正式数据存放于仓库顶层 [`themes/v1/`](../themes/README.md)：`palettes/<ID>.json` 为当前生效数据（默认主题为 `DEFAULT.json`，无游戏来源字段，槽位 `source` 为 `baseline`），`previews/<ID>.md` 与 `<ID>.png` 为由 json 生成的预览，`hud-palette.schema.json` 为 JSON Schema；旧配色归档在 `themes/v1/archive/`，不参与运行时加载。
+- 每份内置 json 的 `schema` 固定为 `sc-remote.hud-palette.v1`，`id` 与文件名一致；目录 `v1` 与 schema 版本对应，不兼容变更新建 `v2/`。
+- 用户色卡放独立用户目录（默认 `themes/user/`，可用 `SC_REMOTE_THEME_DIR` 指定）；只需 `id` 与颜色字段，可只写要覆盖的槽位，未写槽位按同 ID 内置色卡继承，独立新主题继承 `DEFAULT`；同 ID 有效用户色卡覆盖内置（`DEFAULT` 同规则），无效用户色卡跳过并提示。
+- 服务端启动时扫描并校验内置与用户色卡，生成内存主题目录；运行期切换只读内存，文件改动在下次启动生效，无需重新生成文件或重新构建前端。前端在登录后的会话中通过受保护的只读接口获取主题目录；配对页与管理页固定使用基线深色主题。
+- `web/design/` 存放当前确定设计的对照页面（如 `buttons.html`），`web/design/demo/` 仅存放探索稿与草稿，均不承载正式主题数据。
+- 数据格式、用户色卡格式、提取来源与校验命令见 [`themes/README.md`](../themes/README.md)。
 
 ## 3. 组件视觉设计
 

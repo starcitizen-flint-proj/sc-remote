@@ -7,10 +7,10 @@
     "code": "GAMA",
     "name_zh": "盖塔克制造",
     "name_en": "Gatac Manufacture",
-    "record": "SCItemManufacturer.GAMA"
+    "record": "SCItemManufacturer.GAMA_2026"
   },
-  "style_record": "BuildingBlocks_Style.S_GAMA_HUD",
-  "style_path": "libs/foundry/records/ui/buildingblocks/styles/s_gama_hud.json",
+  "style_record": "BuildingBlocks_Style.S_GAMA_HUD_2026",
+  "style_path": "libs/foundry/records/ui/buildingblocks/styles/s_gama_hud_2026.json",
   "slots": [
     {
       "index": 0,

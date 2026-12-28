@@ -55,6 +55,7 @@ class ServerSettings:
     admin_port: int = 8766
     lan_hosts: tuple[str, ...] = ()
     record_path: Path | None = None
+    theme_dir: Path | None = None
     session_ttl_seconds: int = 8 * 3600
     pairing_window_seconds: int = 120
     max_client_queue: int = 128
@@ -124,6 +125,9 @@ def load_settings(
     raw_record = merged.get("SC_REMOTE_RECORD_PATH", "").strip()
     record_path = Path(raw_record) if raw_record else None
 
+    raw_theme_dir = merged.get("SC_REMOTE_THEME_DIR", "").strip()
+    theme_dir = Path(raw_theme_dir) if raw_theme_dir else None
+
     endpoint = merged.get("SC_REMOTE_GAME_ENDPOINT", "127.0.0.1:2942").strip()
     if not endpoint:
         endpoint = "127.0.0.1:2942"
@@ -137,6 +141,7 @@ def load_settings(
         admin_port=_env_int(merged, "SC_REMOTE_ADMIN_PORT", 8766),
         lan_hosts=lan_hosts,
         record_path=record_path,
+        theme_dir=theme_dir,
         session_ttl_seconds=_env_int(merged, "SC_REMOTE_SESSION_TTL_SECONDS", 8 * 3600),
         pairing_window_seconds=_env_int(merged, "SC_REMOTE_PAIRING_WINDOW_SECONDS", 120),
         max_client_queue=_env_int(merged, "SC_REMOTE_MAX_CLIENT_QUEUE", 128),

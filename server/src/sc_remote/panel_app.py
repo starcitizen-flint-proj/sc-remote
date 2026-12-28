@@ -81,6 +81,15 @@ def create_panel_app(service: RemoteService, *, static_dir: Path | None = None) 
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    @app.get("/api/themes")
+    async def themes(request: Request) -> Response:
+        session = get_session(service, request.cookies.get(SESSION_COOKIE))
+        if session is None:
+            return error_response("unauthenticated", "会话无效或已失效", status_code=401)
+        response = JSONResponse(content=service.themes.as_dict())
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
     @app.post("/api/pair/request")
     async def pair_request(request: Request) -> Response:
         if not panel_origin_allowed(service.access, request.headers.get("origin")):

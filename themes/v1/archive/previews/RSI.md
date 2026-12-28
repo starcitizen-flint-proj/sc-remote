@@ -1,82 +1,82 @@
-# 起源跃动 · 舰船 HUD 色板
+# 罗伯茨太空工业 · 舰船 HUD 色板
 
-- 厂商代码：`ORIG`
-- 厂商记录：`SCItemManufacturer.ORIG_2026`
-- HUD 样式：`BuildingBlocks_Style.S_ORIG_HUD_2026`
+- 厂商代码：`RSI`
+- 厂商记录：`SCItemManufacturer.RSI`
+- HUD 样式：`BuildingBlocks_Style.S_RSI_HUD`
 - 数据版本：5.0.0 build 13468618
 - 槽位数：17
 
-> 主要使用颜色：**Base** `#a1ccff`（主色 / 常规文字）、**Bright** `#fffefc`（亮色文字）、**Critical** `#d11562`（警报 / 严重状态）。
+> 主要使用颜色：**Base** `#918dd1`（主色 / 常规文字）、**Bright** `#fffefd`（亮色文字）、**Critical** `#f26722`（警报 / 严重状态）。
 
 ## 色卡预览
 
 <div style="max-width:940px;padding:16px;border-radius:10px;background:#0b1016;color:#e6edf3;font-family:system-ui,sans-serif;">
   <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:12px;">
-    <strong style="font-size:16px;color:#ffffff;">起源跃动 · Origin Jumpworks</strong>
-    <code style="font-size:12px;color:#9ecbff;">BuildingBlocks_Style.S_ORIG_HUD_2026</code>
+    <strong style="font-size:16px;color:#ffffff;">罗伯茨太空工业 · Roberts Space Industries</strong>
+    <code style="font-size:12px;color:#9ecbff;">BuildingBlocks_Style.S_RSI_HUD</code>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;">
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
-      <span style="width:34px;height:34px;border-radius:6px;background:#a1ccff;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="width:34px;height:34px;border-radius:6px;background:#918dd1;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
       <span style="min-width:0;line-height:1.35;">
         <strong style="display:block;font-size:13px;color:#e6edf3;">Base</strong>
-        <code style="display:block;font-size:12px;color:#9ecbff;">#a1ccff</code>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#918dd1</code>
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
-      <span style="width:34px;height:34px;border-radius:6px;background:#41c889;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="width:34px;height:34px;border-radius:6px;background:#60bc59;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
       <span style="min-width:0;line-height:1.35;">
         <strong style="display:block;font-size:13px;color:#e6edf3;">Positive</strong>
-        <code style="display:block;font-size:12px;color:#9ecbff;">#41c889</code>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#60bc59</code>
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
-      <span style="width:34px;height:34px;border-radius:6px;background:#f9f871;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="width:34px;height:34px;border-radius:6px;background:#fee777;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
       <span style="min-width:0;line-height:1.35;">
         <strong style="display:block;font-size:13px;color:#e6edf3;">Moderate</strong>
-        <code style="display:block;font-size:12px;color:#9ecbff;">#f9f871</code>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#fee777</code>
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
-      <span style="width:34px;height:34px;border-radius:6px;background:#d11562;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="width:34px;height:34px;border-radius:6px;background:#f26722;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
       <span style="min-width:0;line-height:1.35;">
         <strong style="display:block;font-size:13px;color:#e6edf3;">Critical</strong>
-        <code style="display:block;font-size:12px;color:#9ecbff;">#d11562</code>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#f26722</code>
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
-      <span style="width:34px;height:34px;border-radius:6px;background:#77153d;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="width:34px;height:34px;border-radius:6px;background:#f19220;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
       <span style="min-width:0;line-height:1.35;">
         <strong style="display:block;font-size:13px;color:#e6edf3;">Accent1</strong>
-        <code style="display:block;font-size:12px;color:#9ecbff;">#77153d</code>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#f19220</code>
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
-      <span style="width:34px;height:34px;border-radius:6px;background:#dee4ff;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="width:34px;height:34px;border-radius:6px;background:#9fbde8;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
       <span style="min-width:0;line-height:1.35;">
         <strong style="display:block;font-size:13px;color:#e6edf3;">Accent2</strong>
-        <code style="display:block;font-size:12px;color:#9ecbff;">#dee4ff</code>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#9fbde8</code>
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
-      <span style="width:34px;height:34px;border-radius:6px;background:#fffefc;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="width:34px;height:34px;border-radius:6px;background:#fffefd;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
       <span style="min-width:0;line-height:1.35;">
         <strong style="display:block;font-size:13px;color:#e6edf3;">Bright</strong>
-        <code style="display:block;font-size:12px;color:#9ecbff;">#fffefc</code>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#fffefd</code>
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
-      <span style="width:34px;height:34px;border-radius:6px;background:#77a9f4;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="width:34px;height:34px;border-radius:6px;background:#bfd2ed;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
       <span style="min-width:0;line-height:1.35;">
         <strong style="display:block;font-size:13px;color:#e6edf3;">Selected</strong>
-        <code style="display:block;font-size:12px;color:#9ecbff;">#77a9f4</code>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#bfd2ed</code>
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
-      <span style="width:34px;height:34px;border-radius:6px;background:#202020;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
+      <span style="width:34px;height:34px;border-radius:6px;background:#2c3560;border:1px solid rgba(255,255,255,.22);flex:none;"></span>
       <span style="min-width:0;line-height:1.35;">
         <strong style="display:block;font-size:13px;color:#e6edf3;">Disabled</strong>
-        <code style="display:block;font-size:12px;color:#9ecbff;">#202020</code>
+        <code style="display:block;font-size:12px;color:#9ecbff;">#2c3560</code>
       </span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">
@@ -137,13 +137,13 @@
     </div>
   </div>
   <div style="margin-top:12px;padding:14px 16px;border:1px solid #243241;border-radius:8px;background:#0e1213;">
-  <div style="font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.16em;color:#a1ccff;">ORIGIN JUMPWORKS · HUD PREVIEW</div>
-  <div style="margin-top:8px;font-family:system-ui,sans-serif;font-size:13px;color:#fffefc;">SHIELD 100% · HULL 92% · QUANTUM READY</div>
-  <div style="margin-top:6px;font-family:system-ui,sans-serif;font-size:12px;color:#a1ccff;">TARGET: ORIG SHIP · SYSTEM ONLINE</div>
+  <div style="font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.16em;color:#918dd1;">ROBERTS SPACE INDUSTRIES · HUD PREVIEW</div>
+  <div style="margin-top:8px;font-family:system-ui,sans-serif;font-size:13px;color:#fffefd;">SHIELD 100% · HULL 92% · QUANTUM READY</div>
+  <div style="margin-top:6px;font-family:system-ui,sans-serif;font-size:12px;color:#918dd1;">TARGET: RSI SHIP · SYSTEM ONLINE</div>
   <div style="margin-top:6px;font-family:system-ui,sans-serif;font-size:12px;">
-    <span style="color:#41c889;">POSITIVE</span>
-    <span style="color:#f9f871;"> · MODERATE</span>
-    <span style="color:#d11562;"> · CRITICAL</span>
+    <span style="color:#60bc59;">POSITIVE</span>
+    <span style="color:#fee777;"> · MODERATE</span>
+    <span style="color:#f26722;"> · CRITICAL</span>
   </div>
 </div>
 </div>
@@ -152,15 +152,15 @@
 
 | # | 槽位 | Hex | RGB | 来源 |
 | ---: | --- | --- | --- | --- |
-| 0 | Base | `#a1ccff` | 161, 204, 255 | 样式内定义 |
-| 1 | Positive | `#41c889` | 65, 200, 137 | 样式内定义 |
-| 2 | Moderate | `#f9f871` | 249, 248, 113 | 样式内定义 |
-| 3 | Critical | `#d11562` | 209, 21, 98 | 样式内定义 |
-| 4 | Accent1 | `#77153d` | 119, 21, 61 | 样式内定义 |
-| 5 | Accent2 | `#dee4ff` | 222, 228, 255 | 样式内定义 |
-| 6 | Bright | `#fffefc` | 255, 254, 252 | 样式内定义 |
-| 7 | Selected | `#77a9f4` | 119, 169, 244 | 样式内定义 |
-| 8 | Disabled | `#202020` | 32, 32, 32 | 样式内定义 |
+| 0 | Base | `#918dd1` | 145, 141, 209 | 样式内定义 |
+| 1 | Positive | `#60bc59` | 96, 188, 89 | 样式内定义 |
+| 2 | Moderate | `#fee777` | 254, 231, 119 | 样式内定义 |
+| 3 | Critical | `#f26722` | 242, 103, 34 | 样式内定义 |
+| 4 | Accent1 | `#f19220` | 241, 146, 32 | 样式内定义 |
+| 5 | Accent2 | `#9fbde8` | 159, 189, 232 | 样式内定义 |
+| 6 | Bright | `#fffefd` | 255, 254, 253 | 样式内定义 |
+| 7 | Selected | `#bfd2ed` | 191, 210, 237 | 样式内定义 |
+| 8 | Disabled | `#2c3560` | 44, 53, 96 | 样式内定义 |
 | 9 | Background | `#0e1213` | 14, 18, 19 | 样式内定义 |
 | 10 | ContactNeutral | `#e1e1e1` | 225, 225, 225 | 样式内定义 |
 | 11 | ContactParty | `#5ab0ff` | 90, 176, 255 | 样式内定义 |
@@ -172,4 +172,4 @@
 
 ## 文本强调色
 
-<span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#94faff;font-family:ui-monospace,monospace;font-size:12px;">#94faff</span> <span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#1eff00;font-family:ui-monospace,monospace;font-size:12px;">#1eff00</span> <span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#fcfc7b;font-family:ui-monospace,monospace;font-size:12px;">#fcfc7b</span> <span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#d8294c;font-family:ui-monospace,monospace;font-size:12px;">#d8294c</span>
+<span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#94faff;font-family:ui-monospace,monospace;font-size:12px;">#94faff</span> <span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#00ff00;font-family:ui-monospace,monospace;font-size:12px;">#00ff00</span> <span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#fcfc7b;font-family:ui-monospace,monospace;font-size:12px;">#fcfc7b</span> <span style="display:inline-block;padding:3px 8px;margin:0 4px 4px 0;border-radius:4px;border:1px solid #243241;background:#0f1720;color:#d8294c;font-family:ui-monospace,monospace;font-size:12px;">#d8294c</span>

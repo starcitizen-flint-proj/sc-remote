@@ -17,6 +17,7 @@ from .config import ServerSettings
 from .game_link import GrpcGameLink, parse_loopback_endpoint
 from .panel_app import create_panel_app
 from .service import RemoteService, ServiceOptions
+from .themes import ThemeCatalogError, load_theme_catalog
 
 WEB_DIST = Path(__file__).resolve().parents[3] / "web" / "dist"
 LOOPBACK_HOST = "127.0.0.1"
@@ -164,6 +165,14 @@ def preflight_report(settings: ServerSettings) -> tuple[bool, list[str]]:
         lines.append("局域网地址候选：未检测到（可在 SC_REMOTE_LAN_HOSTS 指定）")
     if settings.record_path is not None:
         lines.append(f"录制路径：{settings.record_path}")
+    try:
+        catalog = load_theme_catalog(user_dir=settings.theme_dir)
+    except ThemeCatalogError as exc:
+        lines.append(f"主题色卡：加载失败（{exc}）")
+        ok = False
+    else:
+        skipped = f"，跳过 {len(catalog.skipped)} 个无效用户色卡" if catalog.skipped else ""
+        lines.append(f"主题色卡：{len(catalog.palettes)} 个可用{skipped}")
     return ok, lines
 
 
@@ -176,6 +185,7 @@ def build_runtime(settings: ServerSettings) -> tuple[RemoteService, FastAPI, Fas
             pairing_window_seconds=settings.pairing_window_seconds,
             max_client_queue=settings.max_client_queue,
             record_path=settings.record_path,
+            theme_dir=settings.theme_dir,
         )
     )
     panel_app = create_panel_app(service, static_dir=WEB_DIST)

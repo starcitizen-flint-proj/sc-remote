@@ -1,8 +1,8 @@
 # 盖塔克制造 · 舰船 HUD 色板
 
 - 厂商代码：`GAMA`
-- 厂商记录：`SCItemManufacturer.GAMA_2026`
-- HUD 样式：`BuildingBlocks_Style.S_GAMA_HUD_2026`
+- 厂商记录：`SCItemManufacturer.GAMA`
+- HUD 样式：`BuildingBlocks_Style.S_GAMA_HUD`
 - 数据版本：5.0.0 build 13468618
 - 槽位数：17
 
@@ -13,7 +13,7 @@
 <div style="max-width:940px;padding:16px;border-radius:10px;background:#0b1016;color:#e6edf3;font-family:system-ui,sans-serif;">
   <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:12px;">
     <strong style="font-size:16px;color:#ffffff;">盖塔克制造 · Gatac Manufacture</strong>
-    <code style="font-size:12px;color:#9ecbff;">BuildingBlocks_Style.S_GAMA_HUD_2026</code>
+    <code style="font-size:12px;color:#9ecbff;">BuildingBlocks_Style.S_GAMA_HUD</code>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;">
     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #243241;border-radius:7px;background:#0f1720;">

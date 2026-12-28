@@ -80,6 +80,7 @@ def test_preflight_report_checks_config_ports_and_hides_passphrase() -> None:
     assert "仅回环" in text
     assert "端口" in text and "可用" in text
     assert "192.168.8.10" in text
+    assert "主题色卡：" in text
 
     missing_passphrase = ServerSettings(panel_port=panel_port, admin_port=admin_port)
     ok_missing, lines_missing = preflight_report(missing_passphrase)

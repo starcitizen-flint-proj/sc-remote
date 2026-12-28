@@ -7,19 +7,19 @@
     "code": "RSI",
     "name_zh": "罗伯茨太空工业",
     "name_en": "Roberts Space Industries",
-    "record": "SCItemManufacturer.RSI"
+    "record": "SCItemManufacturer.RSI_2025"
   },
-  "style_record": "BuildingBlocks_Style.S_RSI_HUD",
-  "style_path": "libs/foundry/records/ui/buildingblocks/styles/s_rsi_hud.json",
+  "style_record": "BuildingBlocks_Style.S_RSI_HUD_2025",
+  "style_path": "libs/foundry/records/ui/buildingblocks/styles/s_rsi_hud_2025.json",
   "slots": [
     {
       "index": 0,
       "name": "Base",
-      "hex": "#918dd1",
+      "hex": "#aba7d5",
       "rgb": [
-        145,
-        141,
-        209
+        171,
+        167,
+        213
       ],
       "alpha": 255,
       "source": "explicit",
@@ -28,11 +28,11 @@
     {
       "index": 1,
       "name": "Positive",
-      "hex": "#60bc59",
+      "hex": "#00b462",
       "rgb": [
-        96,
-        188,
-        89
+        0,
+        180,
+        98
       ],
       "alpha": 255,
       "source": "explicit",
@@ -41,11 +41,11 @@
     {
       "index": 2,
       "name": "Moderate",
-      "hex": "#fee777",
+      "hex": "#ffe856",
       "rgb": [
-        254,
-        231,
-        119
+        255,
+        232,
+        86
       ],
       "alpha": 255,
       "source": "explicit",
@@ -54,11 +54,11 @@
     {
       "index": 3,
       "name": "Critical",
-      "hex": "#f26722",
+      "hex": "#ff3535",
       "rgb": [
-        242,
-        103,
-        34
+        255,
+        53,
+        53
       ],
       "alpha": 255,
       "source": "explicit",
@@ -67,11 +67,11 @@
     {
       "index": 4,
       "name": "Accent1",
-      "hex": "#f19220",
+      "hex": "#ff9300",
       "rgb": [
-        241,
-        146,
-        32
+        255,
+        147,
+        0
       ],
       "alpha": 255,
       "source": "explicit",
@@ -80,11 +80,11 @@
     {
       "index": 5,
       "name": "Accent2",
-      "hex": "#9fbde8",
+      "hex": "#b8d3ef",
       "rgb": [
-        159,
-        189,
-        232
+        184,
+        211,
+        239
       ],
       "alpha": 255,
       "source": "explicit",
@@ -106,24 +106,24 @@
     {
       "index": 7,
       "name": "Selected",
-      "hex": "#bfd2ed",
+      "hex": "#374047",
       "rgb": [
-        191,
-        210,
-        237
+        55,
+        64,
+        71
       ],
-      "alpha": 76,
+      "alpha": 255,
       "source": "explicit",
       "reference": null
     },
     {
       "index": 8,
       "name": "Disabled",
-      "hex": "#2c3560",
+      "hex": "#233261",
       "rgb": [
-        44,
-        53,
-        96
+        35,
+        50,
+        97
       ],
       "alpha": 255,
       "source": "explicit",
@@ -132,11 +132,11 @@
     {
       "index": 9,
       "name": "Background",
-      "hex": "#0e1213",
+      "hex": "#040a0b",
       "rgb": [
-        14,
-        18,
-        19
+        4,
+        10,
+        11
       ],
       "alpha": 255,
       "source": "explicit",
@@ -234,10 +234,5 @@
       "reference": null
     }
   ],
-  "text_emphasis_colors": [
-    "#94faff",
-    "#00ff00",
-    "#fcfc7b",
-    "#d8294c"
-  ]
+  "text_emphasis_colors": []
 }
