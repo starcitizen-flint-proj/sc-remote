@@ -1,20 +1,12 @@
 <script setup lang="ts">
 import { darkTheme, NConfigProvider } from "naive-ui";
-import type { GlobalThemeOverrides } from "naive-ui";
 import { RouterView } from "vue-router";
 
-const themeOverrides: GlobalThemeOverrides = {
-  common: {
-    primaryColor: "#38bdf8",
-    primaryColorHover: "#7dd3fc",
-    bodyColor: "#0b1016",
-    cardColor: "#121a24",
-    modalColor: "#121a24",
-    borderColor: "#243244",
-    textColorBase: "#e6edf7",
-    borderRadius: "6px",
-  },
-};
+import { DEFAULT_THEME_SLOTS } from "./themes/baseline";
+import { buildNaiveThemeOverrides } from "./themes/naive";
+
+// 配对页与未授权页面固定使用基线深色主题。
+const themeOverrides = buildNaiveThemeOverrides(DEFAULT_THEME_SLOTS);
 </script>
 
 <template>

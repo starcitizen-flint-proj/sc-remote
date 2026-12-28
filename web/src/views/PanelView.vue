@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NButton, NCard } from "naive-ui";
+import { darkTheme, NButton, NCard, NConfigProvider } from "naive-ui";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
@@ -9,13 +9,20 @@ import { useRemoteConnection } from "../stores/connection";
 import { useNormalizedState } from "../stores/normalizedState";
 import { usePresetStore } from "../stores/preset";
 import { useSessionStore } from "../stores/session";
+import { useThemeStore } from "../stores/theme";
+import { buildNaiveThemeOverrides } from "../themes/naive";
 
 const router = useRouter();
 const normalized = useNormalizedState();
 const session = useSessionStore();
 const connection = useRemoteConnection();
 const presetStore = usePresetStore();
+const theme = useThemeStore();
 const fileInput = ref<HTMLInputElement | null>(null);
+
+const panelThemeOverrides = computed(() =>
+  buildNaiveThemeOverrides(theme.activePalette.slots),
+);
 
 const connectionLabel = computed(() => {
   if (connection.status === "connected") return "遥测已连接";
@@ -41,6 +48,7 @@ onMounted(async () => {
     return;
   }
   connection.connect();
+  void theme.loadCatalog();
 });
 
 watch(
@@ -72,46 +80,48 @@ function exportPreset(): void {
 </script>
 
 <template>
-  <main class="app-shell">
-    <header class="app-shell__header">
-      <div>
-        <p class="app-shell__eyebrow">STAR CITIZEN REMOTE PANEL · 非官方项目</p>
-        <h1 class="app-shell__title">sc-remote</h1>
-      </div>
-      <div class="app-shell__badges">
-        <StatusBadge :label="connectionLabel" :tone="connectionTone" />
-        <StatusBadge :label="sessionLabel" :tone="session.canControl ? 'warn' : 'neutral'" />
-      </div>
-    </header>
-
-    <NCard :title="`预设：${presetStore.preset.name}`" size="small" class="panel-card">
-      <div class="panel-toolbar">
-        <span class="hint">
-          游戏连接：{{ normalized.connectionId ?? "未连接" }} · 状态版本：{{ normalized.version ?? "—" }}
-        </span>
-        <div class="actions">
-          <NButton size="tiny" @click="fileInput?.click()">导入预设</NButton>
-          <NButton size="tiny" @click="exportPreset">导出预设</NButton>
-          <NButton size="tiny" @click="presetStore.resetDefault()">恢复默认</NButton>
-          <input
-            ref="fileInput"
-            class="visually-hidden"
-            type="file"
-            accept="application/json,.json"
-            @change="onPresetFile"
-          />
+  <NConfigProvider :theme="darkTheme" :theme-overrides="panelThemeOverrides">
+    <main class="app-shell" :style="theme.cssVariables" :data-theme="theme.activePalette.id">
+      <header class="app-shell__header">
+        <div>
+          <p class="app-shell__eyebrow">STAR CITIZEN REMOTE PANEL · 非官方项目</p>
+          <h1 class="app-shell__title">sc-remote</h1>
         </div>
-      </div>
-      <p v-if="presetStore.importError" class="error-text" role="alert">
-        预设导入失败：{{ presetStore.importError }}
-      </p>
-      <p v-if="connection.lastError" class="error-text">{{ connection.lastError }}</p>
+        <div class="app-shell__badges">
+          <StatusBadge :label="connectionLabel" :tone="connectionTone" />
+          <StatusBadge :label="sessionLabel" :tone="session.canControl ? 'warn' : 'neutral'" />
+        </div>
+      </header>
 
-      <PresetRenderer :preset="presetStore.preset" :state="normalized.state" />
+      <NCard :title="`预设：${presetStore.preset.name}`" size="small" class="panel-card">
+        <div class="panel-toolbar">
+          <span class="hint">
+            游戏连接：{{ normalized.connectionId ?? "未连接" }} · 状态版本：{{ normalized.version ?? "—" }}
+          </span>
+          <div class="actions">
+            <NButton size="tiny" @click="fileInput?.click()">导入预设</NButton>
+            <NButton size="tiny" @click="exportPreset">导出预设</NButton>
+            <NButton size="tiny" @click="presetStore.resetDefault()">恢复默认</NButton>
+            <input
+              ref="fileInput"
+              class="visually-hidden"
+              type="file"
+              accept="application/json,.json"
+              @change="onPresetFile"
+            />
+          </div>
+        </div>
+        <p v-if="presetStore.importError" class="error-text" role="alert">
+          预设导入失败：{{ presetStore.importError }}
+        </p>
+        <p v-if="connection.lastError" class="error-text">{{ connection.lastError }}</p>
 
-      <p class="hint panel-footnote">
-        当前为只读阶段：所有动作请求都会被服务端拒绝，面板不提供任何游戏动作入口。
-      </p>
-    </NCard>
-  </main>
+        <PresetRenderer :preset="presetStore.preset" :state="normalized.state" />
+
+        <p class="hint panel-footnote">
+          当前为只读阶段：所有动作请求都会被服务端拒绝，面板不提供任何游戏动作入口。
+        </p>
+      </NCard>
+    </main>
+  </NConfigProvider>
 </template>

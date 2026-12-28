@@ -11,6 +11,7 @@ import type { JsonObject, SessionStateMessage } from "../src/contracts";
 import { routes } from "../src/router";
 import { useNormalizedState } from "../src/stores/normalizedState";
 import { useSessionStore } from "../src/stores/session";
+import { DEFAULT_THEME_SLOTS } from "../src/themes/baseline";
 
 interface Phase0Expected {
   messages: JsonObject[];
@@ -74,6 +75,19 @@ describe("Vue 应用骨架", () => {
 
   it("已配对时挂载面板并渲染默认预设", async () => {
     vi.stubGlobal("WebSocket", FakeWebSocket);
+    const themeFetch = vi.fn(
+      async () =>
+        ({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            default: "DEFAULT",
+            themes: [{ id: "DEFAULT", slots: DEFAULT_THEME_SLOTS, source: "builtin" }],
+            manufacturer_themes: {},
+          }),
+        }) as Response,
+    );
+    vi.stubGlobal("fetch", themeFetch);
     const pinia = createPinia();
     setActivePinia(pinia);
     const session = useSessionStore();
@@ -89,6 +103,11 @@ describe("Vue 应用骨架", () => {
     expect(wrapper.text()).toContain("预设：默认只读面板");
     expect(wrapper.text()).toContain("速度");
     expect(wrapper.text()).toContain("只读权限");
+    expect(themeFetch).toHaveBeenCalledWith("/api/themes", {
+      method: "GET",
+      credentials: "same-origin",
+    });
+    expect(wrapper.find("main").attributes("data-theme")).toBe("DEFAULT");
   });
 
   it("Pinia 状态适配层复用领域 Store 的校验与合并", () => {

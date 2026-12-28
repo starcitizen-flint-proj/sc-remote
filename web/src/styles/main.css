@@ -1,11 +1,29 @@
 :root {
   color-scheme: dark;
-  --sc-bg: #0b1016;
-  --sc-surface: #121a24;
-  --sc-border: #243244;
-  --sc-text: #e6edf7;
-  --sc-muted: #8ba0b8;
-  --sc-accent: #38bdf8;
+  /* 基线主题（与 themes/v1/palettes/DEFAULT.json 对齐）；面板页由主题 Store 覆盖槽位变量 */
+  --sc-base: #b3e5fc;
+  --sc-positive: #4cc38a;
+  --sc-moderate: #f0b429;
+  --sc-critical: #e5544b;
+  --sc-accent1: #4aa8ff;
+  --sc-accent2: #64d8d0;
+  --sc-bright: #e8edf2;
+  --sc-selected: #80d4ff;
+  --sc-disabled: #526675;
+  --sc-background: #080808;
+  --sc-contact-neutral: #c8d2dc;
+  --sc-contact-party: #5ab0ff;
+  --sc-contact-positive-rep: #59cf72;
+  --sc-contact-negative-rep: #ff8a3d;
+  --sc-contact-agressive: #ff4545;
+  --sc-contact-unknown: #919eab;
+  --sc-mission-objectives: #f3dc6e;
+  --sc-bg: var(--sc-background);
+  --sc-surface: color-mix(in srgb, var(--sc-background) 92%, var(--sc-bright) 8%);
+  --sc-border: color-mix(in srgb, var(--sc-base) 25%, var(--sc-background) 75%);
+  --sc-text: var(--sc-bright);
+  --sc-muted: color-mix(in srgb, var(--sc-bright) 65%, var(--sc-background) 35%);
+  --sc-accent: var(--sc-base);
   font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   background: var(--sc-bg);
   color: var(--sc-text);
@@ -25,6 +43,13 @@ body {
 }
 
 .app-shell {
+  /* 在容器内重新解析旧变量，使面板页内联槽位变量覆盖生效；配对页沿用 :root 基线 */
+  --sc-bg: var(--sc-background);
+  --sc-surface: color-mix(in srgb, var(--sc-background) 92%, var(--sc-bright) 8%);
+  --sc-border: color-mix(in srgb, var(--sc-base) 25%, var(--sc-background) 75%);
+  --sc-text: var(--sc-bright);
+  --sc-muted: color-mix(in srgb, var(--sc-bright) 65%, var(--sc-background) 35%);
+  --sc-accent: var(--sc-base);
   width: min(960px, 100%);
   margin: 0 auto;
   padding: 2rem 1.25rem 3rem;
