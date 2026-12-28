@@ -91,7 +91,7 @@
 
 以下内容尚未确认，实现前需要单独定稿：
 
-- 通用组件配置与绑定 schema 见 [UI_SCHEMA.md](UI_SCHEMA.md)；其中网格布局字段与 Availability 多路径匹配仍未定；
+- 通用组件配置与绑定 schema 见 [UI_SCHEMA.md](UI_SCHEMA.md)；其中 Availability 多路径匹配仍未定；
 - 组件是否内置标签与单位换算细节；`color` 枚举统一为主题槽位名；图标名取 Lucide 英文名（schema 只做格式校验，运行时按 3.13 的清单解析与回退，缺失或非法回退 `circle`）；
 - 初版特化组件清单与各自绑定的规范化字段；
 - 视觉细则的当前确认进展见 [UI_STYLE.md](UI_STYLE.md)。

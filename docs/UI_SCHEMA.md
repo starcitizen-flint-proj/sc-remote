@@ -1,5 +1,5 @@
 > 类型：权威设计
-> 权威范围：预设顶层结构、全局外观、17 个通用组件的 config / binding / action schema 与字段语义
+> 权威范围：预设顶层结构、网格布局、全局外观、17 个通用组件的 config / binding / action schema 与字段语义
 > 失效条件：预设 schema、组件配置字段、状态绑定或动作绑定语义变化时
 > 最后修改：2026-12-28
 
@@ -388,9 +388,51 @@
   - `transformation` 在 fields.toml 为 `Cycle`（`v_transform_deploy` / `v_transform_retract`），可作为拆分 on/off 动作映射。
   - 注意：当前 `contracts/v1/messages.schema.json` 尚未包含 `lights_enabled`、`power`、`doors`、`settings` 等规范化路径，实现前需扩展契约。
 
+## 17. 网格布局与组件定位
+
+预设必须包含 `layout`，每个组件实例必须包含 `placement`：
+
+```jsonc
+{
+  "layout": {
+    "type": "grid",
+    "columns": 24,
+    "rows": 12,
+    "cell_size": 32
+  },
+  "components": [
+    {
+      "id": "speed",
+      "component": "value",
+      "component_version": 1,
+      "placement": { "x": 0, "y": 0, "w": 4, "h": 2 },
+      "config": { ... },
+      "binding": { ... }
+    }
+  ]
+}
+```
+
+- `layout.type`：固定为 `"grid"`。
+- `layout.columns` / `layout.rows`：整数 `>= 1`，无上限，默认分别为 `24` / `12`。
+- `layout.cell_size`：方形格边长，整数 `>= 1`，单位 px，默认 `32`。
+- 上述三个可省略字段在解析时按默认值补齐；`layout` 对象本身必填。
+- 不设 `gap` 字段：相邻组件直接贴合，外边框共享同一条 1px 描边；组件间距由组件外边框与内边框之间的 `3px` 外沿实现。
+- 几何计算：
+  - 第 `x` 列左边界 = `x * cell_size`，第 `y` 行上边界 = `y * cell_size`；
+  - 跨 `w × h` 格的组件宽高 = `w * cell_size` × `h * cell_size`；
+  - 画布总宽高 = `columns * cell_size` × `rows * cell_size`；
+  - 画布逻辑尺寸固定，屏幕放不下时滚动或整体缩放，屏幕多余区域仅显示页面背景，不拉伸网格、不出现半格。
+- `placement`：必填对象 `{ x, y, w, h }`：
+  - `x` / `y`：整数 `>= 0`；
+  - `w` / `h`：整数 `>= 1`；
+  - 强校验 `x + w <= columns`、`y + h <= rows`；
+  - `w` / `h` 不设额外下限，组件最小尺寸由组件 manifest / 编辑器限制；
+  - 缺少 `placement` 按非法配置处理；导入时越界或非法直接校验报错；已有预设中的坏实例按非法配置显示占位。
+- 允许组件重叠：层级按 `components` 数组顺序，数组靠后的组件在上层。
+
 ## 未定细则
 
-- 网格布局字段（组件位置、尺寸、列数/行高基准等）。
 - Availability 字段的规范化表示与 `switch` 多路径匹配（待 `enabled` / `active` 语义测试完成后确定）。
 - 缩放范围、步进与持久化粒度。
 - 同上下文多预设匹配度细则、可视化编辑范围等见 [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md) 第 5 节。
