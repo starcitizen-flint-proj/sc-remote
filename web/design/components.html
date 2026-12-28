@@ -1,0 +1,1447 @@
+<!doctype html>
+<!-- 按钮图标来自 Lucide (https://lucide.dev)，ISC License -->
+<!-- 本页汇总当前已确定的通用组件，统一按 standard 档呈现；规则以 docs/UI_COMPONENTS.md 与 docs/UI_STYLE.md 为准 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>sc-remote · 已确定组件 · standard 总览</title>
+<link rel="stylesheet" href="components-base.css" />
+<style>
+  /* ---------------- 总览页布局 ---------------- */
+  .std-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 14px;
+    padding: 14px;
+    align-items: stretch;
+  }
+  .demo-card {
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--base) 3%, var(--bg) 97%);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .demo-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .demo-card-head b { font-size: 12px; }
+  .demo-card-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .demo-stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100px;
+    padding: 18px 14px;
+    overflow: auto;
+  }
+  .demo-foot {
+    padding: 7px 10px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+  .demo-foot b { color: var(--text); }
+  .section-note {
+    margin: 0;
+    padding: 0 14px 14px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .section-note code {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+  }
+
+  /* ---------------- 通用按钮（3.2.1） ---------------- */
+  .btn {
+    --btn-theme: var(--base);
+    --btn-text: var(--bright);
+    --face-normal: color-mix(in srgb, var(--btn-theme) 20%, var(--bg) 80%);
+    --face-active: color-mix(in srgb, var(--btn-theme) 30%, var(--bg) 70%);
+    --face-fill: color-mix(in srgb, var(--btn-theme) 50%, var(--bg) 50%);
+    --thin-edge: color-mix(in srgb, var(--btn-theme) 50%, var(--bg) 50%);
+    --thin-edge-hi: color-mix(in srgb, var(--btn-theme) 67%, var(--bg) 33%);
+    --corner-edge: color-mix(in srgb, var(--btn-theme) 50%, var(--bg) 50%);
+    position: relative;
+    isolation: isolate;
+    appearance: none;
+    display: block;
+    flex: none;
+    width: var(--w);
+    height: var(--h);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: transparent;
+    color: var(--btn-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .btn.tone-base { --btn-theme: var(--base); }
+  .btn.tone-accent1 { --btn-theme: var(--accent1); }
+  .btn.tone-positive { --btn-theme: var(--positive); }
+  .btn.tone-moderate { --btn-theme: var(--moderate); }
+  .btn.tone-critical { --btn-theme: var(--critical); }
+  .btn.is-disabled,
+  .sw-btn.is-disabled { opacity: 0.5; cursor: not-allowed; }
+  @media (hover: hover) {
+    .btn:not(.is-disabled):hover,
+    .sw-btn:not(.is-disabled):hover { --thin-edge: var(--thin-edge-hi); }
+  }
+
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    z-index: -1;
+    box-sizing: border-box;
+    background-color: var(--face-normal);
+    border: 1px solid var(--btn-theme);
+    border-top-color: var(--thin-edge);
+    border-left-color: var(--thin-edge);
+    border-right-color: var(--thin-edge);
+    border-bottom: var(--bottom-bw) solid var(--btn-theme);
+    border-radius: 0;
+    transition: background-color 80ms ease-out, border-color 80ms ease-out;
+    pointer-events: none;
+  }
+  .btn:active::before { background-color: var(--face-active); }
+  .btn.state-active::before,
+  .btn.holding::before,
+  .btn.running::before,
+  .btn.armed::before { background-color: var(--face-active); }
+  .btn .fill {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    right: 4px;
+    bottom: calc(3px + var(--bottom-bw));
+    z-index: -1;
+    background: var(--face-fill);
+    clip-path: inset(0 calc(100% - var(--stop, 0%)) 0 0);
+    transition: opacity 160ms ease-out;
+    pointer-events: none;
+  }
+  .btn.running .fill,
+  .btn.armed .fill { opacity: 1; }
+  .btn.fade-back::before {
+    background-color: var(--face-normal);
+    transition-duration: 160ms;
+  }
+  .btn.fade-back .fill {
+    opacity: 0;
+    transition-duration: 160ms;
+  }
+  .btn.end-fade::before { transition-duration: 160ms; }
+
+  .btn svg.icon.icon-loader,
+  .btn svg.icon.icon-confirm { display: none; }
+  .btn.holding svg.icon.icon-normal { display: none; }
+  .btn.holding svg.icon.icon-loader { display: block; animation: btn-spin 1.2s linear infinite; }
+  @keyframes btn-spin { to { transform: rotate(360deg); } }
+  .btn.armed svg.icon.icon-orig { display: none; }
+  .btn.armed svg.icon.icon-confirm {
+    display: block;
+    transform-origin: center;
+    animation: confirm-pulse 0.8s ease-in-out infinite;
+  }
+  @keyframes confirm-pulse {
+    0% { transform: scale(1); }
+    15% { transform: scale(0.88); } /* 120ms 缩小 */
+    30% { transform: scale(1); }    /* 120ms 放大恢复 */
+    100% { transform: scale(1); }   /* 剩余 560ms 不动 */
+  }
+
+  /* 动作请求反馈：发送中图标变 50% 派生；结果图标双图标叠放交叉淡化 */
+  .btn .fb-icon {
+    position: relative;
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    margin-right: var(--icon-gap);
+  }
+  .btn .fb-icon svg.icon {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    transition: opacity 50ms ease-out;
+  }
+  .btn .fb-icon svg.fb-result { opacity: 0; }
+  .btn.is-sending .fb-icon svg.icon { color: color-mix(in srgb, var(--btn-theme) 50%, var(--bg) 50%); }
+  .btn.show-feedback .fb-icon svg.fb-orig { opacity: 0; }
+  .btn.show-feedback .fb-icon svg.fb-result { opacity: 1; }
+
+  /* 右上角类型标记：hold 切角 / timed_hold 细边派生三角 / confirm 主题色三角 */
+  .btn.type-hold::before {
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--corner)) 0,
+      100% var(--corner),
+      100% 100%,
+      0 100%
+    );
+  }
+  .btn.type-hold::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: var(--corner);
+    height: var(--corner);
+    background: linear-gradient(
+      to bottom left,
+      transparent 50%,
+      var(--corner-edge) 50%,
+      var(--corner-edge) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    );
+    pointer-events: none;
+  }
+  .btn.type-timed_hold::after,
+  .btn.type-confirm::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: var(--corner);
+    height: var(--corner);
+    background: var(--corner-edge);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+    pointer-events: none;
+  }
+  .btn.type-confirm::after { background: var(--btn-theme); }
+
+  .btn .content {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    right: 4px;
+    bottom: calc(3px + var(--bottom-bw));
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 0 var(--pad-x);
+    pointer-events: none;
+  }
+  .btn svg.icon {
+    flex: none;
+    display: block;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    margin-right: var(--icon-gap);
+    color: var(--btn-theme);
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .btn .main {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: var(--main-fs);
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+    transform: translateY(calc(var(--main-fs) * -0.05));
+  }
+  .btn .tag {
+    flex: none;
+    margin-left: 8px;
+    font-size: var(--sub-fs);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: color-mix(in srgb, var(--btn-theme) 80%, var(--bg) 20%);
+    white-space: nowrap;
+  }
+
+  /* ---------------- 开关型按钮 switch（3.2.2） ---------------- */
+  .sw-btn {
+    --state-color: var(--critical);
+    --bg-theme: var(--state-color);
+    --btn-theme: var(--bg-theme);
+    --icon-color: var(--state-color);
+    --face-normal: color-mix(in srgb, var(--btn-theme) 20%, var(--bg) 80%);
+    --face-active: color-mix(in srgb, var(--btn-theme) 30%, var(--bg) 70%);
+    --thin-edge: color-mix(in srgb, var(--btn-theme) 50%, var(--bg) 50%);
+    --thin-edge-hi: color-mix(in srgb, var(--btn-theme) 67%, var(--bg) 33%);
+    position: relative;
+    isolation: isolate;
+    appearance: none;
+    display: block;
+    flex: none;
+    width: var(--w);
+    height: var(--h);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: transparent;
+    color: var(--bright);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .sw-btn.state-off { --state-color: var(--critical); }
+  .sw-btn.state-on { --state-color: var(--positive); }
+  .sw-btn.state-opening,
+  .sw-btn.state-closing { --state-color: var(--moderate); }
+  .sw-btn.bg-follow { --bg-theme: var(--state-color); }
+  .sw-btn.bg-base { --bg-theme: var(--base); }
+  .sw-btn.bg-accent1 { --bg-theme: var(--accent1); }
+  .sw-btn.bg-positive { --bg-theme: var(--positive); }
+  .sw-btn.bg-moderate { --bg-theme: var(--moderate); }
+  .sw-btn.bg-critical { --bg-theme: var(--critical); }
+  .sw-btn::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    z-index: -1;
+    box-sizing: border-box;
+    background-color: var(--face-normal);
+    border: 1px solid var(--btn-theme);
+    border-top-color: var(--thin-edge);
+    border-right-color: var(--thin-edge);
+    border-bottom-color: var(--thin-edge);
+    border-left: var(--edge-bw) solid var(--state-color);
+    border-radius: 0;
+    transition: background-color 80ms ease-out, border-color 80ms ease-out;
+    pointer-events: none;
+  }
+  .sw-btn:active::before { background-color: var(--face-active); }
+  .sw-btn .content {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    bottom: 4px;
+    left: calc(3px + var(--edge-bw));
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 0 var(--pad-x);
+    pointer-events: none;
+  }
+  .sw-btn svg.icon {
+    flex: none;
+    display: block;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    margin-right: var(--icon-gap);
+    color: var(--icon-color);
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sw-btn svg.icon.spin-cw { animation: sw-spin 1.2s linear infinite; }
+  .sw-btn svg.icon.spin-ccw { animation: sw-spin 1.2s linear infinite reverse; }
+  @keyframes sw-spin { to { transform: rotate(360deg); } }
+  .sw-btn .main {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: var(--main-fs);
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transform: translateY(calc(var(--main-fs) * -0.05));
+  }
+  .sw-btn .tag {
+    flex: none;
+    margin-left: 8px;
+    font-size: var(--sub-fs);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: color-mix(in srgb, var(--btn-theme) 80%, var(--bg) 20%);
+    white-space: nowrap;
+  }
+
+  /* ---------------- 数值显示 value（3.4） ---------------- */
+  .val-card {
+    --status: var(--base);
+    --lamp-w: 8px;
+    position: relative;
+    width: var(--w);
+    height: var(--h);
+    padding: 3px;
+    flex: none;
+    user-select: none;
+  }
+  .val-card.lamp-base { --status: var(--base); }
+  .val-card.lamp-positive { --status: var(--positive); }
+  .val-card.lamp-moderate { --status: var(--moderate); }
+  .val-card.lamp-critical { --status: var(--critical); }
+  .val-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 0;
+    overflow: hidden;
+    padding: 2px 10px;
+    background: var(--data-surface);
+  }
+  .val-inner.has-lamp { padding-right: calc(var(--lamp-w) + 9px); }
+  .val-lamp {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    right: 6px;
+    width: var(--lamp-w);
+    background: var(--status);
+    pointer-events: none;
+  }
+  .val-content {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.45em;
+    min-width: 0;
+  }
+  .val-label {
+    flex: none;
+    max-width: 45%;
+    font-size: 14px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: color-mix(in srgb, var(--base) 80%, var(--bg) 20%);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .val-reading {
+    flex: none;
+    display: flex;
+    align-items: baseline;
+    gap: 0.35em;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .val-number {
+    flex: none;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--bright);
+    white-space: nowrap;
+  }
+  .val-unit {
+    flex: none;
+    font-family: var(--mono);
+    font-size: 18px;
+    line-height: 1;
+    color: color-mix(in srgb, var(--base) 80%, var(--bg) 20%);
+    white-space: nowrap;
+  }
+
+  /* ---------------- 进度条 progress_bar / progress_segmented / progress_fill（3.5） ---------------- */
+  .prog {
+    --tone: var(--base);
+    width: var(--w);
+    height: var(--h);
+    padding: 3px;
+    flex: none;
+    user-select: none;
+  }
+  .prog.tone-base { --tone: var(--base); }
+  .prog.tone-accent1 { --tone: var(--accent1); }
+  .prog.tone-positive { --tone: var(--positive); }
+  .prog.tone-moderate { --tone: var(--moderate); }
+  .prog.tone-critical { --tone: var(--critical); }
+  .prog-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    overflow: hidden;
+    padding: 2px 10px;
+    background: var(--data-surface);
+  }
+  .prog-head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 12px;
+    row-gap: 4px;
+    min-width: 0;
+  }
+  .prog-label {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 14px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--bright);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .prog-reading {
+    flex: none;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35em;
+    white-space: nowrap;
+  }
+  .prog-number {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--tone);
+  }
+  .prog-unit {
+    font-family: var(--mono);
+    font-size: 18px;
+    line-height: 1;
+    color: color-mix(in srgb, var(--bright) 80%, var(--bg) 20%);
+  }
+  .prog-track {
+    position: relative;
+    width: 100%;
+    flex: none;
+  }
+  .prog.type-bar .prog-track {
+    height: 8px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--tone) 20%, var(--bg) 80%);
+  }
+  .prog.type-bar .prog-fill {
+    width: var(--p);
+    height: 100%;
+    background: var(--tone);
+  }
+  .prog.type-segmented .prog-track {
+    height: 10px;
+    display: grid;
+    grid-template-columns: repeat(var(--segments, 10), minmax(0, 1fr));
+    gap: 2.5px;
+    background: transparent;
+  }
+  .prog-seg-cell {
+    min-width: 0;
+    height: 100%;
+    background: color-mix(in srgb, var(--tone) 20%, var(--bg) 80%);
+  }
+  .prog-seg-cell.is-lit { background: var(--tone); }
+  .prog-fill-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--p);
+    background: color-mix(in srgb, var(--tone) 20%, var(--bg) 80%);
+    pointer-events: none;
+  }
+  .prog-fill-layer::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 2px;
+    background: color-mix(in srgb, var(--tone) 50%, var(--bg) 50%);
+  }
+
+  /* ---------------- 环形进度条 progress_circle / progress_circle_segmented（3.6） ---------------- */
+  .circle-box {
+    --tone: var(--base);
+    --label-fs: 14px;
+    --num-fs: 26px;
+    --unit-fs: 18px;
+    position: relative;
+    width: var(--w);
+    height: var(--h);
+    flex: none;
+    padding: 3px;
+    user-select: none;
+  }
+  .circle-box.tone-base { --tone: var(--base); }
+  .circle-box.tone-accent1 { --tone: var(--accent1); }
+  .circle-box.tone-positive { --tone: var(--positive); }
+  .circle-box.tone-moderate { --tone: var(--moderate); }
+  .circle-box.tone-critical { --tone: var(--critical); }
+  .circle-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--data-surface);
+    overflow: hidden;
+  }
+  .circle-stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: var(--side);
+    height: var(--side);
+  }
+  .circle-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .ring-track { stroke: color-mix(in srgb, var(--tone) 20%, var(--bg) 80%); fill: none; }
+  .ring-fill { stroke: var(--tone); fill: none; }
+  .circle-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    pointer-events: none;
+    text-align: center;
+  }
+  .circle-box.is-text-hidden .circle-center { display: none; }
+  .circle-text { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; }
+  .circle-label {
+    font-size: var(--label-fs);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--bright);
+    white-space: nowrap;
+  }
+  .circle-reading { display: inline-flex; align-items: baseline; gap: 0.3em; white-space: nowrap; }
+  .circle-number {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--num-fs);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--tone);
+  }
+  .circle-unit {
+    font-family: var(--mono);
+    font-size: var(--unit-fs);
+    line-height: 1;
+    color: color-mix(in srgb, var(--bright) 80%, var(--bg) 20%);
+  }
+
+  /* ---------------- 其余已定稿通用组件（standard） ---------------- */
+  .lampx { --tone: var(--base); width: 190px; height: 56px; padding: 3px; flex: none; user-select: none; color: var(--bright); }
+  .lampx.tone-positive { --tone: var(--positive); }
+  .lampx.tone-moderate { --tone: var(--moderate); }
+  .lampx.tone-critical { --tone: var(--critical); }
+  .lampx-inner { width: 100%; height: 100%; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--data-surface); overflow: hidden; }
+  .lampx-block { flex: none; height: calc(18px * 1.05); width: calc(18px * 1.05 * 0.618); background: var(--tone); }
+  .lampx-title { flex: 1 1 auto; min-width: 0; font-size: 18px; font-weight: 700; line-height: 1.05; color: var(--bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lampx-hint { flex: none; font-size: 18px; font-weight: 700; line-height: 1; letter-spacing: 0.06em; color: color-mix(in srgb, var(--tone) 80%, var(--bg) 20%); white-space: nowrap; }
+
+  .titlex { --title-color: var(--bright); width: 190px; height: 56px; padding: 3px; flex: none; user-select: none; color: var(--title-color); }
+  .titlex.color-base { --title-color: var(--base); }
+  .titlex-inner { width: 100%; height: 100%; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 10px; background: var(--data-surface); overflow: hidden; }
+  .titlex.align-right .titlex-inner { flex-direction: row-reverse; }
+  .titlex-text { flex: 0 1 auto; min-width: 0; font-size: 20px; font-weight: 700; line-height: 1.05; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .titlex-line { flex: 1 1 0; min-width: 0; height: 1px; background: currentColor; }
+
+  .textx { --text-color: var(--bright); width: 190px; height: 56px; padding: 3px; flex: none; user-select: none; color: var(--text-color); }
+  .textx.color-base { --text-color: var(--base); }
+  .textx-inner { width: 100%; height: 100%; min-width: 0; padding: 2px 10px; background: var(--data-surface); overflow: hidden; }
+  .textx-inner.is-empty { display: flex; align-items: center; justify-content: center; }
+  .textx-content { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.4; color: inherit; text-align: left; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; }
+  .textx-empty { font-size: 16px; font-weight: 400; line-height: 1.4; color: color-mix(in srgb, var(--text-color) 50%, var(--bg) 50%); white-space: nowrap; }
+
+  .tracex { --tone: var(--base); width: 240px; height: 56px; padding: 3px; flex: none; user-select: none; }
+  .tracex-inner { position: relative; width: 100%; height: 100%; background: var(--data-surface); overflow: hidden; }
+  .tracex svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tracex-area { fill: color-mix(in srgb, var(--tone) 20%, var(--bg) 80%); }
+  .tracex-path { fill: none; stroke: var(--tone); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .tracex-head { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 2px 10px 0; }
+  .tracex-label { min-width: 0; font-size: 14px; line-height: 1; color: var(--bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tracex-reading { flex: none; display: inline-flex; align-items: baseline; gap: 0.35em; white-space: nowrap; }
+  .tracex-num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: var(--tone); }
+  .tracex-unit { font-family: var(--mono); font-size: 18px; line-height: 1; color: color-mix(in srgb, var(--bright) 80%, var(--bg) 20%); }
+
+  .iconx { --icon-color: var(--bright); width: 56px; height: 56px; padding: 3px; flex: none; color: var(--icon-color); }
+  .iconx.color-base { --icon-color: var(--base); }
+  .iconx.color-critical { --icon-color: var(--critical); }
+  .iconx-inner { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: var(--data-surface); overflow: hidden; }
+  .iconx svg { display: block; width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .linex { --tone: var(--base); --line-level: 50%; position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 3px; flex: none; user-select: none; }
+  .linex.level-20 { --line-level: 20%; }
+  .linex.level-80 { --line-level: 80%; }
+  .linex.level-100 { --line-level: 100%; }
+  .linex-h { width: 190px; height: 16px; }
+  .linex-v { width: 24px; height: 56px; }
+  .linex-stroke { display: block; flex: none; background: color-mix(in srgb, var(--tone) var(--line-level), var(--bg)); }
+  .linex-h .linex-stroke { width: 100%; height: 1px; }
+  .linex-v .linex-stroke { width: 1px; height: 100%; }
+
+  /* 无有效数据 / 非法配置占位 */
+  .pv { width: 190px; height: 56px; padding: 3px; flex: none; }
+  .pv-inner { width: 100%; height: 100%; padding: 2px 10px; display: flex; align-items: center; background: var(--data-surface); overflow: hidden; }
+  .pv-content { display: flex; align-items: baseline; gap: 0.45em; min-width: 0; white-space: nowrap; }
+  .pv-label { font-size: 14px; line-height: 1; color: color-mix(in srgb, var(--base) 80%, var(--bg) 20%); }
+  .pv-num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: var(--bright); }
+  .pv-num.is-ph { color: color-mix(in srgb, var(--bright) 50%, var(--bg) 50%); }
+  .pv-unit { font-family: var(--mono); font-size: 18px; line-height: 1; color: color-mix(in srgb, var(--base) 80%, var(--bg) 20%); }
+
+  .pp { width: 240px; height: 56px; padding: 3px; flex: none; }
+  .pp-inner { width: 100%; height: 100%; padding: 2px 10px; display: flex; flex-direction: column; justify-content: center; gap: 6px; background: var(--data-surface); overflow: hidden; }
+  .pp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .pp-label { font-size: 14px; line-height: 1; color: var(--bright); }
+  .pp-num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 700; line-height: 1; color: var(--base); }
+  .pp-num.is-ph { color: color-mix(in srgb, var(--base) 50%, var(--bg) 50%); }
+  .pp-track { width: 100%; height: 8px; background: color-mix(in srgb, var(--base) 20%, var(--bg) 80%); }
+  .pp-fill { height: 100%; width: 72%; background: var(--base); }
+
+  .inv { width: 190px; height: 56px; display: flex; align-items: center; justify-content: center; padding: 0 10px; flex: none; border: 1px solid color-mix(in srgb, var(--base) 25%, var(--bg) 75%); background: var(--data-surface); font-family: var(--mono); font-size: 12px; line-height: 1.3; color: color-mix(in srgb, var(--bright) 50%, var(--bg) 50%); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <strong>sc-remote</strong>
+    <span class="sep">/</span>
+    <span class="sub">已确定组件 · standard 总览</span>
+  </div>
+  <span class="chip key">standard 档 · 高 56px / 参考 190×56</span>
+  <span class="chip">已定稿 17 个通用组件 + 占位态</span>
+  <span class="spacer"></span>
+  <nav class="demo-nav" aria-label="设计对照">
+    <a href="buttons.html">按钮设计</a>
+    <a href="components.html" class="current">通用组件总览</a>
+    <a href="dialogs.html">界面级弹框</a>
+    <a href="hud-reference.html">HUD 参考</a>
+  </nav>
+  <label class="theme-pick">主题色板
+    <select id="theme-select" aria-label="选择主题色板"></select>
+  </label>
+</header>
+
+<main class="wrap">
+  <p class="note">
+    <strong>收录范围：</strong>当前已定稿的 17 个通用组件，统一按 <code>standard</code> 档呈现——
+    显示组件 <code>title</code>、<code>text</code>、<code>value</code>、<code>progress_bar</code>、<code>progress_segmented</code>、<code>progress_fill</code>、<code>progress_circle</code>、<code>progress_circle_segmented</code>、<code>trace</code>、<code>lamp</code>；
+    静态组件 <code>icon</code>、<code>line</code>；输入组件 <code>tap</code>、<code>hold</code>、<code>timed_hold</code>、<code>confirm</code>、<code>switch</code>。
+    另附无有效数据占位（缺失 / 非数值 / STALE）与非法配置 / 未注册组件占位示例；界面级弹框见 <a href="dialogs.html">dialogs.html</a>。
+  </p>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>输入组件 · standard（高 56px）</h2>
+      <span class="hint">standard：主字号 20px · 副字号 14px · 粗边 4px · 水平内边距 12px · 类型标记直角边 12px</span>
+    </div>
+    <div class="std-grid" id="input-grid"></div>
+    <p class="section-note">
+      按钮外沿 3px 露出页面背景；按钮面 <code>20% 主题色 + 80% 页面背景</code>，上 / 左 / 右细边 1px 50% 派生，底部粗边 4px 主题色。
+      悬停只将细边提亮到 <code>67% 主题色 + 33% 页面背景</code>；按下只将按钮面切到 <code>30% 派生</code>（80ms）。当前版本不设焦点态、不实现键盘触发。
+    </p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>开关型按钮 switch · standard（高 56px）</h2>
+      <span class="hint">加厚边移到左侧 4px · 状态色：关 Critical / 开 Positive / 正在开与正在关 Moderate</span>
+    </div>
+    <div class="std-grid" id="switch-grid"></div>
+    <p class="section-note">
+      默认跟随状态取按钮主题色；预设也可固定按钮主题色（<code>Base / Accent1 / Positive / Moderate / Critical</code>），固定后按钮面、上 / 右 / 下细边与副文本按固定主题色派生，左侧粗边与图标仍随状态色。
+      过渡态图标 <code>refresh-cw</code> / <code>refresh-ccw</code> 以 1.2s 周期旋转，期间禁止重复操作。
+    </p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>数值显示 value · standard（190 × 56）</h2>
+      <span class="hint">主字号 20 / 数值 26 / 标签 14 / 单位 18 · 内边距 2px / 10px</span>
+    </div>
+    <div class="std-grid" id="value-grid"></div>
+    <p class="section-note">
+      说明文本与单位使用 <code>80% Base + 20% 页面背景</code>，数值使用 <code>Bright</code>，组件背景为 <code>Background + (14, 14, 14)</code>。
+      右侧警示灯宽 8px（按钮底边厚度 4px × 2），上 / 下 / 右各距内边框 6px，文本与警示灯左侧至少保留 3px 间距（右侧内边距 17px）。
+    </p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>进度条 progress_bar / progress_segmented / progress_fill · standard（190 × 56）</h2>
+      <span class="hint">条体高度：bar 8px / segmented 10px（+2px）· fill 为背景填充层 · 段间距 2.5px</span>
+    </div>
+    <div class="std-grid" id="progress-grid"></div>
+    <p class="section-note">
+      说明文本 <code>Bright</code>，数值使用组件主题色，单位 <code>80% Bright + 20% 页面背景</code>；未填充轨道 / 未点亮格为 <code>20% 主题色 + 80% 页面背景</code>。
+      <code>progress_segmented</code> 默认 10 段，余数格按 <code>20% + 80% × 余数</code> 混合；<code>progress_fill</code> 不设独立轨道，填充层右边界加 2px 50% 派生描边。
+    </p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>环形进度条 progress_circle / progress_circle_segmented</h2>
+      <span class="hint">standard 56×56（短边 44–59px，环 8px）· 另附 135 × 150 实测例：短边 135px 判 xlarge（环 12px），文字由 xlarge 降为 standard 显示</span>
+    </div>
+    <div class="std-grid" id="circle-grid"></div>
+    <p class="section-note">
+      环形组件按短边构成的正方形居中绘制；<code>progress_circle</code> 为完整圆环平头 + 非 0/100% 时 2px <code>Bright</code> 前沿描边；<code>progress_circle_segmented</code> 默认 10 段并按余数混色。
+      中心文字从组件档位同档字号起步，按 <code>xlarge → large → standard → small</code> 逐级降档，降到 <code>small</code> 仍放不下才整体隐藏。
+      下方 135 × 150 实测例：短边 135px 判为 xlarge，实际绘制正方形 129 × 129px，中心文字由 xlarge 降为 standard 后正常显示；56 × 56 standard 档降到 small 仍放不下，因此只显示圆环。
+    </p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>状态灯 lamp · standard（190 × 56）</h2>
+      <span class="hint">实心方块 + 主文本 + 右对齐提示文字 · 静态无动效</span>
+    </div>
+    <div class="std-grid">
+      <div class="demo-card"><div class="demo-card-head"><b>lamp · Base</b><span>开 / 关</span></div><div class="demo-stage"><div class="lampx"><div class="lampx-inner"><span class="lampx-block"></span><span class="lampx-title">护盾</span><span class="lampx-hint">开</span></div></div></div><div class="demo-foot">方块高 = 18×1.05px，宽 = 行高×0.618；左侧 12px、间距 8px、右侧 12px</div></div>
+      <div class="demo-card"><div class="demo-card-head"><b>lamp · Positive</b><span>开</span></div><div class="demo-stage"><div class="lampx tone-positive"><div class="lampx-inner"><span class="lampx-block"></span><span class="lampx-title">起落架</span><span class="lampx-hint">开</span></div></div></div><div class="demo-foot">提示文字为 80% 所选配色派生；主文本 Bright / 700</div></div>
+      <div class="demo-card"><div class="demo-card-head"><b>lamp · Moderate</b><span>待机</span></div><div class="demo-stage"><div class="lampx tone-moderate"><div class="lampx-inner"><span class="lampx-block"></span><span class="lampx-title">量子引擎</span><span class="lampx-hint">待机</span></div></div></div><div class="demo-foot">始终静态显示，不设过渡 / 闪烁 / 呼吸</div></div>
+      <div class="demo-card"><div class="demo-card-head"><b>lamp · Critical</b><span>关</span></div><div class="demo-stage"><div class="lampx tone-critical"><div class="lampx-inner"><span class="lampx-block"></span><span class="lampx-title">护盾</span><span class="lampx-hint">关</span></div></div></div><div class="demo-foot">完整配置配色集合可选（默认 Base）</div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>静态标题 title · standard（190 × 56）</h2>
+      <span class="hint">单行标题 · 左 / 中 / 右对齐 · 1px 分界线</span>
+    </div>
+    <div class="std-grid">
+      <div class="demo-card"><div class="demo-card-head"><b>title · left</b><span>Bright</span></div><div class="demo-stage"><div class="titlex"><div class="titlex-inner"><span class="titlex-text">动力系统</span><span class="titlex-line"></span></div></div></div><div class="demo-foot">主文本与 1px 分界线同色；文字与线间距 = 20×50% = 10px</div></div>
+      <div class="demo-card"><div class="demo-card-head"><b>title · center</b><span>Base</span></div><div class="demo-stage"><div class="titlex color-base"><div class="titlex-inner"><span class="titlex-line"></span><span class="titlex-text">武器</span><span class="titlex-line"></span></div></div></div><div class="demo-foot">居中对齐：两侧各一条分界线等分剩余宽度</div></div>
+      <div class="demo-card"><div class="demo-card-head"><b>title · right</b><span>Bright</span></div><div class="demo-stage"><div class="titlex"><div class="titlex-inner"><span class="titlex-text">护盾</span><span class="titlex-line"></span></div></div></div><div class="demo-foot">右对齐：文字靠右，分界线在左侧</div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>文本 text · standard（190 × 56）</h2>
+      <span class="hint">顶部左对齐 · 自动换行 · 空文本 &lt;EMPTY&gt;</span>
+    </div>
+    <div class="std-grid">
+      <div class="demo-card"><div class="demo-card-head"><b>text · 自动换行</b><span>Bright</span></div><div class="demo-stage"><div class="textx"><div class="textx-inner"><p class="textx-content">等待配对并连接遥测源。</p></div></div></div><div class="demo-foot">字重 400、行高 1.4、内边距 2px / 10px；保留 \n</div></div>
+      <div class="demo-card"><div class="demo-card-head"><b>text · 空文本</b><span>&lt;EMPTY&gt;</span></div><div class="demo-stage"><div class="textx"><div class="textx-inner is-empty"><span class="textx-empty">&lt;EMPTY&gt;</span></div></div></div><div class="demo-foot">居中显示，颜色为所选配色 50% 派生；仍保留背景与外沿</div></div>
+      <div class="demo-card"><div class="demo-card-head"><b>text · 配色</b><span>Base</span></div><div class="demo-stage"><div class="textx color-base"><div class="textx-inner"><p class="textx-content">缩放处理：自动降尺寸<br>溢出处理：自动滚动</p></div></div></div><div class="demo-foot">缩放与溢出为独立配置，完整规则见 UI_STYLE 3.10.3</div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>数值趋势曲线 trace · standard（240 × 56）</h2>
+      <span class="hint">面积折线 · 铺满内框 · 标题叠在曲线上方</span>
+    </div>
+    <div class="std-grid">
+      <div class="demo-card"><div class="demo-card-head"><b>trace · 面积折线</b><span>Base</span></div><div class="demo-stage"><div class="tracex"><div class="tracex-inner"><svg viewBox="0 0 240 56" preserveAspectRatio="none" aria-hidden="true"><path class="tracex-area" d="M0 40 L30 24 L60 34 L90 14 L120 28 L150 18 L180 32 L210 20 L240 12 L240 56 L0 56 Z" /><path class="tracex-path" d="M0 40 L30 24 L60 34 L90 14 L120 28 L150 18 L180 32 L210 20 L240 12" /></svg><div class="tracex-head"><span class="tracex-label">速度</span><span class="tracex-reading"><span class="tracex-num">421</span><span class="tracex-unit">m/s</span></span></div></div></div></div><div class="demo-foot">面积 = 20% 主题色派生；折线 2px；不画采样点与坐标网格</div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>静态图标 icon 与分隔线 line（standard）</h2>
+      <span class="hint">icon：56 × 56，图标 20px · line：横 190 × 16 / 竖 24 × 56</span>
+    </div>
+    <div class="std-grid">
+      <div class="demo-card"><div class="demo-card-head"><b>icon · Bright</b><span>shield</span></div><div class="demo-stage"><div class="iconx"><div class="iconx-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></svg></div></div></div><div class="demo-foot">Lucide 线性图标，尺寸等于档位主字号 20px</div></div>
+      <div class="demo-card"><div class="demo-card-head"><b>icon · Base</b><span>rocket</span></div><div class="demo-stage"><div class="iconx color-base"><div class="iconx-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" /><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" /><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" /><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /></svg></div></div></div><div class="demo-foot">颜色可选完整配置配色集合，默认 Bright</div></div>
+      <div class="demo-card"><div class="demo-card-head"><b>line · 横线</b><span>Base 50%</span></div><div class="demo-stage"><div class="linex linex-h"><span class="linex-stroke"></span></div></div><div class="demo-foot">高 ≥ 宽 × 1.2 为竖线，否则横线；1px 无背景</div></div>
+      <div class="demo-card"><div class="demo-card-head"><b>line · 竖线</b><span>Base 50%</span></div><div class="demo-stage"><div class="linex linex-v"><span class="linex-stroke"></span></div></div><div class="demo-foot">派生强度仅支持 20% / 50% / 80% / 100%</div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>无有效数据占位与非法配置占位</h2>
+      <span class="hint">缺失 / 非数值 / STALE 统一显示 -- · 非法配置使用中性占位</span>
+    </div>
+    <div class="std-grid">
+      <div class="demo-card"><div class="demo-card-head"><b>value · 正常</b><span>190 × 56</span></div><div class="demo-stage"><div class="pv"><div class="pv-inner"><div class="pv-content"><span class="pv-label">护盾</span><span class="pv-num">100</span><span class="pv-unit">%</span></div></div></div></div><div class="demo-foot">数值 Bright；说明与单位 80% Base 派生</div></div>
+      <div class="demo-card"><div class="demo-card-head"><b>value · 缺失 / 非数值 / STALE</b><span>-- · Bright 50% 派生</span></div><div class="demo-stage"><div class="pv"><div class="pv-inner"><div class="pv-content"><span class="pv-label">护盾</span><span class="pv-num is-ph">--</span></div></div></div></div><div class="demo-foot">说明文本保留、单位隐藏；0% 为有效值仍显示 0%</div></div>
+      <div class="demo-card"><div class="demo-card-head"><b>progress_bar · 缺失</b><span>-- · 空轨道</span></div><div class="demo-stage"><div class="pp"><div class="pp-inner"><div class="pp-head"><span class="pp-label">量子燃料</span><span class="pp-num is-ph">--</span></div><div class="pp-track"></div></div></div></div><div class="demo-foot">只保留 20% 主题色派生空轨道，不画填充与前沿描边</div></div>
+      <div class="demo-card"><div class="demo-card-head"><b>未注册 / 非法配置</b><span>中性占位 U1</span></div><div class="demo-stage"><div class="inv">未知组件：turret_heatmap</div></div><div class="demo-foot">25% Base 外边框 + 组件背景 + 50% Bright 文本；单行省略、不响应交互</div></div>
+    </div>
+  </section>
+</main>
+
+<script src="components-base.js"></script>
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  // Lucide v1.95.0 / v1.96.0（ISC License）图标路径
+  const ICONS = {
+    flame: '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />',
+    pointer: '<path d="M22 14a8 8 0 0 1-8 8" /><path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2" /><path d="M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1" /><path d="M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10" /><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />',
+    crosshair: '<circle cx="12" cy="12" r="10" /><line x1="22" x2="18" y1="12" y2="12" /><line x1="6" x2="2" y1="12" y2="12" /><line x1="12" x2="12" y1="6" y2="2" /><line x1="12" x2="12" y1="22" y2="18" />',
+    orbit: '<path d="M20.341 6.484A10 10 0 0 1 10.266 21.85" /><path d="M3.659 17.516A10 10 0 0 1 13.74 2.152" /><circle cx="12" cy="12" r="3" /><circle cx="19" cy="5" r="2" /><circle cx="5" cy="19" r="2" />',
+    'triangle-exclamation-point': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" />',
+    shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />',
+    'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" />',
+    'refresh-ccw': '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" /><path d="M16 16h5v5" />',
+    check: '<path d="M20 6 9 17l-5-5" />',
+    x: '<path d="M18 6 6 18" /><path d="m6 6 12 12" />',
+    'question-mark': '<path d="M12 15c0-2.48 5-2.99 5-6.5a5 4.5 0 0 0-10 0" /><path d="M12 20h.01" />',
+    circle: '<circle cx="12" cy="12" r="10" />',
+  };
+
+  const esc = (value) => String(value).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const iconSvg = (name, cls) =>
+    `<svg class="icon${cls ? " " + cls : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name] || ICONS.circle}</svg>`;
+
+  function makeCard(title, meta, stageEl, footHtml) {
+    const card = document.createElement("div");
+    card.className = "demo-card";
+    const head = document.createElement("div");
+    head.className = "demo-card-head";
+    head.innerHTML = `<b>${esc(title)}</b><span>${esc(meta)}</span>`;
+    const stage = document.createElement("div");
+    stage.className = "demo-stage";
+    stage.appendChild(stageEl);
+    card.append(head, stage);
+    if (footHtml) {
+      const foot = document.createElement("div");
+      foot.className = "demo-foot";
+      foot.innerHTML = footHtml;
+      card.appendChild(foot);
+    }
+    return card;
+  }
+
+  // ---------------- 输入组件（standard 56px） ----------------
+  const BUTTON_SUBTEXT = { tap: "", hold: "HOLD", timed_hold: "DELY", confirm: "CONF" };
+
+  function buildButton({ type = "tap", tone = "base", label, icon = "circle", width = 220, height = 56, withFeedback = false }) {
+    const sub = BUTTON_SUBTEXT[type] || "";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `btn tone-${tone} type-${type}`;
+    btn.title = `${label}${sub ? " · " + sub : ""}`;
+    btn.setAttribute(
+      "style",
+      `--w:${width}px;--h:${height}px;--main-fs:20px;--icon-size:20px;--icon-gap:10px;--sub-fs:14px;--bottom-bw:4px;--pad-x:12px;--corner:12px;`
+    );
+
+    let iconHtml;
+    if (withFeedback) {
+      iconHtml = `<span class="fb-icon">${iconSvg(icon, "fb-orig")}${iconSvg("check", "fb-result")}</span>`;
+    } else if (type === "hold") {
+      iconHtml = iconSvg(icon, "icon-normal") + iconSvg("refresh-cw", "icon-loader");
+    } else if (type === "confirm") {
+      iconHtml = iconSvg(icon, "icon-orig") + iconSvg("pointer", "icon-confirm");
+    } else {
+      iconHtml = iconSvg(icon);
+    }
+
+    btn.innerHTML = `<span class="fill"></span><span class="content">${iconHtml}<span class="main">${esc(label)}</span>${sub ? `<span class="tag">${sub}</span>` : ""}</span>`;
+    return btn;
+  }
+
+  function attachTapFeedback(btn) {
+    let busy = false;
+    btn.addEventListener("click", () => {
+      if (busy) return;
+      busy = true;
+      btn.classList.add("is-sending");
+      window.setTimeout(() => {
+        btn.classList.remove("is-sending");
+        btn.classList.add("show-feedback");
+        window.setTimeout(() => {
+          btn.classList.remove("show-feedback");
+          busy = false;
+        }, 200);
+      }, 650);
+    });
+  }
+
+  function attachHold(btn) {
+    let holding = false;
+    const start = (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      holding = true;
+      btn.classList.add("holding");
+    };
+    const stop = () => {
+      if (!holding) return;
+      holding = false;
+      btn.classList.remove("holding");
+    };
+    btn.addEventListener("pointerdown", start);
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    btn.addEventListener("pointerleave", stop);
+    btn.addEventListener("blur", stop);
+  }
+
+  function attachTimedHold(btn) {
+    const DURATION = 2000;
+    const FADE_MS = 160;
+    let raf = 0;
+    let cooling = false;
+    const trigger = (e) => {
+      if (e && e.type === "keydown") return;
+      if (cooling) return;
+      cooling = true;
+      btn.classList.add("running", "is-cooling");
+      btn.classList.remove("fade-back");
+      btn.style.setProperty("--stop", "0%");
+      btn.setAttribute("aria-disabled", "true");
+      const t0 = performance.now();
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / DURATION);
+        btn.style.setProperty("--stop", `${(p * 100).toFixed(2)}%`);
+        if (p >= 1) {
+          btn.style.setProperty("--stop", "100%");
+          btn.classList.add("fade-back");
+          window.setTimeout(() => {
+            btn.classList.remove("running", "fade-back", "is-cooling");
+            btn.style.setProperty("--stop", "0%");
+            btn.removeAttribute("aria-disabled");
+            cooling = false;
+          }, FADE_MS);
+          return;
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    btn.addEventListener("pointerdown", trigger);
+    btn.addEventListener("click", (e) => e.preventDefault());
+  }
+
+  function attachConfirm(btn) {
+    const WINDOW_MS = 3000;
+    const FADE_MS = 160;
+    let armed = false;
+    let locking = false;
+    let raf = 0;
+    const arm = () => {
+      if (armed || locking) return;
+      armed = true;
+      btn.classList.add("armed");
+      btn.classList.remove("fade-back", "end-fade");
+      btn.style.setProperty("--stop", "100%");
+      btn.setAttribute("aria-pressed", "true");
+      const t0 = performance.now();
+      const tick = (now) => {
+        if (!armed) return;
+        const remain = Math.max(0, 1 - (now - t0) / WINDOW_MS);
+        btn.style.setProperty("--stop", `${(remain * 100).toFixed(2)}%`);
+        if (remain <= 0) {
+          armed = false;
+          locking = true;
+          btn.classList.remove("armed");
+          btn.classList.add("end-fade");
+          btn.style.setProperty("--stop", "0%");
+          btn.removeAttribute("aria-pressed");
+          window.setTimeout(() => {
+            btn.classList.remove("end-fade");
+            locking = false;
+          }, FADE_MS);
+          return;
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    const confirm = () => {
+      if (!armed || locking) return;
+      armed = false;
+      cancelAnimationFrame(raf);
+      locking = true;
+      btn.classList.remove("armed", "end-fade");
+      btn.classList.add("fade-back");
+      btn.style.setProperty("--stop", "100%");
+      btn.removeAttribute("aria-pressed");
+      window.setTimeout(() => {
+        btn.classList.remove("fade-back");
+        btn.style.setProperty("--stop", "0%");
+        locking = false;
+      }, FADE_MS);
+    };
+    btn.addEventListener("click", () => {
+      if (locking) return;
+      if (armed) confirm();
+      else arm();
+    });
+  }
+
+  function initInputs() {
+    const grid = $("input-grid");
+
+    const tap = buildButton({ type: "tap", label: "锁定目标", icon: "crosshair", withFeedback: true });
+    attachTapFeedback(tap);
+    grid.appendChild(makeCard("tap · 点按", "220 × 56 · standard", tap,
+      "<b>点击模拟：</b>发送中图标瞬切 50% 派生 → 成功结果 check 交叉淡化（50 / 100 / 50ms）；按钮面与文本不变"));
+
+    const hold = buildButton({ type: "hold", label: "投放干扰弹", icon: "flame" });
+    attachHold(hold);
+    grid.appendChild(makeCard("hold · 长按", "220 × 56 · standard · HOLD", hold,
+      "<b>按住：</b>图标替换为 refresh-cw 顺时针 1.2s 线性旋转，按钮面保持 active 30%；松开恢复，不设类型标记额外空间"));
+
+    const timed = buildButton({ type: "timed_hold", label: "引擎预热", icon: "orbit" });
+    attachTimedHold(timed);
+    grid.appendChild(makeCard("timed_hold · 定时自锁", "220 × 56 · standard · DELY", timed,
+      "<b>按下：</b>50% 派生从左到右线性覆盖 2000ms（即冷却期）；铺满后 160ms 渐变回 20% 派生，冷却中不可重复触发"));
+
+    const confirm = buildButton({ type: "confirm", label: "紧急脱离", icon: "triangle-exclamation-point" });
+    attachConfirm(confirm);
+    grid.appendChild(makeCard("confirm · 二次确认", "220 × 56 · standard · CONF", confirm,
+      "<b>首次点按：</b>进入 3000ms 确认窗口，加载条由右向左耗尽，图标换 pointer 并按 0.8s 周期缩放；窗口内再次点按立即发送并恢复，超时只取消"));
+  }
+
+  // ---------------- 开关型按钮 switch（standard 56px） ----------------
+  const SW_STATES = {
+    off: { label: "关", icon: "shield", spin: "", sub: "OFF", color: "Critical" },
+    on: { label: "开", icon: "shield", spin: "", sub: "ON", color: "Positive" },
+    opening: { label: "正在开", icon: "refresh-cw", spin: "spin-cw", sub: "BUSY", color: "Moderate" },
+    closing: { label: "正在关", icon: "refresh-ccw", spin: "spin-ccw", sub: "BUSY", color: "Moderate" },
+  };
+
+  function buildSwitch({ state, bg = "follow", label = "护盾", width = 220, height = 56 }) {
+    const st = SW_STATES[state];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `sw-btn state-${state} bg-${bg}`;
+    btn.title = `${label} · ${st.label} · 副文本 ${st.sub}`;
+    btn.setAttribute(
+      "style",
+      `--w:${width}px;--h:${height}px;--main-fs:20px;--sub-fs:14px;--icon-size:20px;--icon-gap:10px;--edge-bw:4px;--pad-x:12px;`
+    );
+    btn.innerHTML = `<span class="content"><svg class="icon ${st.spin}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[st.icon]}</svg><span class="main">${esc(label)}</span><span class="tag">${st.sub}</span></span>`;
+    return btn;
+  }
+
+  function initSwitches() {
+    const grid = $("switch-grid");
+    const states = [
+      ["off", "状态关", "Critical · shield · OFF"],
+      ["on", "状态开", "Positive · shield · ON"],
+      ["opening", "正在开", "Moderate · refresh-cw 顺时针 · BUSY"],
+      ["closing", "正在关", "Moderate · refresh-ccw 逆时针 · BUSY"],
+    ];
+    states.forEach(([state, title, note]) => {
+      grid.appendChild(makeCard(title, "220 × 56 · standard · 跟随状态", buildSwitch({ state }),
+        `<b>${note}</b><br>按钮面 / 上右下细边 / 副文本按状态色派生；左侧粗边与图标为状态色`));
+    });
+    grid.appendChild(makeCard("固定主题色 · Base", "220 × 56 · standard · 状态关", buildSwitch({ state: "off", bg: "base" }),
+      "<b>固定 Base：</b>按钮面 / 上右下细边 / 副文本按 Base 派生；左侧粗边与图标仍为状态色 Critical"));
+  }
+
+  // ---------------- 数值显示 value（standard 190×56） ----------------
+  function buildValue({ label, number, unit, width = 190, height = 56, lamp = null }) {
+    const card = document.createElement("div");
+    card.className = "val-card" + (lamp ? ` lamp-${lamp}` : "");
+    card.style.setProperty("--w", `${width}px`);
+    card.style.setProperty("--h", `${height}px`);
+    card.innerHTML = `<div class="val-inner${lamp ? " has-lamp" : ""}">${lamp ? '<span class="val-lamp"></span>' : ""}<div class="val-content"><span class="val-label">${esc(label)}</span><span class="val-reading"><span class="val-number">${esc(number)}</span><span class="val-unit">${esc(unit)}</span></span></div></div>`;
+    return card;
+  }
+
+  function initValues() {
+    const grid = $("value-grid");
+    grid.appendChild(makeCard("value · 基础", "190 × 56 · standard", buildValue({ label: "速度", number: "142.8", unit: "m/s" }),
+      "<b>横排：</b>说明文本 + 数值 + 单位同一基线，内容块左对齐并整体垂直居中；文本与数值间距 0.45em、数值与单位 0.35em"));
+    grid.appendChild(makeCard("value · 右侧警示灯", "190 × 56 · standard", buildValue({ label: "护盾", number: "86", unit: "%", lamp: "moderate" }),
+      "<b>警示灯：</b>宽 8px，上 / 下 / 右距内边框 6px；灯色可取 Base / Positive / Moderate / Critical，文本与数值配色固定不变"));
+  }
+
+  // ---------------- 进度条（standard 190×56） ----------------
+  function segInfo(progress, segments) {
+    const p = Math.max(0, Math.min(100, progress));
+    const exact = (p / 100) * segments;
+    let full = Math.floor(exact + 1e-9);
+    let rem = exact - full;
+    if (rem < 1e-9) rem = 0;
+    if (full >= segments) { full = segments; rem = 0; }
+    return { full, rem, partialIndex: rem > 0 ? full : null, weight: 20 + 80 * rem };
+  }
+
+  function buildProgress({ type, label, number, unit, progress, width = 190, height = 56, tone = "base", segments = 10 }) {
+    const el = document.createElement("div");
+    el.className = `prog type-${type} tone-${tone}`;
+    el.style.setProperty("--w", `${width}px`);
+    el.style.setProperty("--h", `${height}px`);
+    el.style.setProperty("--p", `${Math.max(0, Math.min(100, progress))}%`);
+
+    const inner = document.createElement("div");
+    inner.className = "prog-inner";
+
+    if (type === "fill") {
+      const layer = document.createElement("div");
+      layer.className = "prog-fill-layer";
+      inner.appendChild(layer);
+    }
+
+    const head = document.createElement("div");
+    head.className = "prog-head";
+    const labelEl = document.createElement("span");
+    labelEl.className = "prog-label";
+    labelEl.textContent = label;
+    const reading = document.createElement("span");
+    reading.className = "prog-reading";
+    const numberEl = document.createElement("span");
+    numberEl.className = "prog-number";
+    numberEl.textContent = number;
+    const unitEl = document.createElement("span");
+    unitEl.className = "prog-unit";
+    unitEl.textContent = unit;
+    reading.append(numberEl, unitEl);
+    head.append(labelEl, reading);
+    inner.appendChild(head);
+
+    if (type !== "fill") {
+      const track = document.createElement("div");
+      track.className = "prog-track";
+      if (type === "segmented") {
+        track.style.setProperty("--segments", segments);
+        const info = segInfo(progress, segments);
+        for (let i = 0; i < segments; i++) {
+          const cell = document.createElement("div");
+          cell.className = "prog-seg-cell";
+          if (i < info.full) {
+            cell.classList.add("is-lit");
+          } else if (i === info.partialIndex) {
+            cell.classList.add("is-partial");
+            cell.style.background = `color-mix(in srgb, var(--tone) ${info.weight.toFixed(2)}%, var(--bg) ${(100 - info.weight).toFixed(2)}%)`;
+          }
+          track.appendChild(cell);
+        }
+      } else {
+        const fill = document.createElement("div");
+        fill.className = "prog-fill";
+        track.appendChild(fill);
+      }
+      inner.appendChild(track);
+    }
+
+    el.appendChild(inner);
+    return el;
+  }
+
+  function initProgress() {
+    const grid = $("progress-grid");
+    grid.appendChild(makeCard("progress_bar", "190 × 56 · standard · Base", buildProgress({
+      type: "bar", label: "氢燃料储量", number: "72", unit: "%", progress: 72,
+    }), "<b>条体 8px：</b>独立轨道（20% 派生）+ 前景填充条（100% 主题色）从左到右连续填充"));
+
+    grid.appendChild(makeCard("progress_segmented", "190 × 56 · standard · Base · 10 段", buildProgress({
+      type: "segmented", label: "量子燃料储量", number: "65", unit: "%", progress: 65, segments: 10,
+    }), "<b>条体 10px：</b>65% / 10 段 → 前 6 格完全点亮，第 7 格余数 0.5 → 混合色 60% 主题色 + 40% 页面背景；段间距 2.5px"));
+
+    grid.appendChild(makeCard("progress_fill", "190 × 56 · standard · Base", buildProgress({
+      type: "fill", label: "推进器燃料", number: "58", unit: "%", progress: 58,
+    }), "<b>背景填充：</b>不设独立轨道与条体行；填充层为 20% 主题色派生，右边界叠加 2px 50% 派生描边，文字叠在填充层上方"));
+  }
+
+  // ---------------- 环形进度条（standard 56×56） ----------------
+  function polar(cx, cy, r, deg) {
+    const a = ((deg - 90) * Math.PI) / 180;
+    return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+  }
+  function arcPath(cx, cy, r, startDeg, endDeg) {
+    const s = polar(cx, cy, r, startDeg);
+    const e = polar(cx, cy, r, endDeg);
+    const large = endDeg - startDeg > 180 ? 1 : 0;
+    return `M ${s.x.toFixed(3)} ${s.y.toFixed(3)} A ${r} ${r} 0 ${large} 1 ${e.x.toFixed(3)} ${e.y.toFixed(3)}`;
+  }
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, String(v));
+    return el;
+  }
+  function mixTone(weight) {
+    return `color-mix(in srgb, var(--tone) ${weight.toFixed(2)}%, var(--bg) ${(100 - weight).toFixed(2)}%)`;
+  }
+
+  function buildCircleSvg(progress, innerSide, strokePx) {
+    const svg = svgEl("svg", { class: "circle-svg", viewBox: "0 0 200 200", "aria-hidden": "true" });
+    const cx = 100, cy = 100, r = 78;
+    const p = Math.max(0, Math.min(100, progress));
+    const sw = strokePx * (200 / innerSide);
+
+    svg.appendChild(svgEl("circle", { cx, cy, r, class: "ring-track", "stroke-width": sw }));
+    if (p >= 100) {
+      svg.appendChild(svgEl("circle", { cx, cy, r, class: "ring-fill", "stroke-width": sw }));
+    } else if (p > 0) {
+      svg.appendChild(svgEl("path", {
+        d: arcPath(cx, cy, r, 0, p * 3.6),
+        class: "ring-fill", "stroke-width": sw, "stroke-linecap": "butt", fill: "none",
+      }));
+    }
+    if (p > 0 && p < 100) {
+      const deg = p * 3.6;
+      const a = polar(cx, cy, r - sw / 2, deg);
+      const b = polar(cx, cy, r + sw / 2, deg);
+      const edgeUnits = 2 * (200 / innerSide);
+      svg.appendChild(svgEl("line", {
+        x1: a.x.toFixed(3), y1: a.y.toFixed(3), x2: b.x.toFixed(3), y2: b.y.toFixed(3),
+        stroke: "var(--bright)", "stroke-width": edgeUnits, "stroke-linecap": "butt",
+      }));
+    }
+    return svg;
+  }
+
+  function buildCircleSegmentedSvg(progress, segments, gapPx, innerSide, strokePx) {
+    const svg = svgEl("svg", { class: "circle-svg", viewBox: "0 0 200 200", "aria-hidden": "true" });
+    const cx = 100, cy = 100, r = 78;
+    const p = Math.max(0, Math.min(100, progress));
+    const sw = strokePx * (200 / innerSide);
+    const step = 360 / segments;
+    const gapUnits = Math.max(0, gapPx) * (200 / innerSide);
+    const rawGapDeg = (gapUnits / (2 * Math.PI * r)) * 360;
+    const gapDeg = Math.min(rawGapDeg, step * 0.7);
+    const info = segInfo(p, segments);
+
+    for (let i = 0; i < segments; i++) {
+      const a0 = i * step + gapDeg / 2;
+      const a1 = (i + 1) * step - gapDeg / 2;
+      if (a1 <= a0) continue;
+      const seg = svgEl("path", {
+        d: arcPath(cx, cy, r, a0, a1),
+        fill: "none", "stroke-width": sw, "stroke-linecap": "butt",
+      });
+      if (i < info.full) seg.style.stroke = "var(--tone)";
+      else if (i === info.partialIndex) seg.style.stroke = mixTone(info.weight);
+      else seg.setAttribute("class", "ring-track");
+      svg.appendChild(seg);
+    }
+    return svg;
+  }
+
+  const CIRCLE_TIERS = [
+    { key: "small", maxSide: 44, stroke: 6, label: 14, num: 22, unit: 14 },
+    { key: "standard", maxSide: 60, stroke: 8, label: 14, num: 26, unit: 18 },
+    { key: "large", maxSide: 80, stroke: 10, label: 18, num: 32, unit: 22 },
+    { key: "xlarge", maxSide: Infinity, stroke: 12, label: 22, num: 36, unit: 26 },
+  ];
+
+  function buildCircle({ segmented = false, label, number, unit, progress, segments = 10, gap = 2.5, width = 56, height = 56, size, tone = "base" }) {
+    if (size !== undefined) { width = size; height = size; }
+    const shortSide = Math.min(width, height);
+    const tier = CIRCLE_TIERS.find((t) => shortSide < t.maxSide);
+    const tierIdx = CIRCLE_TIERS.indexOf(tier);
+    const strokePx = tier.stroke;
+    const innerSide = shortSide - 6; // 实际绘制正方形 = 短边 - 外沿 3px × 2
+    const box = document.createElement("div");
+    box.className = `circle-box tone-${tone}`;
+    box.style.setProperty("--w", `${width}px`);
+    box.style.setProperty("--h", `${height}px`);
+    box.style.setProperty("--side", `${innerSide}px`);
+    box.setAttribute("role", "img");
+    box.setAttribute("aria-label", `${label} ${number}${unit} ${progress}%`);
+
+    const applyTextTier = (t) => {
+      box.style.setProperty("--label-fs", `${t.label}px`);
+      box.style.setProperty("--num-fs", `${t.num}px`);
+      box.style.setProperty("--unit-fs", `${t.unit}px`);
+    };
+    applyTextTier(tier);
+
+    const inner = document.createElement("div");
+    inner.className = "circle-inner";
+    const stage = document.createElement("div");
+    stage.className = "circle-stage";
+    stage.appendChild(segmented
+      ? buildCircleSegmentedSvg(progress, segments, gap, innerSide, strokePx)
+      : buildCircleSvg(progress, innerSide, strokePx));
+
+    const center = document.createElement("div");
+    center.className = "circle-center";
+    const text = document.createElement("div");
+    text.className = "circle-text";
+    const labelEl = document.createElement("span");
+    labelEl.className = "circle-label";
+    labelEl.textContent = label;
+    const reading = document.createElement("span");
+    reading.className = "circle-reading";
+    const numberEl = document.createElement("span");
+    numberEl.className = "circle-number";
+    numberEl.textContent = number;
+    const unitEl = document.createElement("span");
+    unitEl.className = "circle-unit";
+    unitEl.textContent = unit;
+    reading.append(numberEl, unitEl);
+    text.append(labelEl, reading);
+    center.appendChild(text);
+    stage.appendChild(center);
+    inner.appendChild(stage);
+    box.appendChild(inner);
+
+    // 按 3.6.1：文字从组件同档字号起，四角须落在圆内圈可用半径内（内缘再扣 4px），
+    // 放不下逐级降文字档位，降到 small 仍放不下才整体隐藏。
+    const fitAfterMount = () => {
+      const innerR = (78 * innerSide) / 200 - strokePx / 2;
+      for (let i = tierIdx; i >= 0; i--) {
+        applyTextTier(CIRCLE_TIERS[i]);
+        const tr = text.getBoundingClientRect();
+        const halfDiag = Math.hypot(tr.width / 2, tr.height / 2);
+        if (halfDiag <= innerR - 4) return;
+      }
+      box.classList.add("is-text-hidden");
+    };
+    requestAnimationFrame(fitAfterMount);
+    return box;
+  }
+
+  function initCircles() {
+    const grid = $("circle-grid");
+    grid.appendChild(makeCard("progress_circle", "56 × 56 · standard · Base", buildCircle({
+      label: "量子燃料", number: "62", unit: "%", progress: 62,
+    }), "<b>完整圆环平头：</b>从 12 点顺时针填充；非 0 / 100% 时前沿叠加 2px Bright 描边；56px 下中心文字整体隐藏"));
+
+    grid.appendChild(makeCard("progress_circle_segmented", "56 × 56 · standard · Base · 10 段", buildCircle({
+      segmented: true, label: "护盾", number: "65", unit: "%", progress: 65, segments: 10, gap: 2.5,
+    }), "<b>分段圆环：</b>10 段、段间隙 2.5px、环边框仍为 8px（不加厚）；65% 时第 7 段按 50% 余数混色（60% 主题色）"));
+
+    grid.appendChild(makeCard("progress_circle · 文字降档显示", "135 × 150 · 短边 135px · xlarge · Base", buildCircle({
+      width: 135, height: 150, label: "量子燃料", number: "62", unit: "%", progress: 62,
+    }), "<b>实测例：</b>判档 xlarge（环边框 12px），绘制 129 × 129px；中心文字由 xlarge 逐级降为 standard 后显示；填充 62%"));
+
+    grid.appendChild(makeCard("progress_circle_segmented · 文字降档显示", "135 × 150 · 短边 135px · xlarge · Base · 10 段", buildCircle({
+      segmented: true, width: 135, height: 150, label: "护盾", number: "65", unit: "%", progress: 65, segments: 10, gap: 2.5,
+    }), "<b>实测例：</b>判档 xlarge（环边框 12px，分段环不加厚），绘制 129 × 129px；文字同样降为 standard 后显示；65% / 10 段"));
+  }
+
+  initInputs();
+  initSwitches();
+  initValues();
+  initProgress();
+  initCircles();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!doctype html>
+<!-- 界面级弹框对照页：规则以 docs/UI_STYLE.md 3.3 为准 -->
+<!-- 图标来自 Lucide (https://lucide.dev)，ISC License -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>sc-remote · 界面级弹框</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #080808;
+    --base: #b3e5fc;
+    --bright: #e8edf2;
+    --moderate: #f0b429;
+    --critical: #e5544b;
+    --muted: #93a1ae;
+    --dim: #67737f;
+    --line: #2d3945;
+    --sans: "Source Han Sans SC", "SourceHanSansSC-Regular", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--bright); font-family: var(--sans); font-size: 14px; }
+  .topbar {
+    position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 12px 16px; background: color-mix(in srgb, var(--base) 7%, var(--bg) 93%);
+    border-bottom: 1px solid var(--line); backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .brand .dot { width: 8px; height: 8px; border-radius: 2px; background: var(--base); }
+  .brand .sep { color: var(--dim); }
+  .brand .sub { color: var(--muted); font-weight: 500; }
+  .chip { padding: 4px 8px; border: 1px solid var(--line); border-radius: 3px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .chip.key { color: var(--base); border-color: color-mix(in srgb, var(--base) 55%, var(--bg) 45%); }
+  .spacer { flex: 1; }
+  .demo-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  .demo-nav a {
+    display: inline-block; padding: 4px 8px; border: 1px solid var(--line); border-radius: 3px;
+    color: var(--muted); font-size: 12px; text-decoration: none;
+  }
+  .demo-nav a:hover { color: var(--bright); border-color: var(--line); }
+  .demo-nav a.current { color: var(--base); border-color: color-mix(in srgb, var(--base) 55%, var(--bg) 45%); background: color-mix(in srgb, var(--base) 8%, var(--bg) 92%); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 16px 16px 56px; display: flex; flex-direction: column; gap: 16px; }
+  .note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.75; }
+  .note strong { color: var(--bright); }
+  .note code { font-family: var(--mono); font-size: 11px; color: var(--bright); background: color-mix(in srgb, var(--base) 12%, var(--bg) 88%); padding: 1px 5px; border-radius: 2px; }
+  .panel { border: 1px solid var(--line); background: var(--bg); }
+  .panel-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .panel-head h2 { margin: 0; font-size: 15px; line-height: 1.2; }
+  .panel-head .hint { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .stage { display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: center; padding: 20px 16px; }
+
+  .dlg-frame {
+    --dlg-theme: var(--moderate);
+    --face-normal: color-mix(in srgb, var(--dlg-theme) 20%, var(--bg) 80%);
+    --face-fill: color-mix(in srgb, var(--dlg-theme) 30%, var(--bg) 70%);
+    --edge-50: color-mix(in srgb, var(--dlg-theme) 50%, var(--bg) 50%);
+    --edge-hi: color-mix(in srgb, var(--dlg-theme) 67%, var(--bg) 33%);
+    position: relative; display: inline-block; padding: 1px; background: var(--edge-50);
+  }
+  .dlg-frame.theme-critical { --dlg-theme: var(--critical); }
+  .dlg-shell {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: inline-flex; align-items: center; gap: 8px;
+    min-width: 300px; padding: 10px 12px; background: var(--face-normal); color: var(--bright); font-size: 16px;
+  }
+  .dlg-shell .dlg-fill {
+    position: absolute; inset: 0; z-index: -1; background: var(--face-fill);
+    clip-path: inset(0 calc(100% - var(--dlg-remain, 100%)) 0 0); pointer-events: none;
+  }
+  .dlg-shell .dlg-icon {
+    flex: none; display: block; width: 16px; height: 16px; color: var(--dlg-theme);
+    stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .dlg-shell .dlg-text {
+    flex: 1 1 auto; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .dlg-shell .dlg-close {
+    flex: none; display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; margin: 0; padding: 0; border: 0; background: transparent;
+    color: var(--edge-50); cursor: pointer;
+  }
+  .dlg-shell .dlg-close svg { display: block; width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (hover: hover) { .dlg-shell .dlg-close:hover { color: var(--edge-hi); } }
+
+  .dlg-overlay {
+    position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+    z-index: 50; opacity: 0; pointer-events: none;
+    transition: opacity 120ms ease-out;
+  }
+  .dlg-overlay.show { opacity: 1; pointer-events: auto; }
+
+  .trigger {
+    --btn-theme: var(--base);
+    position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center;
+    min-width: 190px; height: 52px; margin: 0; padding: 0 12px; border: 0; overflow: hidden;
+    background: transparent; color: var(--bright); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer;
+  }
+  .trigger::before {
+    content: ""; position: absolute; inset: 3px; z-index: -1; box-sizing: border-box;
+    background-color: color-mix(in srgb, var(--btn-theme) 20%, var(--bg) 80%);
+    border: 1px solid var(--btn-theme);
+    border-top-color: color-mix(in srgb, var(--btn-theme) 50%, var(--bg) 50%);
+    border-left-color: color-mix(in srgb, var(--btn-theme) 50%, var(--bg) 50%);
+    border-right-color: color-mix(in srgb, var(--btn-theme) 50%, var(--bg) 50%);
+    border-bottom: 4px solid var(--btn-theme);
+  }
+  .trigger:active::before { background-color: color-mix(in srgb, var(--btn-theme) 30%, var(--bg) 70%); }
+  .trigger.critical { --btn-theme: var(--critical); }
+  .trigger.moderate { --btn-theme: var(--moderate); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <strong>sc-remote</strong>
+    <span class="sep">/</span>
+    <span class="sub">界面级弹框</span>
+  </div>
+  <span class="chip key">规则：UI_STYLE.md 3.3</span>
+  <span class="chip">5s 自动关闭</span>
+  <span class="chip">120ms ease-out 淡入 / 淡出</span>
+  <span class="spacer"></span>
+  <nav class="demo-nav" aria-label="设计对照">
+    <a href="buttons.html">按钮设计</a>
+    <a href="components.html">通用组件总览</a>
+    <a href="dialogs.html" class="current">界面级弹框</a>
+    <a href="hud-reference.html">HUD 参考</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <p class="note">
+    <strong>四类场景：</strong>限流、未知结果（<code>result_unknown</code>）、发送失败、不可用提示（轻点被禁用的输入组件）。
+    外观固定：直角不切边、按钮面 <code>20% 派生</code>、四边 <code>1px 50% 派生</code> 细边、<code>16px</code> 字号与左侧图标、右侧 <code>50% 派生</code> <code>x</code> 关闭图标。
+    背景 <code>30% 派生</code> 进度条按剩余时间从右向左减少，固定 <code>5s</code> 自动关闭；进入 / 退出仅 <code>opacity</code> 淡入淡出 <code>120ms ease-out</code>，无位移与缩放。
+  </p>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>四类场景静态对照</h2>
+      <span class="hint">进度条 62% · 不可用提示示例文本：当前状态不可操作</span>
+    </div>
+    <div class="stage">
+      <div class="dlg-frame" style="--dlg-remain: 62%;">
+        <div class="dlg-shell" role="alert">
+          <span class="dlg-fill"></span>
+          <svg class="dlg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+            <path d="M12 9v4" /><path d="M12 17h.01" />
+          </svg>
+          <span class="dlg-text">操作过于频繁，请稍后再试</span>
+          <span class="dlg-close" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+          </span>
+        </div>
+      </div>
+      <div class="dlg-frame theme-critical" style="--dlg-remain: 62%;">
+        <div class="dlg-shell" role="alert">
+          <span class="dlg-fill"></span>
+          <svg class="dlg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" />
+          </svg>
+          <span class="dlg-text">操作结果未知，请确认后再试</span>
+          <span class="dlg-close" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+          </span>
+        </div>
+      </div>
+      <div class="dlg-frame theme-critical" style="--dlg-remain: 62%;">
+        <div class="dlg-shell" role="alert">
+          <span class="dlg-fill"></span>
+          <svg class="dlg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+            <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+          </svg>
+          <span class="dlg-text">操作发送失败，请重试</span>
+          <span class="dlg-close" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+          </span>
+        </div>
+      </div>
+      <div class="dlg-frame" style="--dlg-remain: 62%;">
+        <div class="dlg-shell" role="alert">
+          <span class="dlg-fill"></span>
+          <svg class="dlg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="10" /><path d="m4.9 4.9 14.2 14.2" />
+          </svg>
+          <span class="dlg-text">当前状态不可操作</span>
+          <span class="dlg-close" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>点击演示</h2>
+      <span class="hint">弹出 5s 自动关闭（进度条耗尽）· 淡入 / 淡出 120ms ease-out · 点击右侧 x 立即淡出关闭</span>
+    </div>
+    <div class="stage">
+      <button type="button" class="trigger moderate" data-scene="limit">限流弹框</button>
+      <button type="button" class="trigger critical" data-scene="unknown">未知结果弹框</button>
+      <button type="button" class="trigger critical" data-scene="failed">发送失败弹框</button>
+      <button type="button" class="trigger moderate" data-scene="unavailable">不可用提示弹框</button>
+    </div>
+  </section>
+</main>
+
+<div class="dlg-overlay" id="dialog" role="alert" aria-live="assertive">
+  <div class="dlg-frame" id="live-frame">
+    <div class="dlg-shell" id="live-shell">
+      <span class="dlg-fill" id="live-fill"></span>
+      <svg class="dlg-icon" id="live-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"></svg>
+      <span class="dlg-text" id="live-text"></span>
+      <button type="button" class="dlg-close" id="close" aria-label="关闭提示">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const DURATION = 5000;
+  const SCENES = {
+    limit: {
+      theme: "moderate",
+      text: "操作过于频繁，请稍后再试",
+      iconHtml: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" />'
+    },
+    unknown: {
+      theme: "critical",
+      text: "操作结果未知，请确认后再试",
+      iconHtml: '<path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" />'
+    },
+    failed: {
+      theme: "critical",
+      text: "操作发送失败，请重试",
+      iconHtml: '<path d="M18 6 6 18" /><path d="m6 6 12 12" />'
+    },
+    unavailable: {
+      theme: "moderate",
+      text: "当前状态不可操作",
+      iconHtml: '<circle cx="12" cy="12" r="10" /><path d="m4.9 4.9 14.2 14.2" />'
+    }
+  };
+  const dialog = document.getElementById("dialog");
+  const liveFrame = document.getElementById("live-frame");
+  const liveIcon = document.getElementById("live-icon");
+  const liveText = document.getElementById("live-text");
+  const close = document.getElementById("close");
+  let hideTimer = 0;
+  let raf = 0;
+
+  function hide() {
+    window.clearTimeout(hideTimer);
+    window.cancelAnimationFrame(raf);
+    hideTimer = 0;
+    raf = 0;
+    dialog.classList.remove("show");
+  }
+
+  function show(sceneKey) {
+    const scene = SCENES[sceneKey];
+    if (!scene) return;
+    window.clearTimeout(hideTimer);
+    window.cancelAnimationFrame(raf);
+    liveFrame.classList.toggle("theme-critical", scene.theme === "critical");
+    liveIcon.innerHTML = scene.iconHtml;
+    liveText.textContent = scene.text;
+    dialog.classList.add("show");
+    liveFrame.style.setProperty("--dlg-remain", "100%");
+    const t0 = performance.now();
+    const tick = (now) => {
+      const remain = Math.max(0, 1 - (now - t0) / DURATION);
+      liveFrame.style.setProperty("--dlg-remain", `${(remain * 100).toFixed(2)}%`);
+      if (remain <= 0) { hide(); return; }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  }
+
+  document.querySelectorAll(".trigger[data-scene]").forEach((btn) => {
+    btn.addEventListener("click", () => show(btn.dataset.scene));
+  });
+  close.addEventListener("click", hide);
+})();
+</script>
+</body>
+</html>
