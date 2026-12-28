@@ -386,7 +386,7 @@
   - 门状态枚举：`OPENED/CLOSED`、`UNLOCKED/LOCKED`，另有 `UNSPECIFIED` 走禁用默认；
   - Availability 三态（12 个 IFCS 设置）：`enabled=false` 不可操作，`enabled=true, active=false` 关，`enabled=true, active=true` 开；具体语义用户仍在测试，若需要同时匹配 `enabled` 与 `active` 再决定扩展多路径或调整规范化表示。
   - `transformation` 在 fields.toml 为 `Cycle`（`v_transform_deploy` / `v_transform_retract`），可作为拆分 on/off 动作映射。
-  - 注意：当前 `contracts/v1/messages.schema.json` 尚未包含 `lights_enabled`、`power`、`doors`、`settings` 等规范化路径，实现前需扩展契约。
+  - 当前 `contracts/v2/messages.schema.json` 已派生覆盖 `lights_enabled`、`power`、`doors`、`flight.settings` 等规范化状态路径。
 
 ## 17. 网格布局与组件定位
 

@@ -38,6 +38,13 @@
   - 服务端启动时扫描校验内置色卡与用户目录（默认 `themes/user/`，`SC_REMOTE_THEME_DIR` 可覆盖），生成内存主题目录；用户色卡只需 `id` 与颜色字段，支持只写部分槽位并按同 ID 内置色卡或 `DEFAULT` 继承，`DEFAULT` 适用统一覆盖规则；无效用户色卡跳过并记录警告，运行期不热加载；
   - 面板新增受会话保护的 `GET /api/themes`（`Viewer` / `Controller` 可读，`Cache-Control: no-store`），返回精简槽位、厂商元数据与厂商主题映射；
   - 前端主题解析与设置已落地：解析校验 `/api/themes` 目录，本地保存跟随厂商/指定主题两个独立设置，按 `vehicle.manufacturer` 中英文别名匹配厂商主题，未知厂商或不在载具内回退指定主题、指定主题不可用回退 `DEFAULT`；面板最浅接入槽位 CSS 变量（`--sc-<slot-kebab>`）与 Naive 临时适配，配对页/未授权页面固定使用本地基线，接口失败回退本地 `DEFAULT` 基线；正式主题设置界面与完整组件套用随 Phase 2 面板实现。
+- Normalization v2 契约升版（已完成）：
+  - 消息契约升至 `schema_version: 2`，新增 `contracts/v2/messages.schema.json` 与 `v2/examples/` 共享样本；v1 目录仅作历史保留；
+  - 规范化层改为从 `proto/types.proto` 描述符派生通用状态树，覆盖 `game`（含 `debug`）、`vehicle`（含 `doors`、`annunciators`、`flight.settings`、`g_meter`、`power`、`shields` 等）、`actor`（完整 `vitals`/`state`/`environment`）、`weapons`、`turret`、`force_feedback`，不再手工维护逐字段白名单；
+  - presence 口径：无 presence 字段在父消息存在时补协议默认值，optional/子消息缺失保持缺失；`int64`/`uint64` 输出十进制字符串，枚举保留名称或未知整数；
+  - 增量支持数组整值替换，`$clear` 仅用于有 presence 字段/子消息或顶层可选域；未知未来字段前向兼容且禁止 `$` 开头字段；
+  - 上游 `events` 走独立 `game.events` 消息（非重复帧产出，不进入快照/状态树，遗漏晚加入者），顺序为状态消息 → `game.events` → 同帧 `context.changed`；
+  - `tracked_contract` 详情缓存与 `vehicle.manufacturer` 空串省略作为显式覆盖层保留；`tools/gen_messages_schema.py` 从描述符生成状态/增量 schema，契约测试校验已有 schema 与描述符一致。
 - Phase 2 前置轨道 B（已完成）：
   - 新增纯领域模块 `context.py`（`ContextRule`、`ContextEngine`）与 `context_rules.py`（8 个内置上下文 ID、优先级与阈值配置）；引擎不依赖 Web 框架与动作链路，支持注册/替换自定义规则；
   - 内置上下文：`menu_loading`、`turret`、`quantum_travel`、`mining`、`salvage`、`ship_combat`、`ship_flight`、`on_foot`；判定只读规范化状态，取最高优先级候选，判据与阈值集中维护；
@@ -55,7 +62,7 @@
   - 禁用状态已确认（见 `docs/UI_STYLE.md` 第 3.1.3 / 3.2 节）：不切换禁用主题色，保留组件自身主题色与配色（含变体、switch 状态色或固定主题色），对整个组件统一叠加 `opacity: 0.5`，暗色背景上表现为整体变暗；禁用时不可交互、不触发按下态与动作；色板中的 `Disabled` 槽位可作为可配置配色使用（与禁用态 `opacity: 0.5` 语义区分）；权限类与动作条件类不可操作暂统一归一化为该禁用态（只读展示不算禁用、过程态不套用），后期可考虑按原因细化。
   - 输入组件状态动效已确认（见 `docs/UI_STYLE.md` 第 3.2.1 节）：`hold` 按住期间背景保持 active 30% 派生、图标替换为 Lucide `refresh-cw` 并叠加顺时针 1.2s 线性旋转并在松开 / 取消后恢复；`timed_hold` 按下后以 50% 派生从左到右线性覆盖，覆盖满后 160ms 渐变回 20% 派生，冷却期间不可重复触发；`confirm` 首次点按后背景保持 active 30% 派生、50% 派生加载条满格从右向左按 `confirm_window_ms` 耗尽、图标替换为 Lucide `pointer` 食指提示图标并按 0.8s 周期缩放（缩 120ms / 放 120ms / 停 560ms），耗尽或取消时 160ms 恢复，窗口内再次点按瞬间填满后 160ms 恢复并立即恢复原图标。
   - 悬停与键盘操作已确认（见 `docs/UI_STYLE.md` 第 3.2.1 / 3.2.2 节）：普通按钮与 `switch` 的 1px 细边框在鼠标悬停时由 `50% 按钮主题色 + 50% 页面背景` 提亮为 `67% 按钮主题色 + 33% 页面背景`，过渡 `80ms ease-out`；仅细边框变化，加厚边、按钮面、图标、文本、副文本与类型标记不变；禁用态不响应。当前版本不专门支持键盘操作：不设 `:focus-visible` 焦点态、不实现键盘触发（已删除原焦点样式规则）。
-  - 输入组件图标已确认：预设未配置图标时使用 Lucide `circle`（`switch` 状态图标除外，见 `docs/UI_STYLE.md` 第 3.2.1 节）；图标清单与选择方式已定为全量 Lucide 英文名、前端按名动态加载、选择器常用分组 + 中英文搜索，见 `docs/UI_STYLE.md` 第 3.13 节。
+  - 输入组件图标已确认：预设未配置图标时使用 Lucide `circle`（`switch` 状态图标除外，见 `docs/UI_STYLE.md` 第 3.2.1 节）；图标清单与选择方式已定为全量 Lucide 英文名、首次渲染时懒加载单个全量图标包、选择器常用分组 + 中英文搜索，见 `docs/UI_STYLE.md` 第 3.13 节。
   - 动作请求反馈已确认（见 `docs/UI_STYLE.md` 第 3.2.1 节）：发送中仅图标颜色由 100% 按钮主题色瞬切为 50% 派生（无过渡）；结果反馈在图标位以双图标叠放交叉淡化显示 Lucide `check`（成功）/ `x`（失败）/ `question-mark`（`result_unknown`，无圆圈版本），`50ms` 淡入 + `100ms` 静态显示 + `50ms` 淡出还原（总计 200ms），其余视觉不变；`hold` 松开发送、`confirm` 再次点按发送，不与自身动效冲突；`switch` 不显示成功结果图标（成功由遥测驱动的过渡态承接），失败与未知走 3.3 弹框（点击 → 发送中 → 成功过渡态 / 失败或未知弹框）；演示位于 `web/design/buttons.html`。`switch` 同时支持单动作切换与拆分开 / 关两动作，具体配置随 schema 确定。
   - 界面级弹框已确认（见 `docs/UI_STYLE.md` 第 3.3 节）：直角不切边；按钮面 20% 派生、四边 1px 50% 派生细边；16px 字号与左侧图标（图标 100% 主题色），右侧 50% 派生 `x` 图标点击提前关闭；背景 30% 派生进度条按剩余时间从右向左减少并在 5s 后自动关闭；进入 / 退出仅以 `opacity` 淡入淡出 `120ms ease-out`。场景：限流 `Moderate` + `triangle-exclamation-point` +「操作过于频繁，请稍后再试」；未知结果（`result_unknown`）`Critical` + `question-mark` +「操作结果未知，请确认后再试」；发送失败 `Critical` + `x` +「操作发送失败，请重试」。演示位于 `web/design/dialogs.html`。
   - 数值显示组件（`value`）已确认（见 `docs/UI_STYLE.md` 第 3.4 节）：按实际高度分 `small / standard / large / xlarge` 四档（不设 `display`），标签字号为主字号 − 6px（`small` 下与单位统一为 − 2px）、单位为主字号 − 2px；说明文本与单位使用 `Base 80% 派生`（`80% Base + 20% 页面背景`），数值使用 `Bright`；支持横排 / 上标下值 / 三行三种排版，三部分视作同一矩形内容块左对齐并整体垂直居中，标签与下一行间距 6px、三行时数值与单位间距 2px；尺寸足够时按排版 1 → 2 → 3 优先级选择，均放不下时逐级降字号档位（最低 `small`）重试，仍放不下则保留纵向放得下的最小字号组合并标记溢出；可选右侧状态色警示灯（宽 = 档位按钮底边厚度 × 2，`small` 6px / 其余 8px，上、下、右各距内边框 6px，可用 3.1.3 完整配置配色集合），存在警示灯时自适应排版以文本与警示灯左侧留 3px 不冲突为前提，再按 1 → 2 → 3 优先级尽可能保留靠前排版与较大字号。
@@ -75,7 +82,7 @@
 
 ## 已确认决策
 
-1. 采用 `contracts/v1/messages.schema.json` 作为当前契约基线；预设 schema 位于 `contracts/presets/v1/preset.schema.json`。
+1. 采用 `contracts/v2/messages.schema.json` 作为当前契约基线（Normalization v2：描述符派生通用状态树、`schema_version: 2`、独立 `game.events` 通道），`contracts/v1/` 仅作历史保留；预设 schema 位于 `contracts/presets/v1/preset.schema.json`。
 2. Phase 1A 浏览器技术栈：Vue 3 + TypeScript + Vite；Naive UI + 自定义 CSS；Pinia + Vue Router + VueUse；Vitest + `@vue/test-utils` + happy-dom。
 3. 游戏口令来源：环境变量或本机私有 `.env`（`SC_REMOTE_GAME_PASSPHRASE`，兼容 `SC_TELEMETRY_PASSPHRASE`）；自动读取游戏 `attributes.xml` 后续再定。
 4. 局域网监听切换：重启面板监听器在回环与局域网绑定之间切换；不自动修改防火墙。

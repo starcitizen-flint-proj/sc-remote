@@ -1,6 +1,6 @@
 import Ajv2020 from "ajv/dist/2020.js";
 
-import schema from "../../contracts/v1/messages.schema.json";
+import schema from "../../contracts/v2/messages.schema.json";
 import { type DeltaMessage, type JsonObject, type SnapshotMessage, isPlainObject } from "./contracts";
 
 const ajv = new Ajv2020({ strict: true, ownProperties: true });
@@ -29,6 +29,7 @@ function branch<T>(name: keyof typeof schema.$defs) {
 export const isSnapshot = branch<SnapshotMessage>("snapshot");
 export const matchesDeltaSchema = branch<DeltaMessage>("delta");
 export const isNormalizedState = branch<JsonObject>("normalizedState");
+export const isGameEvents = branch<JsonObject>("gameEvents");
 
 export function isContractMessage(value: unknown): value is JsonObject {
   if (!matchesSchema(value)) return false;

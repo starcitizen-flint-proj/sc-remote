@@ -54,13 +54,13 @@ class ContextTransition:
     game_connection_id: str
 
     def to_message(self) -> dict[str, Any]:
-        """转为契约 `context.changed` 消息形状（字段与 contracts/v1/messages.schema.json 对齐）。"""
+        """转为契约 `context.changed` 消息形状（字段与 contracts/v2/messages.schema.json 对齐）。"""
         try:
             occurred_at = format_timestamp(self.occurred_at)
         except TimestampError as exc:  # pragma: no cover - 构造时已校验时区
             raise ValueError(str(exc)) from exc
         message: dict[str, Any] = {
-            "schema_version": 1,
+            "schema_version": 2,
             "type": "context.changed",
             "game_connection_id": self.game_connection_id,
             "state_version": self.state_version,

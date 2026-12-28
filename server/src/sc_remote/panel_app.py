@@ -34,7 +34,7 @@ def error_response(
     request_id: str | None = None,
 ) -> JSONResponse:
     payload: dict[str, Any] = {
-        "schema_version": 1,
+        "schema_version": 2,
         "type": "error",
         "code": code,
         "message": message,
@@ -46,7 +46,7 @@ def error_response(
 
 def _error_message(code: str, message: str, request_id: str | None = None) -> dict[str, Any]:
     payload: dict[str, Any] = {
-        "schema_version": 1,
+        "schema_version": 2,
         "type": "error",
         "code": code,
         "message": message,

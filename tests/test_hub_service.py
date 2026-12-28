@@ -51,7 +51,7 @@ def test_hub_subscriber_late_join_and_slow_client_isolation() -> None:
                 await subscriber.queue.get()
 
         delta = {
-            "schema_version": 1,
+            "schema_version": 2,
             "type": "delta",
             "game_connection_id": "conn-hub-1",
             "base_version": 1,
@@ -211,7 +211,7 @@ def test_context_event_follows_snapshot_and_late_join_replays() -> None:
     assert snapshot["state_version"] == 1
     validate_message(context)
     assert context == {
-        "schema_version": 1,
+        "schema_version": 2,
         "type": "context.changed",
         "game_connection_id": "conn-ctx",
         "state_version": 1,

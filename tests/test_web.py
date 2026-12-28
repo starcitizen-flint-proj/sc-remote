@@ -71,7 +71,7 @@ def _pair_request(
     return client.post(
         "/api/pair/request",
         json={
-            "schema_version": 1,
+            "schema_version": 2,
             "type": "pair.request",
             "request_id": request_id,
             "device_label": "tablet",
@@ -124,7 +124,7 @@ def test_pairing_approve_session_and_origin_validation() -> None:
     assert _pair_request(stack, stack.panel, origin="http://evil.example").status_code == 403
     response = stack.panel.post(
         "/api/pair/request",
-        json={"schema_version": 1, "type": "pair.request", "request_id": "req-pair-0001"},
+        json={"schema_version": 2, "type": "pair.request", "request_id": "req-pair-0001"},
     )
     assert response.status_code == 403
 
@@ -297,7 +297,7 @@ def test_websocket_snapshot_delta_action_rejected_and_revoke() -> None:
         # Phase 1A：即使是 controller，所有动作命令也都必须被拒绝且不调用游戏
         ws.send_json(
             {
-                "schema_version": 1,
+                "schema_version": 2,
                 "type": "action.command",
                 "request_id": "req-act-0001",
                 "action_name": "v_lights",
@@ -312,7 +312,7 @@ def test_websocket_snapshot_delta_action_rejected_and_revoke() -> None:
 
         ws.send_json(
             {
-                "schema_version": 1,
+                "schema_version": 2,
                 "type": "snapshot.request",
                 "request_id": "req-snap-0001",
                 "reason": "reconnect",
@@ -327,7 +327,7 @@ def test_websocket_snapshot_delta_action_rejected_and_revoke() -> None:
         validate_message(error)
         assert error["type"] == "error" and error["code"] == "invalid_request"
 
-        ws.send_json({"schema_version": 1, "type": "unknown.message"})
+        ws.send_json({"schema_version": 2, "type": "unknown.message"})
         error = ws.receive_json()
         assert error["type"] == "error" and error["code"] == "invalid_request"
 
@@ -401,7 +401,7 @@ def test_websocket_controller_actions_downgrade_and_audit() -> None:
     with controller.websocket_connect("/ws", headers=_ws_headers(controller)) as controller_ws:
         controller_ws.send_json(
             {
-                "schema_version": 1,
+                "schema_version": 2,
                 "type": "action.command",
                 "request_id": "req-act-2001",
                 "action_name": "v_lights",
@@ -416,7 +416,7 @@ def test_websocket_controller_actions_downgrade_and_audit() -> None:
         with viewer.websocket_connect("/ws", headers=_ws_headers(viewer)) as viewer_ws:
             viewer_ws.send_json(
                 {
-                    "schema_version": 1,
+                    "schema_version": 2,
                     "type": "action.command",
                     "request_id": "req-act-2002",
                     "action_name": "v_lights",
@@ -446,7 +446,7 @@ def test_websocket_controller_actions_downgrade_and_audit() -> None:
 
         controller_ws.send_json(
             {
-                "schema_version": 1,
+                "schema_version": 2,
                 "type": "action.command",
                 "request_id": "req-act-2003",
                 "action_name": "v_lights",
@@ -471,7 +471,7 @@ def test_websocket_controller_actions_downgrade_and_audit() -> None:
         stack.clock[0] = T0 + timedelta(milliseconds=300)
         controller_ws.send_json(
             {
-                "schema_version": 1,
+                "schema_version": 2,
                 "type": "action.command",
                 "request_id": "req-act-2004",
                 "action_name": "v_charge",

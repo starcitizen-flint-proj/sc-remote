@@ -14,8 +14,8 @@ from .integers import decimal64
 from .timestamps import format_timestamp, parse_timestamp
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-SCHEMA_PATH = REPO_ROOT / "contracts" / "v1" / "messages.schema.json"
-EXAMPLES_DIR = REPO_ROOT / "contracts" / "v1" / "examples"
+SCHEMA_PATH = REPO_ROOT / "contracts" / "v2" / "messages.schema.json"
+EXAMPLES_DIR = REPO_ROOT / "contracts" / "v2" / "examples"
 _formats = FormatChecker()
 
 

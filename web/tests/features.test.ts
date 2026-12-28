@@ -200,7 +200,7 @@ describe("预设 schema、存储与组件注册表", () => {
 });
 
 describe("显示组件渲染", () => {
-  const snapshot = readExample("v1/examples/snapshot.json");
+  const snapshot = readExample("v2/examples/snapshot.json");
 
   it("渲染默认预设中的四种显示组件并处理缺失/陈旧", () => {
     const state = snapshot.state as JsonObject;
@@ -256,7 +256,7 @@ describe("显示组件渲染", () => {
 });
 
 describe("显式动作按钮与保护盖", () => {
-  const snapshot = readExample("v1/examples/snapshot.json");
+  const snapshot = readExample("v2/examples/snapshot.json");
 
   function actionPreset(): Preset {
     const result = validatePreset(readExample("presets/v1/examples/action-buttons.json"));
@@ -283,7 +283,7 @@ describe("显式动作按钮与保护盖", () => {
 
   function sessionUpdate(permission: "controller" | "viewer", state: "active" | "revoked" = "active") {
     return {
-      schema_version: 1,
+      schema_version: 2,
       type: "session.state",
       session: {
         permission,
@@ -326,7 +326,7 @@ describe("显式动作按钮与保护盖", () => {
     expect(typeof command.request_id).toBe("string");
 
     connection.handleMessage({
-      schema_version: 1,
+      schema_version: 2,
       type: "action.result",
       request_id: command.request_id,
       action_name: "v_lights",
@@ -370,7 +370,7 @@ describe("显式动作按钮与保护盖", () => {
     expect(second.request_id).not.toBe(command.request_id);
 
     connection.handleMessage({
-      schema_version: 1,
+      schema_version: 2,
       type: "action.result",
       request_id: second.request_id,
       action_name: "v_invoke_ping",
@@ -414,8 +414,8 @@ describe("显式动作按钮与保护盖", () => {
 });
 
 describe("WebSocket 连接 Store 与配对页", () => {
-  const snapshot = readExample("v1/examples/snapshot.json");
-  const delta = readExample("v1/examples/delta.json");
+  const snapshot = readExample("v2/examples/snapshot.json");
+  const delta = readExample("v2/examples/delta.json");
 
   it("处理快照/增量、会话事件并在版本不连续时发送快照请求", () => {
     setActivePinia(createPinia());
@@ -431,7 +431,7 @@ describe("WebSocket 连接 Store 与配对页", () => {
     connection.handleMessage(JSON.stringify(snapshot));
     expect(normalized.version).toBe(1);
     expect(connection.sendSnapshotRequest("version_mismatch")).toMatchObject({
-      schema_version: 1,
+      schema_version: 2,
       type: "snapshot.request",
       reason: "version_mismatch",
     });
@@ -443,7 +443,7 @@ describe("WebSocket 连接 Store 与配对页", () => {
     expect(requests.some((request) => request.type === "snapshot.request")).toBe(true);
 
     connection.handleMessage({
-      schema_version: 1,
+      schema_version: 2,
       type: "session.state",
       session: {
         permission: "controller",
@@ -461,10 +461,10 @@ describe("WebSocket 连接 Store 与配对页", () => {
 
   it("配对页发起请求、显示核对码并在批准后跳转面板", async () => {
     vi.useFakeTimers();
-    const pending = readExample("v1/examples/pair.pending.json");
-    const result = readExample("v1/examples/pair.result.json");
+    const pending = readExample("v2/examples/pair.pending.json");
+    const result = readExample("v2/examples/pair.result.json");
     const sessionState = {
-      schema_version: 1,
+      schema_version: 2,
       type: "session.state",
       session: {
         permission: "viewer",

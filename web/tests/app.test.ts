@@ -19,13 +19,13 @@ interface Phase0Expected {
 }
 
 function loadPhase0Expected(): Phase0Expected {
-  const path = resolve(process.cwd(), "../contracts/v1/examples/phase0-expected.json");
+  const path = resolve(process.cwd(), "../contracts/v2/examples/phase0-expected.json");
   return JSON.parse(readFileSync(path, "utf8")) as Phase0Expected;
 }
 
 function sessionMessage(): SessionStateMessage {
   return {
-    schema_version: 1,
+    schema_version: 2,
     type: "session.state",
     session: {
       permission: "viewer",

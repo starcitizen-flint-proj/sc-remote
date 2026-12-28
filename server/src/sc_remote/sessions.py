@@ -196,7 +196,7 @@ class SessionManager:
 
     def pending_message(self, pairing: PairingRequest) -> dict[str, Any]:
         return {
-            "schema_version": 1,
+            "schema_version": 2,
             "type": "pair.pending",
             "request_id": pairing.request_id,
             "pairing_id": pairing.pairing_id,
@@ -206,7 +206,7 @@ class SessionManager:
 
     def pair_result_message(self, pairing: PairingRequest) -> dict[str, Any]:
         message: dict[str, Any] = {
-            "schema_version": 1,
+            "schema_version": 2,
             "type": "pair.result",
             "request_id": pairing.request_id,
             "pairing_id": pairing.pairing_id,
@@ -304,7 +304,7 @@ class SessionManager:
 
     def session_state_message(self, session: SessionRecord) -> dict[str, Any]:
         return {
-            "schema_version": 1,
+            "schema_version": 2,
             "type": "session.state",
             "session": self.session_info(session),
         }

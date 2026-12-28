@@ -298,7 +298,7 @@ class ActionGuard:
 
     def _rejected(self, request: ActionRequest, code: str, message: str) -> dict[str, Any]:
         return {
-            "schema_version": 1,
+            "schema_version": 2,
             "type": "action.result",
             "request_id": request.request_id,
             "action_name": request.action_name,
@@ -315,7 +315,7 @@ class ActionGuard:
         error_code: str | None = None,
     ) -> dict[str, Any]:
         payload: dict[str, Any] = {
-            "schema_version": 1,
+            "schema_version": 2,
             "type": "action.result",
             "request_id": request.request_id,
             "action_name": request.action_name,

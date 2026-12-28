@@ -266,6 +266,9 @@
     text-overflow: ellipsis;
     text-align: left;
     transform: translateY(calc(var(--main-fs) * -0.05));
+    /* 为 g/j/y/p 等下伸部留出墨迹空间（不改变行高与布局） */
+    padding-block: 0.16em;
+    margin-block: -0.16em;
   }
   .btn .tag {
     flex: none;
@@ -372,6 +375,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
     transform: translateY(calc(var(--main-fs) * -0.05));
+    padding-block: 0.16em;
+    margin-block: -0.16em;
   }
   .sw-btn .tag {
     flex: none;
@@ -438,6 +443,8 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    padding-block: 0.16em;
+    margin-block: -0.16em;
   }
   .val-reading {
     flex: none;
@@ -515,6 +522,8 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    padding-block: 0.16em;
+    margin-block: -0.16em;
   }
   .prog-reading {
     flex: none;
@@ -664,14 +673,14 @@
   .lampx.tone-critical { --tone: var(--critical); }
   .lampx-inner { width: 100%; height: 100%; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--data-surface); overflow: hidden; }
   .lampx-block { flex: none; height: calc(18px * 1.05); width: calc(18px * 1.05 * 0.618); background: var(--tone); }
-  .lampx-title { flex: 1 1 auto; min-width: 0; font-size: 18px; font-weight: 700; line-height: 1.05; color: var(--bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lampx-title { flex: 1 1 auto; min-width: 0; font-size: 18px; font-weight: 700; line-height: 1.05; color: var(--bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-block: 0.16em; margin-block: -0.16em; }
   .lampx-hint { flex: none; font-size: 18px; font-weight: 700; line-height: 1; letter-spacing: 0.06em; color: color-mix(in srgb, var(--tone) 80%, var(--bg) 20%); white-space: nowrap; }
 
   .titlex { --title-color: var(--bright); width: 190px; height: 56px; padding: 3px; flex: none; user-select: none; color: var(--title-color); }
   .titlex.color-base { --title-color: var(--base); }
   .titlex-inner { width: 100%; height: 100%; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 10px; background: var(--data-surface); overflow: hidden; }
   .titlex.align-right .titlex-inner { flex-direction: row-reverse; }
-  .titlex-text { flex: 0 1 auto; min-width: 0; font-size: 20px; font-weight: 700; line-height: 1.05; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .titlex-text { flex: 0 1 auto; min-width: 0; font-size: 20px; font-weight: 700; line-height: 1.05; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-block: 0.16em; margin-block: -0.16em; }
   .titlex-line { flex: 1 1 0; min-width: 0; height: 1px; background: currentColor; }
 
   .textx { --text-color: var(--bright); width: 190px; height: 56px; padding: 3px; flex: none; user-select: none; color: var(--text-color); }
@@ -695,7 +704,7 @@
   .tracex-area { fill: color-mix(in srgb, var(--tone) 20%, var(--bg) 80%); }
   .tracex-path { fill: none; stroke: var(--tone); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
   .tracex-head { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 2px 10px 0; }
-  .tracex-label { min-width: 0; font-size: 14px; line-height: 1; color: var(--bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tracex-label { min-width: 0; font-size: 14px; line-height: 1; color: var(--bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-block: 0.16em; margin-block: -0.16em; }
   .tracex-reading { flex: none; display: inline-flex; align-items: baseline; gap: 0.35em; white-space: nowrap; }
   .tracex-num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: var(--tone); -webkit-text-stroke: 0.3px var(--num-stroke-surface); }
   .tracex-unit { font-family: var(--mono); font-size: 18px; line-height: 1; color: color-mix(in srgb, var(--bright) 80%, var(--bg) 20%); }

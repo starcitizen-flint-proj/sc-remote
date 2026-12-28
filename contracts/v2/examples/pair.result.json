@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "type": "pair.result",
+  "request_id": "req-pair-0001",
+  "pairing_id": "pair-7f3a9c12",
+  "status": "approved",
+  "permission": "viewer",
+  "session": {
+    "permission": "viewer",
+    "state": "active",
+    "issued_at": "2026-12-20T00:00:30.000Z",
+    "expires_at": "2026-12-20T08:00:00.000Z"
+  }
+}

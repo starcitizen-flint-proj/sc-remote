@@ -119,7 +119,7 @@ def test_each_builtin_context_initial(expected: str, state: dict[str, Any]) -> N
     message = event.to_message()
     validate_message(message)
     assert message == {
-        "schema_version": 1,
+        "schema_version": 2,
         "type": "context.changed",
         "game_connection_id": "conn-1",
         "state_version": 1,

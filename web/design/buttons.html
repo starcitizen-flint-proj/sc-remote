@@ -415,6 +415,9 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
+    /* 为 g/j/y/p 等下伸部留出墨迹空间（不改变行高与布局） */
+    padding-block: 0.16em;
+    margin-block: -0.16em;
   }
   .btn .tag {
     flex: none;
@@ -520,6 +523,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
     transform: translateY(calc(var(--main-fs) * -0.05));
+    padding-block: 0.16em;
+    margin-block: -0.16em;
   }
   .sw-btn .tag {
     flex: none;
@@ -580,6 +585,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
     width: 100%;
+    padding-block: 0.16em;
+    margin-block: -0.16em;
   }
   .btn.vertical .tag,
   .sw-btn.vertical .tag {

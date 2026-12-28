@@ -1,16 +1,20 @@
-"""协议帧 → 规范化状态，以及快照/增量生成。"""
+"""协议帧 → 规范化状态，以及快照/增量/事件消息生成。"""
 
 from __future__ import annotations
 
 import copy
 import hashlib
 import json
-import math
 from collections.abc import Mapping
 from datetime import datetime
 from typing import Any, TypeGuard
 
 from .integers import MAX_STATE_VERSION, decimal64
+from .state_projection import (
+    NormalizationError,
+    normalize_frame_events,
+    normalize_sections,
+)
 from .telemetry import (
     ConnectionClosed,
     ConnectionOpened,
@@ -19,397 +23,11 @@ from .telemetry import (
 )
 from .timestamps import format_timestamp
 
-
-class NormalizationError(ValueError):
-    """协议帧或事件顺序不合法。"""
+SCHEMA_VERSION = 2
 
 
 def _is_mapping(value: Any) -> TypeGuard[Mapping[str, Any]]:
     return isinstance(value, Mapping)
-
-
-def _clean_number(value: Any, field: str) -> float | int:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise NormalizationError(f"{field} 必须是数字")
-    if isinstance(value, float) and not math.isfinite(value):
-        raise NormalizationError(f"{field} 必须是有限数字")
-    if value == 0:
-        return 0
-    return value
-
-
-def _clean_bool(value: Any, field: str) -> bool:
-    if not isinstance(value, bool):
-        raise NormalizationError(f"{field} 必须是布尔值")
-    return value
-
-
-def _clean_str(value: Any, field: str) -> str:
-    if not isinstance(value, str):
-        raise NormalizationError(f"{field} 必须是字符串")
-    return value
-
-
-def _clean_enum(value: Any, field: str) -> str | int:
-    if isinstance(value, str):
-        return value
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise NormalizationError(f"{field} 必须是枚举字符串或整数")
-    return value
-
-
-def _copy_fields(
-    source: Mapping[str, Any],
-    target: dict[str, Any],
-    cleaners: Mapping[str, Any],
-) -> None:
-    for key, cleaner in cleaners.items():
-        if key in source:
-            target[key] = cleaner(source[key], key)
-
-
-def _normalize_game(frame: Mapping[str, Any]) -> dict[str, Any] | None:
-    if "game" not in frame:
-        return None
-    game = frame["game"]
-    if not _is_mapping(game):
-        raise NormalizationError("game 必须是对象")
-    out: dict[str, Any] = {}
-    _copy_fields(
-        game,
-        out,
-        {
-            "state": _clean_enum,
-            "menu_open": _clean_bool,
-            "game_mode": _clean_str,
-        },
-    )
-    return out or None
-
-
-def _normalize_flight_state(flight_state: Mapping[str, Any]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    _copy_fields(
-        flight_state,
-        out,
-        {
-            "is_landed": _clean_bool,
-            "gear": _clean_enum,
-            "vtol": _clean_enum,
-            "transformation": _clean_enum,
-        },
-    )
-    return out
-
-
-def _normalize_instruments(instruments: Mapping[str, Any]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    numeric_fields = (
-        "speed",
-        "hydrogen_fuel",
-        "quantum_fuel",
-        "altitude",
-        "radar_altitude",
-        "vertical_speed_indicator",
-        "atmospheric_density",
-        "heading",
-    )
-    for key in numeric_fields:
-        if key in instruments:
-            out[key] = _clean_number(instruments[key], f"instruments.{key}")
-    if "boost" in instruments:
-        boost = instruments["boost"]
-        if not _is_mapping(boost):
-            raise NormalizationError("instruments.boost 必须是对象")
-        boost_out: dict[str, Any] = {}
-        _copy_fields(
-            boost,
-            boost_out,
-            {
-                "engaged": _clean_bool,
-                "output": _clean_number,
-                "reserves": _clean_number,
-                "critical": _clean_bool,
-            },
-        )
-        if boost_out:
-            out["boost"] = boost_out
-    return out
-
-
-def _normalize_flight(flight: Mapping[str, Any]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    if "state" in flight:
-        state = flight["state"]
-        if not _is_mapping(state):
-            raise NormalizationError("flight.state 必须是对象")
-        state_out = _normalize_flight_state(state)
-        if state_out:
-            out["state"] = state_out
-    if "instruments" in flight:
-        instruments = flight["instruments"]
-        if not _is_mapping(instruments):
-            raise NormalizationError("flight.instruments 必须是对象")
-        instruments_out = _normalize_instruments(instruments)
-        if instruments_out:
-            out["instruments"] = instruments_out
-    return out
-
-
-def _normalize_master_mode(raw: Mapping[str, Any]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    _copy_fields(raw, out, {"mode": _clean_enum, "spooled": _clean_bool})
-    return out
-
-
-def _normalize_location_name(raw: Mapping[str, Any]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    _copy_fields(raw, out, {"id": _clean_str, "display_name": _clean_str})
-    return out
-
-
-def _normalize_quantum_travel(raw: Mapping[str, Any]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    _copy_fields(
-        raw,
-        out,
-        {
-            "state": _clean_enum,
-            "spool_ratio": _clean_number,
-            "calibration_ratio": _clean_number,
-            "eta_seconds": _clean_number,
-            "remaining_distance_m": _clean_number,
-        },
-    )
-    if "destination" in raw:
-        destination = raw["destination"]
-        if not _is_mapping(destination):
-            raise NormalizationError("quantum_travel.destination 必须是对象")
-        destination_out = _normalize_location_name(destination)
-        if destination_out:
-            out["destination"] = destination_out
-    return out
-
-
-def _normalize_vehicle(frame: Mapping[str, Any]) -> dict[str, Any] | None:
-    if "vehicle" not in frame:
-        return None
-    vehicle_frame = frame["vehicle"]
-    if not _is_mapping(vehicle_frame):
-        raise NormalizationError("vehicle 必须是对象")
-    if "state" not in vehicle_frame:
-        return None
-    state = vehicle_frame["state"]
-    if not _is_mapping(state):
-        raise NormalizationError("vehicle.state 必须是对象")
-    out: dict[str, Any] = {}
-    _copy_fields(
-        state,
-        out,
-        {
-            "name": _clean_str,
-            "class_name": _clean_str,
-            "type": _clean_enum,
-            "health": _clean_number,
-        },
-    )
-    if "manufacturer" in state:
-        manufacturer = _clean_str(state["manufacturer"], "manufacturer")
-        if manufacturer:
-            out["manufacturer"] = manufacturer
-    if "flight" in state:
-        flight = state["flight"]
-        if not _is_mapping(flight):
-            raise NormalizationError("vehicle.state.flight 必须是对象")
-        flight_out = _normalize_flight(flight)
-        if flight_out:
-            out["flight"] = flight_out
-    if "master_mode" in state:
-        master_mode = state["master_mode"]
-        if not _is_mapping(master_mode):
-            raise NormalizationError("vehicle.state.master_mode 必须是对象")
-        master_mode_out = _normalize_master_mode(master_mode)
-        if master_mode_out:
-            out["master_mode"] = master_mode_out
-    if "quantum_travel" in state:
-        quantum_travel = state["quantum_travel"]
-        if not _is_mapping(quantum_travel):
-            raise NormalizationError("vehicle.state.quantum_travel 必须是对象")
-        quantum_travel_out = _normalize_quantum_travel(quantum_travel)
-        if quantum_travel_out:
-            out["quantum_travel"] = quantum_travel_out
-    return out or None
-
-
-def _clean_uint32(value: Any, field: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 2**32 - 1:
-        raise NormalizationError(f"{field} 必须是 uint32 整数")
-    return value
-
-
-def _normalize_contract_details(raw: Mapping[str, Any]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    for key in ("contract_id", "title", "giver_name"):
-        if key in raw:
-            out[key] = _clean_str(raw[key], key)
-    if "current_objective" in raw:
-        objective = raw["current_objective"]
-        if not _is_mapping(objective):
-            raise NormalizationError("current_objective 必须是对象")
-        objective_out: dict[str, Any] = {}
-        if "text" in objective:
-            objective_out["text"] = _clean_str(objective["text"], "current_objective.text")
-        if objective_out:
-            out["current_objective"] = objective_out
-    for key in ("objectives_completed", "objectives_total"):
-        if key in raw:
-            out[key] = _clean_uint32(raw[key], key)
-    if "ends_at_unix_ms" in raw:
-        try:
-            out["ends_at_unix_ms"] = decimal64(raw["ends_at_unix_ms"], signed=True)
-        except ValueError as exc:
-            raise NormalizationError(f"ends_at_unix_ms {exc}") from exc
-    return out
-
-
-def _normalize_tracked_contract(
-    raw: Mapping[str, Any],
-    previous: Mapping[str, Any] | None,
-) -> dict[str, Any]:
-    revision = _clean_uint32(raw.get("revision", 0), "tracked_contract.revision")
-    if "details" in raw:
-        details_raw = raw["details"]
-        if not _is_mapping(details_raw):
-            raise NormalizationError("tracked_contract.details 必须是对象")
-        return {
-            "revision": revision,
-            "details_revision": revision,
-            "pending": False,
-            "details": _normalize_contract_details(details_raw),
-        }
-
-    previous_details = previous.get("details") if _is_mapping(previous) else None
-    if _is_mapping(previous) and _is_mapping(previous_details):
-        out: dict[str, Any] = {
-            "revision": revision,
-            "details": copy.deepcopy(previous_details),
-        }
-        previous_details_revision = previous.get("details_revision")
-        if isinstance(previous_details_revision, int) and not isinstance(
-            previous_details_revision, bool
-        ):
-            out["details_revision"] = previous_details_revision
-        same_revision = previous.get("revision") == revision and previous.get("pending") is False
-        out["pending"] = not same_revision
-        return out
-    return {"revision": revision, "pending": True}
-
-
-def _normalize_actor(
-    frame: Mapping[str, Any],
-    previous_tracked: Mapping[str, Any] | None = None,
-) -> dict[str, Any] | None:
-    if "actor" not in frame:
-        return None
-    actor = frame["actor"]
-    if not _is_mapping(actor):
-        raise NormalizationError("actor 必须是对象")
-    out: dict[str, Any] = {}
-    if "vitals" in actor:
-        vitals = actor["vitals"]
-        if not _is_mapping(vitals):
-            raise NormalizationError("actor.vitals 必须是对象")
-        vitals_out: dict[str, Any] = {}
-        if "health" in vitals:
-            health = vitals["health"]
-            if not _is_mapping(health):
-                raise NormalizationError("actor.vitals.health 必须是对象")
-            health_out: dict[str, Any] = {}
-            _copy_fields(
-                health,
-                health_out,
-                {
-                    "current": _clean_number,
-                    "max": _clean_number,
-                },
-            )
-            if health_out:
-                vitals_out["health"] = health_out
-        if "heart_rate" in vitals:
-            vitals_out["heart_rate"] = _clean_number(vitals["heart_rate"], "vitals.heart_rate")
-        if vitals_out:
-            out["vitals"] = vitals_out
-    if "state" in actor:
-        actor_state = actor["state"]
-        if not _is_mapping(actor_state):
-            raise NormalizationError("actor.state 必须是对象")
-        state_out: dict[str, Any] = {}
-        _copy_fields(
-            actor_state,
-            state_out,
-            {
-                "locomotion": _clean_enum,
-                "operator_mode": _clean_enum,
-            },
-        )
-        if "tracked_contract" in actor_state:
-            contract_raw = actor_state["tracked_contract"]
-            if not _is_mapping(contract_raw):
-                raise NormalizationError("actor.state.tracked_contract 必须是对象")
-            state_out["tracked_contract"] = _normalize_tracked_contract(
-                contract_raw, previous_tracked
-            )
-        if state_out:
-            out["state"] = state_out
-    return out or None
-
-
-def _normalize_turret(frame: Mapping[str, Any]) -> dict[str, Any] | None:
-    if "turret" not in frame:
-        return None
-    turret_frame = frame["turret"]
-    if not _is_mapping(turret_frame):
-        raise NormalizationError("turret 必须是对象")
-    out: dict[str, Any] = {}
-    _copy_fields(turret_frame, out, {"light_amplification": _clean_bool})
-    return out or None
-
-
-def _previous_tracked_contract(
-    previous_state: Mapping[str, Any] | None,
-) -> Mapping[str, Any] | None:
-    if not _is_mapping(previous_state):
-        return None
-    actor = previous_state.get("actor")
-    if not _is_mapping(actor):
-        return None
-    actor_state = actor.get("state")
-    if not _is_mapping(actor_state):
-        return None
-    tracked = actor_state.get("tracked_contract")
-    return tracked if _is_mapping(tracked) else None
-
-
-def normalize_sections(
-    frame: Mapping[str, Any],
-    *,
-    previous_state: Mapping[str, Any] | None = None,
-) -> dict[str, Any]:
-    """只保留契约已定义的规范化子域；缺失字段保持缺失，不用零值补齐。"""
-    out: dict[str, Any] = {}
-    game = _normalize_game(frame)
-    if game is not None:
-        out["game"] = game
-    vehicle = _normalize_vehicle(frame)
-    if vehicle is not None:
-        out["vehicle"] = vehicle
-    actor = _normalize_actor(frame, _previous_tracked_contract(previous_state))
-    if actor is not None:
-        out["actor"] = actor
-    turret = _normalize_turret(frame)
-    if turret is not None:
-        out["turret"] = turret
-    return out
 
 
 def _header_integer(value: object, field: str, *, signed: bool) -> str:
@@ -448,7 +66,7 @@ def frame_identity(frame: Mapping[str, Any]) -> tuple[str, str | None, str | Non
 
 
 def diff_state(old: Mapping[str, Any], new: Mapping[str, Any]) -> dict[str, Any]:
-    """计算从 old 到 new 的增量树：省略不变字段，删除显式 `$clear`。"""
+    """计算从 old 到 new 的增量树：省略不变字段，删除显式 `$clear`；数组整值替换。"""
     changes: dict[str, Any] = {}
     for key, new_value in new.items():
         if key not in old:
@@ -484,7 +102,7 @@ def _json_equal(left: Any, right: Any) -> bool:
 
 
 class Normalizer:
-    """把单个上游连接的事件流归一化为 snapshot / delta 消息。"""
+    """把单个上游连接的事件流归一化为 snapshot / delta / game.events 消息。"""
 
     def __init__(self, *, stale_after_s: float = 5.0) -> None:
         self._stale_after_s = stale_after_s
@@ -517,7 +135,7 @@ class Normalizer:
             return None
         sent_at = self._state["frame"]["received_at"]
         return {
-            "schema_version": 1,
+            "schema_version": SCHEMA_VERSION,
             "type": "snapshot",
             "game_connection_id": self._connection_id,
             "state_version": self._version,
@@ -570,39 +188,54 @@ class Normalizer:
         new_state: dict[str, Any] = {"frame": frame_state, **sections}
 
         timestamp = format_timestamp(event.received_at)
+        messages: list[dict[str, Any]] = []
         if self._state is None:
             self._version = 1
             self._state = new_state
-            return [
+            messages.append(
                 {
-                    "schema_version": 1,
+                    "schema_version": SCHEMA_VERSION,
                     "type": "snapshot",
                     "game_connection_id": self._connection_id,
                     "state_version": self._version,
                     "sent_at": timestamp,
                     "state": copy.deepcopy(new_state),
                 }
-            ]
+            )
+        else:
+            changes = diff_state(self._state, new_state)
+            if changes:
+                if self._version >= MAX_STATE_VERSION:
+                    raise NormalizationError("状态版本已达上限，需重新建立游戏连接")
+                base_version = self._version
+                self._version += 1
+                self._state = new_state
+                messages.append(
+                    {
+                        "schema_version": SCHEMA_VERSION,
+                        "type": "delta",
+                        "game_connection_id": self._connection_id,
+                        "base_version": base_version,
+                        "state_version": self._version,
+                        "sent_at": timestamp,
+                        "changes": changes,
+                    }
+                )
 
-        changes = diff_state(self._state, new_state)
-        if not changes:
-            return []
-        if self._version >= MAX_STATE_VERSION:
-            raise NormalizationError("状态版本已达上限，需重新建立游戏连接")
-        base_version = self._version
-        self._version += 1
-        self._state = new_state
-        return [
-            {
-                "schema_version": 1,
-                "type": "delta",
-                "game_connection_id": self._connection_id,
-                "base_version": base_version,
-                "state_version": self._version,
-                "sent_at": timestamp,
-                "changes": changes,
-            }
-        ]
+        # 重复帧不重发离散事件，避免重传造成重复提示或重复驱动。
+        events = [] if duplicate else normalize_frame_events(frame)
+        if events:
+            messages.append(
+                {
+                    "schema_version": SCHEMA_VERSION,
+                    "type": "game.events",
+                    "game_connection_id": self._connection_id,
+                    "state_version": self._version,
+                    "occurred_at": timestamp,
+                    "events": events,
+                }
+            )
+        return messages
 
     def _update_stale(
         self,
@@ -636,6 +269,7 @@ def run_source(source: Any) -> tuple[list[dict[str, Any]], dict[str, Any] | None
 
 
 __all__ = [
+    "SCHEMA_VERSION",
     "ConnectionClosed",
     "ConnectionOpened",
     "FrameReceived",
@@ -643,6 +277,7 @@ __all__ = [
     "Normalizer",
     "diff_state",
     "frame_identity",
+    "normalize_frame_events",
     "normalize_sections",
     "run_source",
 ]

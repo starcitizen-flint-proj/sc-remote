@@ -18,7 +18,7 @@ from sc_remote.telemetry import (
 )
 
 R = Path(__file__).resolve().parents[1]
-FRAMES_PATH = R / "contracts" / "v1" / "examples" / "source-frames.jsonl"
+FRAMES_PATH = R / "contracts" / "v2" / "examples" / "source-frames.jsonl"
 
 
 def test_mock_source_is_reiterable_and_reports_events() -> None:
