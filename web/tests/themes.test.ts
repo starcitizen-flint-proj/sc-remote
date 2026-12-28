@@ -285,7 +285,7 @@ describe("主题设置持久化与 Store", () => {
     theme.setMode("follow_manufacturer");
     expect(theme.activePalette.id).toBe("Midnight");
     normalized.apply({
-      schema_version: 1,
+      schema_version: 2,
       type: "snapshot",
       game_connection_id: "conn-theme-1",
       state_version: 1,
@@ -296,7 +296,13 @@ describe("主题设置持久化与 Store", () => {
           duplicate: false,
           stale: false,
         },
-        vehicle: { manufacturer: "Aegis Dynamics" },
+        vehicle: {
+          name: "Test Ship",
+          class_name: "TEST_Test",
+          manufacturer: "Aegis Dynamics",
+          type: "VEHICLE_TYPE_SPACESHIP",
+          lights_enabled: false,
+        },
       },
     });
     expect(theme.activePalette.id).toBe("AEGS");

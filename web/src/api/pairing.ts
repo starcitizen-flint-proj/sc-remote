@@ -41,7 +41,7 @@ async function errorFromResponse(response: Response): Promise<ApiError> {
 }
 
 function assertMessageType<T>(data: unknown, expectedType: string): T {
-  if (!isPlainObject(data) || data.schema_version !== 1 || data.type !== expectedType) {
+  if (!isPlainObject(data) || data.schema_version !== 2 || data.type !== expectedType) {
     throw new ApiError("invalid_response", "服务端响应不符合契约", 500);
   }
   return data as unknown as T;
@@ -60,7 +60,7 @@ export async function fetchSession(): Promise<SessionStateMessage | null> {
 
 export async function requestPairing(deviceLabel?: string): Promise<PairPendingMessage> {
   const payload: JsonObject = {
-    schema_version: 1,
+    schema_version: 2,
     type: "pair.request",
     request_id: makeRequestId("req-pair"),
   };

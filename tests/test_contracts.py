@@ -22,6 +22,16 @@ def test_schema_is_self_consistent_and_versioned() -> None:
     assert "delta" in schema["$defs"]
 
 
+def test_v2_state_schema_defs_match_proto_descriptors() -> None:
+    from sc_remote.schema_builder import build_state_defs
+
+    schema = load_schema()
+    generated = build_state_defs()
+    assert generated
+    for name, definition in generated.items():
+        assert schema["$defs"][name] == definition
+
+
 def test_every_json_example_validates() -> None:
     example_files = sorted(EXAMPLES_DIR.glob("*.json"))
     assert example_files, "contracts 示例缺失"
@@ -34,6 +44,7 @@ def test_every_json_example_validates() -> None:
         "snapshot.request.json",
         "snapshot.json",
         "delta.json",
+        "game.events.json",
         "context.changed.json",
         "action.command.json",
         "action.result.json",
@@ -50,13 +61,13 @@ def test_every_json_example_validates() -> None:
 
 def test_phase0_expected_messages_all_validate() -> None:
     expected = load_example("phase0-expected.json")
-    assert expected["schema_version"] == 1
+    assert expected["schema_version"] == 2
     assert expected["messages"]
     for message in expected["messages"]:
         validate_message(message)
     validate_message(
         {
-            "schema_version": 1,
+            "schema_version": 2,
             "type": "snapshot",
             "game_connection_id": "conn-phase0-2",
             "state_version": 1,
@@ -69,10 +80,10 @@ def test_phase0_expected_messages_all_validate() -> None:
 @pytest.mark.parametrize(
     "bad_message",
     [
-        {"schema_version": 2, "type": "snapshot"},
-        {"schema_version": 1, "type": "unknown.message"},
+        {"schema_version": 3, "type": "snapshot"},
+        {"schema_version": 2, "type": "unknown.message"},
         {
-            "schema_version": 1,
+            "schema_version": 2,
             "type": "delta",
             "game_connection_id": "conn-1",
             "base_version": 1,
@@ -81,7 +92,7 @@ def test_phase0_expected_messages_all_validate() -> None:
             "changes": {},
         },
         {
-            "schema_version": 1,
+            "schema_version": 2,
             "type": "delta",
             "game_connection_id": "conn-1",
             "base_version": 1,
@@ -90,7 +101,7 @@ def test_phase0_expected_messages_all_validate() -> None:
             "changes": {"game": {"$clear": False}},
         },
         {
-            "schema_version": 1,
+            "schema_version": 2,
             "type": "snapshot",
             "game_connection_id": "conn-1",
             "state_version": 1,
@@ -98,14 +109,14 @@ def test_phase0_expected_messages_all_validate() -> None:
             "state": {"frame": {}},
         },
         {
-            "schema_version": 1,
+            "schema_version": 2,
             "type": "action.command",
             "request_id": "req-act-0001",
             "action_name": "v_lights",
             "hold_ms": 10001,
         },
         {
-            "schema_version": 1,
+            "schema_version": 2,
             "type": "pair.result",
             "request_id": "req-pair-0001",
             "pairing_id": "pair-1",
@@ -121,7 +132,7 @@ def test_invalid_messages_are_rejected(bad_message: dict[str, Any]) -> None:
 @pytest.mark.parametrize(
     "case",
     json.loads(
-        (Path(__file__).parent / "fixtures/v1-message-cases.json").read_text(encoding="utf-8")
+        (Path(__file__).parent / "fixtures/v2-message-cases.json").read_text(encoding="utf-8")
     ),
 )
 def test_shared_contract_cases(case: dict[str, Any]) -> None:
@@ -145,14 +156,14 @@ def test_assert_valid_wraps_violation() -> None:
     import jsonschema
 
     with pytest.raises(jsonschema.ValidationError):
-        assert_valid({"schema_version": 1, "type": "error"})
+        assert_valid({"schema_version": 2, "type": "error"})
     assert_valid(load_example("error.json"))
 
 
 def test_validation_error_mentions_path() -> None:
     load_example("error.json")
     with pytest.raises(ContractViolation) as excinfo:
-        validate_message({"schema_version": 1, "type": "error", "code": "unknown", "message": "x"})
+        validate_message({"schema_version": 2, "type": "error", "code": "unknown", "message": "x"})
     assert "/" in str(excinfo.value) or "<root>" in str(excinfo.value)
 
 

@@ -1,0 +1,3501 @@
+[
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "frame": {
+          "sequence": "18446744073709551615",
+          "game_time_unix_ms": "-9223372036854775808"
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "frame": {
+          "sequence": {
+            "$clear": true
+          },
+          "game_time_unix_ms": "9223372036854775807"
+        },
+        "vehicle": {
+          "flight": {
+            "instruments": {
+              "boost": {
+                "critical": false
+              },
+              "speed": 0
+            }
+          }
+        },
+        "actor": {
+          "vitals": {
+            "health": {
+              "current": 0,
+              "max": 100
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "game": {
+          "state": 42,
+          "menu_open": false
+        },
+        "actor": {
+          "$clear": true
+        },
+        "vehicle": {
+          "health": {
+            "$clear": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "frame": {
+          "sequence": "18446744073709551616"
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "frame": {
+          "sequence": "-1"
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "frame": {
+          "sequence": "01"
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "frame": {
+          "game_time_unix_ms": "-0"
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "frame": {
+          "game_time_unix_ms": "-9223372036854775809"
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "frame": {
+          "game_time_unix_ms": "9223372036854775808"
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "frame": {
+          "$clear": true
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "frame": {
+          "received_at": {
+            "$clear": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "frame": {
+          "stale": {
+            "$clear": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "frame": {
+          "duplicate": {
+            "$clear": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "unexpected": 1
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": [
+          null
+        ]
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "health": "low"
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "flight": {
+            "instruments": {
+              "speed": "fast"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "game": {
+          "menu_open": null
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "actor": {
+          "vitals": {
+            "health": {}
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "game": {
+          "$clear": true,
+          "state": 2
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "base_version": 2,
+      "state_version": 2
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "base_version": 2,
+      "state_version": 1
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "base_version": 1,
+      "state_version": 3
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": true,
+    "fields": {
+      "state_version": 9007199254740991,
+      "sent_at": "2024-02-29T23:59:59.999Z"
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": false,
+    "fields": {
+      "state_version": 9007199254740992
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": false,
+    "fields": {
+      "state": {}
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": false,
+    "fields": {
+      "sent_at": "2025-02-29T00:00:00.000Z"
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": false,
+    "fields": {
+      "sent_at": "2026-12-20T25:10:20.000Z"
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": false,
+    "fields": {
+      "game_connection_id": "conn-test\n"
+    }
+  },
+  {
+    "example": "pair.pending",
+    "valid": false,
+    "fields": {
+      "verification_code": "123456\n"
+    }
+  },
+  {
+    "example": "pair.request",
+    "valid": false,
+    "fields": {
+      "request_id": "test1234\n"
+    }
+  },
+  {
+    "example": "action.command",
+    "valid": false,
+    "fields": {
+      "action_name": "test\n"
+    }
+  },
+  {
+    "example": "context.changed",
+    "valid": false,
+    "fields": {
+      "context_id": "flight\n"
+    }
+  },
+  {
+    "example": "pair.result",
+    "valid": false,
+    "fields": {
+      "permission": "controller"
+    }
+  },
+  {
+    "example": "pair.result",
+    "valid": true,
+    "fields": {
+      "permission": "controller",
+      "session": {
+        "permission": "controller",
+        "state": "active",
+        "issued_at": "2026-12-20T00:00:00.000Z",
+        "expires_at": "2026-12-20T01:00:00.000Z"
+      }
+    }
+  },
+  {
+    "example": "pair.result",
+    "valid": false,
+    "fields": {
+      "session": {
+        "permission": "viewer",
+        "state": "expired",
+        "issued_at": "2026-12-20T00:00:00.000Z",
+        "expires_at": "2026-12-20T01:00:00.000Z"
+      }
+    }
+  },
+  {
+    "example": "session.state",
+    "valid": false,
+    "fields": {
+      "session": {
+        "permission": "viewer",
+        "state": "active",
+        "reason": "host_revoked",
+        "issued_at": "2026-12-20T00:00:00.000Z",
+        "expires_at": "2026-12-20T01:00:00.000Z"
+      }
+    }
+  },
+  {
+    "example": "session.state",
+    "valid": false,
+    "fields": {
+      "session": {
+        "permission": "viewer",
+        "state": "active",
+        "issued_at": "2026-12-20T00:00:00.000Z",
+        "expires_at": "2026-12-20T00:00:00.000Z"
+      }
+    }
+  },
+  {
+    "example": "session.state",
+    "valid": true,
+    "fields": {
+      "session": {
+        "permission": "viewer",
+        "state": "expired",
+        "reason": "expired",
+        "issued_at": "2026-12-20T00:00:00.000Z",
+        "expires_at": "2026-12-20T01:00:00.000Z"
+      }
+    }
+  },
+  {
+    "example": "action.result",
+    "valid": false,
+    "fields": {
+      "outcome": "ok",
+      "error": {
+        "code": "action_failed",
+        "message": "failed"
+      }
+    }
+  },
+  {
+    "example": "action.result",
+    "valid": false,
+    "fields": {
+      "outcome": "rejected"
+    }
+  },
+  {
+    "example": "action.result",
+    "valid": true,
+    "fields": {
+      "outcome": "rejected",
+      "error": {
+        "code": "action_not_allowed",
+        "message": "viewer"
+      }
+    }
+  },
+  {
+    "example": "action.result",
+    "valid": false,
+    "fields": {
+      "outcome": "rejected",
+      "error": {
+        "code": "pairing_closed",
+        "message": "closed"
+      }
+    }
+  },
+  {
+    "example": "action.result",
+    "valid": false,
+    "fields": {
+      "outcome": "result_unknown",
+      "error": {
+        "code": "action_failed",
+        "message": "failed"
+      }
+    }
+  },
+  {
+    "example": "action.result",
+    "valid": true,
+    "fields": {
+      "outcome": "result_unknown",
+      "error": {
+        "code": "action_result_unknown",
+        "message": "unknown"
+      }
+    }
+  },
+  {
+    "example": "action.result",
+    "valid": true,
+    "fields": {
+      "outcome": "failed"
+    }
+  },
+  {
+    "example": "action.result",
+    "valid": false,
+    "fields": {
+      "outcome": "failed",
+      "error": {
+        "code": "action_filtered",
+        "message": "filtered"
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "actor": {
+          "state": {
+            "tracked_contract": {
+              "revision": 2,
+              "details_revision": 1,
+              "pending": true,
+              "details": {
+                "title": "Updated",
+                "objectives_completed": 1,
+                "ends_at_unix_ms": "9223372036854775807",
+                "contract_id": "contract-1",
+                "giver_name": "Tadeo",
+                "objectives_total": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "actor": {
+          "state": {
+            "tracked_contract": {
+              "$clear": true
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "actor": {
+          "state": {
+            "tracked_contract": {
+              "details": {
+                "$clear": true
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "actor": {
+          "state": {
+            "tracked_contract": {
+              "revision": "2"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "actor": {
+          "state": {
+            "tracked_contract": {
+              "pending": "yes"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "shields": {
+            "faces": [
+              0.5,
+              0.25
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "weapons": {
+          "weapons": [
+            {
+              "name": "Gun",
+              "is_powered": true,
+              "ready_to_fire": false,
+              "contained_in_preset": true
+            }
+          ],
+          "countermeasures": [
+            {
+              "type": "COUNTERMEASURE_TYPE_DECOY",
+              "amount": 10
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "shields": {
+            "faces": {
+              "$clear": true
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "shields": {
+            "faces": [
+              "bad"
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "weapons": {
+          "weapons": [
+            {
+              "name": "Gun"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "doors": {
+            "$clear": true
+          },
+          "master_mode": {
+            "mode": 42
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "quantum_travel": {
+            "destination": {
+              "$clear": true
+            },
+            "eta_seconds": {
+              "$clear": true
+            },
+            "remaining_distance_m": {
+              "$clear": true
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "actor": {
+          "state": {
+            "operator_mode": {
+              "$clear": true
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "lights_enabled": {
+            "$clear": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "game": {
+          "menu_open": {
+            "$clear": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "actor": {
+          "state": {
+            "uec_balance": {
+              "$clear": true
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "actor": {
+          "state": {
+            "locomotion": {
+              "$clear": true
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "quantum_travel": {
+            "destination": {
+              "display_name": {
+                "$clear": true
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "actor": {
+          "vitals": {
+            "health": {
+              "max": {
+                "$clear": true
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "$bad": 1
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "future_field": {
+            "$bad": 1
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "future_field": {
+            "x": 1
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "quantum_travel": {
+            "unknown": 1
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "quantum_travel": {
+            "unknown": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "manufacturer": "Roberts Space Industries",
+          "master_mode": {
+            "mode": "VEHICLE_MASTER_MODE_SCM",
+            "spooled": false
+          },
+          "quantum_travel": {
+            "state": "QUANTUM_TRAVEL_STATE_ALIGNING",
+            "spool_ratio": 0.5,
+            "destination": {
+              "id": "stanton1_area18",
+              "display_name": "Area18"
+            },
+            "eta_seconds": 30.5
+          }
+        },
+        "actor": {
+          "state": {
+            "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+            "operator_mode": "ACTOR_OPERATOR_MODE_MINING"
+          }
+        },
+        "turret": {
+          "light_amplification": true
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "manufacturer": {
+            "$clear": true
+          },
+          "master_mode": {
+            "$clear": true
+          }
+        },
+        "actor": {
+          "state": {
+            "operator_mode": {
+              "$clear": true
+            }
+          }
+        },
+        "turret": {
+          "$clear": true
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "master_mode": {
+            "mode": 42
+          },
+          "quantum_travel": {
+            "state": 7
+          }
+        },
+        "actor": {
+          "state": {
+            "locomotion": 99,
+            "operator_mode": 123
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "manufacturer": 123
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "master_mode": {
+            "mode": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "master_mode": {
+            "spooled": "yes"
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "master_mode": []
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "quantum_travel": {
+            "state": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "quantum_travel": {
+            "eta_seconds": "3"
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "quantum_travel": {
+            "destination": {
+              "id": 123
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "quantum_travel": {
+            "destination": []
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "master_mode": {
+            "$clear": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "actor": {
+          "state": {
+            "locomotion": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "actor": {
+          "state": {
+            "operator_mode": {}
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "turret": {
+          "light_amplification": "on"
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "turret": {
+          "$clear": false
+        }
+      }
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": true,
+    "fields": {
+      "state": {
+        "frame": {
+          "sequence": "100",
+          "game_time_unix_ms": "1766188800000",
+          "received_at": "2026-12-20T00:00:00.000Z",
+          "duplicate": false,
+          "stale": false
+        }
+      }
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": true,
+    "fields": {
+      "state": {
+        "frame": {
+          "sequence": "100",
+          "game_time_unix_ms": "1766188800000",
+          "received_at": "2026-12-20T00:00:00.000Z",
+          "duplicate": false,
+          "stale": false
+        },
+        "game": {
+          "state": "GAME_STATE_IN_GAME",
+          "menu_open": false,
+          "game_mode": "SC_Default",
+          "debug": {
+            "fps": 60.0,
+            "frame_time_ms": 16.6,
+            "main_thread_ms": 8.1,
+            "render_thread_ms": 5.2,
+            "gpu_ms": 9.5,
+            "vram": {
+              "used_mb": 4096,
+              "budget_mb": 8192
+            },
+            "network": {
+              "ping_ms": 32.5,
+              "packet_loss_percent": 0,
+              "bits_per_second_in": 12000,
+              "bits_per_second_out": 8000
+            },
+            "server": {
+              "fps": 30.0,
+              "min_frame_time_ms": 20.0,
+              "max_frame_time_ms": 45.0,
+              "hitch_count": 1
+            },
+            "universe_time_unix_ms": "1766188800000",
+            "shard_id": "shard-demo",
+            "shard_name": "US 1 Demo"
+          }
+        },
+        "vehicle": {
+          "name": "RSI Aurora Mk I MR",
+          "class_name": "RSI_Aurora_MR",
+          "manufacturer": "Roberts Space Industries",
+          "type": "VEHICLE_TYPE_SPACESHIP",
+          "lights_enabled": true,
+          "doors": {
+            "open_state": "DOOR_OPEN_STATE_CLOSED",
+            "lock_state": "DOOR_LOCK_STATE_UNLOCKED"
+          },
+          "annunciators": {
+            "pwr": "ANNUNCIATOR_STATE_NOMINAL",
+            "wpn": "ANNUNCIATOR_STATE_NOMINAL",
+            "thr": "ANNUNCIATOR_STATE_NOMINAL",
+            "shld": "ANNUNCIATOR_STATE_NOMINAL",
+            "cool": "ANNUNCIATOR_STATE_NOMINAL",
+            "qdrv": "ANNUNCIATOR_STATE_NOMINAL",
+            "radr": "ANNUNCIATOR_STATE_NOMINAL",
+            "prox": "ANNUNCIATOR_STATE_NOMINAL",
+            "hit": "ANNUNCIATOR_STATE_NOMINAL",
+            "misl": "ANNUNCIATOR_STATE_NOMINAL"
+          },
+          "flight": {
+            "state": {
+              "is_landed": false,
+              "gear": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED",
+              "vtol": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED"
+            },
+            "settings": {
+              "ifcs_coupled": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_g_safe": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_spacebreak_enables_boost": false,
+              "advanced_hud_enabled_scm": false,
+              "advanced_hud_enabled_nav": false,
+              "advanced_hud_labels": false,
+              "course_prediction": false,
+              "ifcs_g_safe_disabled_by_boost": false,
+              "flight_light_amplification": false
+            },
+            "instruments": {
+              "speed": 154.3,
+              "hydrogen_fuel": 0.82,
+              "quantum_fuel": 0.5,
+              "g_meter": {
+                "current": 1.2,
+                "max": 3.4
+              },
+              "boost": {
+                "engaged": false,
+                "output": 0,
+                "reserves": 0.9,
+                "critical": false
+              },
+              "altitude": 12000.0,
+              "radar_altitude": 1417.0,
+              "vertical_speed_indicator": 0,
+              "atmospheric_density": 0,
+              "heading": 271.5
+            }
+          },
+          "power": {
+            "powerplants": true,
+            "engines": true,
+            "weapons": true,
+            "coolers": true,
+            "life_support": true,
+            "gravity_generators": true,
+            "sensors": true,
+            "shield_generators": true,
+            "shield_emitters": true
+          },
+          "shields": {
+            "level": 0.85,
+            "faces": [
+              0.9,
+              0.8,
+              0.85,
+              0.85
+            ]
+          },
+          "health": 0.95,
+          "master_mode": {
+            "mode": "VEHICLE_MASTER_MODE_SCM",
+            "spooled": true
+          },
+          "quantum_travel": {
+            "state": "QUANTUM_TRAVEL_STATE_IDLE",
+            "spool_ratio": 0,
+            "calibration_ratio": 0
+          }
+        },
+        "actor": {
+          "vitals": {
+            "health": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "oxygen": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "hunger": {
+              "current": 80.0,
+              "max": 100.0
+            },
+            "thirst": {
+              "current": 75.0,
+              "max": 100.0
+            },
+            "body_temperature": {
+              "current": 37.0,
+              "max": 42.0
+            },
+            "heart_rate": 72.0,
+            "gravity": 1.0,
+            "pressure": 1.0,
+            "intoxication_level": 0
+          },
+          "state": {
+            "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+            "crew_role": "ACTOR_CREW_ROLE_PILOT",
+            "seat_name": "Pilot",
+            "uec_balance": "123456",
+            "operator_mode": "ACTOR_OPERATOR_MODE_FLIGHT",
+            "location": {
+              "hierarchy": [
+                {
+                  "id": "stanton",
+                  "display_name": "Stanton"
+                },
+                {
+                  "id": "stanton1",
+                  "display_name": "Hurston"
+                }
+              ],
+              "jurisdiction": {
+                "id": "uee",
+                "display_name": "UEE"
+              },
+              "armistice_zone": false
+            },
+            "crime_stat": 0,
+            "player_name": "DemoPilot"
+          },
+          "environment": {
+            "external_temperature": -42.0,
+            "ambient_radiation_rate": 0,
+            "breathable_atmosphere": false
+          }
+        },
+        "weapons": {
+          "settings": {
+            "fallback_convergence_distance": true,
+            "magnified_ui": false,
+            "precision_lines": true,
+            "staggered_fire": false,
+            "use_lag_pips": false,
+            "use_single_pips": false,
+            "use_fading_pips": false,
+            "gimbals_locked": false
+          },
+          "preset_index": 0,
+          "preset_name": "All Weapons",
+          "weapons": [
+            {
+              "name": "CF-227 Badger Laser Repeater",
+              "is_powered": true,
+              "ready_to_fire": true,
+              "contained_in_preset": true
+            }
+          ],
+          "countermeasures": [
+            {
+              "type": "COUNTERMEASURE_TYPE_DECOY",
+              "amount": 60
+            },
+            {
+              "type": "COUNTERMEASURE_TYPE_NOISE",
+              "amount": 30
+            }
+          ]
+        },
+        "turret": {
+          "light_amplification": true
+        },
+        "future_section": {
+          "value": 1
+        }
+      }
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": false,
+    "fields": {
+      "state": {
+        "frame": {
+          "sequence": "100",
+          "game_time_unix_ms": "1766188800000",
+          "received_at": "2026-12-20T00:00:00.000Z",
+          "duplicate": false,
+          "stale": false
+        },
+        "game": {
+          "state": "GAME_STATE_IN_GAME",
+          "menu_open": false,
+          "game_mode": "SC_Default",
+          "debug": {
+            "fps": 60.0,
+            "frame_time_ms": 16.6,
+            "main_thread_ms": 8.1,
+            "render_thread_ms": 5.2,
+            "gpu_ms": 9.5,
+            "vram": {
+              "used_mb": 4096,
+              "budget_mb": 8192
+            },
+            "network": {
+              "ping_ms": 32.5,
+              "packet_loss_percent": 0,
+              "bits_per_second_in": 12000,
+              "bits_per_second_out": 8000
+            },
+            "server": {
+              "fps": 30.0,
+              "min_frame_time_ms": 20.0,
+              "max_frame_time_ms": 45.0,
+              "hitch_count": 1
+            },
+            "universe_time_unix_ms": "1766188800000",
+            "shard_id": "shard-demo",
+            "shard_name": "US 1 Demo"
+          }
+        },
+        "vehicle": {
+          "name": "RSI Aurora Mk I MR",
+          "class_name": "RSI_Aurora_MR",
+          "manufacturer": "Roberts Space Industries",
+          "type": "VEHICLE_TYPE_SPACESHIP",
+          "lights_enabled": true,
+          "doors": {
+            "open_state": "DOOR_OPEN_STATE_CLOSED",
+            "lock_state": "DOOR_LOCK_STATE_UNLOCKED"
+          },
+          "annunciators": {
+            "pwr": "ANNUNCIATOR_STATE_NOMINAL",
+            "wpn": "ANNUNCIATOR_STATE_NOMINAL",
+            "thr": "ANNUNCIATOR_STATE_NOMINAL",
+            "shld": "ANNUNCIATOR_STATE_NOMINAL",
+            "cool": "ANNUNCIATOR_STATE_NOMINAL",
+            "qdrv": "ANNUNCIATOR_STATE_NOMINAL",
+            "radr": "ANNUNCIATOR_STATE_NOMINAL",
+            "prox": "ANNUNCIATOR_STATE_NOMINAL",
+            "hit": "ANNUNCIATOR_STATE_NOMINAL",
+            "misl": "ANNUNCIATOR_STATE_NOMINAL"
+          },
+          "flight": {
+            "state": {
+              "is_landed": false,
+              "gear": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED",
+              "vtol": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED"
+            },
+            "settings": {
+              "ifcs_coupled": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_g_safe": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_spacebreak_enables_boost": false,
+              "advanced_hud_enabled_scm": false,
+              "advanced_hud_enabled_nav": false,
+              "advanced_hud_labels": false,
+              "course_prediction": false,
+              "ifcs_g_safe_disabled_by_boost": false,
+              "flight_light_amplification": false
+            },
+            "instruments": {
+              "speed": 154.3,
+              "hydrogen_fuel": 0.82,
+              "quantum_fuel": 0.5,
+              "g_meter": {
+                "current": 1.2,
+                "max": 3.4
+              },
+              "boost": {
+                "engaged": false,
+                "output": 0,
+                "reserves": 0.9,
+                "critical": false
+              },
+              "altitude": 12000.0,
+              "radar_altitude": 1417.0,
+              "vertical_speed_indicator": 0,
+              "atmospheric_density": 0,
+              "heading": 271.5
+            }
+          },
+          "power": {
+            "powerplants": true,
+            "engines": true,
+            "weapons": true,
+            "coolers": true,
+            "life_support": true,
+            "gravity_generators": true,
+            "sensors": true,
+            "shield_generators": true,
+            "shield_emitters": true
+          },
+          "shields": {
+            "level": 0.85,
+            "faces": [
+              0.9,
+              0.8,
+              0.85,
+              0.85
+            ]
+          },
+          "health": 0.95,
+          "master_mode": {
+            "mode": "VEHICLE_MASTER_MODE_SCM",
+            "spooled": true
+          },
+          "quantum_travel": {
+            "state": "QUANTUM_TRAVEL_STATE_IDLE",
+            "spool_ratio": 0,
+            "calibration_ratio": 0
+          }
+        },
+        "actor": {
+          "vitals": {
+            "health": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "oxygen": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "hunger": {
+              "current": 80.0,
+              "max": 100.0
+            },
+            "thirst": {
+              "current": 75.0,
+              "max": 100.0
+            },
+            "body_temperature": {
+              "current": 37.0,
+              "max": 42.0
+            },
+            "heart_rate": 72.0,
+            "gravity": 1.0,
+            "pressure": 1.0,
+            "intoxication_level": 0
+          },
+          "state": {
+            "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+            "crew_role": "ACTOR_CREW_ROLE_PILOT",
+            "seat_name": "Pilot",
+            "uec_balance": "123456",
+            "operator_mode": "ACTOR_OPERATOR_MODE_FLIGHT",
+            "location": {
+              "hierarchy": [
+                {
+                  "id": "stanton",
+                  "display_name": "Stanton"
+                },
+                {
+                  "id": "stanton1",
+                  "display_name": "Hurston"
+                }
+              ],
+              "jurisdiction": {
+                "id": "uee",
+                "display_name": "UEE"
+              },
+              "armistice_zone": false
+            },
+            "crime_stat": 0,
+            "player_name": "DemoPilot"
+          },
+          "environment": {
+            "external_temperature": -42.0,
+            "ambient_radiation_rate": 0,
+            "breathable_atmosphere": false
+          }
+        },
+        "weapons": {
+          "settings": {
+            "fallback_convergence_distance": true,
+            "magnified_ui": false,
+            "precision_lines": true,
+            "staggered_fire": false,
+            "use_lag_pips": false,
+            "use_single_pips": false,
+            "use_fading_pips": false,
+            "gimbals_locked": false
+          },
+          "preset_index": 0,
+          "preset_name": "All Weapons",
+          "weapons": [
+            {
+              "name": "CF-227 Badger Laser Repeater",
+              "is_powered": true,
+              "ready_to_fire": true,
+              "contained_in_preset": true
+            }
+          ],
+          "countermeasures": [
+            {
+              "type": "COUNTERMEASURE_TYPE_DECOY",
+              "amount": 60
+            },
+            {
+              "type": "COUNTERMEASURE_TYPE_NOISE",
+              "amount": 30
+            }
+          ]
+        },
+        "turret": {
+          "light_amplification": true
+        },
+        "future_section": {
+          "$bad": 1
+        }
+      }
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": false,
+    "fields": {
+      "state": {
+        "frame": {
+          "sequence": "100",
+          "game_time_unix_ms": "1766188800000",
+          "received_at": "2026-12-20T00:00:00.000Z",
+          "duplicate": false,
+          "stale": false
+        },
+        "game": {
+          "state": "GAME_STATE_IN_GAME",
+          "menu_open": false,
+          "game_mode": "SC_Default",
+          "debug": {
+            "fps": 60.0,
+            "frame_time_ms": 16.6,
+            "main_thread_ms": 8.1,
+            "render_thread_ms": 5.2,
+            "gpu_ms": 9.5,
+            "vram": {
+              "used_mb": 4096,
+              "budget_mb": 8192
+            },
+            "network": {
+              "ping_ms": 32.5,
+              "packet_loss_percent": 0,
+              "bits_per_second_in": 12000,
+              "bits_per_second_out": 8000
+            },
+            "server": {
+              "fps": 30.0,
+              "min_frame_time_ms": 20.0,
+              "max_frame_time_ms": 45.0,
+              "hitch_count": 1
+            },
+            "universe_time_unix_ms": "1766188800000",
+            "shard_id": "shard-demo",
+            "shard_name": "US 1 Demo"
+          }
+        },
+        "vehicle": {
+          "name": "RSI Aurora Mk I MR",
+          "class_name": "RSI_Aurora_MR",
+          "manufacturer": "Roberts Space Industries",
+          "type": "VEHICLE_TYPE_SPACESHIP",
+          "lights_enabled": true,
+          "doors": {
+            "open_state": "DOOR_OPEN_STATE_CLOSED",
+            "lock_state": "DOOR_LOCK_STATE_UNLOCKED"
+          },
+          "annunciators": {
+            "pwr": "ANNUNCIATOR_STATE_NOMINAL",
+            "wpn": "ANNUNCIATOR_STATE_NOMINAL",
+            "thr": "ANNUNCIATOR_STATE_NOMINAL",
+            "shld": "ANNUNCIATOR_STATE_NOMINAL",
+            "cool": "ANNUNCIATOR_STATE_NOMINAL",
+            "qdrv": "ANNUNCIATOR_STATE_NOMINAL",
+            "radr": "ANNUNCIATOR_STATE_NOMINAL",
+            "prox": "ANNUNCIATOR_STATE_NOMINAL",
+            "hit": "ANNUNCIATOR_STATE_NOMINAL",
+            "misl": "ANNUNCIATOR_STATE_NOMINAL"
+          },
+          "flight": {
+            "state": {
+              "is_landed": false,
+              "gear": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED",
+              "vtol": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED"
+            },
+            "settings": {
+              "ifcs_coupled": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_g_safe": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_spacebreak_enables_boost": false,
+              "advanced_hud_enabled_scm": false,
+              "advanced_hud_enabled_nav": false,
+              "advanced_hud_labels": false,
+              "course_prediction": false,
+              "ifcs_g_safe_disabled_by_boost": false,
+              "flight_light_amplification": false
+            },
+            "instruments": {
+              "speed": 154.3,
+              "hydrogen_fuel": 0.82,
+              "quantum_fuel": 0.5,
+              "g_meter": {
+                "current": 1.2,
+                "max": 3.4
+              },
+              "boost": {
+                "engaged": false,
+                "output": 0,
+                "reserves": 0.9,
+                "critical": false
+              },
+              "altitude": 12000.0,
+              "radar_altitude": 1417.0,
+              "vertical_speed_indicator": 0,
+              "atmospheric_density": 0,
+              "heading": 271.5
+            }
+          },
+          "power": {
+            "powerplants": true,
+            "engines": true,
+            "weapons": true,
+            "coolers": true,
+            "life_support": true,
+            "gravity_generators": true,
+            "sensors": true,
+            "shield_generators": true,
+            "shield_emitters": true
+          },
+          "shields": {
+            "level": 0.85,
+            "faces": [
+              0.9,
+              0.8,
+              0.85,
+              0.85
+            ]
+          },
+          "health": 0.95,
+          "master_mode": {
+            "mode": "VEHICLE_MASTER_MODE_SCM",
+            "spooled": true
+          },
+          "quantum_travel": {
+            "state": "QUANTUM_TRAVEL_STATE_IDLE",
+            "spool_ratio": 0,
+            "calibration_ratio": 0
+          }
+        },
+        "actor": {
+          "vitals": {
+            "health": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "oxygen": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "hunger": {
+              "current": 80.0,
+              "max": 100.0
+            },
+            "thirst": {
+              "current": 75.0,
+              "max": 100.0
+            },
+            "body_temperature": {
+              "current": 37.0,
+              "max": 42.0
+            },
+            "heart_rate": 72.0,
+            "gravity": 1.0,
+            "pressure": 1.0,
+            "intoxication_level": 0
+          },
+          "state": {
+            "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+            "crew_role": "ACTOR_CREW_ROLE_PILOT",
+            "seat_name": "Pilot",
+            "uec_balance": "123456",
+            "operator_mode": "ACTOR_OPERATOR_MODE_FLIGHT",
+            "location": {
+              "hierarchy": [
+                {
+                  "id": "stanton",
+                  "display_name": "Stanton"
+                },
+                {
+                  "id": "stanton1",
+                  "display_name": "Hurston"
+                }
+              ],
+              "jurisdiction": {
+                "id": "uee",
+                "display_name": "UEE"
+              },
+              "armistice_zone": false
+            },
+            "crime_stat": 0,
+            "player_name": "DemoPilot"
+          },
+          "environment": {
+            "external_temperature": -42.0,
+            "ambient_radiation_rate": 0,
+            "breathable_atmosphere": false
+          }
+        },
+        "weapons": {
+          "settings": {
+            "fallback_convergence_distance": true,
+            "magnified_ui": false,
+            "precision_lines": true,
+            "staggered_fire": false,
+            "use_lag_pips": false,
+            "use_single_pips": false,
+            "use_fading_pips": false,
+            "gimbals_locked": false
+          },
+          "preset_index": 0,
+          "preset_name": "All Weapons",
+          "weapons": [
+            {
+              "name": "CF-227 Badger Laser Repeater",
+              "is_powered": true,
+              "ready_to_fire": true,
+              "contained_in_preset": true
+            }
+          ],
+          "countermeasures": [
+            {
+              "type": "COUNTERMEASURE_TYPE_DECOY",
+              "amount": 60
+            },
+            {
+              "type": "COUNTERMEASURE_TYPE_NOISE",
+              "amount": 30
+            }
+          ]
+        },
+        "turret": []
+      }
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": false,
+    "fields": {
+      "state": {
+        "frame": {
+          "sequence": "100",
+          "game_time_unix_ms": "1766188800000",
+          "received_at": "2026-12-20T00:00:00.000Z",
+          "duplicate": false,
+          "stale": false
+        },
+        "game": {
+          "state": "GAME_STATE_IN_GAME",
+          "menu_open": false,
+          "game_mode": "SC_Default",
+          "debug": {
+            "fps": 60.0,
+            "frame_time_ms": 16.6,
+            "main_thread_ms": 8.1,
+            "render_thread_ms": 5.2,
+            "gpu_ms": 9.5,
+            "vram": {
+              "used_mb": 4096,
+              "budget_mb": 8192
+            },
+            "network": {
+              "ping_ms": 32.5,
+              "packet_loss_percent": 0,
+              "bits_per_second_in": 12000,
+              "bits_per_second_out": 8000
+            },
+            "server": {
+              "fps": 30.0,
+              "min_frame_time_ms": 20.0,
+              "max_frame_time_ms": 45.0,
+              "hitch_count": 1
+            },
+            "universe_time_unix_ms": "1766188800000",
+            "shard_id": "shard-demo",
+            "shard_name": "US 1 Demo"
+          }
+        },
+        "vehicle": {
+          "name": "RSI Aurora Mk I MR",
+          "class_name": "RSI_Aurora_MR",
+          "manufacturer": "Roberts Space Industries",
+          "type": "VEHICLE_TYPE_SPACESHIP",
+          "lights_enabled": true,
+          "doors": {
+            "open_state": "DOOR_OPEN_STATE_CLOSED",
+            "lock_state": "DOOR_LOCK_STATE_UNLOCKED"
+          },
+          "annunciators": {
+            "pwr": "ANNUNCIATOR_STATE_NOMINAL",
+            "wpn": "ANNUNCIATOR_STATE_NOMINAL",
+            "thr": "ANNUNCIATOR_STATE_NOMINAL",
+            "shld": "ANNUNCIATOR_STATE_NOMINAL",
+            "cool": "ANNUNCIATOR_STATE_NOMINAL",
+            "qdrv": "ANNUNCIATOR_STATE_NOMINAL",
+            "radr": "ANNUNCIATOR_STATE_NOMINAL",
+            "prox": "ANNUNCIATOR_STATE_NOMINAL",
+            "hit": "ANNUNCIATOR_STATE_NOMINAL",
+            "misl": "ANNUNCIATOR_STATE_NOMINAL"
+          },
+          "flight": {
+            "state": {
+              "is_landed": false,
+              "gear": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED",
+              "vtol": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED"
+            },
+            "settings": {
+              "ifcs_coupled": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_g_safe": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_spacebreak_enables_boost": false,
+              "advanced_hud_enabled_scm": false,
+              "advanced_hud_enabled_nav": false,
+              "advanced_hud_labels": false,
+              "course_prediction": false,
+              "ifcs_g_safe_disabled_by_boost": false,
+              "flight_light_amplification": false
+            },
+            "instruments": {
+              "speed": 154.3,
+              "hydrogen_fuel": 0.82,
+              "quantum_fuel": 0.5,
+              "g_meter": {
+                "current": 1.2,
+                "max": 3.4
+              },
+              "boost": {
+                "engaged": false,
+                "output": 0,
+                "reserves": 0.9,
+                "critical": false
+              },
+              "altitude": 12000.0,
+              "radar_altitude": 1417.0,
+              "vertical_speed_indicator": 0,
+              "atmospheric_density": 0,
+              "heading": 271.5
+            }
+          },
+          "power": {
+            "powerplants": true,
+            "engines": true,
+            "weapons": true,
+            "coolers": true,
+            "life_support": true,
+            "gravity_generators": true,
+            "sensors": true,
+            "shield_generators": true,
+            "shield_emitters": true
+          },
+          "shields": {
+            "level": 0.85,
+            "faces": [
+              0.9,
+              0.8,
+              0.85,
+              0.85
+            ]
+          },
+          "health": 0.95,
+          "master_mode": {
+            "mode": "VEHICLE_MASTER_MODE_SCM",
+            "spooled": true
+          },
+          "quantum_travel": {
+            "state": "QUANTUM_TRAVEL_STATE_IDLE",
+            "spool_ratio": 0,
+            "calibration_ratio": 0
+          }
+        },
+        "actor": {
+          "vitals": {
+            "health": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "oxygen": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "hunger": {
+              "current": 80.0,
+              "max": 100.0
+            },
+            "thirst": {
+              "current": 75.0,
+              "max": 100.0
+            },
+            "body_temperature": {
+              "current": 37.0,
+              "max": 42.0
+            },
+            "heart_rate": 72.0,
+            "gravity": 1.0,
+            "pressure": 1.0,
+            "intoxication_level": 0
+          },
+          "state": {
+            "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+            "crew_role": "ACTOR_CREW_ROLE_PILOT",
+            "seat_name": "Pilot",
+            "uec_balance": "123456",
+            "operator_mode": "ACTOR_OPERATOR_MODE_FLIGHT",
+            "location": {
+              "hierarchy": [
+                {
+                  "id": "stanton",
+                  "display_name": "Stanton"
+                },
+                {
+                  "id": "stanton1",
+                  "display_name": "Hurston"
+                }
+              ],
+              "jurisdiction": {
+                "id": "uee",
+                "display_name": "UEE"
+              },
+              "armistice_zone": false
+            },
+            "crime_stat": 0,
+            "player_name": "DemoPilot"
+          },
+          "environment": {
+            "external_temperature": -42.0,
+            "ambient_radiation_rate": 0,
+            "breathable_atmosphere": false
+          }
+        },
+        "weapons": {
+          "settings": {
+            "fallback_convergence_distance": true,
+            "magnified_ui": false,
+            "precision_lines": true,
+            "staggered_fire": false,
+            "use_lag_pips": false,
+            "use_single_pips": false,
+            "use_fading_pips": false,
+            "gimbals_locked": false
+          },
+          "preset_index": 0,
+          "preset_name": "All Weapons",
+          "weapons": [
+            {
+              "name": "CF-227 Badger Laser Repeater",
+              "is_powered": true,
+              "ready_to_fire": true,
+              "contained_in_preset": true
+            }
+          ],
+          "countermeasures": [
+            {
+              "type": "COUNTERMEASURE_TYPE_DECOY",
+              "amount": 60
+            },
+            {
+              "type": "COUNTERMEASURE_TYPE_NOISE",
+              "amount": 30
+            }
+          ]
+        },
+        "turret": {
+          "future": true
+        }
+      }
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": false,
+    "fields": {
+      "state": {
+        "frame": {
+          "sequence": "100",
+          "game_time_unix_ms": "1766188800000",
+          "received_at": "2026-12-20T00:00:00.000Z",
+          "duplicate": false,
+          "stale": false
+        },
+        "game": {
+          "state": "GAME_STATE_IN_GAME",
+          "menu_open": false,
+          "game_mode": "SC_Default",
+          "debug": {
+            "fps": 60.0,
+            "frame_time_ms": 16.6,
+            "main_thread_ms": 8.1,
+            "render_thread_ms": 5.2,
+            "gpu_ms": 9.5,
+            "vram": {
+              "used_mb": 4096,
+              "budget_mb": 8192
+            },
+            "network": {
+              "ping_ms": 32.5,
+              "packet_loss_percent": 0,
+              "bits_per_second_in": 12000,
+              "bits_per_second_out": 8000
+            },
+            "server": {
+              "fps": 30.0,
+              "min_frame_time_ms": 20.0,
+              "max_frame_time_ms": 45.0,
+              "hitch_count": 1
+            },
+            "universe_time_unix_ms": "1766188800000",
+            "shard_id": "shard-demo",
+            "shard_name": "US 1 Demo"
+          }
+        },
+        "vehicle": {
+          "name": "Partial"
+        },
+        "actor": {
+          "vitals": {
+            "health": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "oxygen": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "hunger": {
+              "current": 80.0,
+              "max": 100.0
+            },
+            "thirst": {
+              "current": 75.0,
+              "max": 100.0
+            },
+            "body_temperature": {
+              "current": 37.0,
+              "max": 42.0
+            },
+            "heart_rate": 72.0,
+            "gravity": 1.0,
+            "pressure": 1.0,
+            "intoxication_level": 0
+          },
+          "state": {
+            "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+            "crew_role": "ACTOR_CREW_ROLE_PILOT",
+            "seat_name": "Pilot",
+            "uec_balance": "123456",
+            "operator_mode": "ACTOR_OPERATOR_MODE_FLIGHT",
+            "location": {
+              "hierarchy": [
+                {
+                  "id": "stanton",
+                  "display_name": "Stanton"
+                },
+                {
+                  "id": "stanton1",
+                  "display_name": "Hurston"
+                }
+              ],
+              "jurisdiction": {
+                "id": "uee",
+                "display_name": "UEE"
+              },
+              "armistice_zone": false
+            },
+            "crime_stat": 0,
+            "player_name": "DemoPilot"
+          },
+          "environment": {
+            "external_temperature": -42.0,
+            "ambient_radiation_rate": 0,
+            "breathable_atmosphere": false
+          }
+        },
+        "weapons": {
+          "settings": {
+            "fallback_convergence_distance": true,
+            "magnified_ui": false,
+            "precision_lines": true,
+            "staggered_fire": false,
+            "use_lag_pips": false,
+            "use_single_pips": false,
+            "use_fading_pips": false,
+            "gimbals_locked": false
+          },
+          "preset_index": 0,
+          "preset_name": "All Weapons",
+          "weapons": [
+            {
+              "name": "CF-227 Badger Laser Repeater",
+              "is_powered": true,
+              "ready_to_fire": true,
+              "contained_in_preset": true
+            }
+          ],
+          "countermeasures": [
+            {
+              "type": "COUNTERMEASURE_TYPE_DECOY",
+              "amount": 60
+            },
+            {
+              "type": "COUNTERMEASURE_TYPE_NOISE",
+              "amount": 30
+            }
+          ]
+        },
+        "turret": {
+          "light_amplification": true
+        }
+      }
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": true,
+    "fields": {
+      "state": {
+        "frame": {
+          "sequence": "100",
+          "game_time_unix_ms": "1766188800000",
+          "received_at": "2026-12-20T00:00:00.000Z",
+          "duplicate": false,
+          "stale": false
+        },
+        "game": {
+          "state": "GAME_STATE_IN_GAME",
+          "menu_open": false,
+          "game_mode": "SC_Default",
+          "debug": {
+            "fps": 60.0,
+            "frame_time_ms": 16.6,
+            "main_thread_ms": 8.1,
+            "render_thread_ms": 5.2,
+            "gpu_ms": 9.5,
+            "vram": {
+              "used_mb": 4096,
+              "budget_mb": 8192
+            },
+            "network": {
+              "ping_ms": 32.5,
+              "packet_loss_percent": 0,
+              "bits_per_second_in": 12000,
+              "bits_per_second_out": 8000
+            },
+            "server": {
+              "fps": 30.0,
+              "min_frame_time_ms": 20.0,
+              "max_frame_time_ms": 45.0,
+              "hitch_count": 1
+            },
+            "universe_time_unix_ms": "1766188800000",
+            "shard_id": "shard-demo",
+            "shard_name": "US 1 Demo"
+          }
+        },
+        "vehicle": {
+          "name": "RSI Aurora Mk I MR",
+          "class_name": "RSI_Aurora_MR",
+          "manufacturer": "Roberts Space Industries",
+          "type": "VEHICLE_TYPE_SPACESHIP",
+          "lights_enabled": true,
+          "doors": {
+            "open_state": "DOOR_OPEN_STATE_CLOSED",
+            "lock_state": "DOOR_LOCK_STATE_UNLOCKED"
+          },
+          "annunciators": {
+            "pwr": "ANNUNCIATOR_STATE_NOMINAL",
+            "wpn": "ANNUNCIATOR_STATE_NOMINAL",
+            "thr": "ANNUNCIATOR_STATE_NOMINAL",
+            "shld": "ANNUNCIATOR_STATE_NOMINAL",
+            "cool": "ANNUNCIATOR_STATE_NOMINAL",
+            "qdrv": "ANNUNCIATOR_STATE_NOMINAL",
+            "radr": "ANNUNCIATOR_STATE_NOMINAL",
+            "prox": "ANNUNCIATOR_STATE_NOMINAL",
+            "hit": "ANNUNCIATOR_STATE_NOMINAL",
+            "misl": "ANNUNCIATOR_STATE_NOMINAL"
+          },
+          "flight": {
+            "state": {
+              "is_landed": false,
+              "gear": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED",
+              "vtol": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED"
+            },
+            "settings": {
+              "ifcs_coupled": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_g_safe": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_spacebreak_enables_boost": false,
+              "advanced_hud_enabled_scm": false,
+              "advanced_hud_enabled_nav": false,
+              "advanced_hud_labels": false,
+              "course_prediction": false,
+              "ifcs_g_safe_disabled_by_boost": false,
+              "flight_light_amplification": false
+            },
+            "instruments": {
+              "speed": 154.3,
+              "hydrogen_fuel": 0.82,
+              "quantum_fuel": 0.5,
+              "g_meter": {
+                "current": 1.2,
+                "max": 3.4
+              },
+              "boost": {
+                "engaged": false,
+                "output": 0,
+                "reserves": 0.9,
+                "critical": false
+              },
+              "altitude": 12000.0,
+              "radar_altitude": 1417.0,
+              "vertical_speed_indicator": 0,
+              "atmospheric_density": 0,
+              "heading": 271.5
+            }
+          },
+          "power": {
+            "powerplants": true,
+            "engines": true,
+            "weapons": true,
+            "coolers": true,
+            "life_support": true,
+            "gravity_generators": true,
+            "sensors": true,
+            "shield_generators": true,
+            "shield_emitters": true
+          },
+          "shields": {
+            "level": 0.85,
+            "faces": [
+              0.9,
+              0.8,
+              0.85,
+              0.85
+            ]
+          },
+          "health": 0.95,
+          "master_mode": {
+            "mode": "VEHICLE_MASTER_MODE_SCM",
+            "spooled": true
+          },
+          "quantum_travel": {
+            "state": "QUANTUM_TRAVEL_STATE_IDLE",
+            "spool_ratio": 0,
+            "calibration_ratio": 0
+          }
+        },
+        "actor": {
+          "vitals": {
+            "health": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "oxygen": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "hunger": {
+              "current": 80.0,
+              "max": 100.0
+            },
+            "thirst": {
+              "current": 75.0,
+              "max": 100.0
+            },
+            "body_temperature": {
+              "current": 37.0,
+              "max": 42.0
+            },
+            "heart_rate": 72.0,
+            "gravity": 1.0,
+            "pressure": 1.0,
+            "intoxication_level": 0
+          },
+          "state": {
+            "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+            "crew_role": "ACTOR_CREW_ROLE_PILOT",
+            "seat_name": "Pilot",
+            "uec_balance": "123456",
+            "operator_mode": "ACTOR_OPERATOR_MODE_FLIGHT",
+            "location": {
+              "hierarchy": [
+                {
+                  "id": "stanton",
+                  "display_name": "Stanton"
+                },
+                {
+                  "id": "stanton1",
+                  "display_name": "Hurston"
+                }
+              ],
+              "jurisdiction": {
+                "id": "uee",
+                "display_name": "UEE"
+              },
+              "armistice_zone": false
+            },
+            "crime_stat": 0,
+            "player_name": "DemoPilot"
+          },
+          "environment": {
+            "external_temperature": -42.0,
+            "ambient_radiation_rate": 0,
+            "breathable_atmosphere": false
+          }
+        },
+        "weapons": {
+          "settings": {
+            "fallback_convergence_distance": true,
+            "magnified_ui": false,
+            "precision_lines": true,
+            "staggered_fire": false,
+            "use_lag_pips": false,
+            "use_single_pips": false,
+            "use_fading_pips": false,
+            "gimbals_locked": false
+          },
+          "preset_index": 0,
+          "preset_name": "All Weapons",
+          "weapons": [
+            {
+              "name": "CF-227 Badger Laser Repeater",
+              "is_powered": true,
+              "ready_to_fire": true,
+              "contained_in_preset": true
+            }
+          ],
+          "countermeasures": [
+            {
+              "type": "COUNTERMEASURE_TYPE_DECOY",
+              "amount": 60
+            },
+            {
+              "type": "COUNTERMEASURE_TYPE_NOISE",
+              "amount": 30
+            }
+          ]
+        },
+        "turret": {
+          "light_amplification": false
+        }
+      }
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": false,
+    "fields": {
+      "state": {
+        "frame": {
+          "sequence": "100",
+          "game_time_unix_ms": "1766188800000",
+          "received_at": "2026-12-20T00:00:00.000Z",
+          "duplicate": false,
+          "stale": false
+        },
+        "game": {
+          "state": "GAME_STATE_IN_GAME",
+          "menu_open": false,
+          "game_mode": "SC_Default",
+          "debug": {
+            "fps": 60.0,
+            "frame_time_ms": 16.6,
+            "main_thread_ms": 8.1,
+            "render_thread_ms": 5.2,
+            "gpu_ms": 9.5,
+            "vram": {
+              "used_mb": 4096,
+              "budget_mb": 8192
+            },
+            "network": {
+              "ping_ms": 32.5,
+              "packet_loss_percent": 0,
+              "bits_per_second_in": 12000,
+              "bits_per_second_out": 8000
+            },
+            "server": {
+              "fps": 30.0,
+              "min_frame_time_ms": 20.0,
+              "max_frame_time_ms": 45.0,
+              "hitch_count": 1
+            },
+            "universe_time_unix_ms": "1766188800000",
+            "shard_id": "shard-demo",
+            "shard_name": "US 1 Demo"
+          }
+        },
+        "vehicle": {
+          "name": "RSI Aurora Mk I MR",
+          "class_name": "RSI_Aurora_MR",
+          "manufacturer": "Roberts Space Industries",
+          "type": "VEHICLE_TYPE_SPACESHIP",
+          "lights_enabled": true,
+          "doors": {
+            "open_state": "DOOR_OPEN_STATE_CLOSED",
+            "lock_state": "DOOR_LOCK_STATE_UNLOCKED"
+          },
+          "annunciators": {
+            "pwr": "ANNUNCIATOR_STATE_NOMINAL",
+            "wpn": "ANNUNCIATOR_STATE_NOMINAL",
+            "thr": "ANNUNCIATOR_STATE_NOMINAL",
+            "shld": "ANNUNCIATOR_STATE_NOMINAL",
+            "cool": "ANNUNCIATOR_STATE_NOMINAL",
+            "qdrv": "ANNUNCIATOR_STATE_NOMINAL",
+            "radr": "ANNUNCIATOR_STATE_NOMINAL",
+            "prox": "ANNUNCIATOR_STATE_NOMINAL",
+            "hit": "ANNUNCIATOR_STATE_NOMINAL",
+            "misl": "ANNUNCIATOR_STATE_NOMINAL"
+          },
+          "flight": {
+            "state": {
+              "is_landed": false,
+              "gear": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED",
+              "vtol": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED"
+            },
+            "settings": {
+              "ifcs_coupled": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_g_safe": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_spacebreak_enables_boost": false,
+              "advanced_hud_enabled_scm": false,
+              "advanced_hud_enabled_nav": false,
+              "advanced_hud_labels": false,
+              "course_prediction": false,
+              "ifcs_g_safe_disabled_by_boost": false,
+              "flight_light_amplification": false
+            },
+            "instruments": {
+              "speed": 154.3,
+              "hydrogen_fuel": 0.82,
+              "quantum_fuel": 0.5,
+              "g_meter": {
+                "current": 1.2,
+                "max": 3.4
+              },
+              "boost": {
+                "engaged": false,
+                "output": 0,
+                "reserves": 0.9,
+                "critical": false
+              },
+              "altitude": 12000.0,
+              "radar_altitude": 1417.0,
+              "vertical_speed_indicator": 0,
+              "atmospheric_density": 0,
+              "heading": 271.5
+            }
+          },
+          "power": {
+            "powerplants": true,
+            "engines": true,
+            "weapons": true,
+            "coolers": true,
+            "life_support": true,
+            "gravity_generators": true,
+            "sensors": true,
+            "shield_generators": true,
+            "shield_emitters": true
+          },
+          "shields": {
+            "level": 0.85,
+            "faces": [
+              0.9,
+              0.8,
+              0.85,
+              0.85
+            ]
+          },
+          "health": 0.95,
+          "master_mode": {
+            "mode": "VEHICLE_MASTER_MODE_SCM",
+            "spooled": true
+          },
+          "quantum_travel": {
+            "state": "QUANTUM_TRAVEL_STATE_IDLE",
+            "spool_ratio": 0,
+            "calibration_ratio": 0
+          }
+        },
+        "actor": {
+          "vitals": {
+            "health": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "oxygen": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "hunger": {
+              "current": 80.0,
+              "max": 100.0
+            },
+            "thirst": {
+              "current": 75.0,
+              "max": 100.0
+            },
+            "body_temperature": {
+              "current": 37.0,
+              "max": 42.0
+            },
+            "heart_rate": 72.0,
+            "gravity": 1.0,
+            "pressure": 1.0,
+            "intoxication_level": 0
+          },
+          "state": {
+            "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+            "crew_role": "ACTOR_CREW_ROLE_PILOT",
+            "seat_name": "Pilot",
+            "uec_balance": "123456",
+            "operator_mode": "ACTOR_OPERATOR_MODE_FLIGHT",
+            "location": {
+              "hierarchy": [
+                {
+                  "id": "stanton",
+                  "display_name": "Stanton"
+                },
+                {
+                  "id": "stanton1",
+                  "display_name": "Hurston"
+                }
+              ],
+              "jurisdiction": {
+                "id": "uee",
+                "display_name": "UEE"
+              },
+              "armistice_zone": false
+            },
+            "crime_stat": 0,
+            "player_name": "DemoPilot"
+          },
+          "environment": {
+            "external_temperature": -42.0,
+            "ambient_radiation_rate": 0,
+            "breathable_atmosphere": false
+          }
+        },
+        "weapons": {
+          "settings": {
+            "fallback_convergence_distance": true,
+            "magnified_ui": false,
+            "precision_lines": true,
+            "staggered_fire": false,
+            "use_lag_pips": false,
+            "use_single_pips": false,
+            "use_fading_pips": false,
+            "gimbals_locked": false
+          },
+          "preset_index": 0,
+          "preset_name": "All Weapons",
+          "weapons": [
+            {
+              "name": "CF-227 Badger Laser Repeater",
+              "is_powered": true,
+              "ready_to_fire": true,
+              "contained_in_preset": true
+            }
+          ],
+          "countermeasures": [
+            {
+              "type": "COUNTERMEASURE_TYPE_DECOY",
+              "amount": 60
+            },
+            {
+              "type": "COUNTERMEASURE_TYPE_NOISE",
+              "amount": 30
+            }
+          ]
+        },
+        "turret": {
+          "light_amplification": true
+        },
+        "$bad": 1
+      }
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": true,
+    "fields": {
+      "state": {
+        "frame": {
+          "sequence": "100",
+          "game_time_unix_ms": "1766188800000",
+          "received_at": "2026-12-20T00:00:00.000Z",
+          "duplicate": false,
+          "stale": false
+        },
+        "game": {
+          "state": "GAME_STATE_IN_GAME",
+          "menu_open": false,
+          "game_mode": "SC_Default",
+          "debug": {
+            "fps": 60.0,
+            "frame_time_ms": 16.6,
+            "main_thread_ms": 8.1,
+            "render_thread_ms": 5.2,
+            "gpu_ms": 9.5,
+            "vram": {
+              "used_mb": 4096,
+              "budget_mb": 8192
+            },
+            "network": {
+              "ping_ms": 32.5,
+              "packet_loss_percent": 0,
+              "bits_per_second_in": 12000,
+              "bits_per_second_out": 8000
+            },
+            "server": {
+              "fps": 30.0,
+              "min_frame_time_ms": 20.0,
+              "max_frame_time_ms": 45.0,
+              "hitch_count": 1
+            },
+            "universe_time_unix_ms": "1766188800000",
+            "shard_id": "shard-demo",
+            "shard_name": "US 1 Demo"
+          }
+        },
+        "vehicle": {
+          "name": "RSI Aurora Mk I MR",
+          "class_name": "RSI_Aurora_MR",
+          "manufacturer": "Roberts Space Industries",
+          "type": "VEHICLE_TYPE_SPACESHIP",
+          "lights_enabled": true,
+          "doors": {
+            "open_state": "DOOR_OPEN_STATE_CLOSED",
+            "lock_state": "DOOR_LOCK_STATE_UNLOCKED"
+          },
+          "annunciators": {
+            "pwr": "ANNUNCIATOR_STATE_NOMINAL",
+            "wpn": "ANNUNCIATOR_STATE_NOMINAL",
+            "thr": "ANNUNCIATOR_STATE_NOMINAL",
+            "shld": "ANNUNCIATOR_STATE_NOMINAL",
+            "cool": "ANNUNCIATOR_STATE_NOMINAL",
+            "qdrv": "ANNUNCIATOR_STATE_NOMINAL",
+            "radr": "ANNUNCIATOR_STATE_NOMINAL",
+            "prox": "ANNUNCIATOR_STATE_NOMINAL",
+            "hit": "ANNUNCIATOR_STATE_NOMINAL",
+            "misl": "ANNUNCIATOR_STATE_NOMINAL"
+          },
+          "flight": {
+            "state": {
+              "is_landed": false,
+              "gear": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED",
+              "vtol": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED"
+            },
+            "settings": {
+              "ifcs_coupled": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_g_safe": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_spacebreak_enables_boost": false,
+              "advanced_hud_enabled_scm": false,
+              "advanced_hud_enabled_nav": false,
+              "advanced_hud_labels": false,
+              "course_prediction": false,
+              "ifcs_g_safe_disabled_by_boost": false,
+              "flight_light_amplification": false
+            },
+            "instruments": {
+              "speed": 154.3,
+              "hydrogen_fuel": 0.82,
+              "quantum_fuel": 0.5,
+              "g_meter": {
+                "current": 1.2,
+                "max": 3.4
+              },
+              "boost": {
+                "engaged": false,
+                "output": 0,
+                "reserves": 0.9,
+                "critical": false
+              },
+              "altitude": 12000.0,
+              "radar_altitude": 1417.0,
+              "vertical_speed_indicator": 0,
+              "atmospheric_density": 0,
+              "heading": 271.5
+            }
+          },
+          "power": {
+            "powerplants": true,
+            "engines": true,
+            "weapons": true,
+            "coolers": true,
+            "life_support": true,
+            "gravity_generators": true,
+            "sensors": true,
+            "shield_generators": true,
+            "shield_emitters": true
+          },
+          "shields": {
+            "level": 0.85,
+            "faces": [
+              0.9,
+              0.8,
+              0.85,
+              0.85
+            ]
+          },
+          "health": 0.95,
+          "master_mode": {
+            "mode": "VEHICLE_MASTER_MODE_SCM",
+            "spooled": true
+          },
+          "quantum_travel": {
+            "state": "QUANTUM_TRAVEL_STATE_IDLE",
+            "spool_ratio": 0,
+            "calibration_ratio": 0
+          }
+        },
+        "actor": {
+          "vitals": {
+            "health": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "oxygen": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "hunger": {
+              "current": 80.0,
+              "max": 100.0
+            },
+            "thirst": {
+              "current": 75.0,
+              "max": 100.0
+            },
+            "body_temperature": {
+              "current": 37.0,
+              "max": 42.0
+            },
+            "heart_rate": 72.0,
+            "gravity": 1.0,
+            "pressure": 1.0,
+            "intoxication_level": 0
+          },
+          "state": {
+            "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+            "crew_role": "ACTOR_CREW_ROLE_PILOT",
+            "seat_name": "Pilot",
+            "uec_balance": "123456",
+            "operator_mode": "ACTOR_OPERATOR_MODE_FLIGHT",
+            "location": {
+              "hierarchy": [
+                {
+                  "id": "stanton",
+                  "display_name": "Stanton"
+                },
+                {
+                  "id": "stanton1",
+                  "display_name": "Hurston"
+                }
+              ],
+              "jurisdiction": {
+                "id": "uee",
+                "display_name": "UEE"
+              },
+              "armistice_zone": false
+            },
+            "crime_stat": 0,
+            "player_name": "DemoPilot",
+            "tracked_contract": {
+              "revision": 3,
+              "pending": true
+            }
+          },
+          "environment": {
+            "external_temperature": -42.0,
+            "ambient_radiation_rate": 0,
+            "breathable_atmosphere": false
+          }
+        },
+        "weapons": {
+          "settings": {
+            "fallback_convergence_distance": true,
+            "magnified_ui": false,
+            "precision_lines": true,
+            "staggered_fire": false,
+            "use_lag_pips": false,
+            "use_single_pips": false,
+            "use_fading_pips": false,
+            "gimbals_locked": false
+          },
+          "preset_index": 0,
+          "preset_name": "All Weapons",
+          "weapons": [
+            {
+              "name": "CF-227 Badger Laser Repeater",
+              "is_powered": true,
+              "ready_to_fire": true,
+              "contained_in_preset": true
+            }
+          ],
+          "countermeasures": [
+            {
+              "type": "COUNTERMEASURE_TYPE_DECOY",
+              "amount": 60
+            },
+            {
+              "type": "COUNTERMEASURE_TYPE_NOISE",
+              "amount": 30
+            }
+          ]
+        },
+        "turret": {
+          "light_amplification": true
+        }
+      }
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": false,
+    "fields": {
+      "state": {
+        "frame": {
+          "sequence": "100",
+          "game_time_unix_ms": "1766188800000",
+          "received_at": "2026-12-20T00:00:00.000Z",
+          "duplicate": false,
+          "stale": false
+        },
+        "game": {
+          "state": "GAME_STATE_IN_GAME",
+          "menu_open": false,
+          "game_mode": "SC_Default",
+          "debug": {
+            "fps": 60.0,
+            "frame_time_ms": 16.6,
+            "main_thread_ms": 8.1,
+            "render_thread_ms": 5.2,
+            "gpu_ms": 9.5,
+            "vram": {
+              "used_mb": 4096,
+              "budget_mb": 8192
+            },
+            "network": {
+              "ping_ms": 32.5,
+              "packet_loss_percent": 0,
+              "bits_per_second_in": 12000,
+              "bits_per_second_out": 8000
+            },
+            "server": {
+              "fps": 30.0,
+              "min_frame_time_ms": 20.0,
+              "max_frame_time_ms": 45.0,
+              "hitch_count": 1
+            },
+            "universe_time_unix_ms": "1766188800000",
+            "shard_id": "shard-demo",
+            "shard_name": "US 1 Demo"
+          }
+        },
+        "vehicle": {
+          "name": "RSI Aurora Mk I MR",
+          "class_name": "RSI_Aurora_MR",
+          "manufacturer": "Roberts Space Industries",
+          "type": "VEHICLE_TYPE_SPACESHIP",
+          "lights_enabled": true,
+          "doors": {
+            "open_state": "DOOR_OPEN_STATE_CLOSED",
+            "lock_state": "DOOR_LOCK_STATE_UNLOCKED"
+          },
+          "annunciators": {
+            "pwr": "ANNUNCIATOR_STATE_NOMINAL",
+            "wpn": "ANNUNCIATOR_STATE_NOMINAL",
+            "thr": "ANNUNCIATOR_STATE_NOMINAL",
+            "shld": "ANNUNCIATOR_STATE_NOMINAL",
+            "cool": "ANNUNCIATOR_STATE_NOMINAL",
+            "qdrv": "ANNUNCIATOR_STATE_NOMINAL",
+            "radr": "ANNUNCIATOR_STATE_NOMINAL",
+            "prox": "ANNUNCIATOR_STATE_NOMINAL",
+            "hit": "ANNUNCIATOR_STATE_NOMINAL",
+            "misl": "ANNUNCIATOR_STATE_NOMINAL"
+          },
+          "flight": {
+            "state": {
+              "is_landed": false,
+              "gear": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED",
+              "vtol": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED"
+            },
+            "settings": {
+              "ifcs_coupled": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_g_safe": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_spacebreak_enables_boost": false,
+              "advanced_hud_enabled_scm": false,
+              "advanced_hud_enabled_nav": false,
+              "advanced_hud_labels": false,
+              "course_prediction": false,
+              "ifcs_g_safe_disabled_by_boost": false,
+              "flight_light_amplification": false
+            },
+            "instruments": {
+              "speed": 154.3,
+              "hydrogen_fuel": 0.82,
+              "quantum_fuel": 0.5,
+              "g_meter": {
+                "current": 1.2,
+                "max": 3.4
+              },
+              "boost": {
+                "engaged": false,
+                "output": 0,
+                "reserves": 0.9,
+                "critical": false
+              },
+              "altitude": 12000.0,
+              "radar_altitude": 1417.0,
+              "vertical_speed_indicator": 0,
+              "atmospheric_density": 0,
+              "heading": 271.5
+            }
+          },
+          "power": {
+            "powerplants": true,
+            "engines": true,
+            "weapons": true,
+            "coolers": true,
+            "life_support": true,
+            "gravity_generators": true,
+            "sensors": true,
+            "shield_generators": true,
+            "shield_emitters": true
+          },
+          "shields": {
+            "level": 0.85,
+            "faces": [
+              0.9,
+              0.8,
+              0.85,
+              0.85
+            ]
+          },
+          "health": 0.95,
+          "master_mode": {
+            "mode": "VEHICLE_MASTER_MODE_SCM",
+            "spooled": true
+          },
+          "quantum_travel": {
+            "state": "QUANTUM_TRAVEL_STATE_IDLE",
+            "spool_ratio": 0,
+            "calibration_ratio": 0
+          }
+        },
+        "actor": {
+          "vitals": {
+            "health": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "oxygen": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "hunger": {
+              "current": 80.0,
+              "max": 100.0
+            },
+            "thirst": {
+              "current": 75.0,
+              "max": 100.0
+            },
+            "body_temperature": {
+              "current": 37.0,
+              "max": 42.0
+            },
+            "heart_rate": 72.0,
+            "gravity": 1.0,
+            "pressure": 1.0,
+            "intoxication_level": 0
+          },
+          "state": {
+            "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+            "crew_role": "ACTOR_CREW_ROLE_PILOT",
+            "seat_name": "Pilot",
+            "uec_balance": "123456",
+            "operator_mode": "ACTOR_OPERATOR_MODE_FLIGHT",
+            "location": {
+              "hierarchy": [
+                {
+                  "id": "stanton",
+                  "display_name": "Stanton"
+                },
+                {
+                  "id": "stanton1",
+                  "display_name": "Hurston"
+                }
+              ],
+              "jurisdiction": {
+                "id": "uee",
+                "display_name": "UEE"
+              },
+              "armistice_zone": false
+            },
+            "crime_stat": 0,
+            "player_name": "DemoPilot",
+            "tracked_contract": {
+              "revision": 3,
+              "pending": true,
+              "details": {
+                "ends_at_unix_ms": "01"
+              }
+            }
+          },
+          "environment": {
+            "external_temperature": -42.0,
+            "ambient_radiation_rate": 0,
+            "breathable_atmosphere": false
+          }
+        },
+        "weapons": {
+          "settings": {
+            "fallback_convergence_distance": true,
+            "magnified_ui": false,
+            "precision_lines": true,
+            "staggered_fire": false,
+            "use_lag_pips": false,
+            "use_single_pips": false,
+            "use_fading_pips": false,
+            "gimbals_locked": false
+          },
+          "preset_index": 0,
+          "preset_name": "All Weapons",
+          "weapons": [
+            {
+              "name": "CF-227 Badger Laser Repeater",
+              "is_powered": true,
+              "ready_to_fire": true,
+              "contained_in_preset": true
+            }
+          ],
+          "countermeasures": [
+            {
+              "type": "COUNTERMEASURE_TYPE_DECOY",
+              "amount": 60
+            },
+            {
+              "type": "COUNTERMEASURE_TYPE_NOISE",
+              "amount": 30
+            }
+          ]
+        },
+        "turret": {
+          "light_amplification": true
+        }
+      }
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": false,
+    "fields": {
+      "state": {
+        "frame": {
+          "sequence": "100",
+          "game_time_unix_ms": "1766188800000",
+          "received_at": "2026-12-20T00:00:00.000Z",
+          "duplicate": false,
+          "stale": false
+        },
+        "game": {
+          "state": "GAME_STATE_IN_GAME",
+          "menu_open": false,
+          "game_mode": "SC_Default",
+          "debug": {
+            "fps": 60.0,
+            "frame_time_ms": 16.6,
+            "main_thread_ms": 8.1,
+            "render_thread_ms": 5.2,
+            "gpu_ms": 9.5,
+            "vram": {
+              "used_mb": 4096,
+              "budget_mb": 8192
+            },
+            "network": {
+              "ping_ms": 32.5,
+              "packet_loss_percent": 0,
+              "bits_per_second_in": 12000,
+              "bits_per_second_out": 8000
+            },
+            "server": {
+              "fps": 30.0,
+              "min_frame_time_ms": 20.0,
+              "max_frame_time_ms": 45.0,
+              "hitch_count": 1
+            },
+            "universe_time_unix_ms": "1766188800000",
+            "shard_id": "shard-demo",
+            "shard_name": "US 1 Demo"
+          }
+        },
+        "vehicle": {
+          "name": "RSI Aurora Mk I MR",
+          "class_name": "RSI_Aurora_MR",
+          "manufacturer": "Roberts Space Industries",
+          "type": "VEHICLE_TYPE_SPACESHIP",
+          "lights_enabled": true,
+          "doors": {
+            "open_state": "DOOR_OPEN_STATE_CLOSED",
+            "lock_state": "DOOR_LOCK_STATE_UNLOCKED"
+          },
+          "annunciators": {
+            "pwr": "ANNUNCIATOR_STATE_NOMINAL",
+            "wpn": "ANNUNCIATOR_STATE_NOMINAL",
+            "thr": "ANNUNCIATOR_STATE_NOMINAL",
+            "shld": "ANNUNCIATOR_STATE_NOMINAL",
+            "cool": "ANNUNCIATOR_STATE_NOMINAL",
+            "qdrv": "ANNUNCIATOR_STATE_NOMINAL",
+            "radr": "ANNUNCIATOR_STATE_NOMINAL",
+            "prox": "ANNUNCIATOR_STATE_NOMINAL",
+            "hit": "ANNUNCIATOR_STATE_NOMINAL",
+            "misl": "ANNUNCIATOR_STATE_NOMINAL"
+          },
+          "flight": {
+            "state": {
+              "is_landed": false,
+              "gear": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED",
+              "vtol": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED"
+            },
+            "settings": {
+              "ifcs_coupled": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_g_safe": {
+                "enabled": true,
+                "active": true
+              },
+              "ifcs_spacebreak_enables_boost": false,
+              "advanced_hud_enabled_scm": false,
+              "advanced_hud_enabled_nav": false,
+              "advanced_hud_labels": false,
+              "course_prediction": false,
+              "ifcs_g_safe_disabled_by_boost": false,
+              "flight_light_amplification": false
+            },
+            "instruments": {
+              "speed": 154.3,
+              "hydrogen_fuel": 0.82,
+              "quantum_fuel": 0.5,
+              "g_meter": {
+                "current": 1.2,
+                "max": 3.4
+              },
+              "boost": {
+                "engaged": false,
+                "output": 0,
+                "reserves": 0.9,
+                "critical": false
+              },
+              "altitude": 12000.0,
+              "radar_altitude": 1417.0,
+              "vertical_speed_indicator": 0,
+              "atmospheric_density": 0,
+              "heading": 271.5
+            }
+          },
+          "power": {
+            "powerplants": true,
+            "engines": true,
+            "weapons": true,
+            "coolers": true,
+            "life_support": true,
+            "gravity_generators": true,
+            "sensors": true,
+            "shield_generators": true,
+            "shield_emitters": true
+          },
+          "shields": {
+            "level": 0.85,
+            "faces": [
+              0.9,
+              0.8,
+              0.85,
+              0.85
+            ]
+          },
+          "health": 0.95,
+          "master_mode": {
+            "mode": "VEHICLE_MASTER_MODE_SCM",
+            "spooled": true
+          },
+          "quantum_travel": {
+            "state": "QUANTUM_TRAVEL_STATE_IDLE",
+            "spool_ratio": 0,
+            "calibration_ratio": 0
+          }
+        },
+        "actor": {
+          "vitals": {
+            "health": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "oxygen": {
+              "current": 100.0,
+              "max": 100.0
+            },
+            "hunger": {
+              "current": 80.0,
+              "max": 100.0
+            },
+            "thirst": {
+              "current": 75.0,
+              "max": 100.0
+            },
+            "body_temperature": {
+              "current": 37.0,
+              "max": 42.0
+            },
+            "heart_rate": 72.0,
+            "gravity": 1.0,
+            "pressure": 1.0,
+            "intoxication_level": 0
+          },
+          "state": {
+            "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+            "crew_role": "ACTOR_CREW_ROLE_PILOT",
+            "seat_name": "Pilot",
+            "uec_balance": "123456",
+            "operator_mode": "ACTOR_OPERATOR_MODE_FLIGHT",
+            "location": {
+              "hierarchy": [
+                {
+                  "id": "stanton",
+                  "display_name": "Stanton"
+                },
+                {
+                  "id": "stanton1",
+                  "display_name": "Hurston"
+                }
+              ],
+              "jurisdiction": {
+                "id": "uee",
+                "display_name": "UEE"
+              },
+              "armistice_zone": false
+            },
+            "crime_stat": 0,
+            "player_name": "DemoPilot",
+            "tracked_contract": {
+              "revision": 3
+            }
+          },
+          "environment": {
+            "external_temperature": -42.0,
+            "ambient_radiation_rate": 0,
+            "breathable_atmosphere": false
+          }
+        },
+        "weapons": {
+          "settings": {
+            "fallback_convergence_distance": true,
+            "magnified_ui": false,
+            "precision_lines": true,
+            "staggered_fire": false,
+            "use_lag_pips": false,
+            "use_single_pips": false,
+            "use_fading_pips": false,
+            "gimbals_locked": false
+          },
+          "preset_index": 0,
+          "preset_name": "All Weapons",
+          "weapons": [
+            {
+              "name": "CF-227 Badger Laser Repeater",
+              "is_powered": true,
+              "ready_to_fire": true,
+              "contained_in_preset": true
+            }
+          ],
+          "countermeasures": [
+            {
+              "type": "COUNTERMEASURE_TYPE_DECOY",
+              "amount": 60
+            },
+            {
+              "type": "COUNTERMEASURE_TYPE_NOISE",
+              "amount": 30
+            }
+          ]
+        },
+        "turret": {
+          "light_amplification": true
+        }
+      }
+    }
+  },
+  {
+    "example": "game.events",
+    "valid": true,
+    "fields": {
+      "events": [
+        {
+          "type": "GAME_EVENT_TYPE_ACTOR_DEAD"
+        },
+        {
+          "type": 42
+        }
+      ]
+    }
+  },
+  {
+    "example": "game.events",
+    "valid": true,
+    "fields": {
+      "events": [
+        {
+          "type": "GAME_EVENT_TYPE_ACTOR_SPAWN",
+          "future": 1
+        }
+      ]
+    }
+  },
+  {
+    "example": "game.events",
+    "valid": false,
+    "fields": {
+      "events": []
+    }
+  },
+  {
+    "example": "game.events",
+    "valid": false,
+    "fields": {
+      "events": [
+        {
+          "type": true
+        }
+      ]
+    }
+  },
+  {
+    "example": "game.events",
+    "valid": false,
+    "fields": {
+      "events": [
+        {
+          "type": "GAME_EVENT_TYPE_ACTOR_DEAD",
+          "$bad": 1
+        }
+      ]
+    }
+  },
+  {
+    "example": "game.events",
+    "valid": false,
+    "fields": {
+      "unexpected": 1
+    }
+  }
+]

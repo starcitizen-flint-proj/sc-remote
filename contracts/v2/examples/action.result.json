@@ -1,0 +1,8 @@
+{
+  "schema_version": 2,
+  "type": "action.result",
+  "request_id": "req-act-0001",
+  "action_name": "v_toggle_landing_system",
+  "outcome": "ok",
+  "message": ""
+}

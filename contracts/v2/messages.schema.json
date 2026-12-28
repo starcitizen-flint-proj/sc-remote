@@ -1,0 +1,3758 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sc-remote.invalid/contracts/v2/messages.schema.json",
+  "title": "sc-remote browser contract v2",
+  "description": "服务端与浏览器之间的版本化 JSON 契约（Normalization v2：描述符派生状态树）。规则与示例说明见 contracts/README.md。",
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 24,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+    },
+    "uint64Decimal": {
+      "type": "string",
+      "format": "uint64-decimal",
+      "pattern": "^(0|[1-9][0-9]{0,19})$",
+      "not": {
+        "pattern": "\\s"
+      }
+    },
+    "int64Decimal": {
+      "type": "string",
+      "format": "int64-decimal",
+      "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+      "not": {
+        "pattern": "\\s"
+      }
+    },
+    "opaqueId": {
+      "type": "string",
+      "not": {
+        "pattern": "\\s"
+      },
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$"
+    },
+    "requestId": {
+      "type": "string",
+      "not": {
+        "pattern": "\\s"
+      },
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,63}$"
+    },
+    "actionName": {
+      "type": "string",
+      "not": {
+        "pattern": "\\s"
+      },
+      "pattern": "^[a-z0-9_]{1,80}$"
+    },
+    "contextId": {
+      "type": "string",
+      "not": {
+        "pattern": "\\s"
+      },
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+    },
+    "stateVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "protoEnum": {
+      "description": "已知枚举输出字符串名称；未知枚举保留原始整数值。",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "permission": {
+      "enum": [
+        "viewer",
+        "controller"
+      ]
+    },
+    "errorCode": {
+      "enum": [
+        "invalid_request",
+        "origin_mismatch",
+        "unauthenticated",
+        "forbidden",
+        "session_expired",
+        "session_revoked",
+        "pairing_closed",
+        "pairing_rejected",
+        "pairing_expired",
+        "version_mismatch",
+        "snapshot_required",
+        "rate_limited",
+        "action_not_allowed",
+        "action_unknown",
+        "action_map_inactive",
+        "action_failed",
+        "action_hold_not_allowed",
+        "action_filtered",
+        "action_result_unknown",
+        "source_unavailable",
+        "internal_error"
+      ]
+    },
+    "errorDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/errorCode"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      }
+    },
+    "sessionInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "permission",
+        "state",
+        "issued_at",
+        "expires_at"
+      ],
+      "properties": {
+        "permission": {
+          "$ref": "#/$defs/permission"
+        },
+        "state": {
+          "enum": [
+            "active",
+            "revoked",
+            "expired"
+          ]
+        },
+        "issued_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "reason": {
+          "enum": [
+            "host_revoked",
+            "expired",
+            "server_restart",
+            "lan_disabled"
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "state": {
+              "const": "active"
+            },
+            "reason": false
+          }
+        },
+        {
+          "properties": {
+            "state": {
+              "const": "expired"
+            },
+            "reason": {
+              "const": "expired"
+            }
+          }
+        },
+        {
+          "properties": {
+            "state": {
+              "const": "revoked"
+            },
+            "reason": {
+              "not": {
+                "const": "expired"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "frameState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "received_at",
+        "duplicate",
+        "stale"
+      ],
+      "properties": {
+        "sequence": {
+          "$ref": "#/$defs/uint64Decimal"
+        },
+        "game_time_unix_ms": {
+          "$ref": "#/$defs/int64Decimal"
+        },
+        "received_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "duplicate": {
+          "type": "boolean"
+        },
+        "stale": {
+          "type": "boolean"
+        }
+      }
+    },
+    "frameChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "sequence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/uint64Decimal"
+            },
+            {
+              "$ref": "#/$defs/clearMarker"
+            }
+          ]
+        },
+        "game_time_unix_ms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/int64Decimal"
+            },
+            {
+              "$ref": "#/$defs/clearMarker"
+            }
+          ]
+        },
+        "received_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "duplicate": {
+          "type": "boolean"
+        },
+        "stale": {
+          "type": "boolean"
+        }
+      }
+    },
+    "clearMarker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "$clear"
+      ],
+      "properties": {
+        "$clear": {
+          "const": true
+        }
+      }
+    },
+    "pairRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "type",
+        "request_id"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "type": {
+          "const": "pair.request"
+        },
+        "request_id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "device_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "pairPending": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "type",
+        "request_id",
+        "pairing_id",
+        "verification_code",
+        "expires_at"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "type": {
+          "const": "pair.pending"
+        },
+        "request_id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "pairing_id": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "verification_code": {
+          "type": "string",
+          "maxLength": 6,
+          "pattern": "^[0-9]{6}$"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "pairResult": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "type",
+            "request_id",
+            "pairing_id",
+            "status",
+            "permission",
+            "session"
+          ],
+          "properties": {
+            "schema_version": {
+              "const": 2
+            },
+            "type": {
+              "const": "pair.result"
+            },
+            "request_id": {
+              "$ref": "#/$defs/requestId"
+            },
+            "pairing_id": {
+              "$ref": "#/$defs/opaqueId"
+            },
+            "status": {
+              "const": "approved"
+            },
+            "permission": {
+              "$ref": "#/$defs/permission"
+            },
+            "session": {
+              "$ref": "#/$defs/sessionInfo",
+              "type": "object",
+              "properties": {
+                "state": {
+                  "const": "active"
+                }
+              }
+            }
+          },
+          "if": {
+            "properties": {
+              "permission": {
+                "const": "viewer"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "session": {
+                "type": "object",
+                "properties": {
+                  "permission": {
+                    "const": "viewer"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "session": {
+                "type": "object",
+                "properties": {
+                  "permission": {
+                    "const": "controller"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "type",
+            "request_id",
+            "pairing_id",
+            "status"
+          ],
+          "properties": {
+            "schema_version": {
+              "const": 2
+            },
+            "type": {
+              "const": "pair.result"
+            },
+            "request_id": {
+              "$ref": "#/$defs/requestId"
+            },
+            "pairing_id": {
+              "$ref": "#/$defs/opaqueId"
+            },
+            "status": {
+              "enum": [
+                "rejected",
+                "expired",
+                "cancelled"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "sessionState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "type",
+        "session"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "type": {
+          "const": "session.state"
+        },
+        "session": {
+          "$ref": "#/$defs/sessionInfo"
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "type",
+        "game_connection_id",
+        "state_version",
+        "sent_at",
+        "state"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "type": {
+          "const": "snapshot"
+        },
+        "game_connection_id": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "state_version": {
+          "$ref": "#/$defs/stateVersion"
+        },
+        "sent_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "state": {
+          "$ref": "#/$defs/normalizedState"
+        }
+      }
+    },
+    "delta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "type",
+        "game_connection_id",
+        "base_version",
+        "state_version",
+        "sent_at",
+        "changes"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "type": {
+          "const": "delta"
+        },
+        "game_connection_id": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "base_version": {
+          "$ref": "#/$defs/stateVersion"
+        },
+        "state_version": {
+          "$ref": "#/$defs/stateVersion"
+        },
+        "sent_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "changes": {
+          "$ref": "#/$defs/changes"
+        }
+      }
+    },
+    "snapshotRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "type",
+        "request_id"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "type": {
+          "const": "snapshot.request"
+        },
+        "request_id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "reason": {
+          "enum": [
+            "initial",
+            "reconnect",
+            "version_mismatch",
+            "connection_changed"
+          ]
+        }
+      }
+    },
+    "contextChanged": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "type",
+        "game_connection_id",
+        "state_version",
+        "context_id",
+        "priority",
+        "reason",
+        "occurred_at"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "type": {
+          "const": "context.changed"
+        },
+        "game_connection_id": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "state_version": {
+          "$ref": "#/$defs/stateVersion"
+        },
+        "context_id": {
+          "$ref": "#/$defs/contextId"
+        },
+        "previous_context_id": {
+          "$ref": "#/$defs/contextId"
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "reason": {
+          "enum": [
+            "initial",
+            "entered",
+            "priority",
+            "debounced",
+            "restored"
+          ]
+        },
+        "occurred_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "actionCommand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "type",
+        "request_id",
+        "action_name"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "type": {
+          "const": "action.command"
+        },
+        "request_id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "action_name": {
+          "$ref": "#/$defs/actionName"
+        },
+        "hold_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      }
+    },
+    "actionResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "type",
+        "request_id",
+        "action_name",
+        "outcome"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "type": {
+          "const": "action.result"
+        },
+        "request_id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "action_name": {
+          "$ref": "#/$defs/actionName"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "error": {
+          "$ref": "#/$defs/errorDetail"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "outcome": {
+              "const": "ok"
+            },
+            "error": false
+          }
+        },
+        {
+          "required": [
+            "error"
+          ],
+          "properties": {
+            "outcome": {
+              "const": "rejected"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "enum": [
+                    "invalid_request",
+                    "unauthenticated",
+                    "forbidden",
+                    "session_expired",
+                    "session_revoked",
+                    "rate_limited",
+                    "action_not_allowed",
+                    "action_unknown",
+                    "action_hold_not_allowed",
+                    "source_unavailable",
+                    "internal_error"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "outcome": {
+              "const": "unknown_action"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "const": "action_unknown"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "outcome": {
+              "const": "map_inactive"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "const": "action_map_inactive"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "outcome": {
+              "const": "rate_limited"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "const": "rate_limited"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "outcome": {
+              "const": "failed"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "const": "action_failed"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "outcome": {
+              "const": "hold_not_allowed"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "const": "action_hold_not_allowed"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "outcome": {
+              "const": "filtered"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "const": "action_filtered"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "outcome": {
+              "const": "result_unknown"
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "const": "action_result_unknown"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "errorMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "type",
+        "code",
+        "message"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "type": {
+          "const": "error"
+        },
+        "request_id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "code": {
+          "$ref": "#/$defs/errorCode"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      }
+    },
+    "gameEvents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "type",
+        "game_connection_id",
+        "state_version",
+        "occurred_at",
+        "events"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "type": {
+          "const": "game.events"
+        },
+        "game_connection_id": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "state_version": {
+          "$ref": "#/$defs/stateVersion"
+        },
+        "occurred_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "events": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/GameEvent"
+          }
+        }
+      }
+    },
+    "genericStateValue": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/genericStateValue"
+          }
+        },
+        {
+          "$ref": "#/$defs/genericStateObject"
+        }
+      ]
+    },
+    "genericStateObject": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      }
+    },
+    "genericChange": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/clearMarker"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/genericStateValue"
+          }
+        },
+        {
+          "$ref": "#/$defs/genericChangesObject"
+        }
+      ]
+    },
+    "genericChangesObject": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      }
+    },
+    "VideoMemory": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "used_mb": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "budget_mb": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "used_mb",
+        "budget_mb"
+      ]
+    },
+    "VideoMemoryChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "used_mb": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "budget_mb": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      }
+    },
+    "NetworkStats": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "ping_ms": {
+          "type": "number"
+        },
+        "packet_loss_percent": {
+          "type": "number"
+        },
+        "bits_per_second_in": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "bits_per_second_out": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "ping_ms",
+        "packet_loss_percent",
+        "bits_per_second_in",
+        "bits_per_second_out"
+      ]
+    },
+    "NetworkStatsChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "ping_ms": {
+          "type": "number"
+        },
+        "packet_loss_percent": {
+          "type": "number"
+        },
+        "bits_per_second_in": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "bits_per_second_out": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      }
+    },
+    "ServerPerformance": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "fps": {
+          "type": "number"
+        },
+        "min_frame_time_ms": {
+          "type": "number"
+        },
+        "max_frame_time_ms": {
+          "type": "number"
+        },
+        "hitch_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "fps",
+        "min_frame_time_ms",
+        "max_frame_time_ms",
+        "hitch_count"
+      ]
+    },
+    "ServerPerformanceChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "fps": {
+          "type": "number"
+        },
+        "min_frame_time_ms": {
+          "type": "number"
+        },
+        "max_frame_time_ms": {
+          "type": "number"
+        },
+        "hitch_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      }
+    },
+    "GameDebugInfo": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "fps": {
+          "type": "number"
+        },
+        "frame_time_ms": {
+          "type": "number"
+        },
+        "main_thread_ms": {
+          "type": "number"
+        },
+        "render_thread_ms": {
+          "type": "number"
+        },
+        "gpu_ms": {
+          "type": "number"
+        },
+        "vram": {
+          "$ref": "#/$defs/VideoMemory"
+        },
+        "network": {
+          "$ref": "#/$defs/NetworkStats"
+        },
+        "server": {
+          "$ref": "#/$defs/ServerPerformance"
+        },
+        "universe_time_unix_ms": {
+          "$ref": "#/$defs/int64Decimal"
+        },
+        "shard_id": {
+          "type": "string"
+        },
+        "shard_name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "fps",
+        "frame_time_ms",
+        "main_thread_ms",
+        "render_thread_ms",
+        "universe_time_unix_ms"
+      ]
+    },
+    "GameDebugInfoChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "fps": {
+          "type": "number"
+        },
+        "frame_time_ms": {
+          "type": "number"
+        },
+        "main_thread_ms": {
+          "type": "number"
+        },
+        "render_thread_ms": {
+          "type": "number"
+        },
+        "gpu_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/clearMarker"
+            }
+          ]
+        },
+        "vram": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/VideoMemoryChanges"
+            }
+          ]
+        },
+        "network": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/NetworkStatsChanges"
+            }
+          ]
+        },
+        "server": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/ServerPerformanceChanges"
+            }
+          ]
+        },
+        "universe_time_unix_ms": {
+          "$ref": "#/$defs/int64Decimal"
+        },
+        "shard_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/clearMarker"
+            }
+          ]
+        },
+        "shard_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/clearMarker"
+            }
+          ]
+        }
+      }
+    },
+    "GameFrame": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "menu_open": {
+          "type": "boolean"
+        },
+        "game_mode": {
+          "type": "string"
+        },
+        "debug": {
+          "$ref": "#/$defs/GameDebugInfo"
+        }
+      },
+      "required": [
+        "state",
+        "menu_open",
+        "game_mode"
+      ]
+    },
+    "GameFrameChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "menu_open": {
+          "type": "boolean"
+        },
+        "game_mode": {
+          "type": "string"
+        },
+        "debug": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/GameDebugInfoChanges"
+            }
+          ]
+        }
+      }
+    },
+    "VehicleDoorState": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "open_state": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "lock_state": {
+          "$ref": "#/$defs/protoEnum"
+        }
+      },
+      "required": [
+        "open_state",
+        "lock_state"
+      ]
+    },
+    "VehicleDoorStateChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "open_state": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "lock_state": {
+          "$ref": "#/$defs/protoEnum"
+        }
+      }
+    },
+    "VehicleAnnunciator": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "pwr": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "wpn": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "thr": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "shld": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "cool": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "qdrv": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "radr": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "prox": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "hit": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "misl": {
+          "$ref": "#/$defs/protoEnum"
+        }
+      },
+      "required": [
+        "pwr",
+        "wpn",
+        "thr",
+        "shld",
+        "cool",
+        "qdrv",
+        "radr",
+        "prox",
+        "hit",
+        "misl"
+      ]
+    },
+    "VehicleAnnunciatorChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "pwr": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "wpn": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "thr": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "shld": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "cool": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "qdrv": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "radr": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "prox": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "hit": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "misl": {
+          "$ref": "#/$defs/protoEnum"
+        }
+      }
+    },
+    "VehicleFlightState": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "is_landed": {
+          "type": "boolean"
+        },
+        "gear": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "vtol": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "transformation": {
+          "$ref": "#/$defs/protoEnum"
+        }
+      },
+      "required": [
+        "is_landed"
+      ]
+    },
+    "VehicleFlightStateChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "is_landed": {
+          "type": "boolean"
+        },
+        "gear": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/protoEnum"
+            },
+            {
+              "$ref": "#/$defs/clearMarker"
+            }
+          ]
+        },
+        "vtol": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/protoEnum"
+            },
+            {
+              "$ref": "#/$defs/clearMarker"
+            }
+          ]
+        },
+        "transformation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/protoEnum"
+            },
+            {
+              "$ref": "#/$defs/clearMarker"
+            }
+          ]
+        }
+      }
+    },
+    "Availability": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "active": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled",
+        "active"
+      ]
+    },
+    "AvailabilityChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "active": {
+          "type": "boolean"
+        }
+      }
+    },
+    "VehicleFlightSettings": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "ifcs_coupled": {
+          "$ref": "#/$defs/Availability"
+        },
+        "ifcs_esp": {
+          "$ref": "#/$defs/Availability"
+        },
+        "ifcs_gravity_compensation": {
+          "$ref": "#/$defs/Availability"
+        },
+        "ifcs_g_safe": {
+          "$ref": "#/$defs/Availability"
+        },
+        "ifcs_cruise_mode": {
+          "$ref": "#/$defs/Availability"
+        },
+        "ifcs_spacebreak_enables_boost": {
+          "type": "boolean"
+        },
+        "ifcs_speed_limiter": {
+          "$ref": "#/$defs/Availability"
+        },
+        "ifcs_proximity_assist": {
+          "$ref": "#/$defs/Availability"
+        },
+        "ifcs_proximity_assist_landing": {
+          "$ref": "#/$defs/Availability"
+        },
+        "ifcs_stability": {
+          "$ref": "#/$defs/Availability"
+        },
+        "ifcs_core": {
+          "$ref": "#/$defs/Availability"
+        },
+        "advanced_hud_enabled_scm": {
+          "type": "boolean"
+        },
+        "advanced_hud_enabled_nav": {
+          "type": "boolean"
+        },
+        "advanced_hud_labels": {
+          "type": "boolean"
+        },
+        "course_prediction": {
+          "type": "boolean"
+        },
+        "ifcs_wind_compensation": {
+          "$ref": "#/$defs/Availability"
+        },
+        "ifcs_g_safe_disabled_by_boost": {
+          "type": "boolean"
+        },
+        "ifcs_command_behaviour": {
+          "$ref": "#/$defs/Availability"
+        },
+        "flight_light_amplification": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ifcs_spacebreak_enables_boost",
+        "advanced_hud_enabled_scm",
+        "advanced_hud_enabled_nav",
+        "advanced_hud_labels",
+        "course_prediction",
+        "ifcs_g_safe_disabled_by_boost",
+        "flight_light_amplification"
+      ]
+    },
+    "VehicleFlightSettingsChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "ifcs_coupled": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/AvailabilityChanges"
+            }
+          ]
+        },
+        "ifcs_esp": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/AvailabilityChanges"
+            }
+          ]
+        },
+        "ifcs_gravity_compensation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/AvailabilityChanges"
+            }
+          ]
+        },
+        "ifcs_g_safe": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/AvailabilityChanges"
+            }
+          ]
+        },
+        "ifcs_cruise_mode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/AvailabilityChanges"
+            }
+          ]
+        },
+        "ifcs_spacebreak_enables_boost": {
+          "type": "boolean"
+        },
+        "ifcs_speed_limiter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/AvailabilityChanges"
+            }
+          ]
+        },
+        "ifcs_proximity_assist": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/AvailabilityChanges"
+            }
+          ]
+        },
+        "ifcs_proximity_assist_landing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/AvailabilityChanges"
+            }
+          ]
+        },
+        "ifcs_stability": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/AvailabilityChanges"
+            }
+          ]
+        },
+        "ifcs_core": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/AvailabilityChanges"
+            }
+          ]
+        },
+        "advanced_hud_enabled_scm": {
+          "type": "boolean"
+        },
+        "advanced_hud_enabled_nav": {
+          "type": "boolean"
+        },
+        "advanced_hud_labels": {
+          "type": "boolean"
+        },
+        "course_prediction": {
+          "type": "boolean"
+        },
+        "ifcs_wind_compensation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/AvailabilityChanges"
+            }
+          ]
+        },
+        "ifcs_g_safe_disabled_by_boost": {
+          "type": "boolean"
+        },
+        "ifcs_command_behaviour": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/AvailabilityChanges"
+            }
+          ]
+        },
+        "flight_light_amplification": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Gauge": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "current": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "current",
+        "max"
+      ]
+    },
+    "GaugeChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "current": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      }
+    },
+    "VehicleThrusterBoost": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "engaged": {
+          "type": "boolean"
+        },
+        "output": {
+          "type": "number"
+        },
+        "reserves": {
+          "type": "number"
+        },
+        "critical": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "engaged",
+        "output",
+        "reserves",
+        "critical"
+      ]
+    },
+    "VehicleThrusterBoostChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "engaged": {
+          "type": "boolean"
+        },
+        "output": {
+          "type": "number"
+        },
+        "reserves": {
+          "type": "number"
+        },
+        "critical": {
+          "type": "boolean"
+        }
+      }
+    },
+    "VehicleFlightInstruments": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "speed": {
+          "type": "number"
+        },
+        "hydrogen_fuel": {
+          "type": "number"
+        },
+        "quantum_fuel": {
+          "type": "number"
+        },
+        "g_meter": {
+          "$ref": "#/$defs/Gauge"
+        },
+        "boost": {
+          "$ref": "#/$defs/VehicleThrusterBoost"
+        },
+        "altitude": {
+          "type": "number"
+        },
+        "radar_altitude": {
+          "type": "number"
+        },
+        "vertical_speed_indicator": {
+          "type": "number"
+        },
+        "atmospheric_density": {
+          "type": "number"
+        },
+        "heading": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "speed",
+        "hydrogen_fuel",
+        "radar_altitude",
+        "vertical_speed_indicator",
+        "atmospheric_density",
+        "heading"
+      ]
+    },
+    "VehicleFlightInstrumentsChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "speed": {
+          "type": "number"
+        },
+        "hydrogen_fuel": {
+          "type": "number"
+        },
+        "quantum_fuel": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/clearMarker"
+            }
+          ]
+        },
+        "g_meter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/GaugeChanges"
+            }
+          ]
+        },
+        "boost": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/VehicleThrusterBoostChanges"
+            }
+          ]
+        },
+        "altitude": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/clearMarker"
+            }
+          ]
+        },
+        "radar_altitude": {
+          "type": "number"
+        },
+        "vertical_speed_indicator": {
+          "type": "number"
+        },
+        "atmospheric_density": {
+          "type": "number"
+        },
+        "heading": {
+          "type": "number"
+        }
+      }
+    },
+    "VehicleFlight": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/VehicleFlightState"
+        },
+        "settings": {
+          "$ref": "#/$defs/VehicleFlightSettings"
+        },
+        "instruments": {
+          "$ref": "#/$defs/VehicleFlightInstruments"
+        }
+      }
+    },
+    "VehicleFlightChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/VehicleFlightStateChanges"
+            }
+          ]
+        },
+        "settings": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/VehicleFlightSettingsChanges"
+            }
+          ]
+        },
+        "instruments": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/VehicleFlightInstrumentsChanges"
+            }
+          ]
+        }
+      }
+    },
+    "VehiclePowerState": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "powerplants": {
+          "type": "boolean"
+        },
+        "engines": {
+          "type": "boolean"
+        },
+        "weapons": {
+          "type": "boolean"
+        },
+        "coolers": {
+          "type": "boolean"
+        },
+        "life_support": {
+          "type": "boolean"
+        },
+        "gravity_generators": {
+          "type": "boolean"
+        },
+        "sensors": {
+          "type": "boolean"
+        },
+        "shield_generators": {
+          "type": "boolean"
+        },
+        "shield_emitters": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "powerplants",
+        "engines",
+        "weapons",
+        "coolers",
+        "life_support",
+        "gravity_generators",
+        "sensors",
+        "shield_generators",
+        "shield_emitters"
+      ]
+    },
+    "VehiclePowerStateChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "powerplants": {
+          "type": "boolean"
+        },
+        "engines": {
+          "type": "boolean"
+        },
+        "weapons": {
+          "type": "boolean"
+        },
+        "coolers": {
+          "type": "boolean"
+        },
+        "life_support": {
+          "type": "boolean"
+        },
+        "gravity_generators": {
+          "type": "boolean"
+        },
+        "sensors": {
+          "type": "boolean"
+        },
+        "shield_generators": {
+          "type": "boolean"
+        },
+        "shield_emitters": {
+          "type": "boolean"
+        }
+      }
+    },
+    "VehicleShields": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "level": {
+          "type": "number"
+        },
+        "faces": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "level",
+        "faces"
+      ]
+    },
+    "VehicleShieldsChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "level": {
+          "type": "number"
+        },
+        "faces": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "VehicleMasterModeState": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "spooled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "mode",
+        "spooled"
+      ]
+    },
+    "VehicleMasterModeStateChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "spooled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "LocationName": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "display_name"
+      ]
+    },
+    "LocationNameChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        }
+      }
+    },
+    "VehicleQuantumTravel": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "spool_ratio": {
+          "type": "number"
+        },
+        "calibration_ratio": {
+          "type": "number"
+        },
+        "destination": {
+          "$ref": "#/$defs/LocationName"
+        },
+        "eta_seconds": {
+          "type": "number"
+        },
+        "remaining_distance_m": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "state",
+        "spool_ratio",
+        "calibration_ratio"
+      ]
+    },
+    "VehicleQuantumTravelChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "spool_ratio": {
+          "type": "number"
+        },
+        "calibration_ratio": {
+          "type": "number"
+        },
+        "destination": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/LocationNameChanges"
+            }
+          ]
+        },
+        "eta_seconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/clearMarker"
+            }
+          ]
+        },
+        "remaining_distance_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/clearMarker"
+            }
+          ]
+        }
+      }
+    },
+    "VehicleState": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "class_name": {
+          "type": "string"
+        },
+        "manufacturer": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "lights_enabled": {
+          "type": "boolean"
+        },
+        "doors": {
+          "$ref": "#/$defs/VehicleDoorState"
+        },
+        "annunciators": {
+          "$ref": "#/$defs/VehicleAnnunciator"
+        },
+        "flight": {
+          "$ref": "#/$defs/VehicleFlight"
+        },
+        "power": {
+          "$ref": "#/$defs/VehiclePowerState"
+        },
+        "shields": {
+          "$ref": "#/$defs/VehicleShields"
+        },
+        "health": {
+          "type": "number"
+        },
+        "master_mode": {
+          "$ref": "#/$defs/VehicleMasterModeState"
+        },
+        "quantum_travel": {
+          "$ref": "#/$defs/VehicleQuantumTravel"
+        }
+      },
+      "required": [
+        "name",
+        "class_name",
+        "type",
+        "lights_enabled"
+      ]
+    },
+    "VehicleStateChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "class_name": {
+          "type": "string"
+        },
+        "manufacturer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/clearMarker"
+            }
+          ]
+        },
+        "type": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "lights_enabled": {
+          "type": "boolean"
+        },
+        "doors": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/VehicleDoorStateChanges"
+            }
+          ]
+        },
+        "annunciators": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/VehicleAnnunciatorChanges"
+            }
+          ]
+        },
+        "flight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/VehicleFlightChanges"
+            }
+          ]
+        },
+        "power": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/VehiclePowerStateChanges"
+            }
+          ]
+        },
+        "shields": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/VehicleShieldsChanges"
+            }
+          ]
+        },
+        "health": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/clearMarker"
+            }
+          ]
+        },
+        "master_mode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/VehicleMasterModeStateChanges"
+            }
+          ]
+        },
+        "quantum_travel": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/VehicleQuantumTravelChanges"
+            }
+          ]
+        }
+      }
+    },
+    "ActorVitals": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "health": {
+          "$ref": "#/$defs/Gauge"
+        },
+        "oxygen": {
+          "$ref": "#/$defs/Gauge"
+        },
+        "hunger": {
+          "$ref": "#/$defs/Gauge"
+        },
+        "thirst": {
+          "$ref": "#/$defs/Gauge"
+        },
+        "body_temperature": {
+          "$ref": "#/$defs/Gauge"
+        },
+        "heart_rate": {
+          "type": "number"
+        },
+        "gravity": {
+          "type": "number"
+        },
+        "pressure": {
+          "type": "number"
+        },
+        "intoxication_level": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        }
+      },
+      "required": [
+        "heart_rate",
+        "gravity",
+        "pressure",
+        "intoxication_level"
+      ]
+    },
+    "ActorVitalsChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "health": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/GaugeChanges"
+            }
+          ]
+        },
+        "oxygen": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/GaugeChanges"
+            }
+          ]
+        },
+        "hunger": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/GaugeChanges"
+            }
+          ]
+        },
+        "thirst": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/GaugeChanges"
+            }
+          ]
+        },
+        "body_temperature": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/GaugeChanges"
+            }
+          ]
+        },
+        "heart_rate": {
+          "type": "number"
+        },
+        "gravity": {
+          "type": "number"
+        },
+        "pressure": {
+          "type": "number"
+        },
+        "intoxication_level": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        }
+      }
+    },
+    "ActorLocation": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "hierarchy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LocationName"
+          }
+        },
+        "jurisdiction": {
+          "$ref": "#/$defs/LocationName"
+        },
+        "armistice_zone": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "hierarchy",
+        "armistice_zone"
+      ]
+    },
+    "ActorLocationChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "hierarchy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LocationName"
+          }
+        },
+        "jurisdiction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/LocationNameChanges"
+            }
+          ]
+        },
+        "armistice_zone": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ActorState": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "locomotion": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "crew_role": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "seat_name": {
+          "type": "string"
+        },
+        "uec_balance": {
+          "$ref": "#/$defs/int64Decimal"
+        },
+        "operator_mode": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "location": {
+          "$ref": "#/$defs/ActorLocation"
+        },
+        "tracked_contract": {
+          "$ref": "#/$defs/trackedContract"
+        },
+        "crime_stat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "player_name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "locomotion",
+        "crew_role",
+        "seat_name",
+        "uec_balance",
+        "crime_stat",
+        "player_name"
+      ]
+    },
+    "trackedContractChanges": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/clearMarker"
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[^$]"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/genericChange"
+          },
+          "properties": {
+            "revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "details_revision": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                },
+                {
+                  "$ref": "#/$defs/clearMarker"
+                }
+              ]
+            },
+            "pending": {
+              "type": "boolean"
+            },
+            "details": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/clearMarker"
+                },
+                {
+                  "$ref": "#/$defs/ContractDetailsChanges"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ActorStateChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "locomotion": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "crew_role": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "seat_name": {
+          "type": "string"
+        },
+        "uec_balance": {
+          "$ref": "#/$defs/int64Decimal"
+        },
+        "operator_mode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/protoEnum"
+            },
+            {
+              "$ref": "#/$defs/clearMarker"
+            }
+          ]
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/ActorLocationChanges"
+            }
+          ]
+        },
+        "tracked_contract": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/trackedContractChanges"
+            }
+          ]
+        },
+        "crime_stat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "player_name": {
+          "type": "string"
+        }
+      }
+    },
+    "ActorEnvironment": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "external_temperature": {
+          "type": "number"
+        },
+        "ambient_radiation_rate": {
+          "type": "number"
+        },
+        "breathable_atmosphere": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "external_temperature",
+        "ambient_radiation_rate",
+        "breathable_atmosphere"
+      ]
+    },
+    "ActorEnvironmentChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "external_temperature": {
+          "type": "number"
+        },
+        "ambient_radiation_rate": {
+          "type": "number"
+        },
+        "breathable_atmosphere": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ActorFrame": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "vitals": {
+          "$ref": "#/$defs/ActorVitals"
+        },
+        "state": {
+          "$ref": "#/$defs/ActorState"
+        },
+        "environment": {
+          "$ref": "#/$defs/ActorEnvironment"
+        }
+      }
+    },
+    "ActorFrameChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "vitals": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/ActorVitalsChanges"
+            }
+          ]
+        },
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/ActorStateChanges"
+            }
+          ]
+        },
+        "environment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/ActorEnvironmentChanges"
+            }
+          ]
+        }
+      }
+    },
+    "WeaponsSettings": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "fallback_convergence_distance": {
+          "type": "boolean"
+        },
+        "magnified_ui": {
+          "type": "boolean"
+        },
+        "precision_lines": {
+          "type": "boolean"
+        },
+        "staggered_fire": {
+          "type": "boolean"
+        },
+        "use_lag_pips": {
+          "type": "boolean"
+        },
+        "use_single_pips": {
+          "type": "boolean"
+        },
+        "use_fading_pips": {
+          "type": "boolean"
+        },
+        "gimbals_locked": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "fallback_convergence_distance",
+        "magnified_ui",
+        "precision_lines",
+        "staggered_fire",
+        "use_lag_pips",
+        "use_single_pips",
+        "use_fading_pips",
+        "gimbals_locked"
+      ]
+    },
+    "WeaponsSettingsChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "fallback_convergence_distance": {
+          "type": "boolean"
+        },
+        "magnified_ui": {
+          "type": "boolean"
+        },
+        "precision_lines": {
+          "type": "boolean"
+        },
+        "staggered_fire": {
+          "type": "boolean"
+        },
+        "use_lag_pips": {
+          "type": "boolean"
+        },
+        "use_single_pips": {
+          "type": "boolean"
+        },
+        "use_fading_pips": {
+          "type": "boolean"
+        },
+        "gimbals_locked": {
+          "type": "boolean"
+        }
+      }
+    },
+    "WeaponState": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "is_powered": {
+          "type": "boolean"
+        },
+        "ready_to_fire": {
+          "type": "boolean"
+        },
+        "contained_in_preset": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "is_powered",
+        "ready_to_fire",
+        "contained_in_preset"
+      ]
+    },
+    "WeaponStateChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "is_powered": {
+          "type": "boolean"
+        },
+        "ready_to_fire": {
+          "type": "boolean"
+        },
+        "contained_in_preset": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Countermeasures": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "type",
+        "amount"
+      ]
+    },
+    "CountermeasuresChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      }
+    },
+    "WeaponsFrame": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "settings": {
+          "$ref": "#/$defs/WeaponsSettings"
+        },
+        "preset_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "preset_name": {
+          "type": "string"
+        },
+        "weapons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WeaponState"
+          }
+        },
+        "countermeasures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Countermeasures"
+          }
+        }
+      },
+      "required": [
+        "preset_index",
+        "preset_name",
+        "weapons",
+        "countermeasures"
+      ]
+    },
+    "WeaponsFrameChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "settings": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/WeaponsSettingsChanges"
+            }
+          ]
+        },
+        "preset_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "preset_name": {
+          "type": "string"
+        },
+        "weapons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WeaponState"
+          }
+        },
+        "countermeasures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Countermeasures"
+          }
+        }
+      }
+    },
+    "TurretFrame": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "light_amplification": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "light_amplification"
+      ]
+    },
+    "TurretFrameChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "light_amplification": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AxisFeedback": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "resistance": {
+          "type": "number"
+        },
+        "damping": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "resistance",
+        "damping"
+      ]
+    },
+    "AxisFeedbackChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "resistance": {
+          "type": "number"
+        },
+        "damping": {
+          "type": "number"
+        }
+      }
+    },
+    "FeedbackAxes": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/AxisFeedback"
+        },
+        "y": {
+          "$ref": "#/$defs/AxisFeedback"
+        },
+        "z": {
+          "$ref": "#/$defs/AxisFeedback"
+        }
+      }
+    },
+    "FeedbackAxesChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "x": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/AxisFeedbackChanges"
+            }
+          ]
+        },
+        "y": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/AxisFeedbackChanges"
+            }
+          ]
+        },
+        "z": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/AxisFeedbackChanges"
+            }
+          ]
+        }
+      }
+    },
+    "ForceFeedbackFrame": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "angular": {
+          "$ref": "#/$defs/FeedbackAxes"
+        },
+        "linear": {
+          "$ref": "#/$defs/FeedbackAxes"
+        },
+        "gunfire": {
+          "type": "number"
+        },
+        "stick_shaker": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "gunfire",
+        "stick_shaker"
+      ]
+    },
+    "ForceFeedbackFrameChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "angular": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/FeedbackAxesChanges"
+            }
+          ]
+        },
+        "linear": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/FeedbackAxesChanges"
+            }
+          ]
+        },
+        "gunfire": {
+          "type": "number"
+        },
+        "stick_shaker": {
+          "type": "number"
+        }
+      }
+    },
+    "GameEvent": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/protoEnum"
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "GameEventChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/protoEnum"
+        }
+      }
+    },
+    "ContractObjective": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "ContractObjectiveChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "ContractDetails": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "properties": {
+        "contract_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "giver_name": {
+          "type": "string"
+        },
+        "current_objective": {
+          "$ref": "#/$defs/ContractObjective"
+        },
+        "objectives_completed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "objectives_total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "ends_at_unix_ms": {
+          "$ref": "#/$defs/int64Decimal"
+        }
+      },
+      "required": [
+        "contract_id",
+        "title",
+        "giver_name",
+        "objectives_completed",
+        "objectives_total"
+      ]
+    },
+    "ContractDetailsChanges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "contract_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "giver_name": {
+          "type": "string"
+        },
+        "current_objective": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/ContractObjectiveChanges"
+            }
+          ]
+        },
+        "objectives_completed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "objectives_total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "ends_at_unix_ms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/int64Decimal"
+            },
+            {
+              "$ref": "#/$defs/clearMarker"
+            }
+          ]
+        }
+      }
+    },
+    "trackedContract": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "required": [
+        "revision",
+        "pending"
+      ],
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "details_revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "pending": {
+          "type": "boolean"
+        },
+        "details": {
+          "$ref": "#/$defs/ContractDetails"
+        }
+      }
+    },
+    "normalizedState": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericStateValue"
+      },
+      "required": [
+        "frame"
+      ],
+      "properties": {
+        "frame": {
+          "$ref": "#/$defs/frameState"
+        },
+        "game": {
+          "$ref": "#/$defs/GameFrame"
+        },
+        "vehicle": {
+          "$ref": "#/$defs/VehicleState"
+        },
+        "actor": {
+          "$ref": "#/$defs/ActorFrame"
+        },
+        "weapons": {
+          "$ref": "#/$defs/WeaponsFrame"
+        },
+        "turret": {
+          "$ref": "#/$defs/TurretFrame"
+        },
+        "force_feedback": {
+          "$ref": "#/$defs/ForceFeedbackFrame"
+        }
+      }
+    },
+    "changes": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^$]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/genericChange"
+      },
+      "properties": {
+        "frame": {
+          "$ref": "#/$defs/frameChanges"
+        },
+        "game": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/GameFrameChanges"
+            }
+          ]
+        },
+        "vehicle": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/VehicleStateChanges"
+            }
+          ]
+        },
+        "actor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/ActorFrameChanges"
+            }
+          ]
+        },
+        "weapons": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/WeaponsFrameChanges"
+            }
+          ]
+        },
+        "turret": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/TurretFrameChanges"
+            }
+          ]
+        },
+        "force_feedback": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearMarker"
+            },
+            {
+              "$ref": "#/$defs/ForceFeedbackFrameChanges"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/pairRequest"
+    },
+    {
+      "$ref": "#/$defs/pairPending"
+    },
+    {
+      "$ref": "#/$defs/pairResult"
+    },
+    {
+      "$ref": "#/$defs/sessionState"
+    },
+    {
+      "$ref": "#/$defs/snapshotRequest"
+    },
+    {
+      "$ref": "#/$defs/snapshot"
+    },
+    {
+      "$ref": "#/$defs/delta"
+    },
+    {
+      "$ref": "#/$defs/contextChanged"
+    },
+    {
+      "$ref": "#/$defs/actionCommand"
+    },
+    {
+      "$ref": "#/$defs/actionResult"
+    },
+    {
+      "$ref": "#/$defs/errorMessage"
+    },
+    {
+      "$ref": "#/$defs/gameEvents"
+    }
+  ]
+}

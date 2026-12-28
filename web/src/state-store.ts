@@ -71,7 +71,7 @@ export class NormalizedStateStore {
 
   apply(message: unknown): ApplyResult {
     if (!isPlainObject(message)) return this.reject("invalid_message");
-    if (message.schema_version !== 1) return this.reject("unsupported_schema_version");
+    if (message.schema_version !== 2) return this.reject("unsupported_schema_version");
     if (message.type === "snapshot") {
       return isSnapshot(message) ? this.applySnapshot(message) : this.reject("invalid_message");
     }
@@ -94,7 +94,7 @@ export class NormalizedStateStore {
   ): SnapshotRequestMessage {
     this._needsSnapshot = true;
     return {
-      schema_version: 1,
+      schema_version: 2,
       type: "snapshot.request",
       request_id: requestId,
       reason,

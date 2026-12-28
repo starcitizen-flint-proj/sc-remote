@@ -1,18 +1,18 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import cases from "../../tests/fixtures/v1-message-cases.json";
+import cases from "../../tests/fixtures/v2-message-cases.json";
 import type { JsonObject } from "../src/contracts";
 import { NormalizedStateStore } from "../src/state-store";
 import { isContractMessage } from "../src/validation";
 
-const examples = new URL("../../contracts/v1/examples/", import.meta.url);
+const examples = new URL("../../contracts/v2/examples/", import.meta.url);
 
 function example(name: string): JsonObject {
   return JSON.parse(readFileSync(new URL(name, examples), "utf8")) as JsonObject;
 }
 
-describe("v1 共享契约", () => {
+describe("v2 共享契约", () => {
   const files = readdirSync(examples).filter(
     (name) => name.endsWith(".json") && name !== "phase0-expected.json",
   );

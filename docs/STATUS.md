@@ -38,6 +38,13 @@
   - 服务端启动时扫描校验内置色卡与用户目录（默认 `themes/user/`，`SC_REMOTE_THEME_DIR` 可覆盖），生成内存主题目录；用户色卡只需 `id` 与颜色字段，支持只写部分槽位并按同 ID 内置色卡或 `DEFAULT` 继承，`DEFAULT` 适用统一覆盖规则；无效用户色卡跳过并记录警告，运行期不热加载；
   - 面板新增受会话保护的 `GET /api/themes`（`Viewer` / `Controller` 可读，`Cache-Control: no-store`），返回精简槽位、厂商元数据与厂商主题映射；
   - 前端主题解析与设置已落地：解析校验 `/api/themes` 目录，本地保存跟随厂商/指定主题两个独立设置，按 `vehicle.manufacturer` 中英文别名匹配厂商主题，未知厂商或不在载具内回退指定主题、指定主题不可用回退 `DEFAULT`；面板最浅接入槽位 CSS 变量（`--sc-<slot-kebab>`）与 Naive 临时适配，配对页/未授权页面固定使用本地基线，接口失败回退本地 `DEFAULT` 基线；正式主题设置界面与完整组件套用随 Phase 2 面板实现。
+- Normalization v2 契约升版（已完成）：
+  - 消息契约升至 `schema_version: 2`，新增 `contracts/v2/messages.schema.json` 与 `v2/examples/` 共享样本；v1 目录仅作历史保留；
+  - 规范化层改为从 `proto/types.proto` 描述符派生通用状态树，覆盖 `game`（含 `debug`）、`vehicle`（含 `doors`、`annunciators`、`flight.settings`、`g_meter`、`power`、`shields` 等）、`actor`（完整 `vitals`/`state`/`environment`）、`weapons`、`turret`、`force_feedback`，不再手工维护逐字段白名单；
+  - presence 口径：无 presence 字段在父消息存在时补协议默认值，optional/子消息缺失保持缺失；`int64`/`uint64` 输出十进制字符串，枚举保留名称或未知整数；
+  - 增量支持数组整值替换，`$clear` 仅用于有 presence 字段/子消息或顶层可选域；未知未来字段前向兼容且禁止 `$` 开头字段；
+  - 上游 `events` 走独立 `game.events` 消息（非重复帧产出，不进入快照/状态树，遗漏晚加入者），顺序为状态消息 → `game.events` → 同帧 `context.changed`；
+  - `tracked_contract` 详情缓存与 `vehicle.manufacturer` 空串省略作为显式覆盖层保留；`tools/gen_messages_schema.py` 从描述符生成状态/增量 schema，契约测试校验已有 schema 与描述符一致。
 - Phase 2 前置轨道 B（已完成）：
   - 新增纯领域模块 `context.py`（`ContextRule`、`ContextEngine`）与 `context_rules.py`（8 个内置上下文 ID、优先级与阈值配置）；引擎不依赖 Web 框架与动作链路，支持注册/替换自定义规则；
   - 内置上下文：`menu_loading`、`turret`、`quantum_travel`、`mining`、`salvage`、`ship_combat`、`ship_flight`、`on_foot`；判定只读规范化状态，取最高优先级候选，判据与阈值集中维护；
@@ -73,7 +80,7 @@
 
 ## 已确认决策
 
-1. 采用 `contracts/v1/messages.schema.json` 作为当前契约基线；预设 schema 位于 `contracts/presets/v1/preset.schema.json`。
+1. 采用 `contracts/v2/messages.schema.json` 作为当前契约基线（Normalization v2：描述符派生通用状态树、`schema_version: 2`、独立 `game.events` 通道），`contracts/v1/` 仅作历史保留；预设 schema 位于 `contracts/presets/v1/preset.schema.json`。
 2. Phase 1A 浏览器技术栈：Vue 3 + TypeScript + Vite；Naive UI + 自定义 CSS；Pinia + Vue Router + VueUse；Vitest + `@vue/test-utils` + happy-dom。
 3. 游戏口令来源：环境变量或本机私有 `.env`（`SC_REMOTE_GAME_PASSPHRASE`，兼容 `SC_TELEMETRY_PASSPHRASE`）；自动读取游戏 `attributes.xml` 后续再定。
 4. 局域网监听切换：重启面板监听器在回环与局域网绑定之间切换；不自动修改防火墙。

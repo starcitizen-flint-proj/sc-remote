@@ -58,7 +58,7 @@ export const useRemoteConnection = defineStore("remote-connection", () => {
 
   function sendSnapshotRequest(reason: SnapshotRequestReason): SnapshotRequestMessage {
     const request: SnapshotRequestMessage = {
-      schema_version: 1,
+      schema_version: 2,
       type: "snapshot.request",
       request_id: makeRequestId("req-snap"),
       reason,
@@ -78,7 +78,7 @@ export const useRemoteConnection = defineStore("remote-connection", () => {
         return;
       }
     }
-    if (!isPlainObject(message) || message.schema_version !== 1) return;
+    if (!isPlainObject(message) || message.schema_version !== 2) return;
     const type = message.type;
     if (type === "snapshot" || type === "delta") {
       const normalized = useNormalizedState();
@@ -112,7 +112,7 @@ export const useRemoteConnection = defineStore("remote-connection", () => {
   ): boolean {
     if (socket === null || !isOpen) return false;
     const message: ActionCommandMessage = {
-      schema_version: 1,
+      schema_version: 2,
       type: "action.command",
       request_id: requestId,
       action_name: actionName,

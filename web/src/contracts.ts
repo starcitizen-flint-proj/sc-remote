@@ -15,7 +15,7 @@ export interface SessionInfo {
 }
 
 export interface SessionStateMessage {
-  schema_version: 1;
+  schema_version: 2;
   type: "session.state";
   session: SessionInfo;
 }
@@ -23,14 +23,14 @@ export interface SessionStateMessage {
 export type PairResultStatus = "approved" | "rejected" | "expired" | "cancelled";
 
 export interface PairRequestMessage {
-  schema_version: 1;
+  schema_version: 2;
   type: "pair.request";
   request_id: string;
   device_label?: string;
 }
 
 export interface PairPendingMessage {
-  schema_version: 1;
+  schema_version: 2;
   type: "pair.pending";
   request_id: string;
   pairing_id: string;
@@ -39,7 +39,7 @@ export interface PairPendingMessage {
 }
 
 export interface PairResultMessage {
-  schema_version: 1;
+  schema_version: 2;
   type: "pair.result";
   request_id: string;
   pairing_id: string;
@@ -49,7 +49,7 @@ export interface PairResultMessage {
 }
 
 export interface SnapshotMessage {
-  schema_version: 1;
+  schema_version: 2;
   type: "snapshot";
   game_connection_id: string;
   state_version: number;
@@ -58,7 +58,7 @@ export interface SnapshotMessage {
 }
 
 export interface DeltaMessage {
-  schema_version: 1;
+  schema_version: 2;
   type: "delta";
   game_connection_id: string;
   base_version: number;
@@ -76,7 +76,7 @@ export type SnapshotRequestReason =
   | "connection_changed";
 
 export interface SnapshotRequestMessage {
-  schema_version: 1;
+  schema_version: 2;
   type: "snapshot.request";
   request_id: string;
   reason: SnapshotRequestReason;
@@ -94,7 +94,7 @@ export type ActionOutcome =
   | "rejected";
 
 export interface ActionCommandMessage {
-  schema_version: 1;
+  schema_version: 2;
   type: "action.command";
   request_id: string;
   action_name: string;
@@ -107,7 +107,7 @@ export interface ErrorDetail {
 }
 
 export interface ActionResultMessage {
-  schema_version: 1;
+  schema_version: 2;
   type: "action.result";
   request_id: string;
   action_name: string;
@@ -117,7 +117,7 @@ export interface ActionResultMessage {
 }
 
 export interface ErrorMessage {
-  schema_version: 1;
+  schema_version: 2;
   type: "error";
   request_id?: string;
   code: string;
@@ -125,7 +125,7 @@ export interface ErrorMessage {
 }
 
 export interface ContextChangedMessage {
-  schema_version: 1;
+  schema_version: 2;
   type: "context.changed";
   game_connection_id: string;
   state_version: number;
@@ -134,6 +134,15 @@ export interface ContextChangedMessage {
   priority: number;
   reason: "initial" | "entered" | "priority" | "debounced" | "restored";
   occurred_at: string;
+}
+
+export interface GameEventsMessage {
+  schema_version: 2;
+  type: "game.events";
+  game_connection_id: string;
+  state_version: number;
+  occurred_at: string;
+  events: JsonObject[];
 }
 
 export function isPlainObject(value: unknown): value is JsonObject {

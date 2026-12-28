@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "type": "game.events",
+  "game_connection_id": "conn-demo-1",
+  "state_version": 2,
+  "occurred_at": "2026-12-20T00:00:00.050Z",
+  "events": [
+    {
+      "type": "GAME_EVENT_TYPE_ACTOR_ENTER_SEAT"
+    }
+  ]
+}

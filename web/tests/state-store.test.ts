@@ -11,7 +11,7 @@ interface Phase0Expected {
 }
 
 function loadPhase0Expected(): Phase0Expected {
-  const url = new URL("../../contracts/v1/examples/phase0-expected.json", import.meta.url);
+  const url = new URL("../../contracts/v2/examples/phase0-expected.json", import.meta.url);
   return JSON.parse(readFileSync(url, "utf-8")) as Phase0Expected;
 }
 
@@ -69,7 +69,7 @@ describe("NormalizedStateStore", () => {
     expect(store.version).toBe(5);
     expect(store.state?.vehicle).toBeUndefined();
     expect(store.state?.actor).toBeUndefined();
-    expect((store.state?.game as JsonObject).game_mode).toBeUndefined();
+    expect((store.state?.game as JsonObject).game_mode).toBe("");
 
     expect(store.apply(snapshot2).applied).toBe(true);
     expect(store.connectionId).toBe("conn-phase0-2");
@@ -98,7 +98,7 @@ describe("NormalizedStateStore", () => {
 
     const request = store.buildSnapshotRequest("req-snap-0001", "version_mismatch");
     expect(request).toEqual({
-      schema_version: 1,
+      schema_version: 2,
       type: "snapshot.request",
       request_id: "req-snap-0001",
       reason: "version_mismatch",
@@ -117,7 +117,7 @@ describe("NormalizedStateStore", () => {
     if (!snapshot || !d2) throw new Error("样本缺少消息");
     const store = new NormalizedStateStore();
     store.apply(snapshot);
-    expect(store.apply({ schema_version: 1, type: "unknown.message" }).needs_snapshot).toBe(true);
+    expect(store.apply({ schema_version: 2, type: "unknown.message" }).needs_snapshot).toBe(true);
     expect(store.apply(d2).applied).toBe(false);
     expect(store.version).toBe(1);
     store.apply(snapshot);
@@ -159,7 +159,7 @@ describe("NormalizedStateStore", () => {
     store.apply(snapshot);
     const before = store.state;
 
-    expect(store.apply({ ...snapshot, schema_version: 2 }).reason).toBe(
+    expect(store.apply({ ...snapshot, schema_version: 3 }).reason).toBe(
       "unsupported_schema_version",
     );
 
@@ -175,7 +175,7 @@ describe("NormalizedStateStore", () => {
     for (const changes of invalidChanges) {
       store.apply(snapshot);
       const delta: DeltaMessage = {
-        schema_version: 1,
+        schema_version: 2,
         type: "delta",
         game_connection_id: "conn-phase0-1",
         base_version: 1,

@@ -78,9 +78,10 @@ Data Providers → 只读扩展数据           状态与提示事件 → Output
 
 ### 3.2 Normalized State
 
-- 将游戏帧转换为与传输层解耦的规范化状态，保留 proto 字段缺失与默认值的语义；
+- 将游戏帧转换为与传输层解耦的规范化状态：契约 v2 从官方 proto 描述符派生通用状态树，不再逐字段手工维护白名单，未知未来字段前向兼容；保留 proto 字段 presence 语义（无 presence 字段补默认值，optional/子消息缺失即省略）；
+- 离散 `events` 走独立 `game.events` 通道，不进入状态树；数组按整值替换；仅保留 `tracked_contract` 详情缓存与 `vehicle.manufacturer` 空串省略两处显式覆盖；
 - 集中实现重复帧识别、陈旧检测（STALE）、契约 revision 缓存、单位与值域约定；
-- 输出带 schema 版本号的状态快照与增量变化，浏览器不直接消费原始 proto JSON；
+- 输出带 schema 版本号（当前为 2）的状态快照、增量变化与事件消息，浏览器不直接消费原始 proto JSON；
 - 字段与文本约定：枚举保留协议名或未知整数，逻辑判断使用稳定标识，游戏提供的本地化文本仅作展示透传，界面自有文案由浏览器按语言解析，详见 [`../contracts/README.md`](../contracts/README.md) 第 10–11 节；
 - 原始帧只在调试通道或日志中保留，不进入常规前端契约。
 
@@ -164,10 +165,11 @@ API Client / State Store
 ```text
 游戏 gRPC → GameLink ┬→ Recorder（独立落盘）
                      └→ Normalized State → Realtime Hub → 已授权的浏览器
-                               └→ Context Engine → 上下文事件 → Realtime Hub
+                               ├→ Context Engine → 上下文事件 → Realtime Hub
+                               └→ Events 通道（独立 game.events 消息）→ Realtime Hub
 ```
 
-- 子帧缺失保持缺失语义，不用零值补齐。浏览器增量中省略字段表示未变化，清除字段须显式表示；
+- 无 presence 字段在父消息存在时按协议默认值补齐；有 presence 字段/子消息缺失保持缺失语义，不用零值补齐。浏览器增量中省略字段表示未变化，字段清除用 `$clear` 显式表示，数组整值替换；
 - 契约详情由服务端按修订缓存；新修订的详情尚未到达时标记 `pending`，区分旧详情和新修订；
 - 重复帧与 STALE 判断以服务端状态为准，同时向客户端暴露状态标志。
 
