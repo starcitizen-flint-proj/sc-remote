@@ -1,26 +1,18 @@
 import { h, type Component } from "vue";
 
+import { iconNames } from "virtual:lucide-icon-names";
+
 /**
- * 全量 Lucide 图标的按名动态加载器。
+ * Lucide 图标懒加载器。
  *
- * 每个图标通过独立的动态 import 加载，只使用当前锁定版本的 @lucide/vue；
- * 不访问外部网络，初始包不包含全量图标。
+ * 图标名清单随加载器同步存在（体积很小）；全量图标组件在首次渲染图标时
+ * 通过单个懒加载 chunk 拉取一次，之后按名取用。初始包不包含图标数据，
+ * 不访问外部网络，版本锁定为当前安装的 @lucide/vue。
  */
 const FALLBACK_ICON = "shield";
+const KNOWN_ICON_NAMES = new Set(iconNames);
 
-const loaders = import.meta.glob("../../../node_modules/@lucide/vue/dist/esm/icons/*.mjs", {
-  import: "default",
-}) as Record<string, () => Promise<Component>>;
-
-const iconLoaders = new Map<string, () => Promise<Component>>();
-for (const [path, load] of Object.entries(loaders)) {
-  const fileName = path.slice(path.lastIndexOf("/") + 1);
-  const name = fileName.replace(/\.mjs$/, "");
-  // icons/index.mjs 是 Lucide 的全量重导出桶，不是图标；排除后避免被当作图标静态打包。
-  if (name && name !== "index") iconLoaders.set(name, load);
-}
-
-/** 无法从动态模块获得组件时的最小 shield 回退实现。 */
+/** 无法从懒加载图标包获得组件时的最小 shield 回退实现。 */
 const InlineShieldFallback: Component = () =>
   h(
     "svg",
@@ -43,7 +35,17 @@ const InlineShieldFallback: Component = () =>
     ],
   );
 
+let entriesPromise: Promise<Record<string, Component>> | null = null;
 const iconCache = new Map<string, Promise<Component>>();
+
+function loadEntries(): Promise<Record<string, Component>> {
+  if (entriesPromise === null) {
+    entriesPromise = import("virtual:lucide-icons")
+      .then((module) => module.iconEntries)
+      .catch(() => ({}));
+  }
+  return entriesPromise;
+}
 
 /** 合法 Lucide 名称以 kebab-case 小写英文表示。 */
 export function normalizeLucideIconName(name: unknown): string | null {
@@ -55,18 +57,18 @@ export function normalizeLucideIconName(name: unknown): string | null {
 
 export function hasLucideIcon(name: unknown): boolean {
   const normalized = normalizeLucideIconName(name);
-  return normalized !== null && iconLoaders.has(normalized);
+  return normalized !== null && KNOWN_ICON_NAMES.has(normalized);
 }
 
 /** 返回当前内置版本中实际存在的图标名；不存在或非法时回退 shield。 */
 export function resolveLucideIconName(name: unknown): string {
   const normalized = normalizeLucideIconName(name);
-  if (normalized !== null && iconLoaders.has(normalized)) return normalized;
+  if (normalized !== null && KNOWN_ICON_NAMES.has(normalized)) return normalized;
   return FALLBACK_ICON;
 }
 
 export function listLucideIconNames(): string[] {
-  return [...iconLoaders.keys()].sort();
+  return [...iconNames];
 }
 
 export function loadLucideIcon(name: unknown): Promise<Component> {
@@ -74,15 +76,15 @@ export function loadLucideIcon(name: unknown): Promise<Component> {
   const cached = iconCache.get(resolved);
   if (cached !== undefined) return cached;
 
-  const loader = iconLoaders.get(resolved) ?? iconLoaders.get(FALLBACK_ICON);
-  const pending = (loader ? loader() : Promise.reject(new Error("lucide icons unavailable"))).catch(
-    () => InlineShieldFallback,
+  const pending = loadEntries().then(
+    (entries) => entries[resolved] ?? entries[FALLBACK_ICON] ?? InlineShieldFallback,
   );
   iconCache.set(resolved, pending);
   return pending;
 }
 
-/** 仅测试使用：清空组件缓存，便于验证加载失败回退。 */
+/** 仅测试使用：清空图标包与组件缓存，便于验证加载失败回退。 */
 export function __resetLucideIconCacheForTests(): void {
+  entriesPromise = null;
   iconCache.clear();
 }

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 
 import { UiIcon } from "../src/ui";
@@ -12,6 +12,14 @@ import {
   normalizeLucideIconName,
   resolveLucideIconName,
 } from "../src/ui/icons/lucideLoader";
+
+vi.mock("virtual:lucide-icons", async () => {
+  const { h } = await import("vue");
+  const make = (label: string) =>
+    (props: { size?: number }) =>
+      h("svg", { "data-fake": label, width: props.size, height: props.size });
+  return { iconEntries: { shield: make("shield"), rocket: make("rocket") } };
+});
 
 describe("Lucide 图标按名加载", () => {
   it("规范化名称并校验白名单", () => {
@@ -44,18 +52,22 @@ describe("Lucide 图标按名加载", () => {
     expect(rocket).not.toBe(shield);
   });
 
-  it("UiIcon 渲染 Lucide SVG 并按 size 设置边长，非法名称标记回退", async () => {
+  it("UiIcon 渲染懒加载图标并按 size 设置边长，非法名称标记回退", async () => {
     const wrapper = mount(UiIcon, { props: { name: "rocket", size: 24 } });
     expect(wrapper.attributes("data-icon")).toBe("rocket");
     expect(wrapper.attributes("style")).toContain("width: 24px");
     await nextTick();
     await new Promise((resolve) => setTimeout(resolve, 20));
     await nextTick();
-    expect(wrapper.find("svg").exists()).toBe(true);
+    expect(wrapper.find('svg[data-fake="rocket"]').exists()).toBe(true);
     expect(wrapper.find("svg").attributes("width")).toBe("24");
 
     const invalid = mount(UiIcon, { props: { name: "not-a-real-icon" } });
     expect(invalid.attributes("data-icon")).toBe("shield");
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await nextTick();
+    expect(invalid.find('svg[data-fake="shield"]').exists()).toBe(true);
 
     const labelled = mount(UiIcon, { props: { name: "shield", label: "护盾" } });
     expect(labelled.attributes("role")).toBe("img");
