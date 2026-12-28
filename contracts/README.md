@@ -1,7 +1,7 @@
 > 类型：权威契约说明
-> 权威范围：浏览器 ↔ 服务端 JSON 契约的通用语义、缺失与清除规则、单位/时间/序列化、版本与重连规则
+> 权威范围：浏览器 ↔ 服务端 JSON 契约的通用语义、缺失与清除规则、单位/时间/序列化、版本与重连规则、场景扩展字段与本地化约定
 > 失效条件：契约版本、字段语义或序列化规则变化时
-> 最后修改：2026-12-20
+> 最后修改：2026-12-28
 
 # 浏览器契约
 
@@ -101,3 +101,27 @@ Source/Replay 帧格式由后续阶段文档定义，不在本文重复。
   - 帧中不再出现 `tracked_contract` 时显式清除 `actor.state`。
 - `contract_details` 字段：`contract_id`、`title`、`giver_name`、可选 `current_objective.text`、`objectives_completed`、`objectives_total`、可选 `ends_at_unix_ms`（int64 十进制字符串）；缺失字段保持缺失。
 - 增量 schema 对 `actor.state.tracked_contract` 提供字段级变更与 `$clear` 支持；契约修订切换与详情到达均按快照/增量版本规则下发。
+
+## 10. 场景扩展字段（A1–A6）
+
+以下可选字段用于 Phase 2 上下文与跟随载具主题；只新增可选字段，`schema_version` 保持 `1`，旧快照与增量仍合法。
+
+| 规范化路径 | 形态 | 语义与清除规则 |
+| --- | --- | --- |
+| `vehicle.manufacturer` | string | 上游本地化的厂商显示名；空串按无厂商省略，不写 `""`；字段消失时 `$clear` |
+| `vehicle.master_mode` | 可选对象 `{mode?, spooled?}` | `mode` 为协议枚举名或未知整数，`spooled` 为布尔；子字段缺失保持缺失；整块消失时 `$clear` |
+| `vehicle.quantum_travel` | 可选对象 `{state?, spool_ratio?, calibration_ratio?, destination?, eta_seconds?, remaining_distance_m?}` | `destination` 为 `{id?, display_name?}`；可选子字段消失时各自 `$clear`；整块消失时 `$clear` |
+| `actor.state.locomotion` | enum | 协议枚举名或未知整数；字段缺失保持缺失；字段消失时 `$clear` |
+| `actor.state.operator_mode` | enum | 协议枚举名或未知整数；字段缺失保持缺失；字段消失时 `$clear` |
+| `turret`（顶层） | 可选对象 `{light_amplification?}` | 仅在上游 `TurretFrame` 子帧存在时出现；子帧消失时 `$clear` |
+
+- 枚举与数值清理沿用第 4 节；子帧或整块消失由增量生成器统一产生 `$clear`，不新建清除机制。
+- `crew_role`、`seat_name`、`weapons`、`events`、`power`、`shields` 等其它字段不在此列，后续按需扩展。
+
+## 11. 本地化与显示文本
+
+- 规范化状态与契约不保存界面文案；枚举只使用协议名或未知整数，由浏览器展示层映射为当前界面语言的文本。
+- 逻辑判断只使用稳定标识与枚举（如 `destination.id`、`contract_id`、协议枚举名）；游戏提供的本地化文本（`manufacturer`、`display_name`、`title`、`giver_name`、`current_objective.text` 等）仅作展示透传，其语言跟随游戏客户端而非浏览器。
+- `vehicle.manufacturer` 不是厂商稳定键：跟随载具主题按厂商多语言别名集合匹配，未知时回退指定主题或 `DEFAULT`；新增语言只扩别名表，不改契约。
+- 本地化显示文本变化按普通字符串增量处理（例如 `destination.display_name` 改变不影响以 `id` 为准的业务判断）。
+- 浏览器自有界面文本默认中文，后续按消息键提供英文等语言；用户输入文本原样保存。

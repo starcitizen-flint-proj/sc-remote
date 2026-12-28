@@ -249,6 +249,9 @@
         "class_name": {
           "type": "string"
         },
+        "manufacturer": {
+          "type": "string"
+        },
         "type": {
           "$ref": "#/$defs/protoEnum"
         },
@@ -257,6 +260,60 @@
         },
         "flight": {
           "$ref": "#/$defs/vehicleFlight"
+        },
+        "master_mode": {
+          "$ref": "#/$defs/masterMode"
+        },
+        "quantum_travel": {
+          "$ref": "#/$defs/quantumTravel"
+        }
+      }
+    },
+    "masterMode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "spooled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "locationName": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        }
+      }
+    },
+    "quantumTravel": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/protoEnum"
+        },
+        "spool_ratio": {
+          "type": "number"
+        },
+        "calibration_ratio": {
+          "type": "number"
+        },
+        "destination": {
+          "$ref": "#/$defs/locationName"
+        },
+        "eta_seconds": {
+          "type": "number"
+        },
+        "remaining_distance_m": {
+          "type": "number"
         }
       }
     },
@@ -349,10 +406,25 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "locomotion": {
+              "$ref": "#/$defs/protoEnum"
+            },
+            "operator_mode": {
+              "$ref": "#/$defs/protoEnum"
+            },
             "tracked_contract": {
               "$ref": "#/$defs/trackedContract"
             }
           }
+        }
+      }
+    },
+    "turret": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "light_amplification": {
+          "type": "boolean"
         }
       }
     },
@@ -372,6 +444,9 @@
         },
         "actor": {
           "$ref": "#/$defs/actorState"
+        },
+        "turret": {
+          "$ref": "#/$defs/turret"
         }
       }
     },
@@ -514,9 +589,58 @@
           "properties": {
             "name": { "$ref": "#/$defs/stringChange" },
             "class_name": { "$ref": "#/$defs/stringChange" },
+            "manufacturer": { "$ref": "#/$defs/stringChange" },
             "type": { "$ref": "#/$defs/enumChange" },
             "health": { "$ref": "#/$defs/numberChange" },
-            "flight": { "$ref": "#/$defs/flightChanges" }
+            "flight": { "$ref": "#/$defs/flightChanges" },
+            "master_mode": { "$ref": "#/$defs/masterModeChanges" },
+            "quantum_travel": { "$ref": "#/$defs/quantumTravelChanges" }
+          }
+        }
+      ]
+    },
+    "masterModeChanges": {
+      "anyOf": [
+        { "$ref": "#/$defs/clearMarker" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "mode": { "$ref": "#/$defs/enumChange" },
+            "spooled": { "$ref": "#/$defs/booleanChange" }
+          }
+        }
+      ]
+    },
+    "locationNameChanges": {
+      "anyOf": [
+        { "$ref": "#/$defs/clearMarker" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "id": { "$ref": "#/$defs/stringChange" },
+            "display_name": { "$ref": "#/$defs/stringChange" }
+          }
+        }
+      ]
+    },
+    "quantumTravelChanges": {
+      "anyOf": [
+        { "$ref": "#/$defs/clearMarker" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "state": { "$ref": "#/$defs/enumChange" },
+            "spool_ratio": { "$ref": "#/$defs/numberChange" },
+            "calibration_ratio": { "$ref": "#/$defs/numberChange" },
+            "destination": { "$ref": "#/$defs/locationNameChanges" },
+            "eta_seconds": { "$ref": "#/$defs/numberChange" },
+            "remaining_distance_m": { "$ref": "#/$defs/numberChange" }
           }
         }
       ]
@@ -605,6 +729,8 @@
           "minProperties": 1,
           "additionalProperties": false,
           "properties": {
+            "locomotion": { "$ref": "#/$defs/enumChange" },
+            "operator_mode": { "$ref": "#/$defs/enumChange" },
             "tracked_contract": { "$ref": "#/$defs/trackedContractChanges" }
           }
         }
@@ -624,6 +750,19 @@
         }
       ]
     },
+    "turretChanges": {
+      "anyOf": [
+        { "$ref": "#/$defs/clearMarker" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "light_amplification": { "$ref": "#/$defs/booleanChange" }
+          }
+        }
+      ]
+    },
     "changes": {
       "type": "object",
       "minProperties": 1,
@@ -632,7 +771,8 @@
         "frame": { "$ref": "#/$defs/frameChanges" },
         "game": { "$ref": "#/$defs/gameChanges" },
         "vehicle": { "$ref": "#/$defs/vehicleChanges" },
-        "actor": { "$ref": "#/$defs/actorChanges" }
+        "actor": { "$ref": "#/$defs/actorChanges" },
+        "turret": { "$ref": "#/$defs/turretChanges" }
       }
     },
     "pairRequest": {

@@ -225,6 +225,219 @@ def test_unknown_enum_integers_are_preserved() -> None:
     assert normalized["vehicle"]["type"] == 42
 
 
+def test_scene_fields_normalize_and_omit_missing_values() -> None:
+    normalized = normalize_sections(
+        {
+            "vehicle": {
+                "state": {
+                    "name": "RSI Aurora Mk I MR",
+                    "class_name": "RSI_Aurora_MR",
+                    "manufacturer": "Roberts Space Industries",
+                    "master_mode": {"mode": "VEHICLE_MASTER_MODE_NAVIGATION", "spooled": True},
+                    "quantum_travel": {
+                        "state": "QUANTUM_TRAVEL_STATE_TRAVELING",
+                        "spool_ratio": 1.0,
+                        "calibration_ratio": 1.0,
+                        "destination": {"id": "stanton1_area18", "display_name": "Area18"},
+                        "eta_seconds": 45.5,
+                        "remaining_distance_m": 1200000.0,
+                    },
+                }
+            },
+            "actor": {
+                "state": {
+                    "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+                    "operator_mode": "ACTOR_OPERATOR_MODE_FLIGHT",
+                }
+            },
+            "turret": {"light_amplification": True},
+        }
+    )
+    assert normalized == {
+        "vehicle": {
+            "name": "RSI Aurora Mk I MR",
+            "class_name": "RSI_Aurora_MR",
+            "manufacturer": "Roberts Space Industries",
+            "master_mode": {"mode": "VEHICLE_MASTER_MODE_NAVIGATION", "spooled": True},
+            "quantum_travel": {
+                "state": "QUANTUM_TRAVEL_STATE_TRAVELING",
+                "spool_ratio": 1.0,
+                "calibration_ratio": 1.0,
+                "destination": {"id": "stanton1_area18", "display_name": "Area18"},
+                "eta_seconds": 45.5,
+                "remaining_distance_m": 1200000.0,
+            },
+        },
+        "actor": {
+            "state": {
+                "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+                "operator_mode": "ACTOR_OPERATOR_MODE_FLIGHT",
+            }
+        },
+        "turret": {"light_amplification": True},
+    }
+
+    # 空串、空对象与缺失字段均不写入，不补默认值
+    assert normalize_sections({"vehicle": {"state": {"manufacturer": ""}}}) == {}
+    assert normalize_sections({"vehicle": {"state": {"master_mode": {}}}}) == {}
+    assert normalize_sections({"vehicle": {"state": {"quantum_travel": {}}}}) == {}
+    assert normalize_sections(
+        {"actor": {"state": {"locomotion": "ACTOR_LOCOMOTION_STATE_EVA"}}}
+    ) == {"actor": {"state": {"locomotion": "ACTOR_LOCOMOTION_STATE_EVA"}}}
+    assert normalize_sections({"turret": {}}) == {}
+    partial = normalize_sections(
+        {"vehicle": {"state": {"quantum_travel": {"state": "QUANTUM_TRAVEL_STATE_IDLE"}}}}
+    )
+    assert partial == {"vehicle": {"quantum_travel": {"state": "QUANTUM_TRAVEL_STATE_IDLE"}}}
+
+    # 未知枚举整数原样保留
+    unknown = normalize_sections(
+        {
+            "vehicle": {
+                "state": {
+                    "master_mode": {"mode": 42},
+                    "quantum_travel": {"state": 7},
+                }
+            },
+            "actor": {"state": {"locomotion": 99, "operator_mode": 123}},
+        }
+    )
+    assert unknown["vehicle"]["master_mode"] == {"mode": 42}
+    assert unknown["vehicle"]["quantum_travel"] == {"state": 7}
+    assert unknown["actor"]["state"] == {"locomotion": 99, "operator_mode": 123}
+
+
+def test_scene_fields_deltas_and_clear_semantics() -> None:
+    normalizer = Normalizer()
+    normalizer.handle(ConnectionOpened("conn-scene", T0))
+
+    def feed(sequence: str, received_at: datetime, **extra: Any) -> list[dict[str, Any]]:
+        messages = normalizer.handle(FrameReceived(_frame(sequence, **extra), received_at))
+        for message in messages:
+            validate_message(message)
+        return messages
+
+    first = feed(
+        "1",
+        T0,
+        vehicle={
+            "state": {
+                "manufacturer": "Roberts Space Industries",
+                "master_mode": {"mode": "VEHICLE_MASTER_MODE_SCM", "spooled": False},
+                "quantum_travel": {
+                    "state": "QUANTUM_TRAVEL_STATE_TRAVELING",
+                    "spool_ratio": 1.0,
+                    "calibration_ratio": 1.0,
+                    "destination": {"id": "stanton1_area18", "display_name": "Area18"},
+                    "eta_seconds": 45.5,
+                    "remaining_distance_m": 1200000.0,
+                },
+            }
+        },
+        actor={
+            "state": {
+                "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+                "operator_mode": "ACTOR_OPERATOR_MODE_FLIGHT",
+            }
+        },
+        turret={"light_amplification": True},
+    )
+    assert first[0]["type"] == "snapshot"
+    assert first[0]["state"]["vehicle"]["manufacturer"] == "Roberts Space Industries"
+    assert first[0]["state"]["turret"] == {"light_amplification": True}
+
+    # 字段消失、空串与可选子字段清除
+    second = feed(
+        "2",
+        T0 + timedelta(milliseconds=50),
+        vehicle={
+            "state": {
+                "manufacturer": "",
+                "quantum_travel": {
+                    "state": "QUANTUM_TRAVEL_STATE_COOLDOWN",
+                    "spool_ratio": 0.0,
+                    "calibration_ratio": 0.0,
+                },
+            }
+        },
+        actor={"state": {"locomotion": "ACTOR_LOCOMOTION_STATE_ON_FOOT"}},
+    )
+    assert second[0]["type"] == "delta"
+    changes = second[0]["changes"]
+    assert changes["vehicle"]["manufacturer"] == {"$clear": True}
+    assert changes["vehicle"]["master_mode"] == {"$clear": True}
+    assert changes["vehicle"]["quantum_travel"] == {
+        "state": "QUANTUM_TRAVEL_STATE_COOLDOWN",
+        "spool_ratio": 0,
+        "calibration_ratio": 0,
+        "destination": {"$clear": True},
+        "eta_seconds": {"$clear": True},
+        "remaining_distance_m": {"$clear": True},
+    }
+    assert changes["actor"]["state"] == {
+        "locomotion": "ACTOR_LOCOMOTION_STATE_ON_FOOT",
+        "operator_mode": {"$clear": True},
+    }
+    assert changes["turret"] == {"$clear": True}
+    final = normalizer.state
+    assert final is not None
+    assert "manufacturer" not in final["vehicle"]
+    assert "master_mode" not in final["vehicle"]
+    assert "turret" not in final
+    assert "operator_mode" not in final["actor"]["state"]
+
+
+def test_localized_display_text_changes_are_plain_deltas() -> None:
+    normalizer = Normalizer()
+    normalizer.handle(ConnectionOpened("conn-i18n", T0))
+    common: dict[str, Any] = {
+        "vehicle": {
+            "state": {
+                "manufacturer": "Roberts Space Industries",
+                "quantum_travel": {
+                    "state": "QUANTUM_TRAVEL_STATE_ALIGNING",
+                    "destination": {"id": "stanton1_area18", "display_name": "Area18"},
+                },
+            }
+        }
+    }
+    first = normalizer.handle(FrameReceived(_frame("1", **common), T0))
+    validate_message(first[0])
+
+    changed = copy.deepcopy(common)
+    changed["vehicle"]["state"]["manufacturer"] = "罗伯特空间工业"
+    changed["vehicle"]["state"]["quantum_travel"]["destination"]["display_name"] = "18区"
+    second = normalizer.handle(
+        FrameReceived(_frame("2", **changed), T0 + timedelta(milliseconds=50))
+    )
+    validate_message(second[0])
+    changes = second[0]["changes"]["vehicle"]
+    assert changes["manufacturer"] == "罗伯特空间工业"
+    assert changes["quantum_travel"] == {"destination": {"display_name": "18区"}}
+
+
+def test_scene_fields_reject_invalid_shapes() -> None:
+    invalid_shapes: list[dict[str, Any]] = [
+        {"vehicle": {"state": {"manufacturer": 123}}},
+        {"vehicle": {"state": {"master_mode": []}}},
+        {"vehicle": {"state": {"master_mode": {"mode": True}}}},
+        {"vehicle": {"state": {"master_mode": {"spooled": 1}}}},
+        {"vehicle": {"state": {"quantum_travel": []}}},
+        {"vehicle": {"state": {"quantum_travel": {"state": []}}}},
+        {"vehicle": {"state": {"quantum_travel": {"spool_ratio": math.nan}}}},
+        {"vehicle": {"state": {"quantum_travel": {"eta_seconds": math.inf}}}},
+        {"vehicle": {"state": {"quantum_travel": {"destination": []}}}},
+        {"vehicle": {"state": {"quantum_travel": {"destination": {"id": 1}}}}},
+        {"actor": {"state": {"locomotion": True}}},
+        {"actor": {"state": {"operator_mode": []}}},
+        {"turret": []},
+        {"turret": {"light_amplification": 1}},
+    ]
+    for payload in invalid_shapes:
+        with pytest.raises(NormalizationError):
+            normalize_sections(payload)
+
+
 def test_normalizer_errors_on_frame_without_connection_and_accepts_close() -> None:
     normalizer = Normalizer()
     with pytest.raises(NormalizationError):

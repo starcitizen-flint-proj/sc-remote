@@ -156,6 +156,41 @@ def _normalize_flight(flight: Mapping[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _normalize_master_mode(raw: Mapping[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    _copy_fields(raw, out, {"mode": _clean_enum, "spooled": _clean_bool})
+    return out
+
+
+def _normalize_location_name(raw: Mapping[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    _copy_fields(raw, out, {"id": _clean_str, "display_name": _clean_str})
+    return out
+
+
+def _normalize_quantum_travel(raw: Mapping[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    _copy_fields(
+        raw,
+        out,
+        {
+            "state": _clean_enum,
+            "spool_ratio": _clean_number,
+            "calibration_ratio": _clean_number,
+            "eta_seconds": _clean_number,
+            "remaining_distance_m": _clean_number,
+        },
+    )
+    if "destination" in raw:
+        destination = raw["destination"]
+        if not _is_mapping(destination):
+            raise NormalizationError("quantum_travel.destination 必须是对象")
+        destination_out = _normalize_location_name(destination)
+        if destination_out:
+            out["destination"] = destination_out
+    return out
+
+
 def _normalize_vehicle(frame: Mapping[str, Any]) -> dict[str, Any] | None:
     if "vehicle" not in frame:
         return None
@@ -178,6 +213,10 @@ def _normalize_vehicle(frame: Mapping[str, Any]) -> dict[str, Any] | None:
             "health": _clean_number,
         },
     )
+    if "manufacturer" in state:
+        manufacturer = _clean_str(state["manufacturer"], "manufacturer")
+        if manufacturer:
+            out["manufacturer"] = manufacturer
     if "flight" in state:
         flight = state["flight"]
         if not _is_mapping(flight):
@@ -185,6 +224,20 @@ def _normalize_vehicle(frame: Mapping[str, Any]) -> dict[str, Any] | None:
         flight_out = _normalize_flight(flight)
         if flight_out:
             out["flight"] = flight_out
+    if "master_mode" in state:
+        master_mode = state["master_mode"]
+        if not _is_mapping(master_mode):
+            raise NormalizationError("vehicle.state.master_mode 必须是对象")
+        master_mode_out = _normalize_master_mode(master_mode)
+        if master_mode_out:
+            out["master_mode"] = master_mode_out
+    if "quantum_travel" in state:
+        quantum_travel = state["quantum_travel"]
+        if not _is_mapping(quantum_travel):
+            raise NormalizationError("vehicle.state.quantum_travel 必须是对象")
+        quantum_travel_out = _normalize_quantum_travel(quantum_travel)
+        if quantum_travel_out:
+            out["quantum_travel"] = quantum_travel_out
     return out or None
 
 
@@ -291,6 +344,14 @@ def _normalize_actor(
         if not _is_mapping(actor_state):
             raise NormalizationError("actor.state 必须是对象")
         state_out: dict[str, Any] = {}
+        _copy_fields(
+            actor_state,
+            state_out,
+            {
+                "locomotion": _clean_enum,
+                "operator_mode": _clean_enum,
+            },
+        )
         if "tracked_contract" in actor_state:
             contract_raw = actor_state["tracked_contract"]
             if not _is_mapping(contract_raw):
@@ -300,6 +361,17 @@ def _normalize_actor(
             )
         if state_out:
             out["state"] = state_out
+    return out or None
+
+
+def _normalize_turret(frame: Mapping[str, Any]) -> dict[str, Any] | None:
+    if "turret" not in frame:
+        return None
+    turret_frame = frame["turret"]
+    if not _is_mapping(turret_frame):
+        raise NormalizationError("turret 必须是对象")
+    out: dict[str, Any] = {}
+    _copy_fields(turret_frame, out, {"light_amplification": _clean_bool})
     return out or None
 
 
@@ -334,6 +406,9 @@ def normalize_sections(
     actor = _normalize_actor(frame, _previous_tracked_contract(previous_state))
     if actor is not None:
         out["actor"] = actor
+    turret = _normalize_turret(frame)
+    if turret is not None:
+        out["turret"] = turret
     return out
 
 

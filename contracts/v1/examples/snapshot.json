@@ -20,7 +20,23 @@
     "vehicle": {
       "name": "RSI Aurora Mk I MR",
       "class_name": "RSI_Aurora_MR",
+      "manufacturer": "Roberts Space Industries",
       "type": "VEHICLE_TYPE_SPACESHIP",
+      "master_mode": {
+        "mode": "VEHICLE_MASTER_MODE_NAVIGATION",
+        "spooled": true
+      },
+      "quantum_travel": {
+        "state": "QUANTUM_TRAVEL_STATE_TRAVELING",
+        "spool_ratio": 1.0,
+        "calibration_ratio": 1.0,
+        "destination": {
+          "id": "stanton1_area18",
+          "display_name": "Area18"
+        },
+        "eta_seconds": 45.5,
+        "remaining_distance_m": 1200000.0
+      },
       "flight": {
         "state": {
           "is_landed": false,
@@ -39,6 +55,15 @@
           "heading": 271.5
         }
       }
+    },
+    "actor": {
+      "state": {
+        "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+        "operator_mode": "ACTOR_OPERATOR_MODE_QUANTUM_NAVIGATION"
+      }
+    },
+    "turret": {
+      "light_amplification": false
     }
   }
 }

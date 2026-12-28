@@ -636,5 +636,331 @@
         }
       }
     }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "manufacturer": "Roberts Space Industries",
+          "master_mode": {
+            "mode": "VEHICLE_MASTER_MODE_SCM",
+            "spooled": false
+          },
+          "quantum_travel": {
+            "state": "QUANTUM_TRAVEL_STATE_ALIGNING",
+            "spool_ratio": 0.5,
+            "calibration_ratio": 0.25,
+            "destination": {
+              "id": "stanton1_area18",
+              "display_name": "Area18"
+            },
+            "eta_seconds": 30.5,
+            "remaining_distance_m": 900000.0
+          }
+        },
+        "actor": {
+          "state": {
+            "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+            "operator_mode": "ACTOR_OPERATOR_MODE_MINING"
+          }
+        },
+        "turret": {
+          "light_amplification": true
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "manufacturer": {
+            "$clear": true
+          },
+          "master_mode": {
+            "$clear": true
+          },
+          "quantum_travel": {
+            "destination": {
+              "display_name": {
+                "$clear": true
+              }
+            },
+            "eta_seconds": {
+              "$clear": true
+            },
+            "remaining_distance_m": {
+              "$clear": true
+            }
+          }
+        },
+        "actor": {
+          "state": {
+            "locomotion": {
+              "$clear": true
+            },
+            "operator_mode": {
+              "$clear": true
+            }
+          }
+        },
+        "turret": {
+          "$clear": true
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": true,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "master_mode": {
+            "mode": 42
+          },
+          "quantum_travel": {
+            "state": 7
+          }
+        },
+        "actor": {
+          "state": {
+            "locomotion": 99,
+            "operator_mode": 123
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": true,
+    "fields": {
+      "state": {
+        "frame": {
+          "received_at": "2026-12-20T00:00:00.000Z",
+          "duplicate": false,
+          "stale": false
+        },
+        "vehicle": {
+          "manufacturer": "Roberts Space Industries",
+          "master_mode": {
+            "mode": "VEHICLE_MASTER_MODE_NAVIGATION",
+            "spooled": true
+          },
+          "quantum_travel": {
+            "state": "QUANTUM_TRAVEL_STATE_TRAVELING",
+            "destination": {
+              "id": "stanton1_area18",
+              "display_name": "Area18"
+            },
+            "eta_seconds": 45.5
+          }
+        },
+        "actor": {
+          "state": {
+            "locomotion": "ACTOR_LOCOMOTION_STATE_ON_FOOT",
+            "operator_mode": "ACTOR_OPERATOR_MODE_FLIGHT"
+          }
+        },
+        "turret": {
+          "light_amplification": true
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "manufacturer": 123
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "master_mode": {
+            "mode": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "master_mode": {
+            "spooled": "yes"
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "master_mode": []
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "quantum_travel": {
+            "state": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "quantum_travel": {
+            "eta_seconds": "3"
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "quantum_travel": {
+            "destination": {
+              "id": 123
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "quantum_travel": {
+            "destination": []
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "quantum_travel": {
+            "unknown": 1
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "vehicle": {
+          "master_mode": {
+            "$clear": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "actor": {
+          "state": {
+            "locomotion": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "actor": {
+          "state": {
+            "operator_mode": {}
+          }
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "turret": {
+          "light_amplification": "on"
+        }
+      }
+    }
+  },
+  {
+    "example": "delta",
+    "valid": false,
+    "fields": {
+      "changes": {
+        "turret": {
+          "$clear": false
+        }
+      }
+    }
+  },
+  {
+    "example": "snapshot",
+    "valid": false,
+    "fields": {
+      "state": {
+        "frame": {
+          "received_at": "2026-12-20T00:00:00.000Z",
+          "duplicate": false,
+          "stale": false
+        },
+        "turret": []
+      }
+    }
   }
 ]

@@ -15,7 +15,21 @@
         "instruments": {
           "speed": 155.2
         }
+      },
+      "quantum_travel": {
+        "eta_seconds": 44.0,
+        "remaining_distance_m": {
+          "$clear": true
+        }
       }
+    },
+    "actor": {
+      "state": {
+        "operator_mode": "ACTOR_OPERATOR_MODE_FLIGHT"
+      }
+    },
+    "turret": {
+      "$clear": true
     },
     "game": {
       "$clear": true
