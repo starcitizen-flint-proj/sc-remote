@@ -160,6 +160,7 @@
 - `binding`：必填，先沿用 `{ "path": "..." }`，只接受数值型状态值；缺失、非数值、STALE 的占位显示由组件自身处理，不配置。
 - `config.label`、`config.unit`：可选字符串，默认 `""`，不设长度上限。
 - `config.precision`：整数，范围 `0..6`，默认 `0`。
+- `config.multiply`：可选有限正数，默认 `1`；仅缩放显示数值（`显示值 = 绑定值 × multiply`），不影响绑定原值；与 `unit` 独立，例如 `0..1` 数值按百分比显示可配置 `multiply: 100`、`unit: "%"`。
 - 主数值颜色固定 `Bright`，不提供主数值 `color` 配置。
 - 不提供 `min` / `max` / 排版 / 字号配置，排版按空间自动选择与回退。
 - `warning_lamp`：
@@ -200,9 +201,11 @@
   - `binding`：必填，先沿用 `{ "path": "..." }`，只接受数值型状态值；缺失/非数值/STALE 占位沿用 `value` 语义。
   - `config.label`、`config.unit`：可选字符串，默认 `""`，无长度上限。
   - `config.precision`：整数 `0..6`，默认 `0`。
+  - `config.multiply`：可选有限正数，默认 `1`；仅缩放显示数值，不影响进度比例计算；与 `show_percentage: true` 互斥，同时出现按非法配置处理。
+  - 复杂单位换算不进入通用组件，交给特化组件承担。
   - `config.min` / `config.max`：默认 `0` / `1`，要求 `max > min`。
   - 原始绑定值可为任意数值域（如 `0..100` 百分比或非比例数值），不限制在 `0..1`；进度比例按 `(value - min) / (max - min)` 计算；schema 不对原始输入值做 `0..1` 夹取。
-  - `config.show_percentage`：布尔默认 `false`；`true` 时显示 `((value - min) / (max - min)) × 100%`，按 `precision` 取小数，显示 `%` 并忽略 `unit`；`false` 时显示原始值和 `unit`。
+  - `config.show_percentage`：布尔默认 `false`；`true` 时显示 `((value - min) / (max - min)) × 100%`，按 `precision` 取小数，显示 `%` 并忽略 `unit`；`false` 时显示绑定值经 `multiply` 缩放后的数值和 `unit`。
   - `config.color`：可选静态槽位字符串，缺失或空串按 `Base`。
   - `config.color_range`：可选数组，每项 `{ color, value }`；`value` 与**归一化进度比例**比较（不是原始值）；采用与 `warning_lamp` 相同的上界规则（严格递增、`<=` 边界、覆盖到无穷）。合法且有匹配时覆盖 `color`；缺失/空/非法时回退 `color`，非法给出警告；绑定值缺失/非数值/STALE 时回退 `color`。颜色影响数值文字与填充/点亮部分。
 - 差异字段：
@@ -277,6 +280,8 @@
 
 - `binding` 必填，只接受数值型，先沿用 `{ "path": "..." }`。
 - `config.label`、`config.unit`：可选，默认 `""`，无长度上限；`config.precision` 整数 `0..6`，默认 `0`。
+- `config.multiply`：可选有限正数，默认 `1`；仅缩放显示数值，不影响曲线归一化与 `color_range` 比例判断。
+- 复杂单位换算不进入通用组件，交给特化组件承担。
 - `config.min` / `config.max`：默认 `0` / `1`，要求 `max > min`；曲线纵向按 `(value - min) / (max - min)` 归一化到 `0–100%`，超出范围按视觉规范夹取到顶部/底部绘制。
 - `config.color`：静态槽位，默认 `Base`；`config.color_range` 可选，规则同进度条：与归一化 0–1 比例比较，上界规则，合法时覆盖 `color`，空/缺失/非法警告并回退 `color`；无有效数据时回退静态 `color`。
 - `config.window_s`：采样窗口秒数，默认 `30`，不限制范围。
