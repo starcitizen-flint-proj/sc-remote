@@ -331,8 +331,8 @@ MissionObjectives
 | 场景 | 弹框主题色 | 左侧图标 | 提示文本 |
 | --- | --- | --- | --- |
 | 限流 | `Moderate` | Lucide `triangle-exclamation-point` | 操作过于频繁，请稍后再试 |
-| 未知结果（`result_unknown`） | `Critical` | Lucide `question-mark` | 待定 |
-| 发送失败 | `Critical` | Lucide `x` | 待定 |
+| 未知结果（`result_unknown`） | `Critical` | Lucide `question-mark` | 操作结果未知，请确认后再试 |
+| 发送失败 | `Critical` | Lucide `x` | 操作发送失败，请重试 |
 
 #### 3.3.2 外观与关闭方式
 
@@ -346,9 +346,11 @@ MissionObjectives
 | 主文本 | `16px`，`Bright` 粗体，单行溢出省略 |
 | 关闭图标 | Lucide `x`，50% 派生色，靠右对齐，点击立即关闭 |
 
-**剩余时间进度条**：弹框出现时，30% 派生色铺满背景，随后从右向左线性缩短，露出下方的 20% 派生色。进度条长度表示剩余显示时间，默认 `5s` 后自动关闭（暂定）。
+**剩余时间进度条与自动关闭**：弹框出现时，30% 派生色铺满背景，随后从右向左线性缩短，露出下方的 20% 派生色。进度条长度表示剩余显示时间，自动关闭时长固定为 `5s`；计时与进度条自弹框出现时开始。
 
-演示位于 `web/design/demo/rate-limit-dialog.html`，含直角与切边对照，以直角不切边为准。
+**进入与退出过渡**：仅对 `opacity` 做 `120ms ease-out` 淡入（`0 → 1`）与淡出（`1 → 0`），不使用位移或缩放；自动关闭与点击关闭图标均先淡出再移除，淡出期间不响应弹框内交互。
+
+演示位于 `web/design/demo/rate-limit-dialog.html`（限流弹框，含直角与切边对照，以直角不切边为准）与 `web/design/demo/dialog-02-scenes-and-transition.html`（三类场景与进入 / 退出过渡）。
 
 ### 3.4 通用显示组件 - 数值显示（value）
 
