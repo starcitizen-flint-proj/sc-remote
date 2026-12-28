@@ -121,6 +121,10 @@ const rootStyle = computed<Record<string, string>>(() => ({
   line-height: 1.05;
   white-space: nowrap;
   text-overflow: ellipsis;
+  /* line-height 1.05 小于字体自然行高：用 padding 给 g/j/y 等下伸部留出墨迹空间，
+     再用负 margin 抵消，保持既定行高与居中位置不变，避免 overflow:hidden 裁掉字形底部。 */
+  padding-block: 0.16em;
+  margin-block: -0.16em;
 }
 
 .ui-title__line {
