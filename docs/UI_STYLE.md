@@ -107,6 +107,7 @@ MissionObjectives
 - **外边框**：可选 `1px` 描边，默认不显示。描边色为 `25% Base + 75% Background`。相邻组件共享同一条描边，不叠加为 `2px`。
 - **外沿**：外边框与内边框之间留 `3px`，不填充，直接露出页面背景。
 - **组件背景**：使用 `Background + (14, 14, 14)` 的组件（`value`、`progress_bar`、`progress_segmented`、`progress_fill`、`progress_circle`、`progress_circle_segmented`、`trace`、`lamp`、`title`、`text`、`icon`）默认填充该背景，并支持配置关闭；关闭后不填充组件底色、直接露出页面背景。外边框、外沿与组件内所有派生色规则不变，派生色始终按页面背景混合。
+- **紧凑行高与字形裁切**：文本行高小于字体自然行高且启用省略 / 截断（`overflow: hidden`）时，须为字形上下伸部预留墨迹空间（可用 `padding-block` 配合等量负 `margin-block` 抵消，不改变行高与布局），不得裁切 `g` / `j` / `y` / `p` 等下伸字母。
 
 #### 3.1.3 一般颜色使用规则
 
