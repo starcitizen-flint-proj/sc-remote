@@ -86,6 +86,7 @@ MissionObjectives
 - 用户色卡放独立用户目录（默认 `themes/user/`，可用 `SC_REMOTE_THEME_DIR` 指定）；只需 `id` 与颜色字段，可只写要覆盖的槽位，未写槽位按同 ID 内置色卡继承，独立新主题继承 `DEFAULT`；同 ID 有效用户色卡覆盖内置（`DEFAULT` 同规则），无效用户色卡跳过并提示。
 - 服务端启动时扫描并校验内置与用户色卡，生成内存主题目录；运行期切换只读内存，文件改动在下次启动生效，无需重新生成文件或重新构建前端。前端在登录后的会话中通过受保护的只读接口获取主题目录；配对页与管理页固定使用基线深色主题。
 - 前端主题槽位 CSS 变量统一命名为 `--sc-<槽位名 kebab-case>`（如 `Base` → `--sc-base`、`ContactPositiveRep` → `--sc-contact-positive-rep`）；面板会话有效后按当前色卡写入槽位变量，接口失败、未配对或指定主题不可用时回退本地 `DEFAULT` 基线色值。
+- 主题切换时仅对颜色类属性使用不超过 `150ms` 的极短过渡；不做 `prefers-reduced-motion` 降级响应。
 - `web/design/` 存放当前确定设计的对照页面（如 `buttons.html`、`components.html`、`dialogs.html`），`web/design/demo/` 仅存放探索稿与草稿，均不承载正式主题数据。
 - 数据格式、用户色卡格式、提取来源与校验命令见 [`themes/README.md`](../themes/README.md)。
 
