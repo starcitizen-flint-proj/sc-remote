@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
 import vue from "@vitejs/plugin-vue";
@@ -9,20 +9,33 @@ const ICON_NAMES_VIRTUAL_ID = "virtual:lucide-icon-names";
 const RESOLVED_ICONS_ID = `\0${ICONS_VIRTUAL_ID}`;
 const RESOLVED_NAMES_ID = `\0${ICON_NAMES_VIRTUAL_ID}`;
 
+interface IconPair {
+  kebab: string;
+  pascal: string;
+}
+
 /**
- * 从锁定版本的 @lucide/vue 读取图标文件名，生成：
+ * 从锁定版本的 @lucide/vue 读取图标清单，生成：
  * - virtual:lucide-icon-names：小体积图标名清单（同步校验/选择器用）
  * - virtual:lucide-icons：全量图标映射（由加载器按需懒加载为单个 chunk）
+ *
+ * 图标组件统一从 `@lucide/vue` 的 `icons` 导出取用，避免逐个深度导入图标模块；
+ * 这样开发态只会预构建一个依赖，生产构建仍会按需拆成一个懒加载 chunk。
  */
 function lucideIconsPlugin(): Plugin {
   let root = process.cwd();
 
-  const readIconNames = (): string[] => {
-    const iconsDir = resolve(root, "node_modules/@lucide/vue/dist/esm/icons");
-    return readdirSync(iconsDir)
-      .filter((file) => file.endsWith(".mjs") && file !== "index.mjs")
-      .map((file) => file.slice(0, -".mjs".length))
-      .sort();
+  const readIconPairs = (): IconPair[] => {
+    const indexFile = resolve(root, "node_modules/@lucide/vue/dist/esm/icons/index.mjs");
+    const source = readFileSync(indexFile, "utf8");
+    const pairs: IconPair[] = [];
+    const pattern = /export \{ default as ([A-Za-z0-9_$]+) \} from '\.\/([^']+)\.mjs';/g;
+    for (const match of source.matchAll(pattern)) {
+      const pascal = match[1];
+      const kebab = match[2];
+      if (pascal !== undefined && kebab !== undefined) pairs.push({ kebab, pascal });
+    }
+    return pairs.sort((left, right) => left.kebab.localeCompare(right.kebab));
   };
 
   return {
@@ -37,16 +50,15 @@ function lucideIconsPlugin(): Plugin {
     },
     load(id) {
       if (id === RESOLVED_NAMES_ID) {
-        return `export const iconNames = ${JSON.stringify(readIconNames())};`;
+        const names = readIconPairs().map((pair) => pair.kebab);
+        return `export const iconNames = ${JSON.stringify(names)};`;
       }
       if (id === RESOLVED_ICONS_ID) {
-        const names = readIconNames();
-        const imports = names.map(
-          (name, index) =>
-            `import icon${index} from ${JSON.stringify(`@lucide/vue/dist/esm/icons/${name}.mjs`)};`,
+        const pairs = readIconPairs();
+        const entries = pairs.map(
+          ({ kebab, pascal }) => `${JSON.stringify(kebab)}: icons.${pascal}`,
         );
-        const entries = names.map((name, index) => `${JSON.stringify(name)}: icon${index}`);
-        return `${imports.join("\n")}\nexport const iconEntries = {${entries.join(",")}};`;
+        return `import { icons } from "@lucide/vue";\nexport const iconEntries = {${entries.join(",")}};`;
       }
       return null;
     },
@@ -55,6 +67,9 @@ function lucideIconsPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [vue(), lucideIconsPlugin()],
+  optimizeDeps: {
+    include: ["@lucide/vue"],
+  },
   build: {
     // 全量 Lucide 图标包按设计是单个懒加载 chunk（约 730KB）；不影响初始加载体积。
     chunkSizeWarningLimit: 800,
