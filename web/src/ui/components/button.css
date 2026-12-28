@@ -1,0 +1,336 @@
+/* 输入组件共用视觉（UI_STYLE 3.2）；各组件内部布局仍由自身脚本决定。 */
+
+.ui-btn {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--ui-btn-bright);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.ui-btn--outer-border {
+  border: 1px solid var(--ui-btn-border);
+}
+
+.ui-btn--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .ui-btn:not(.ui-btn--disabled):hover {
+    --ui-btn-thin: var(--ui-btn-thin-hi);
+  }
+}
+
+.ui-btn::before {
+  content: "";
+  position: absolute;
+  inset: var(--ui-btn-inset);
+  z-index: 0;
+  box-sizing: border-box;
+  background-color: var(--ui-btn-face-normal);
+  border: 1px solid var(--ui-btn-theme);
+  border-top-color: var(--ui-btn-thin);
+  border-left-color: var(--ui-btn-thin);
+  border-right-color: var(--ui-btn-thin);
+  border-bottom: var(--ui-btn-bw) solid var(--ui-btn-theme);
+  border-radius: 0;
+  transition: background-color 80ms ease-out, border-color 80ms ease-out;
+  pointer-events: none;
+}
+
+.ui-btn:not(.ui-btn--disabled):active::before,
+.ui-btn--holding::before,
+.ui-btn--armed::before,
+.ui-btn--running::before {
+  background-color: var(--ui-btn-face-active);
+}
+
+.ui-btn--fade-back::before {
+  background-color: var(--ui-btn-face-normal);
+  transition-duration: 160ms;
+}
+
+.ui-btn--end-fade::before {
+  transition-duration: 160ms;
+}
+
+.ui-btn--switch::before {
+  border-bottom: 1px solid var(--ui-btn-thin);
+  border-left: var(--ui-btn-bw) solid var(--ui-btn-state);
+}
+
+.ui-btn__fill {
+  position: absolute;
+  top: calc(var(--ui-btn-inset) + 1px);
+  left: calc(var(--ui-btn-inset) + 1px);
+  right: calc(var(--ui-btn-inset) + 1px);
+  bottom: calc(var(--ui-btn-inset) + var(--ui-btn-bw));
+  z-index: 1;
+  background: var(--ui-btn-fill);
+  clip-path: inset(0 calc(100% - var(--ui-btn-stop)) 0 0);
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+  pointer-events: none;
+}
+
+.ui-btn--switch .ui-btn__fill {
+  top: calc(var(--ui-btn-inset) + 1px);
+  left: calc(var(--ui-btn-inset) + var(--ui-btn-bw));
+  right: calc(var(--ui-btn-inset) + 1px);
+  bottom: calc(var(--ui-btn-inset) + 1px);
+}
+
+.ui-btn--running .ui-btn__fill,
+.ui-btn--armed .ui-btn__fill {
+  opacity: 1;
+}
+
+.ui-btn--fade-back .ui-btn__fill {
+  opacity: 0;
+  transition-duration: 160ms;
+}
+
+.ui-btn__content {
+  position: absolute;
+  top: calc(var(--ui-btn-inset) + 1px);
+  left: calc(var(--ui-btn-inset) + 1px);
+  right: calc(var(--ui-btn-inset) + 1px);
+  bottom: calc(var(--ui-btn-inset) + var(--ui-btn-bw));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 var(--ui-btn-pad-x);
+  pointer-events: none;
+}
+
+.ui-btn--switch .ui-btn__content {
+  top: calc(var(--ui-btn-inset) + 1px);
+  left: calc(var(--ui-btn-inset) + var(--ui-btn-bw));
+  right: calc(var(--ui-btn-inset) + 1px);
+  bottom: calc(var(--ui-btn-inset) + 1px);
+}
+
+.ui-btn__icon-wrap {
+  position: relative;
+  flex: none;
+  width: var(--ui-btn-icon-size);
+  height: var(--ui-btn-icon-size);
+  margin-right: var(--ui-btn-icon-gap);
+  color: var(--ui-btn-icon-color);
+}
+
+.ui-btn__icon-wrap .ui-icon {
+  position: absolute;
+  inset: 0;
+  transition: opacity 50ms ease-out;
+}
+
+.ui-btn--sending .ui-btn__icon-wrap {
+  color: var(--ui-btn-icon-sending);
+}
+
+.ui-btn__icon-normal {
+  opacity: 1;
+}
+
+.ui-btn__icon-loader,
+.ui-btn__icon-confirm,
+.ui-btn__icon-result {
+  opacity: 0;
+}
+
+.ui-btn--holding .ui-btn__icon-normal,
+.ui-btn--armed .ui-btn__icon-normal,
+.ui-btn--result .ui-btn__icon-normal {
+  opacity: 0;
+}
+
+.ui-btn--holding .ui-btn__icon-loader {
+  opacity: 1;
+  animation: ui-btn-spin 1.2s linear infinite;
+}
+
+.ui-btn--armed .ui-btn__icon-confirm {
+  opacity: 1;
+  transform-origin: center;
+  animation: ui-btn-confirm-pulse 0.8s ease-in-out infinite;
+}
+
+.ui-btn--result .ui-btn__icon-result {
+  opacity: 1;
+}
+
+.ui-btn--spin-cw .ui-btn__icon-normal {
+  animation: ui-btn-spin 1.2s linear infinite;
+}
+
+.ui-btn--spin-ccw .ui-btn__icon-normal {
+  animation: ui-btn-spin 1.2s linear infinite reverse;
+}
+
+@keyframes ui-btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ui-btn-confirm-pulse {
+  0% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(0.88);
+  }
+  30% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.ui-btn__main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ui-btn__label {
+  display: block;
+  color: var(--ui-btn-bright);
+  font-size: var(--ui-btn-main-fs);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: left;
+  transform: translateY(-0.05em);
+}
+
+.ui-btn__label--clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--ui-btn-clamp);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-block: 0.16em;
+  margin-block: -0.16em;
+}
+
+.ui-btn__sub {
+  flex: none;
+  margin-left: 8px;
+  color: var(--ui-btn-sub-color);
+  font-size: var(--ui-btn-sub-fs);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.ui-btn__sub--hidden {
+  visibility: hidden;
+}
+
+.ui-btn--vertical .ui-btn__content {
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  padding: var(--ui-btn-pad-x);
+}
+
+.ui-btn--vertical .ui-btn__icon-wrap {
+  margin-right: 0;
+  margin-bottom: var(--ui-btn-icon-gap);
+}
+
+.ui-btn--vertical .ui-btn__main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.ui-btn--vertical .ui-btn__label {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+  min-width: min-content;
+  text-align: center;
+}
+
+.ui-btn--vertical .ui-btn__label--clamp {
+  width: 100%;
+}
+
+.ui-btn--vertical .ui-btn__sub {
+  margin-left: 0;
+  margin-top: 8px;
+  min-height: var(--ui-btn-sub-fs);
+  align-self: center;
+}
+
+/* 右上角类型标记（UI_STYLE 3.2.1） */
+.ui-btn--type-hold::before {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--ui-btn-corner)) 0,
+    100% var(--ui-btn-corner),
+    100% 100%,
+    0 100%
+  );
+}
+
+.ui-btn--type-hold::after {
+  content: "";
+  position: absolute;
+  top: var(--ui-btn-inset);
+  right: var(--ui-btn-inset);
+  z-index: 3;
+  width: var(--ui-btn-corner);
+  height: var(--ui-btn-corner);
+  background: linear-gradient(
+    to bottom left,
+    transparent 50%,
+    var(--ui-btn-thin) 50%,
+    var(--ui-btn-thin) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+  pointer-events: none;
+}
+
+.ui-btn--type-timed_hold::after,
+.ui-btn--type-confirm::after {
+  content: "";
+  position: absolute;
+  top: var(--ui-btn-inset);
+  right: var(--ui-btn-inset);
+  z-index: 3;
+  width: var(--ui-btn-corner);
+  height: var(--ui-btn-corner);
+  background: var(--ui-btn-thin);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  pointer-events: none;
+}
+
+.ui-btn--type-confirm::after {
+  background: var(--ui-btn-theme);
+}

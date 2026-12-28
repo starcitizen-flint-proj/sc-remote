@@ -1,7 +1,29 @@
 <script setup lang="ts">
 import { BASELINE_THEME } from "../../themes/baseline";
 import { themeCssVariables } from "../../themes/resolve";
-import { UiIcon, UiIconBlock, UiLamp, UiLine, UiText, UiTitle, UiValue } from "../index";
+import {
+  UiConfirm,
+  UiHold,
+  UiIcon,
+  UiIconBlock,
+  UiLamp,
+  UiLine,
+  UiNotice,
+  UiPlaceholder,
+  UiProgressBar,
+  UiProgressCircle,
+  UiProgressCircleSegmented,
+  UiProgressFill,
+  UiProgressSegmented,
+  UiSwitch,
+  UiTap,
+  UiText,
+  UiTimedHold,
+  UiTitle,
+  UiTrace,
+  UiValue,
+  type TraceSample,
+} from "../index";
 
 const themeStyle = themeCssVariables(BASELINE_THEME);
 const iconNames = [
@@ -14,13 +36,22 @@ const iconNames = [
   "question-mark",
   "not-a-real-icon",
 ] as const;
+
+const traceSamples: TraceSample[] = [
+  { value: 180, timestamp: 0 },
+  { value: 240, timestamp: 1 },
+  { value: 220, timestamp: 2 },
+  { value: 320, timestamp: 3 },
+  { value: 300, timestamp: 4 },
+  { value: 420, timestamp: 5 },
+];
 </script>
 
 <template>
   <div class="preview" :style="themeStyle">
     <header class="preview__header">
       <h1>sc-remote · UI 组件预览</h1>
-      <p>图标加载器（全量 Lucide 按名动态加载）与通用组件样板</p>
+      <p>图标加载器（全量 Lucide 按名动态加载）与 17 个通用组件样板</p>
     </header>
 
     <section class="preview__panel">
@@ -149,6 +180,224 @@ const iconNames = [
             <UiLamp text="起落架" hint="--" color="Disabled" />
           </div>
           <code>lamp · Disabled</code>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview__panel">
+      <h2>进度条 · progress_bar / progress_segmented / progress_fill</h2>
+      <div class="preview__title-row">
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 190px; height: 56px">
+            <UiProgressBar label="氢燃料储量" unit="%" :min="0" :max="100" :value="72" />
+          </div>
+          <code>progress_bar · 72%</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 190px; height: 56px">
+            <UiProgressSegmented
+              label="量子燃料储量"
+              unit="%"
+              :min="0"
+              :max="100"
+              :value="65"
+              :segments="10"
+              :color-range="[
+                { color: 'Critical', value: 0.3 },
+                { color: 'Positive', value: 1 },
+              ]"
+            />
+          </div>
+          <code>progress_segmented · 65% / 10 段</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 190px; height: 56px">
+            <UiProgressFill label="推进器燃料" unit="%" :min="0" :max="100" :value="58" />
+          </div>
+          <code>progress_fill · 58%</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 56px; height: 190px">
+            <UiProgressFill label="纵向" unit="%" :min="0" :max="100" :value="58" />
+          </div>
+          <code>progress_fill · vertical</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 190px; height: 56px">
+            <UiProgressBar label="无有效数据" unit="%" :value="null" />
+          </div>
+          <code>progress_bar · --</code>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview__panel">
+      <h2>环形进度条 · progress_circle / progress_circle_segmented</h2>
+      <div class="preview__title-row">
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 56px; height: 56px">
+            <UiProgressCircle label="量子燃料" unit="%" :min="0" :max="100" :value="62" />
+          </div>
+          <code>progress_circle · 56×56</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 56px; height: 56px">
+            <UiProgressCircleSegmented
+              label="护盾"
+              unit="%"
+              :min="0"
+              :max="100"
+              :value="65"
+              :segments="10"
+            />
+          </div>
+          <code>progress_circle_segmented · 56×56</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 135px; height: 150px">
+            <UiProgressCircle label="量子燃料" unit="%" :min="0" :max="100" :value="62" />
+          </div>
+          <code>progress_circle · 135×150 文字降档</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 135px; height: 150px">
+            <UiProgressCircleSegmented
+              label="护盾"
+              unit="%"
+              :min="0"
+              :max="100"
+              :value="65"
+              :segments="10"
+            />
+          </div>
+          <code>segmented · 135×150</code>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview__panel">
+      <h2>UiTrace · 面积折线</h2>
+      <div class="preview__title-row">
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 240px; height: 56px">
+            <UiTrace
+              label="速度"
+              unit="m/s"
+              :min="0"
+              :max="500"
+              :value="420"
+              :now="5"
+              :window-s="10"
+              :samples="traceSamples"
+            />
+          </div>
+          <code>trace · standard</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 240px; height: 56px">
+            <UiTrace label="速度" unit="m/s" :value="null" :samples="[]" />
+          </div>
+          <code>trace · 无有效数据</code>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview__panel">
+      <h2>输入组件 · 横向（220×56）</h2>
+      <div class="preview__title-row">
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 220px; height: 56px">
+            <UiTap label="锁定目标" icon="crosshair" />
+          </div>
+          <code>tap</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 220px; height: 56px">
+            <UiHold label="投放干扰弹" icon="rocket" />
+          </div>
+          <code>hold · HOLD</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 220px; height: 56px">
+            <UiTimedHold label="引擎预热" icon="refresh-cw" :hold-ms="2000" />
+          </div>
+          <code>timed_hold · DELY</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 220px; height: 56px">
+            <UiConfirm label="紧急脱离" icon="triangle-exclamation-point" :confirm-window-ms="3000" />
+          </div>
+          <code>confirm · CONF</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 220px; height: 56px">
+            <UiSwitch label="外部灯" state="off" />
+          </div>
+          <code>switch · off</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 220px; height: 56px">
+            <UiSwitch label="外部灯" state="on" color="Base" />
+          </div>
+          <code>switch · on + fixed Base</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 220px; height: 56px">
+            <UiSwitch label="起落架" state="opening" />
+          </div>
+          <code>switch · opening</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 220px; height: 56px">
+            <UiTap label="禁用按钮" disabled disabled-reason="permission" />
+          </div>
+          <code>tap · disabled</code>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview__panel">
+      <h2>输入组件 · 纵向（72×120）</h2>
+      <div class="preview__title-row">
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 72px; height: 120px">
+            <UiTap label="锁定" icon="crosshair" />
+          </div>
+          <code>tap · vertical</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 72px; height: 120px">
+            <UiHold label="干扰弹" icon="rocket" />
+          </div>
+          <code>hold · vertical</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 72px; height: 120px">
+            <UiSwitch label="护盾" state="on" />
+          </div>
+          <code>switch · vertical</code>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview__panel">
+      <h2>界面级弹框 · UiNotice</h2>
+      <div class="preview__title-row">
+        <UiNotice scene="rate_limit" />
+        <UiNotice scene="result_unknown" />
+        <UiNotice scene="send_failed" />
+        <UiNotice scene="unavailable" reason="permission" />
+      </div>
+    </section>
+
+    <section class="preview__panel">
+      <h2>非法配置 / 未注册组件占位 · UiPlaceholder</h2>
+      <div class="preview__title-row">
+        <div class="preview__title-box" style="width: 190px; height: 56px">
+          <UiPlaceholder kind="unknown" identifier="turret_heatmap" />
+        </div>
+        <div class="preview__title-box" style="width: 190px; height: 56px">
+          <UiPlaceholder kind="invalid" identifier="color_range" />
         </div>
       </div>
     </section>

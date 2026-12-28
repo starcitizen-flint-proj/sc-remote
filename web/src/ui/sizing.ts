@@ -85,6 +85,62 @@ export const LAMP_TIERS: Readonly<Record<DisplayTier, LampTierTokens>> = {
   xlarge: { fontSize: 26, padRight: 16 },
 };
 
+/** UI_STYLE 3.5.3 progress_bar / progress_segmented 条体高度。 */
+export const PROGRESS_BAR_HEIGHT: Readonly<Record<DisplayTier, number>> = {
+  small: 6,
+  standard: 8,
+  large: 10,
+  xlarge: 12,
+};
+
+export const PROGRESS_SEGMENTED_HEIGHT: Readonly<Record<DisplayTier, number>> = {
+  small: 8,
+  standard: 10,
+  large: 12,
+  xlarge: 14,
+};
+
+/** UI_STYLE 3.6.1 环形进度条边框粗细。 */
+export const CIRCLE_STROKE: Readonly<Record<DisplayTier, number>> = {
+  small: 6,
+  standard: 8,
+  large: 10,
+  xlarge: 12,
+};
+
+export interface ButtonTierTokens {
+  mainFont: number;
+  subFont: number;
+  bottomBorder: number;
+  padX: number;
+}
+
+/** UI_STYLE 3.2.1 横向尺寸档位与纵向档位的副字号 / 粗边 / 水平内边距。 */
+export const BUTTON_TIERS: Readonly<Record<ButtonTier, ButtonTierTokens>> = {
+  micro: { mainFont: 12, subFont: 10, bottomBorder: 2, padX: 6 },
+  compact: { mainFont: 14, subFont: 11, bottomBorder: 2, padX: 8 },
+  small: { mainFont: 16, subFont: 12, bottomBorder: 3, padX: 10 },
+  standard: { mainFont: 20, subFont: 14, bottomBorder: 4, padX: 12 },
+  large: { mainFont: 24, subFont: 16, bottomBorder: 4, padX: 16 },
+  xlarge: { mainFont: 28, subFont: 18, bottomBorder: 4, padX: 20 },
+  display: { mainFont: 32, subFont: 20, bottomBorder: 4, padX: 24 },
+};
+
+/** 纵向每侧水平内边距 = round(档位主字号 × 0.25)。 */
+export function resolveVerticalButtonTier(widthPx: number): ButtonTier {
+  if (widthPx < 48) return "micro";
+  if (widthPx < 56) return "compact";
+  if (widthPx < 64) return "small";
+  if (widthPx < 72) return "standard";
+  if (widthPx < 88) return "large";
+  if (widthPx < 96) return "xlarge";
+  return "display";
+}
+
+export function verticalButtonPadX(tier: ButtonTier): number {
+  return Math.round(BUTTON_TIERS[tier].mainFont * 0.25);
+}
+
 export interface ValueTierTokens {
   mainFont: number;
   valueFont: number;
