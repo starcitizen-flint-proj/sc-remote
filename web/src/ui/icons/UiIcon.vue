@@ -5,7 +5,7 @@ import { loadLucideIcon, resolveLucideIconName } from "./lucideLoader";
 
 const props = withDefaults(
   defineProps<{
-    /** Lucide 英文名（kebab-case）；未配置、非法或不存在时回退 shield。 */
+    /** Lucide 英文名（kebab-case）；未配置、非法或不存在时回退 circle。 */
     name?: string;
     /** 图标边长；数值按 px 处理。 */
     size?: number | string;

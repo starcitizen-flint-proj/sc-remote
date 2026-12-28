@@ -9,7 +9,7 @@ import { iconNames } from "virtual:lucide-icon-names";
  * 通过单个懒加载 chunk 拉取一次，之后按名取用。初始包不包含图标数据，
  * 不访问外部网络，版本锁定为当前安装的 @lucide/vue。
  */
-const FALLBACK_ICON = "shield";
+const FALLBACK_ICON = "circle";
 const KNOWN_ICON_NAMES = new Set(iconNames);
 
 /** 无法从懒加载图标包获得组件时的最小 shield 回退实现。 */
@@ -60,7 +60,7 @@ export function hasLucideIcon(name: unknown): boolean {
   return normalized !== null && KNOWN_ICON_NAMES.has(normalized);
 }
 
-/** 返回当前内置版本中实际存在的图标名；不存在或非法时回退 shield。 */
+/** 返回当前内置版本中实际存在的图标名；不存在或非法时回退 circle。 */
 export function resolveLucideIconName(name: unknown): string {
   const normalized = normalizeLucideIconName(name);
   if (normalized !== null && KNOWN_ICON_NAMES.has(normalized)) return normalized;

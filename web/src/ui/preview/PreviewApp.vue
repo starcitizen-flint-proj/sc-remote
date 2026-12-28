@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { BASELINE_THEME } from "../../themes/baseline";
 import { themeCssVariables } from "../../themes/resolve";
-import { UiIcon, UiTitle } from "../index";
+import { UiIcon, UiIconBlock, UiLamp, UiLine, UiText, UiTitle, UiValue } from "../index";
 
 const themeStyle = themeCssVariables(BASELINE_THEME);
 const iconNames = [
@@ -20,7 +20,7 @@ const iconNames = [
   <div class="preview" :style="themeStyle">
     <header class="preview__header">
       <h1>sc-remote · UI 组件预览</h1>
-      <p>图标加载器（全量 Lucide 按名动态加载）与通用组件 title 样板</p>
+      <p>图标加载器（全量 Lucide 按名动态加载）与通用组件样板</p>
     </header>
 
     <section class="preview__panel">
@@ -89,6 +89,66 @@ const iconNames = [
             <UiTitle text="display 32px" align="center" />
           </div>
           <code>128px → display</code>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview__panel">
+      <h2>UiText / UiLine / UiIconBlock</h2>
+      <div class="preview__title-row">
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 190px; height: 56px">
+            <UiText text="等待配对并连接遥测源。" />
+          </div>
+          <code>text · standard</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 190px; height: 56px">
+            <UiText text="" color="Base" />
+          </div>
+          <code>text · empty</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 190px; height: 24px">
+            <UiLine color="Base" :strength="0.8" />
+          </div>
+          <code>line · horizontal 80%</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 56px; height: 56px">
+            <UiIconBlock icon="rocket" color="Base" />
+          </div>
+          <code>icon · rocket</code>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview__panel">
+      <h2>UiValue / UiLamp</h2>
+      <div class="preview__title-row">
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 190px; height: 56px">
+            <UiValue label="速度" unit="m/s" :precision="1" :value="142.8" lamp-color="Moderate" />
+          </div>
+          <code>value · standard + lamp</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 190px; height: 56px">
+            <UiValue label="氧气" unit="%" :multiply="100" :precision="0" :value="0.98" />
+          </div>
+          <code>value · multiply 100</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 190px; height: 56px">
+            <UiLamp text="护盾" hint="开" color="Positive" />
+          </div>
+          <code>lamp · Positive</code>
+        </div>
+        <div class="preview__cell">
+          <div class="preview__title-box" style="width: 190px; height: 56px">
+            <UiLamp text="起落架" hint="--" color="Disabled" />
+          </div>
+          <code>lamp · Disabled</code>
         </div>
       </div>
     </section>

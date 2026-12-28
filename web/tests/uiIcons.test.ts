@@ -18,7 +18,7 @@ vi.mock("virtual:lucide-icons", async () => {
   const make = (label: string) =>
     (props: { size?: number }) =>
       h("svg", { "data-fake": label, width: props.size, height: props.size });
-  return { iconEntries: { shield: make("shield"), rocket: make("rocket") } };
+  return { iconEntries: { shield: make("shield"), circle: make("circle"), rocket: make("rocket") } };
 });
 
 describe("Lucide 图标按名加载", () => {
@@ -34,22 +34,22 @@ describe("Lucide 图标按名加载", () => {
     expect(listLucideIconNames()).not.toContain("index");
   });
 
-  it("非法或不存在名称回退 shield", () => {
+  it("非法或不存在名称回退 circle", () => {
     expect(resolveLucideIconName("rocket")).toBe("rocket");
-    expect(resolveLucideIconName("not-a-real-icon")).toBe("shield");
-    expect(resolveLucideIconName("Bad Name")).toBe("shield");
-    expect(resolveLucideIconName(undefined)).toBe("shield");
+    expect(resolveLucideIconName("not-a-real-icon")).toBe("circle");
+    expect(resolveLucideIconName("Bad Name")).toBe("circle");
+    expect(resolveLucideIconName(undefined)).toBe("circle");
   });
 
-  it("按名加载独立图标模块，非法名称加载 shield 且结果缓存", async () => {
+  it("按名加载独立图标模块，非法名称加载 circle 且结果缓存", async () => {
     __resetLucideIconCacheForTests();
-    const shield = await loadLucideIcon("shield");
+    const circle = await loadLucideIcon("circle");
     const fallback = await loadLucideIcon("not-a-real-icon");
-    expect(fallback).toBe(shield);
-    expect(await loadLucideIcon("shield")).toBe(shield);
+    expect(fallback).toBe(circle);
+    expect(await loadLucideIcon("circle")).toBe(circle);
 
     const rocket = await loadLucideIcon("rocket");
-    expect(rocket).not.toBe(shield);
+    expect(rocket).not.toBe(circle);
   });
 
   it("UiIcon 渲染懒加载图标并按 size 设置边长，非法名称标记回退", async () => {
@@ -63,11 +63,11 @@ describe("Lucide 图标按名加载", () => {
     expect(wrapper.find("svg").attributes("width")).toBe("24");
 
     const invalid = mount(UiIcon, { props: { name: "not-a-real-icon" } });
-    expect(invalid.attributes("data-icon")).toBe("shield");
+    expect(invalid.attributes("data-icon")).toBe("circle");
     await nextTick();
     await new Promise((resolve) => setTimeout(resolve, 20));
     await nextTick();
-    expect(invalid.find('svg[data-fake="shield"]').exists()).toBe(true);
+    expect(invalid.find('svg[data-fake="circle"]').exists()).toBe(true);
 
     const labelled = mount(UiIcon, { props: { name: "shield", label: "护盾" } });
     expect(labelled.attributes("role")).toBe("img");
