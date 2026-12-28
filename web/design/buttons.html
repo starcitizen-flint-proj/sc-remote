@@ -215,9 +215,9 @@
     --face-normal: color-mix(in srgb, var(--btn-theme) 20%, var(--bg) 80%);
     --face-active: color-mix(in srgb, var(--btn-theme) 30%, var(--bg) 70%);
     --face-fill: color-mix(in srgb, var(--btn-theme) 50%, var(--bg) 50%);
-    --thin-edge: color-mix(in srgb, var(--btn-theme) 50%, var(--face-normal) 50%);
-    --thin-edge-hi: color-mix(in srgb, var(--btn-theme) 67%, var(--face-normal) 33%);
-    --corner-edge: color-mix(in srgb, var(--btn-theme) 50%, var(--face-normal) 50%);
+    --thin-edge: color-mix(in srgb, var(--btn-theme) 50%, var(--bg) 50%);
+    --thin-edge-hi: color-mix(in srgb, var(--btn-theme) 67%, var(--bg) 33%);
+    --corner-edge: color-mix(in srgb, var(--btn-theme) 50%, var(--bg) 50%);
     position: relative;
     isolation: isolate;
     appearance: none;
@@ -423,7 +423,7 @@
     font-weight: 700;
     line-height: 1;
     letter-spacing: 0.06em;
-    color: color-mix(in srgb, var(--btn-theme) 70%, var(--bg) 30%);
+    color: color-mix(in srgb, var(--btn-theme) 80%, var(--bg) 20%);
     white-space: nowrap;
   }
 
@@ -435,8 +435,8 @@
     --icon-color: var(--state-color);
     --face-normal: color-mix(in srgb, var(--btn-theme) 20%, var(--bg) 80%);
     --face-active: color-mix(in srgb, var(--btn-theme) 30%, var(--bg) 70%);
-    --thin-edge: color-mix(in srgb, var(--btn-theme) 50%, var(--face-normal) 50%);
-    --thin-edge-hi: color-mix(in srgb, var(--btn-theme) 67%, var(--face-normal) 33%);
+    --thin-edge: color-mix(in srgb, var(--btn-theme) 50%, var(--bg) 50%);
+    --thin-edge-hi: color-mix(in srgb, var(--btn-theme) 67%, var(--bg) 33%);
     position: relative;
     isolation: isolate;
     appearance: none;
@@ -528,7 +528,7 @@
     font-weight: 700;
     line-height: 1;
     letter-spacing: 0.06em;
-    color: color-mix(in srgb, var(--btn-theme) 70%, var(--bg) 30%);
+    color: color-mix(in srgb, var(--btn-theme) 80%, var(--bg) 20%);
     white-space: nowrap;
   }
 
@@ -623,7 +623,7 @@
     按住任意按钮可查看 <code>active</code> 态：按钮面背景由 <code>主题色 20% + 页面背景 80%</code> 以 80ms 简单渐变到 <code>主题色 30% + 页面背景 70%</code>，不使用 ripple。
     纵向布局默认 <code>orientation: auto</code>：实际组件高度 ≥ 宽度 × 1.2 时纵向；图标向上对齐、主文本居中、副文本向下对齐。
     禁用态保留自身原有配色，对整个组件统一叠加 <code>opacity: 0.5</code>。
-    鼠标悬停时 1px 细边框由 50% 混合色提亮为 67% 按钮主题色 + 33% 按钮面背景；当前版本不专门支持键盘操作（不设 :focus-visible 焦点态，不实现键盘触发）。
+    鼠标悬停时 1px 细边框由 50% 按钮主题色 + 50% 页面背景提亮为 67% 按钮主题色 + 33% 页面背景；当前版本不专门支持键盘操作（不设 :focus-visible 焦点态，不实现键盘触发）。
     纵向布局固定保留副文本槽位：tap 无副文本或副文本被隐藏时槽位仍占位，保证主文本垂直位置与其它形态按钮一致。
     输入组件未配置图标时默认使用 Lucide <code>circle</code>（switch 状态图标除外）。
     权限类与动作条件类不可操作统一按禁用态 <code>opacity: 0.5</code> 处理，只读展示不算禁用；过程态（switch 过渡、confirm 确认窗口、timed_hold 冷却）不套用禁用态。
@@ -704,7 +704,7 @@
   <section class="panel">
     <div class="panel-head">
       <h2>悬停（细边框 67%）</h2>
-      <span class="hint">仅 1px 细边由 50% 混合色提亮为 67% 按钮主题色 + 33% 按钮面背景 · 80ms ease-out · 当前不做键盘操作</span>
+      <span class="hint">仅 1px 细边由 50% 按钮主题色 + 50% 页面背景提亮为 67% 按钮主题色 + 33% 页面背景 · 80ms ease-out · 当前不做键盘操作</span>
     </div>
     <div class="sw-body">
       <div class="sw-subhead">普通按钮：5 种主题色的悬停静态对照</div>

@@ -1,7 +1,7 @@
 > 类型：入口
 > 权威范围：本仓库文档地图、阅读顺序与文档分工
 > 失效条件：文档或阅读顺序变化时
-> 最后修改：2026-12-23
+> 最后修改：2026-12-27
 
 # 文档地图
 
@@ -15,7 +15,7 @@
 | 分层模块、数据流、多客户端与扩展模型 | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | 动作触发与外部扩展的合规边界 | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | 面板顶栏/画布、组件分层与钉住语义 | [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md) |
-| 初版通用组件清单、进度条样式与方向、输入组件语义 | [UI_COMPONENTS.md](UI_COMPONENTS.md) |
+| 初版通用组件清单、进度条组件与方向、输入组件语义 | [UI_COMPONENTS.md](UI_COMPONENTS.md) |
 | 视觉风格、颜色主题与厂商色板、按钮已确认配色 | [UI_STYLE.md](UI_STYLE.md) |
 | 技术选型、阶段划分、Python 转 Go 的策略 | [DEVELOPMENT.md](DEVELOPMENT.md) |
 | 从 Phase 0 开始实现，各阶段如何验收 | [开发路线第 3 节](DEVELOPMENT.md#3-阶段划分) |
