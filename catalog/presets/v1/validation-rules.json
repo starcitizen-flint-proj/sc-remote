@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "schema_version": 1,
+  "diagnostics": {
+    "E_SCHEMA": {
+      "severity": "error",
+      "summary": "预设不符合 preset.schema.json 的结构约束",
+      "details": "字段缺失、类型错误、枚举非法、互斥字段混用等由 JSON Schema 统一拒绝。"
+    },
+    "E_NON_FINITE": {
+      "severity": "error",
+      "summary": "预设包含 NaN 或 Infinity 等非有限数字",
+      "details": "JSON 不允许非有限数字；对象输入也会被拒绝。"
+    },
+    "E_JSON": {
+      "severity": "error",
+      "summary": "预设文本不是合法 JSON",
+      "details": "仅导入/解析文本时产生。"
+    },
+    "E_MIGRATION": {
+      "severity": "error",
+      "summary": "不支持的预设版本或迁移失败",
+      "details": "当前仅支持 schema_version: 1。"
+    },
+    "E_DUPLICATE_INSTANCE_ID": {
+      "severity": "error",
+      "summary": "同一预设内组件实例 id 重复",
+      "details": "后出现的重复实例位置报错。"
+    },
+    "E_PLACEMENT_OUT_OF_BOUNDS": {
+      "severity": "error",
+      "summary": "组件 placement 超出网格边界",
+      "details": "必须满足 x + w <= columns 且 y + h <= rows。"
+    },
+    "E_MAX_NOT_GREATER_THAN_MIN": {
+      "severity": "error",
+      "summary": "进度条或趋势曲线的 max 不大于 min",
+      "details": "适用于 progress_bar / progress_segmented / progress_fill / progress_circle / progress_circle_segmented / trace。"
+    },
+    "E_MULTIPLY_SHOW_PERCENTAGE_CONFLICT": {
+      "severity": "error",
+      "summary": "进度条同时配置 multiply 与 show_percentage: true",
+      "details": "两者互斥，同时出现按非法配置处理。"
+    },
+    "E_DUPLICATE_CONTEXT_ID": {
+      "severity": "error",
+      "summary": "同一预设集合内 context_id 重复",
+      "details": "由 validatePresetCollection 跨预设校验；未填 context_id 的手动页面不参与。"
+    },
+    "W_RANGE_NOT_INCREASING": {
+      "severity": "warning",
+      "summary": "color_range 或 warning_lamp.ranges 未按 value 严格递增",
+      "details": "不阻断保存/导入；组件仍正常显示，但对应颜色区间不生效（回退静态 color / 隐藏警示灯）。"
+    },
+    "W_UNKNOWN_STATE_PATH": {
+      "severity": "warning",
+      "summary": "binding.path 或 binding.enabled_path 不在状态路径目录中",
+      "details": "不阻断保存/导入（状态树允许未来字段前向兼容）；运行时该路径缺失按组件占位/回退规则处理，通常是拼写错误。"
+    }
+  },
+  "notes": [
+    "结构合法性由 preset.schema.json 唯一决定；本文件只承载语义诊断的稳定代码、级别与说明。",
+    "动作名实时白名单、holdable 与确认窗口执行风险由运行期与 Action Guard 校验，不在单文件离线校验中。",
+    "图标名合法性、非法配置组件的渲染占位属于运行期回退，不产生校验诊断。",
+    "未知路径只告警不拒绝：状态树为描述符派生且允许未来字段。",
+    "共享测试向量见 tests/fixtures/preset-validation-cases.json，各语言实现应对同一批用例产出一致诊断。"
+  ]
+}

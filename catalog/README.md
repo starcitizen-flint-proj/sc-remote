@@ -8,11 +8,16 @@
 catalog/
 ├── presets/v1/
 │   ├── components/<component>.json   # 17 个通用组件的职责、适用/不适用、字段说明、示例、易错点
-│   └── concepts.json                 # 通用概念与规则（预设结构、布局、配色、匹配、绑定、可用性、动作、占位、尺寸）
-└── paths/v1/
-    ├── curated/*.json                # 人工维护的状态路径语义覆盖层（按领域分文件）
-    └── paths.json                    # 由 tools/gen_path_catalog.py 生成的合并产物（类型/presence + 语义 + 未标注路径）
+│   ├── concepts.json                 # 通用概念与规则（预设结构、布局、配色、匹配、绑定、可用性、动作、占位、尺寸）
+│   └── validation-rules.json         # 语义校验诊断代码、级别与说明（稳定代码，供页面/知识库/校验器引用）
+├── paths/v1/
+│   ├── curated/*.json                # 人工维护的状态路径语义覆盖层（按领域分文件）
+│   └── paths.json                    # 由 tools/gen_path_catalog.py 生成的合并产物（类型/presence + 语义 + 未标注路径）
+└── actions/v1/
+    └── actions.json                  # 常用动作静态参考（常用子集，实时白名单仍须运行期查询）
 ```
+
+共享测试向量位于 `tests/fixtures/preset-validation-cases.json`（单预设与跨预设 collection 用例），各语言校验实现应对同一批用例产出一致的 `valid` 与诊断集合。
 
 ## 约定
 
@@ -32,6 +37,19 @@ catalog/
   uv run python tools/gen_path_catalog.py --check
   ```
 - 覆盖层字段：`label`（必填）、`summary`（必填）、`unit`、`enum_meanings`、`recommended_components`（必须为已注册通用组件 id）、`contexts`（内置 8 个上下文 id）、`notes`。
+
+## 校验诊断约定
+
+- 结构合法性由 `contracts/presets/v1/preset.schema.json` 唯一决定；`validation-rules.json` 只登记语义诊断的稳定代码。
+- 诊断分 `error` 与 `warning`：`error` 阻断保存/导入；`warning` 不阻断，界面与 Agent 校验器应展示但不拒绝。
+- `W_UNKNOWN_STATE_PATH` 只告警不拒绝：状态树由描述符派生且允许未来字段；`W_RANGE_NOT_INCREASING` 按文档语义组件仍可显示但对应区间不生效。
+- 动作实时白名单、`holdable` 与运行期回退（非法图标、未注册组件占位）不属于单文件离线校验。
+
+## 静态动作目录
+
+- `actions/v1/actions.json` 是常用动作子集：动作名、分类、中文标签、说明、常见关联状态路径与注意事项。
+- 不代表当前可用集合，也不固化 `holdable`；动作名必须命中游戏实时白名单，且只由浏览器用户手势触发。
+- 动作名必须符合预设 schema 的 `actionName` 约束；`related_paths` 必须指向已标注语义的路径目录条目。
 
 ## 修改流程
 

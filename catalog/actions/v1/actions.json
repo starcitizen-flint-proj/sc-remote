@@ -1,0 +1,520 @@
+{
+  "version": 1,
+  "title": "常用游戏动作静态参考",
+  "notes": [
+    "动作名必须命中游戏实时动作白名单才会成功；本目录只是常用子集与语义说明，不代表当前可用。",
+    "是否 holdable、动作分类与实时可用性以游戏连接时获取的实时白名单为准，不在离线目录中固化。",
+    "未列出的动作不代表不可用；可按动作名格式 pattern ^[a-z0-9_]{1,80}$ 查找实时白名单并补充到本目录。",
+    "动作只由浏览器用户的明确手势触发，并经服务端 Action Guard 校验；任何状态更新都不能触发动作。",
+    "related_paths 表示常见的状态字段配对，不表示动作与状态字段存在强制绑定关系。",
+    "目录整理自工作区上游公开动作清单与预设契约示例，分类仅供检索参考。"
+  ],
+  "actions": [
+    {
+      "action_name": "v_lights",
+      "category": "lights_controller",
+      "label": "外部灯切换",
+      "summary": "切换载具外部灯光开关。",
+      "related_paths": [
+        "vehicle.lights_enabled"
+      ]
+    },
+    {
+      "action_name": "v_lights_on",
+      "category": "lights_controller",
+      "label": "外部灯开启",
+      "summary": "打开载具外部灯光。",
+      "related_paths": [
+        "vehicle.lights_enabled"
+      ]
+    },
+    {
+      "action_name": "v_lights_off",
+      "category": "lights_controller",
+      "label": "外部灯关闭",
+      "summary": "关闭载具外部灯光。",
+      "related_paths": [
+        "vehicle.lights_enabled"
+      ]
+    },
+    {
+      "action_name": "v_toggle_all_doors",
+      "category": "seat_general",
+      "label": "全部舱门切换",
+      "summary": "切换载具所有舱门的开关状态。",
+      "related_paths": [
+        "vehicle.doors.open_state"
+      ]
+    },
+    {
+      "action_name": "v_open_all_doors",
+      "category": "seat_general",
+      "label": "打开全部舱门",
+      "summary": "打开载具所有舱门。",
+      "related_paths": [
+        "vehicle.doors.open_state"
+      ]
+    },
+    {
+      "action_name": "v_close_all_doors",
+      "category": "seat_general",
+      "label": "关闭全部舱门",
+      "summary": "关闭载具所有舱门。",
+      "related_paths": [
+        "vehicle.doors.open_state"
+      ]
+    },
+    {
+      "action_name": "v_toggle_all_doorlocks",
+      "category": "seat_general",
+      "label": "全部舱门锁定切换",
+      "summary": "切换所有舱门的锁定状态。",
+      "related_paths": [
+        "vehicle.doors.lock_state"
+      ]
+    },
+    {
+      "action_name": "v_toggle_landing_system",
+      "category": "spaceship_movement",
+      "label": "起落架切换",
+      "summary": "切换起落架部署状态。",
+      "related_paths": [
+        "vehicle.flight.state.gear"
+      ]
+    },
+    {
+      "action_name": "v_deploy_landing_system",
+      "category": "spaceship_movement",
+      "label": "放下起落架",
+      "summary": "部署/放下起落架。",
+      "related_paths": [
+        "vehicle.flight.state.gear"
+      ]
+    },
+    {
+      "action_name": "v_retract_landing_system",
+      "category": "spaceship_movement",
+      "label": "收起起落架",
+      "summary": "收起起落架。",
+      "related_paths": [
+        "vehicle.flight.state.gear"
+      ]
+    },
+    {
+      "action_name": "v_vtol_toggle",
+      "category": "spaceship_movement",
+      "label": "VTOL 切换",
+      "summary": "切换 VTOL 推进器部署状态。",
+      "related_paths": [
+        "vehicle.flight.state.vtol"
+      ]
+    },
+    {
+      "action_name": "v_transform_cycle",
+      "category": "spaceship_movement",
+      "label": "变形切换",
+      "summary": "循环切换载具变形状态。",
+      "related_paths": [
+        "vehicle.flight.state.transformation"
+      ]
+    },
+    {
+      "action_name": "v_transform_deploy",
+      "category": "spaceship_movement",
+      "label": "展开变形",
+      "summary": "将载具切换到展开形态。",
+      "related_paths": [
+        "vehicle.flight.state.transformation"
+      ]
+    },
+    {
+      "action_name": "v_transform_retract",
+      "category": "spaceship_movement",
+      "label": "收拢变形",
+      "summary": "将载具切换到收拢形态。",
+      "related_paths": [
+        "vehicle.flight.state.transformation"
+      ]
+    },
+    {
+      "action_name": "v_master_mode_cycle",
+      "category": "spaceship_movement",
+      "label": "主模式循环",
+      "summary": "循环切换主模式。",
+      "related_paths": [
+        "vehicle.master_mode.mode"
+      ]
+    },
+    {
+      "action_name": "v_master_mode_set_nav",
+      "category": "spaceship_movement",
+      "label": "切换 NAV 模式",
+      "summary": "将主模式设为 NAV。",
+      "related_paths": [
+        "vehicle.master_mode.mode"
+      ]
+    },
+    {
+      "action_name": "v_master_mode_set_scm",
+      "category": "spaceship_movement",
+      "label": "切换 SCM 模式",
+      "summary": "将主模式设为 SCM。",
+      "related_paths": [
+        "vehicle.master_mode.mode"
+      ]
+    },
+    {
+      "action_name": "v_flight_advanced_hud_toggle",
+      "category": "spaceship_movement",
+      "label": "高级 HUD 切换",
+      "summary": "切换高级 HUD 显示。",
+      "related_paths": [
+        "vehicle.flight.settings.advanced_hud_enabled_scm",
+        "vehicle.flight.settings.advanced_hud_enabled_nav"
+      ]
+    },
+    {
+      "action_name": "v_light_amplification_toggle",
+      "category": "seat_general",
+      "label": "增亮切换",
+      "summary": "切换驾驶舱/座位灯光放大（增亮）。",
+      "related_paths": [
+        "vehicle.flight.settings.flight_light_amplification",
+        "turret.light_amplification"
+      ]
+    },
+    {
+      "action_name": "v_ifcs_vector_decoupling_toggle",
+      "category": "spaceship_movement",
+      "label": "解耦飞行模式切换",
+      "summary": "切换解耦飞行模式（IFCS Coupled）。",
+      "related_paths": [
+        "vehicle.flight.settings.ifcs_coupled.active"
+      ]
+    },
+    {
+      "action_name": "v_ifcs_toggle_esp",
+      "category": "spaceship_movement",
+      "label": "ESP 切换",
+      "summary": "切换增强摇杆精度（ESP）。",
+      "related_paths": [
+        "vehicle.flight.settings.ifcs_esp.active"
+      ]
+    },
+    {
+      "action_name": "v_ifcs_gravity_compensation_toggle",
+      "category": "spaceship_movement",
+      "label": "重力补偿切换",
+      "summary": "切换重力补偿。",
+      "related_paths": [
+        "vehicle.flight.settings.ifcs_gravity_compensation.active"
+      ]
+    },
+    {
+      "action_name": "v_ifcs_toggle_gforce_safety",
+      "category": "spaceship_movement",
+      "label": "G-Safe 切换",
+      "summary": "切换 G-Safe 过载保护（对应 ifcs_g_safe）。",
+      "related_paths": [
+        "vehicle.flight.settings.ifcs_g_safe.active"
+      ]
+    },
+    {
+      "action_name": "v_ifcs_speed_limiter_toggle",
+      "category": "spaceship_movement",
+      "label": "速度限制切换",
+      "summary": "切换速度限制器。",
+      "related_paths": [
+        "vehicle.flight.settings.ifcs_speed_limiter.active"
+      ]
+    },
+    {
+      "action_name": "v_ifcs_proximity_assist_toggle",
+      "category": "spaceship_movement",
+      "label": "近距辅助切换",
+      "summary": "切换近距辅助。",
+      "related_paths": [
+        "vehicle.flight.settings.ifcs_proximity_assist.active"
+      ]
+    },
+    {
+      "action_name": "v_ifcs_stability_toggle",
+      "category": "spaceship_movement",
+      "label": "稳定辅助切换",
+      "summary": "切换稳定辅助。",
+      "related_paths": [
+        "vehicle.flight.settings.ifcs_stability.active"
+      ]
+    },
+    {
+      "action_name": "v_ifcs_core_toggle",
+      "category": "spaceship_movement",
+      "label": "IFCS 核心切换",
+      "summary": "切换 IFCS 核心。",
+      "related_paths": [
+        "vehicle.flight.settings.ifcs_core.active"
+      ]
+    },
+    {
+      "action_name": "v_ifcs_wind_compensation_toggle",
+      "category": "spaceship_movement",
+      "label": "风力补偿切换",
+      "summary": "切换风力补偿。",
+      "related_paths": [
+        "vehicle.flight.settings.ifcs_wind_compensation.active"
+      ]
+    },
+    {
+      "action_name": "v_ifcs_command_toggle",
+      "category": "spaceship_movement",
+      "label": "指令行为切换",
+      "summary": "切换指令行为（控制面，对应 ifcs_command_behaviour）。",
+      "related_paths": [
+        "vehicle.flight.settings.ifcs_command_behaviour.active"
+      ]
+    },
+    {
+      "action_name": "v_power_toggle",
+      "category": "spaceship_power",
+      "label": "能源系统切换",
+      "summary": "切换载具能源系统总开关。",
+      "related_paths": [
+        "vehicle.power.powerplants"
+      ]
+    },
+    {
+      "action_name": "v_power_set_on",
+      "category": "spaceship_power",
+      "label": "能源系统开启",
+      "summary": "开启载具能源系统。",
+      "related_paths": [
+        "vehicle.power.powerplants"
+      ]
+    },
+    {
+      "action_name": "v_power_set_off",
+      "category": "spaceship_power",
+      "label": "能源系统关闭",
+      "summary": "关闭载具能源系统。",
+      "related_paths": [
+        "vehicle.power.powerplants"
+      ]
+    },
+    {
+      "action_name": "v_power_toggle_shields",
+      "category": "spaceship_power",
+      "label": "护盾电源切换",
+      "summary": "切换护盾发生器供电。",
+      "related_paths": [
+        "vehicle.power.shield_generators"
+      ]
+    },
+    {
+      "action_name": "v_power_toggle_thrusters",
+      "category": "spaceship_power",
+      "label": "推进器电源切换",
+      "summary": "切换引擎/推进器供电。",
+      "related_paths": [
+        "vehicle.power.engines"
+      ]
+    },
+    {
+      "action_name": "v_power_toggle_weapons",
+      "category": "spaceship_power",
+      "label": "武器电源切换",
+      "summary": "切换武器系统供电。",
+      "related_paths": [
+        "vehicle.power.weapons"
+      ]
+    },
+    {
+      "action_name": "v_toggle_qdrive_engagement",
+      "category": "spaceship_quantum",
+      "label": "量子引擎切换",
+      "summary": "切换量子引擎启动/关闭。",
+      "related_paths": [
+        "vehicle.quantum_travel.state"
+      ]
+    },
+    {
+      "action_name": "v_quantum_jump",
+      "category": "spaceship_quantum",
+      "label": "量子跳跃",
+      "summary": "执行量子跳跃；与 confirm 组件配合可降低误触风险。",
+      "related_paths": [
+        "vehicle.quantum_travel.state"
+      ],
+      "notes": [
+        "来自预设契约示例；高危动作建议绑定 confirm。"
+      ]
+    },
+    {
+      "action_name": "v_invoke_ping",
+      "category": "spaceship_radar",
+      "label": "雷达脉冲",
+      "summary": "触发一次雷达脉冲扫描。",
+      "notes": [
+        "来自预设契约示例。"
+      ]
+    },
+    {
+      "action_name": "v_scan",
+      "category": "spaceship_scanning",
+      "label": "扫描",
+      "summary": "触发扫描动作。",
+      "notes": [
+        "来自预设契约示例；若实时白名单无此动作请改用 v_scanning_trigger_scan。"
+      ]
+    },
+    {
+      "action_name": "v_scanning_trigger_scan",
+      "category": "spaceship_scanning",
+      "label": "触发扫描",
+      "summary": "触发一次扫描。"
+    },
+    {
+      "action_name": "v_inc_scan_focus_level",
+      "category": "spaceship_scanning",
+      "label": "提高扫描聚焦等级",
+      "summary": "提高扫描聚焦等级。"
+    },
+    {
+      "action_name": "v_weapon_gimbals_state_toggle",
+      "category": "spaceship_weapons",
+      "label": "万向节锁定切换",
+      "summary": "切换武器万向节锁定状态。",
+      "related_paths": [
+        "weapons.settings.gimbals_locked"
+      ]
+    },
+    {
+      "action_name": "v_weapon_pip_toggle_lead_lag",
+      "category": "spaceship_weapons",
+      "label": "前置/滞后瞄准点切换",
+      "summary": "在 lead 与 lag 瞄准点之间切换（对应 use_lag_pips）。",
+      "related_paths": [
+        "weapons.settings.use_lag_pips"
+      ]
+    },
+    {
+      "action_name": "v_weapon_pip_fade_toggle",
+      "category": "spaceship_weapons",
+      "label": "瞄准点淡出切换",
+      "summary": "切换瞄准点淡出。",
+      "related_paths": [
+        "weapons.settings.use_fading_pips"
+      ]
+    },
+    {
+      "action_name": "v_weapon_pip_prec_line_toggle",
+      "category": "spaceship_weapons",
+      "label": "精确瞄准线切换",
+      "summary": "切换精确瞄准线。",
+      "related_paths": [
+        "weapons.settings.precision_lines"
+      ]
+    },
+    {
+      "action_name": "v_weapon_staggered_fire_toggle",
+      "category": "spaceship_weapons",
+      "label": "错开射击切换",
+      "summary": "切换错开射击。",
+      "related_paths": [
+        "weapons.settings.staggered_fire"
+      ]
+    },
+    {
+      "action_name": "v_weapon_ui_scale_toggle",
+      "category": "spaceship_weapons",
+      "label": "武器界面放大切换",
+      "summary": "切换武器界面放大显示。",
+      "related_paths": [
+        "weapons.settings.magnified_ui"
+      ]
+    },
+    {
+      "action_name": "v_weapon_pip_combination_type_toggle",
+      "category": "spaceship_weapons",
+      "label": "单瞄准点模式切换",
+      "summary": "切换单瞄准点/组合瞄准点模式（对应 use_single_pips）。",
+      "related_paths": [
+        "weapons.settings.use_single_pips"
+      ]
+    },
+    {
+      "action_name": "toggle_flashlight",
+      "category": "player",
+      "label": "手电切换",
+      "summary": "切换角色手电。"
+    },
+    {
+      "action_name": "visor_wipe",
+      "category": "player",
+      "label": "擦拭面罩",
+      "summary": "擦拭头盔面罩。"
+    },
+    {
+      "action_name": "v_flightready",
+      "category": "spaceship_general",
+      "label": "飞行就绪",
+      "summary": "切换飞行就绪状态。"
+    },
+    {
+      "action_name": "v_self_destruct",
+      "category": "spaceship_general",
+      "label": "自毁",
+      "summary": "启动载具自毁；高危动作，建议绑定 confirm。",
+      "notes": [
+        "高危动作，建议绑定 confirm 组件。"
+      ]
+    },
+    {
+      "action_name": "v_toggle_docking_request",
+      "category": "spaceship_docking",
+      "label": "对接请求切换",
+      "summary": "切换对接请求。"
+    },
+    {
+      "action_name": "v_toggle_mining_laser_type",
+      "category": "spaceship_mining",
+      "label": "采矿激光类型切换",
+      "summary": "切换采矿激光类型。"
+    },
+    {
+      "action_name": "v_mining_use_consumable1",
+      "category": "spaceship_mining",
+      "label": "使用采矿消耗品 1",
+      "summary": "使用 1 号采矿消耗品。"
+    },
+    {
+      "action_name": "v_jettison_volatile_cargo",
+      "category": "spaceship_mining",
+      "label": "抛离挥发性货物",
+      "summary": "抛离挥发性货物。"
+    },
+    {
+      "action_name": "v_salvage_toggle_gimbal_mode",
+      "category": "spaceship_salvage",
+      "label": "打捞万向节模式切换",
+      "summary": "切换打捞万向节模式。"
+    },
+    {
+      "action_name": "v_salvage_reset_gimbal",
+      "category": "spaceship_salvage",
+      "label": "重置打捞万向节",
+      "summary": "重置打捞万向节。"
+    },
+    {
+      "action_name": "v_salvage_focus_fracture",
+      "category": "spaceship_salvage",
+      "label": "打捞聚焦：裂解",
+      "summary": "将打捞聚焦切换到裂解模式。"
+    },
+    {
+      "action_name": "v_salvage_focus_disintegrate",
+      "category": "spaceship_salvage",
+      "label": "打捞聚焦：分解",
+      "summary": "将打捞聚焦切换到分解模式。"
+    }
+  ]
+}

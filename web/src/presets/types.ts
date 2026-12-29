@@ -51,6 +51,16 @@ export interface Preset {
   components: ComponentInstance[];
 }
 
+export type PresetDiagnosticSeverity = "error" | "warning";
+
+export interface PresetDiagnostic {
+  severity: PresetDiagnosticSeverity;
+  code: string;
+  /** JSONPath 风格的位置，例如 $.components[0].config.color_range */
+  path: string;
+  message: string;
+}
+
 export type PresetValidationResult =
-  | { ok: true; preset: Preset }
-  | { ok: false; errors: string[] };
+  | { ok: true; preset: Preset; diagnostics: PresetDiagnostic[] }
+  | { ok: false; errors: string[]; diagnostics: PresetDiagnostic[] };
