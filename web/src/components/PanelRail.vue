@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 
-import {
-  contextIcon,
-  contextLabel,
-  contextShortLabel,
-} from "../contexts";
+import { contextIcon, contextLabel } from "../contexts";
 import type { RailPlacement } from "../shell/railPlacement";
+import { loadRailSettings, saveRailSettings } from "../shell/railSettings";
 import { useRemoteConnection } from "../stores/connection";
 import { useContextStore } from "../stores/context";
 import { useEditorStore } from "../stores/editor";
@@ -29,6 +26,8 @@ const context = useContextStore();
 const editor = useEditorStore();
 const presetStore = usePresetStore();
 
+const railExpanded = ref(loadRailSettings().expanded);
+
 const connectionLabel = computed(() => {
   if (connection.status === "connected") return "遥测已连接";
   if (connection.status === "connecting") return "连接中…";
@@ -49,22 +48,31 @@ const sessionLabel = computed(() => {
   if (!session.authenticated) return "未配对";
   return session.permission === "controller" ? "控制权限" : "只读权限";
 });
-const sessionShortLabel = computed(() => {
-  if (!session.authenticated) return "未配对";
-  return session.permission === "controller" ? "控制" : "只读";
-});
 const sessionIcon = computed(() => (session.canControl ? "shield-check" : "eye"));
 const contextText = computed(() => contextLabel(context.currentId));
-const contextShort = computed(() => contextShortLabel(context.currentId));
 const contextGlyph = computed(() => contextIcon(context.currentId));
 const modeLabel = computed(() => (presetStore.pinned ? "已钉住" : "自动"));
 const pinLabel = computed(() => (presetStore.pinned ? "解除钉住" : "钉住"));
 const editLabel = computed(() => (editor.editing ? "退出编辑" : "编辑布局"));
+const toggleLabel = computed(() => (railExpanded.value ? "收起侧栏" : "展开侧栏"));
 const activePresetLabel = computed(() => {
   const item = presetStore.presetOptions.find((option) => option.id === presetStore.activeId);
   if (!item) return "";
   return `${item.name}${item.contextId ? ` · ${contextLabel(item.contextId)}` : ""}`;
 });
+
+function setRailExpanded(next: boolean): void {
+  railExpanded.value = next;
+  saveRailSettings({ expanded: next });
+}
+
+function toggleRail(): void {
+  setRailExpanded(!railExpanded.value);
+}
+
+function expandRailForPreset(): void {
+  if (!railExpanded.value) setRailExpanded(true);
+}
 
 function onSelectPreset(event: Event): void {
   const value = (event.target as HTMLSelectElement).value;
@@ -76,16 +84,23 @@ function onSelectPreset(event: Event): void {
 <template>
   <header
     class="panel-rail"
-    :class="`panel-rail--${placement}`"
+    :class="[
+      `panel-rail--${placement}`,
+      {
+        'panel-rail--expanded': placement === 'left' && railExpanded,
+        'panel-rail--collapsed': placement === 'left' && !railExpanded,
+      },
+    ]"
     :data-rail-placement="placement"
+    :data-rail-expanded="placement === 'left' ? String(railExpanded) : undefined"
   >
     <div class="panel-rail__group panel-rail__status">
       <template v-if="placement === 'left'">
         <div class="panel-rail__status-stack">
           <span
-            class="panel-rail__connection"
+            class="panel-rail__item panel-rail__connection"
             :class="`panel-rail__connection--${connectionTone}`"
-            :title="connectionLabel"
+            :title="`连接状态：${connectionLabel}`"
           >
             <UiIcon
               :name="connectionIcon"
@@ -93,34 +108,53 @@ function onSelectPreset(event: Event): void {
               :label="`连接状态：${connectionLabel}`"
               :class="{ 'panel-rail__spin': connectionConnecting }"
             />
+            <span v-if="railExpanded" class="panel-rail__item-text">{{ connectionLabel }}</span>
           </span>
-          <span class="panel-rail__permission" :title="sessionLabel">
+          <span class="panel-rail__item panel-rail__permission" :title="`权限：${sessionLabel}`">
             <UiIcon :name="sessionIcon" :size="18" :label="`权限：${sessionLabel}`" />
-            <span class="panel-rail__short-label">{{ sessionShortLabel }}</span>
+            <span v-if="railExpanded" class="panel-rail__item-text">{{ sessionLabel }}</span>
           </span>
+          <div
+            class="panel-rail__item panel-rail__context"
+            data-testid="current-context"
+            :title="`上下文：${contextText} · ${modeLabel}`"
+          >
+            <UiIcon
+              :name="contextGlyph"
+              :size="20"
+              :label="`上下文：${contextText} · ${modeLabel}`"
+            />
+            <span v-if="railExpanded" class="panel-rail__context-text">
+              <span class="panel-rail__context-name">{{ contextText }}</span>
+              <span class="panel-rail__context-mode">{{ modeLabel }}</span>
+            </span>
+          </div>
         </div>
       </template>
       <template v-else>
         <StatusBadge :label="connectionLabel" :tone="connectionTone" />
         <StatusBadge :label="sessionLabel" :tone="session.canControl ? 'warn' : 'neutral'" />
+        <div class="panel-rail__context" data-testid="current-context">
+          上下文：{{ contextText }} · {{ modeLabel }}
+        </div>
       </template>
-      <div
-        class="panel-rail__context"
-        data-testid="current-context"
-        :title="`上下文：${contextText} · ${modeLabel}`"
-      >
-        <template v-if="placement === 'left'">
-          <UiIcon :name="contextGlyph" :size="20" />
-          <span class="panel-rail__context-name">{{ contextShort }}</span>
-          <span class="panel-rail__context-mode">{{ modeLabel }}</span>
-        </template>
-        <template v-else>上下文：{{ contextText }} · {{ modeLabel }}</template>
-      </div>
     </div>
 
     <div class="panel-rail__group panel-rail__switch">
-      <label class="panel-rail__field">
+      <template v-if="placement === 'left' && !railExpanded">
+        <button
+          type="button"
+          class="panel-rail__button"
+          aria-label="展开并选择预设"
+          title="展开并选择预设"
+          @click="expandRailForPreset"
+        >
+          <UiIcon name="layout-grid" :size="20" />
+        </button>
+      </template>
+      <label v-else class="panel-rail__field">
         <span v-if="placement === 'top'">预设</span>
+        <span v-else class="panel-rail__field-label">预设</span>
         <select
           class="panel-rail__select"
           aria-label="切换预设"
@@ -144,6 +178,7 @@ function onSelectPreset(event: Event): void {
       >
         <template v-if="placement === 'left'">
           <UiIcon :name="presetStore.pinned ? 'pin-off' : 'pin'" :size="20" />
+          <span v-if="railExpanded" class="panel-rail__item-text">{{ pinLabel }}</span>
         </template>
         <template v-else>{{ pinLabel }}</template>
       </button>
@@ -161,6 +196,7 @@ function onSelectPreset(event: Event): void {
       >
         <template v-if="placement === 'left'">
           <UiIcon :name="editor.editing ? 'check' : 'pencil'" :size="20" />
+          <span v-if="railExpanded" class="panel-rail__item-text">{{ editLabel }}</span>
         </template>
         <template v-else>{{ editLabel }}</template>
       </button>
@@ -174,8 +210,21 @@ function onSelectPreset(event: Event): void {
       >
         <template v-if="placement === 'left'">
           <UiIcon name="settings" :size="20" />
+          <span v-if="railExpanded" class="panel-rail__item-text">设置</span>
         </template>
         <template v-else>设置</template>
+      </button>
+      <button
+        v-if="placement === 'left'"
+        type="button"
+        class="panel-rail__button panel-rail__toggle"
+        :aria-expanded="railExpanded"
+        :aria-label="toggleLabel"
+        :title="toggleLabel"
+        @click="toggleRail"
+      >
+        <UiIcon :name="railExpanded ? 'panel-left-close' : 'panel-left-open'" :size="20" />
+        <span v-if="railExpanded" class="panel-rail__item-text">{{ toggleLabel }}</span>
       </button>
     </div>
   </header>
@@ -258,18 +307,23 @@ function onSelectPreset(event: Event): void {
   color: var(--sc-base);
 }
 
-/* 左侧竖栏：沿长边方向布置，内容纵向堆叠并占满栏宽 */
+/* 左侧竖栏：收起仅图标（约 60px），展开图标 + 文字（约 184px） */
 .panel-rail--left {
-  width: clamp(88px, 12vw, 96px);
+  width: 60px;
   height: 100%;
   flex-direction: column;
   flex-wrap: nowrap;
   align-items: stretch;
   gap: 12px;
-  padding: 8px;
+  padding: 6px;
   overflow-y: auto;
   border-right: 1px solid var(--sc-border);
   border-bottom: none;
+}
+
+.panel-rail--left.panel-rail--expanded {
+  width: 184px;
+  padding: 8px;
 }
 
 .panel-rail--left .panel-rail__group {
@@ -287,23 +341,35 @@ function onSelectPreset(event: Event): void {
 .panel-rail__status-stack {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  align-items: stretch;
+  gap: 4px;
   width: 100%;
 }
 
-.panel-rail__connection,
-.panel-rail__permission {
+.panel-rail__item {
   display: flex;
-  flex-direction: column;
   align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 6px;
+  box-sizing: border-box;
+  color: var(--sc-muted);
+  font-size: 0.76rem;
+  line-height: 1.25;
+}
+
+.panel-rail--collapsed .panel-rail__item {
+  flex-direction: column;
   justify-content: center;
   gap: 2px;
-  width: 100%;
-  color: var(--sc-muted);
-  font-size: 0.7rem;
-  line-height: 1.2;
+  padding: 4px 0;
   text-align: center;
+}
+
+.panel-rail--expanded .panel-rail__item {
+  justify-content: flex-start;
+  text-align: left;
 }
 
 .panel-rail__connection--ok {
@@ -328,24 +394,31 @@ function onSelectPreset(event: Event): void {
   }
 }
 
-.panel-rail--left .panel-rail__context {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  width: 100%;
-  padding: 4px 0;
+.panel-rail__item-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-rail__context {
   border-top: 1px solid var(--sc-border);
   border-bottom: 1px solid var(--sc-border);
-  font-size: 0.74rem;
-  line-height: 1.3;
-  text-align: center;
-  white-space: normal;
+}
+
+.panel-rail__context-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
 }
 
 .panel-rail__context-name {
+  overflow: hidden;
   color: var(--sc-text);
   font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .panel-rail__context-mode {
@@ -358,6 +431,10 @@ function onSelectPreset(event: Event): void {
   align-items: stretch;
   gap: 4px;
   width: 100%;
+}
+
+.panel-rail__field-label {
+  font-size: 0.72rem;
 }
 
 .panel-rail--left .panel-rail__select {
@@ -377,6 +454,18 @@ function onSelectPreset(event: Event): void {
   padding: 6px 4px;
   font-size: 0.78rem;
   line-height: 1.2;
+}
+
+.panel-rail--left.panel-rail--expanded .panel-rail__button {
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  text-align: left;
+}
+
+.panel-rail--left .panel-rail__toggle {
+  margin-top: 4px;
+  border-color: color-mix(in srgb, var(--sc-border) 60%, transparent);
 }
 
 @media (max-width: 720px) {

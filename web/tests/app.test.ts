@@ -100,10 +100,10 @@ describe("Vue 应用骨架", () => {
     const wrapper = mount(App, { global: { plugins: [pinia, router] } });
     await flushPromises();
 
-    expect(wrapper.text()).toContain("默认只读面板");
+    expect(wrapper.find("button[aria-label='展开并选择预设']").exists()).toBe(true);
     expect(wrapper.text()).toContain("速度");
-    expect(wrapper.find(".panel-rail__permission").attributes("title")).toBe("只读权限");
-    const currentContext = wrapper.find("[data-testid='current-context']").text();
+    expect(wrapper.find(".panel-rail__permission").attributes("title")).toBe("权限：只读权限");
+    const currentContext = wrapper.find("[data-testid='current-context']").attributes("title");
     expect(currentContext).toContain("—");
     expect(currentContext).toContain("自动");
     expect(wrapper.find("[data-testid='canvas-viewport']").exists()).toBe(true);
@@ -116,12 +116,13 @@ describe("Vue 应用骨架", () => {
     const settingsButton = wrapper.find("[data-testid='open-settings']");
     await settingsButton.trigger("click");
     expect(wrapper.text()).toContain("画布缩放");
+    expect(wrapper.text()).toContain("当前：默认只读面板");
     expect(wrapper.find("[data-testid='zoom-percent']").text()).toBe("100%");
     await wrapper.find("[aria-label='放大']").trigger("click");
     expect(wrapper.find("[data-testid='zoom-percent']").text()).toBe("105%");
     const pinButton = wrapper.find("button[aria-label='钉住']");
     await pinButton.trigger("click");
-    expect(wrapper.find("[data-testid='current-context']").text()).toContain("已钉住");
+    expect(wrapper.find("[data-testid='current-context']").attributes("title")).toContain("已钉住");
   });
 
   it("编辑模式：选择组件、添加组件与撤销，修改即时保存", async () => {

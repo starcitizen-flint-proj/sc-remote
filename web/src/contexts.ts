@@ -15,18 +15,6 @@ export function contextLabel(contextId: string | null | undefined): string {
   return CONTEXT_LABELS[contextId] ?? contextId;
 }
 
-/** 常驻栏竖栏用的上下文短名（2–4 个汉字）。 */
-export const CONTEXT_SHORT_LABELS: Readonly<Record<string, string>> = {
-  menu_loading: "菜单",
-  turret: "炮塔",
-  quantum_travel: "量子",
-  mining: "采矿",
-  salvage: "打捞",
-  ship_combat: "战斗",
-  ship_flight: "飞行",
-  on_foot: "徒步",
-};
-
 /** 内置上下文对应的 Lucide 图标名。 */
 export const CONTEXT_ICONS: Readonly<Record<string, string>> = {
   menu_loading: "menu",
@@ -39,10 +27,6 @@ export const CONTEXT_ICONS: Readonly<Record<string, string>> = {
   on_foot: "footprints",
 };
 
-export function contextShortLabel(contextId: string | null | undefined): string {
-  if (!contextId) return "—";
-  return CONTEXT_SHORT_LABELS[contextId] ?? contextLabel(contextId);
-}
 
 export function contextIcon(contextId: string | null | undefined): string {
   if (!contextId) return "compass";
