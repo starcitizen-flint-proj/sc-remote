@@ -7,7 +7,7 @@
 
 ## 当前阶段
 
-**Phase 1A 已完成（离线检查、实际进程冒烟、Windows 宿主机联调与浏览器验收均已确认通过）；Phase 1B 已落地（服务端 Action Guard、权限降权、最小审计与前端保护盖动作交互，实机动作按钮导入确认可用）；Phase 2 界面架构方向与初版通用组件清单已确认（见 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`），视觉风格已收敛到通用输入组件（按钮 / 开关）、全部通用显示组件（`value`、进度条、环形进度条、`trace`、`lamp`、`title`、`text`）与通用静态组件（`icon`、`line`）视觉规范（深色-only、默认主题色值、厂商颜色主题、按下态、横向与纵向布局、宽高两套尺寸档位、文本溢出、开关状态、禁用透明度、数值组件尺寸与配色排版回退、进度条排版与填充规则、标题 / 文本排版、文本溢出配置以及 hold / timed_hold / confirm 状态动效等见 `docs/UI_STYLE.md`）；视觉规范与组件配置 schema 已收敛（含 Availability 四态：`switch` 与输入组件绑定新增可选 `enabled_path` + `enabled_cases`）；Phase 2 通用组件 UI 的 17 个通用组件、界面级弹框与非法配置/未注册占位已全部落地，新预设 schema、组件 manifest/注册表、面板基础渲染、顶栏/画布缩放适配、多预设与上下文自动切换/钉住、编辑模式、预设语义目录/状态路径目录/静态动作目录与编辑器两层配置帮助已落地，下一步推进正式主题设置界面与动作白名单下发；Phase 2 前置轨道 A（规范化字段与契约扩展 A1–A6，含本地化与显示文本约定）与轨道 B（服务端 Context Engine 与内置 8 个上下文）已落地；Phase 2 前置轨道 C 的色卡整理、服务端主题目录加载/接口与前端主题目录解析、设置持久化、跟随厂商匹配及最浅面板槽位变量接入已落地（正式主题设置界面与完整组件套用待 Phase 2 面板实现），Phase 2 完整画布与面板功能尚未全部实现。**
+**Phase 1A 已完成（离线检查、实际进程冒烟、Windows 宿主机联调与浏览器验收均已确认通过）；Phase 1B 已落地（服务端 Action Guard、权限降权、最小审计与前端保护盖动作交互，实机动作按钮导入确认可用）；Phase 2 界面架构方向与初版通用组件清单已确认（见 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`），视觉风格已收敛到通用输入组件（按钮 / 开关）、全部通用显示组件（`value`、进度条、环形进度条、`trace`、`lamp`、`title`、`text`）与通用静态组件（`icon`、`line`）视觉规范（深色-only、默认主题色值、厂商颜色主题、按下态、横向与纵向布局、宽高两套尺寸档位、文本溢出、开关状态、禁用透明度、数值组件尺寸与配色排版回退、进度条排版与填充规则、标题 / 文本排版、文本溢出配置以及 hold / timed_hold / confirm 状态动效等见 `docs/UI_STYLE.md`）；视觉规范与组件配置 schema 已收敛（含 Availability 四态：`switch` 与输入组件绑定新增可选 `enabled_path` + `enabled_cases`）；Phase 2 通用组件 UI 的 17 个通用组件、界面级弹框与非法配置/未注册占位已全部落地，新预设 schema、组件 manifest/注册表、面板基础渲染、常驻栏（顶部/左侧自适应）/画布缩放适配、多预设与上下文自动切换/钉住、编辑模式、预设语义目录/状态路径目录/静态动作目录与编辑器两层配置帮助已落地，下一步推进正式主题设置界面与动作白名单下发；Phase 2 前置轨道 A（规范化字段与契约扩展 A1–A6，含本地化与显示文本约定）与轨道 B（服务端 Context Engine 与内置 8 个上下文）已落地；Phase 2 前置轨道 C 的色卡整理、服务端主题目录加载/接口与前端主题目录解析、设置持久化、跟随厂商匹配及最浅面板槽位变量接入已落地（正式主题设置界面与完整组件套用待 Phase 2 面板实现），Phase 2 完整画布与面板功能尚未全部实现。**
 
 - Phase 0：目录与工具链、`contracts/v1/` 契约与跨语言校验用例、`TelemetrySource`、Mock、JSONL 回放、规范化状态与快照/增量生成、浏览器 `NormalizedStateStore`、会话权限判定与动作状态映射。
 - Phase 1A：Vue 3 + TypeScript + Vite 前端骨架与配对流程、WebSocket 连接 Store、四种只读显示组件与组件注册表、预设 schema/存储/导入导出；服务端管理入口、配对与会话、HTTP/WS、实时广播、录制、真实 `GameLink` 与启动器。
@@ -91,10 +91,10 @@
     - 契约示例 `default.json`、`action-buttons.json` 更新为新组件；旧 Phase 1A 组件实现移除；
     - 组件 manifest / 注册表 `web/src/components/registry.ts` 接入 17 个 manifest，使用共享 schema 校验组件配置与实例；未知组件 / 非法配置显示 `UiPlaceholder`；
     - 面板基础渲染 `PresetRenderer` / `ComponentRenderer` / `BoundTrace` / `BoundInput` 按 `layout` 与 `placement` 绝对定位，覆盖 17 个组件状态绑定、`switch` 四态、`value` 警示灯与 `trace` 采样；输入组件经现有连接与 `actionRuntime` 发送动作，含权限 / 连接门控、不可用提示、发送中与结果反馈、5 秒结果未知标记与界面级弹框；
-    - 面板壳与画布：常驻顶栏展示连接/权限/上下文（自动或已钉住）、预设切换与钉住按钮、设置入口，编辑布局入口暂为禁用占位；设置抽屉提供画布缩放（`manual | fit`、50%–200%、5% 步进、视口变化重算、`sc-remote.canvas-settings.v1` 本地持久化）与预设导入/导出/恢复默认/删除；
+    - 面板壳与画布：常驻栏展示连接/权限/上下文（自动或已钉住）、预设切换与钉住按钮、编辑布局与设置入口；常驻栏按视口宽高比在顶部横栏与左侧竖栏间自适应切换（进入左栏 1.25、退回顶部 1.15 滞回；左侧竖栏状态与上下文分行、预设选择占满栏宽、按钮全宽且最小高度 40px），抽屉遮罩、提示与视口测量以常驻栏以外内容区域为锚点；设置抽屉提供画布缩放（`manual | fit`、50%–200%、5% 步进、视口变化重算、`sc-remote.canvas-settings.v1` 本地持久化）与预设导入/导出/恢复默认/删除；
     - 多预设与上下文：本地预设集合持久化、`context.changed` 消费与 `context_id` 映射自动切换、无匹配回退手动预设、手动切换/钉住、`{ active_preset_id, pinned }` 本地持久化与失效回退、重复 `context_id` 拒绝；连接断开清空上下文；
     - 编辑模式：顶栏编辑开关与编辑抽屉；画布拖动/缩放按整数格吸附、最小 `1×1` 格、选中高亮与缩放手柄、编辑态拦截组件动作；新增组件默认尺寸（静态/输入 `2×1`、显示 `4×2`）放首个空位，无空位拒绝并提示；组件上移/下移、删除、placement 数值编辑；预设元数据/`style`/`layout` 编辑；`SchemaForm` 按 schema 生成 17 个组件的 `config` / `binding` / `action` 结构化表单（含条件列表增删与可用性拆分切换）并提供 JSON 编辑切换；每次有效修改即时校验保存，撤销/重做按编辑会话维护；
-    - 测试位于 `web/tests/features.test.ts`（已更新）、`web/tests/presetBinding.test.ts`、`web/tests/panelShell.test.ts`（新增），前端 typecheck、Vitest 与生产构建通过。
+    - 测试位于 `web/tests/features.test.ts`（已更新）、`web/tests/presetBinding.test.ts`、`web/tests/panelShell.test.ts`、`web/tests/railPlacement.test.ts`、`web/tests/railLayout.test.ts`，前端 typecheck、Vitest 与生产构建通过。
   - 预设帮助与语义资产（已落地）：
     - 语义目录 `catalog/presets/v1/`：17 个通用组件的职责、适用/不适用、字段语义、可校验示例与易错点，通用概念条目 `concepts.json`，诊断规则 `validation-rules.json`；覆盖率测试约束 schema 每个配置字段必须有说明、无多余字段、与注册表一致、示例全部通过预设校验；
     - 独立状态路径目录 `catalog/paths/v1/`：人工语义覆盖层按领域分文件，`tools/gen_path_catalog.py` 从 v2 状态 schema 派生路径/类型/presence 并合并生成 `paths.json`，一致性测试校验产物与源同步；当前仅标注常用路径（含全部 IFCS Availability 成对字段并覆盖 8 个内置上下文），未标注路径仍列出但不阻断使用；
