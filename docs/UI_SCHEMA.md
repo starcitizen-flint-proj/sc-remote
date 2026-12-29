@@ -366,7 +366,7 @@
     "orientation": "auto"
   },
   "binding": {
-    "path": "vehicle.state.lights_enabled",
+    "path": "vehicle.lights_enabled",
     "cases": [
       { "match": { "eq": true }, "state": "on" },
       { "match": { "eq": false }, "state": "off" }
@@ -398,19 +398,19 @@
   - 过程态（`opening` / `closing`）优先：显示 BUSY、禁止点击、不弹不可用提示，不叠加禁用外观，不受 `enabled=false` 影响；
   - 没有过渡态的数据源不配置 `opening` / `closing` case，不显示 BUSY；`opening` / `closing` 期间禁止点击。
 - 数据字段参考（`sc-data-interface-docs/reference/upstream/fields.toml`）：
-  - Bool + `Toggle`：如 `vehicle.state.lights_enabled`、`vehicle.state.power.engines/weapons/shield_generators`、`weapons.settings.*`；
+  - Bool + `Toggle`：如 `vehicle.lights_enabled`、`vehicle.power.engines/weapons/shield_generators`、`weapons.settings.*`；
   - 部署枚举 `VehicleComponentDeploymentState`：`gear` / `vtol` / `transformation` 为 `UNSPECIFIED / RETRACTED / DEPLOYING / DEPLOYED / RETRACTING`，映射 `RETRACTED→off`、`DEPLOYED→on`、`DEPLOYING→opening`、`RETRACTING→closing`，`UNSPECIFIED`/缺失走禁用默认；可选路径缺失不是 `UNSPECIFIED` 的别名；
   - 门状态枚举：`OPENED/CLOSED`、`UNLOCKED/LOCKED`，另有 `UNSPECIFIED` 走禁用默认；
   - Availability（12 个 IFCS 设置）：以 `path = <field>.active`、`enabled_path = <field>.enabled` 配合 `enabled_cases` 表达四态：`enabled=true, active=true` 开；`enabled=true, active=false` 关；`enabled=false, active=true` 开 + 禁用；`enabled=false, active=false` 关 + 禁用；`enabled=false` 不可操作。示例：
     ```jsonc
     "binding": {
-      "path": "vehicle.state.flight.settings.ifcs_coupled.active",
+      "path": "vehicle.flight.settings.ifcs_coupled.active",
       "cases": [
         { "match": { "eq": true }, "state": "on" },
         { "match": { "eq": false }, "state": "off" }
       ],
       "default": { "state": "off" },
-      "enabled_path": "vehicle.state.flight.settings.ifcs_coupled.enabled",
+      "enabled_path": "vehicle.flight.settings.ifcs_coupled.enabled",
       "enabled_cases": [
         { "match": { "eq": true }, "enabled": true },
         { "match": { "eq": false }, "enabled": false }

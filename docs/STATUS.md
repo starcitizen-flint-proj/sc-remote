@@ -7,7 +7,7 @@
 
 ## 当前阶段
 
-**Phase 1A 已完成（离线检查、实际进程冒烟、Windows 宿主机联调与浏览器验收均已确认通过）；Phase 1B 已落地（服务端 Action Guard、权限降权、最小审计与前端保护盖动作交互，实机动作按钮导入确认可用）；Phase 2 界面架构方向与初版通用组件清单已确认（见 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`），视觉风格已收敛到通用输入组件（按钮 / 开关）、全部通用显示组件（`value`、进度条、环形进度条、`trace`、`lamp`、`title`、`text`）与通用静态组件（`icon`、`line`）视觉规范（深色-only、默认主题色值、厂商颜色主题、按下态、横向与纵向布局、宽高两套尺寸档位、文本溢出、开关状态、禁用透明度、数值组件尺寸与配色排版回退、进度条排版与填充规则、标题 / 文本排版、文本溢出配置以及 hold / timed_hold / confirm 状态动效等见 `docs/UI_STYLE.md`）；视觉规范与组件配置 schema 已收敛（含 Availability 四态：`switch` 与输入组件绑定新增可选 `enabled_path` + `enabled_cases`）；Phase 2 通用组件 UI 的 17 个通用组件、界面级弹框与非法配置/未注册占位已全部落地，下一步进入新预设 schema、组件 manifest/注册表与画布/面板整合；Phase 2 前置轨道 A（规范化字段与契约扩展 A1–A6，含本地化与显示文本约定）与轨道 B（服务端 Context Engine 与内置 8 个上下文）已落地；Phase 2 前置轨道 C 的色卡整理、服务端主题目录加载/接口与前端主题目录解析、设置持久化、跟随厂商匹配及最浅面板槽位变量接入已落地（正式主题设置界面与完整组件套用待 Phase 2 面板实现），Phase 2 面板、预设 schema 与组件集成尚未开始实现。**
+**Phase 1A 已完成（离线检查、实际进程冒烟、Windows 宿主机联调与浏览器验收均已确认通过）；Phase 1B 已落地（服务端 Action Guard、权限降权、最小审计与前端保护盖动作交互，实机动作按钮导入确认可用）；Phase 2 界面架构方向与初版通用组件清单已确认（见 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`），视觉风格已收敛到通用输入组件（按钮 / 开关）、全部通用显示组件（`value`、进度条、环形进度条、`trace`、`lamp`、`title`、`text`）与通用静态组件（`icon`、`line`）视觉规范（深色-only、默认主题色值、厂商颜色主题、按下态、横向与纵向布局、宽高两套尺寸档位、文本溢出、开关状态、禁用透明度、数值组件尺寸与配色排版回退、进度条排版与填充规则、标题 / 文本排版、文本溢出配置以及 hold / timed_hold / confirm 状态动效等见 `docs/UI_STYLE.md`）；视觉规范与组件配置 schema 已收敛（含 Availability 四态：`switch` 与输入组件绑定新增可选 `enabled_path` + `enabled_cases`）；Phase 2 通用组件 UI 的 17 个通用组件、界面级弹框与非法配置/未注册占位已全部落地，新预设 schema、组件 manifest/注册表与面板基础渲染已落地，下一步推进完整画布（缩放/适配/编辑）、上下文切换与钉住；Phase 2 前置轨道 A（规范化字段与契约扩展 A1–A6，含本地化与显示文本约定）与轨道 B（服务端 Context Engine 与内置 8 个上下文）已落地；Phase 2 前置轨道 C 的色卡整理、服务端主题目录加载/接口与前端主题目录解析、设置持久化、跟随厂商匹配及最浅面板槽位变量接入已落地（正式主题设置界面与完整组件套用待 Phase 2 面板实现），Phase 2 完整画布与面板功能尚未全部实现。**
 
 - Phase 0：目录与工具链、`contracts/v1/` 契约与跨语言校验用例、`TelemetrySource`、Mock、JSONL 回放、规范化状态与快照/增量生成、浏览器 `NormalizedStateStore`、会话权限判定与动作状态映射。
 - Phase 1A：Vue 3 + TypeScript + Vite 前端骨架与配对流程、WebSocket 连接 Store、四种只读显示组件与组件注册表、预设 schema/存储/导入导出；服务端管理入口、配对与会话、HTTP/WS、实时广播、录制、真实 `GameLink` 与启动器。
@@ -86,7 +86,14 @@
   - 通用输入组件：`tap`、`hold`、`timed_hold`、`confirm`、`switch`，覆盖横向 / 纵向两套尺寸档位、文本溢出处理与类型标记、禁用态与不可用原因事件、发送中与结果图标反馈、`hold` 按住旋转、`timed_hold` 冷却覆盖、`confirm` 确认窗口与外部取消、`switch` 状态配色 / 过渡态 / 固定主题色以及 `on` / `off` 动作选择；仅发出浏览器显式手势事件，不直接调用游戏；
   - 界面级弹框（`UiNotice`，四类场景 / 5s 自动关闭 / 淡入淡出）与非法配置 / 未注册占位（`UiPlaceholder`，含窄宽退化）已实现；
   - 组件测试位于 `web/tests/uiTitle.test.ts`、`uiIcons.test.ts`、`uiBasics.test.ts`、`uiProgress.test.ts`、`uiTrace.test.ts`、`uiButtons.test.ts`、`uiChrome.test.ts`；
-  - 下一步：推进新预设 schema、组件 manifest/注册表接入与画布/面板整合；`switch` / 输入组件绑定的可用性拆分（`enabled_path` + `enabled_cases`）由新预设 schema 与 manifest 校验落地。
+  - 已落地新预设 schema 与面板基础渲染：
+    - `contracts/presets/v1/preset.schema.json` 按 `docs/UI_SCHEMA.md` 替换：覆盖 17 个通用组件 config / binding / action、网格 `placement`、全局 `style`、`layout` / `style` 默认值补齐与未知组件占位分支；语义校验含重复实例 id、网格越界、`min`/`max`、`multiply` 与 `show_percentage` 互斥；`enabled_path` + `enabled_cases` 成对与互斥规则已进入 schema；
+    - 契约示例 `default.json`、`action-buttons.json` 更新为新组件；旧 Phase 1A 组件实现移除；
+    - 组件 manifest / 注册表 `web/src/components/registry.ts` 接入 17 个 manifest，使用共享 schema 校验组件配置与实例；未知组件 / 非法配置显示 `UiPlaceholder`；
+    - 面板基础渲染 `PresetRenderer` / `ComponentRenderer` / `BoundTrace` / `BoundInput` 按 `layout` 与 `placement` 绝对定位，覆盖 17 个组件状态绑定、`switch` 四态、`value` 警示灯与 `trace` 采样；输入组件经现有连接与 `actionRuntime` 发送动作，含权限 / 连接门控、不可用提示、发送中与结果反馈、5 秒结果未知标记与界面级弹框；
+    - 测试位于 `web/tests/features.test.ts`（已更新）与 `web/tests/presetBinding.test.ts`（新增），前端 typecheck、Vitest 与生产构建通过。
+  - 未纳入本轮：顶栏、画布缩放与适应屏幕、编辑模式、上下文自动切换与钉住、正式主题设置界面；`tap` / `confirm` 对 `holdable` 白名单动作发送 `hold_ms: 50` 需要浏览器侧拿到实时动作规格，当前尚未接入。
+  - 下一步：完整画布（顶栏、缩放 / 适配、编辑模式）、上下文自动切换与钉住、实时动作白名单下发与 `tap` / `confirm` 的 `holdable` 处理。
 - 本地检查结果：Python 侧 lint、format、mypy strict、pytest 覆盖率门槛全部通过；前端 typecheck、Vitest 与生产构建通过。具体数量与覆盖率以本地命令输出和 CI 为准，不在本文手写。
 
 ## 已确认决策
@@ -105,7 +112,7 @@
 ## 已知缺口 / 未开始
 
 - Phase 1B 实机动作按钮导入已确认可用；完整异常结果码、限流与断线重试场景的实机覆盖可按需补验。
-- Phase 2 前置轨道 A、B 与轨道 C 服务端加载链及前端主题解析/Store 已落地；通用组件 UI（17 个通用组件、界面级弹框与占位）已实现；`switch` / 输入组件可用性四态绑定方案已定（可选 `enabled_path` + `enabled_cases`）；剩余特化组件、新预设 schema、组件 manifest/注册表、画布与面板整合待推进：按 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`、`docs/UI_STYLE.md` 与 `docs/UI_SCHEMA.md` 实施。
+- Phase 2 前置轨道 A、B 与轨道 C 服务端加载链及前端主题解析/Store 已落地；通用组件 UI（17 个通用组件、界面级弹框与占位）、新预设 schema、组件 manifest/注册表与面板基础渲染已实现；剩余特化组件、完整画布（顶栏、缩放 / 适配、编辑模式）、上下文自动切换与钉住、正式主题设置界面及 `tap` / `confirm` 的 `holdable` 处理待推进：按 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`、`docs/UI_STYLE.md` 与 `docs/UI_SCHEMA.md` 实施。
 - 通用输入组件视觉基础规范与交互态已收敛（含禁用透明度、hold / timed_hold / confirm 动效、悬停与键盘焦点细边框、发送中与结果图标反馈）；数值显示（`value`）、进度条（`progress_bar` / `progress_segmented` / `progress_fill`）、环形进度条（`progress_circle` / `progress_circle_segmented`）、数值趋势曲线（`trace`）、状态灯（`lamp`）、静态标题（`title`）、文本（`text`）、图标（`icon`）与分隔线（`line`）视觉规范均已收敛；无有效数据（缺失 / 非数值 / STALE）占位与非法配置 / 未注册组件占位规则已确认（见 `docs/UI_STYLE.md` 3.1.4）。
 - 契约详情规范化缓存已实现，但前端尚无契约详情显示组件；后续按组件契约与用户 UI 方向扩展。
 - 真实浏览器端到端自动化测试、录制管理/回放切换、HTTPS/WSS 等后续阶段未开始。
