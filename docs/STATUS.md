@@ -7,7 +7,7 @@
 
 ## 当前阶段
 
-**Phase 1A 已完成（离线检查、实际进程冒烟、Windows 宿主机联调与浏览器验收均已确认通过）；Phase 1B 已落地（服务端 Action Guard、权限降权、最小审计与前端保护盖动作交互，实机动作按钮导入确认可用）；Phase 2 界面架构方向与初版通用组件清单已确认（见 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`），视觉风格已收敛到通用输入组件（按钮 / 开关）、全部通用显示组件（`value`、进度条、环形进度条、`trace`、`lamp`、`title`、`text`）与通用静态组件（`icon`、`line`）视觉规范（深色-only、默认主题色值、厂商颜色主题、按下态、横向与纵向布局、宽高两套尺寸档位、文本溢出、开关状态、禁用透明度、数值组件尺寸与配色排版回退、进度条排版与填充规则、标题 / 文本排版、文本溢出配置以及 hold / timed_hold / confirm 状态动效等见 `docs/UI_STYLE.md`）；视觉规范与组件配置 schema 已收敛（含 Availability 四态：`switch` 与输入组件绑定新增可选 `enabled_path` + `enabled_cases`）；Phase 2 通用组件 UI 的 17 个通用组件、界面级弹框与非法配置/未注册占位已全部落地，新预设 schema、组件 manifest/注册表、面板基础渲染、顶栏/画布缩放适配、多预设与上下文自动切换/钉住、编辑模式与正式主题设置界面已落地，下一步推进动作白名单下发；Phase 2 前置轨道 A（规范化字段与契约扩展 A1–A6，含本地化与显示文本约定）与轨道 B（服务端 Context Engine 与内置 8 个上下文）已落地；Phase 2 前置轨道 C 的色卡整理、服务端主题目录加载/接口与前端主题目录解析、设置持久化、跟随厂商匹配及最浅面板槽位变量接入已落地（正式主题设置界面已在后续设置抽屉落地），Phase 2 完整画布与面板功能尚未全部实现。**
+**Phase 1A 已完成（离线检查、实际进程冒烟、Windows 宿主机联调与浏览器验收均已确认通过）；Phase 1B 已落地（服务端 Action Guard、权限降权、最小审计与前端保护盖动作交互，实机动作按钮导入确认可用）；Phase 2 界面架构方向与初版通用组件清单已确认（见 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`），视觉风格已收敛到通用输入组件（按钮 / 开关）、全部通用显示组件（`value`、进度条、环形进度条、`trace`、`lamp`、`title`、`text`）与通用静态组件（`icon`、`line`）视觉规范（深色-only、默认主题色值、厂商颜色主题、按下态、横向与纵向布局、宽高两套尺寸档位、文本溢出、开关状态、禁用透明度、数值组件尺寸与配色排版回退、进度条排版与填充规则、标题 / 文本排版、文本溢出配置以及 hold / timed_hold / confirm 状态动效等见 `docs/UI_STYLE.md`）；视觉规范与组件配置 schema 已收敛（含 Availability 四态：`switch` 与输入组件绑定新增可选 `enabled_path` + `enabled_cases`）；Phase 2 通用组件 UI 的 17 个通用组件、界面级弹框与非法配置/未注册占位已全部落地，新预设 schema、组件 manifest/注册表、面板基础渲染、顶栏/画布缩放适配、多预设与上下文自动切换/钉住、编辑模式与正式主题设置界面已落地，实时动作规格推送与 `holdable` 处理已落地；Phase 2 前置轨道 A（规范化字段与契约扩展 A1–A6，含本地化与显示文本约定）与轨道 B（服务端 Context Engine 与内置 8 个上下文）已落地；Phase 2 前置轨道 C 的色卡整理、服务端主题目录加载/接口与前端主题目录解析、设置持久化、跟随厂商匹配及最浅面板槽位变量接入已落地（正式主题设置界面已在后续设置抽屉落地），Phase 2 完整画布与面板功能尚未全部实现。**
 
 - Phase 0：目录与工具链、`contracts/v1/` 契约与跨语言校验用例、`TelemetrySource`、Mock、JSONL 回放、规范化状态与快照/增量生成、浏览器 `NormalizedStateStore`、会话权限判定与动作状态映射。
 - Phase 1A：Vue 3 + TypeScript + Vite 前端骨架与配对流程、WebSocket 连接 Store、四种只读显示组件与组件注册表、预设 schema/存储/导入导出；服务端管理入口、配对与会话、HTTP/WS、实时广播、录制、真实 `GameLink` 与启动器。
@@ -96,8 +96,8 @@
     - 编辑模式：顶栏编辑开关与编辑抽屉；画布拖动/缩放按整数格吸附、最小 `1×1` 格、选中高亮与缩放手柄、编辑态拦截组件动作；新增组件默认尺寸（静态/输入 `2×1`、显示 `4×2`）放首个空位，无空位拒绝并提示；组件上移/下移、删除、placement 数值编辑；预设元数据/`style`/`layout` 编辑；`SchemaForm` 按 schema 生成 17 个组件的 `config` / `binding` / `action` 结构化表单（含条件列表增删与可用性拆分切换）并提供 JSON 编辑切换；每次有效修改即时校验保存，撤销/重做按编辑会话维护；
     - 主题设置：设置抽屉新增「主题」分区，支持跟随厂商 / 指定主题模式切换与色卡下拉（带色块预览），即时生效并持久化；
     - 测试位于 `web/tests/features.test.ts`（已更新）、`web/tests/presetBinding.test.ts`、`web/tests/panelShell.test.ts`（新增），前端 typecheck、Vitest 与生产构建通过。
-  - 未纳入本轮：`tap` / `confirm` 对 `holdable` 白名单动作发送 `hold_ms: 50` 需要浏览器侧拿到实时动作规格，当前尚未接入。
-  - 下一步：实时动作白名单（WS 消息推送）与 `tap` / `confirm` 的 `holdable` 处理。
+  - 实时动作规格推送：`contracts/v2/messages.schema.json` 新增 `action.specs`（`action_name` / `category` / `holdable`，可选 `game_connection_id`）；服务端在实时游戏连接建立/断开时广播并经 `RealtimeHub` 保存最新快照，新订阅在快照与上下文补发后收到；浏览器新增 `actionSpecs` Store，`BoundInput` 对 `tap` / `confirm` 在 `holdable` 时发送 `hold_ms: 50`，`hold` / `timed_hold` 已知非 holdable 禁用，`switch` 任一动作已知 holdable 禁用；WS 断开/换连接清空规格；
+  - 剩余：`ifcs_cruise_mode` 实机补测、特化组件、真实浏览器 E2E 与录制管理等按需推进。
 - 本地检查结果：Python 侧 lint、format、mypy strict、pytest 覆盖率门槛全部通过；前端 typecheck、Vitest 与生产构建通过。具体数量与覆盖率以本地命令输出和 CI 为准，不在本文手写。
 
 ## 已确认决策
@@ -116,7 +116,7 @@
 ## 已知缺口 / 未开始
 
 - Phase 1B 实机动作按钮导入已确认可用；完整异常结果码、限流与断线重试场景的实机覆盖可按需补验。
-- Phase 2 前置轨道 A、B 与轨道 C 服务端加载链及前端主题解析/Store 已落地；通用组件 UI（17 个通用组件、界面级弹框与占位）、新预设 schema、组件 manifest/注册表、面板基础渲染、顶栏与画布缩放/适配、多预设与上下文自动切换/钉住、编辑模式、正式主题设置界面已实现；剩余特化组件及 `tap` / `confirm` 的 `holdable` 处理（实时动作规格 WS 推送）待推进：按 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`、`docs/UI_STYLE.md` 与 `docs/UI_SCHEMA.md` 实施。
+- Phase 2 前置轨道 A、B 与轨道 C 服务端加载链及前端主题解析/Store 已落地；通用组件 UI（17 个通用组件、界面级弹框与占位）、新预设 schema、组件 manifest/注册表、面板基础渲染、顶栏与画布缩放/适配、多预设与上下文自动切换/钉住、编辑模式、正式主题设置界面、实时动作规格推送与 `tap` / `confirm` 的 `holdable` 处理已实现；剩余特化组件、真实浏览器 E2E、`ifcs_cruise_mode` 实机补测等按需推进。
 - 通用输入组件视觉基础规范与交互态已收敛（含禁用透明度、hold / timed_hold / confirm 动效、悬停与键盘焦点细边框、发送中与结果图标反馈）；数值显示（`value`）、进度条（`progress_bar` / `progress_segmented` / `progress_fill`）、环形进度条（`progress_circle` / `progress_circle_segmented`）、数值趋势曲线（`trace`）、状态灯（`lamp`）、静态标题（`title`）、文本（`text`）、图标（`icon`）与分隔线（`line`）视觉规范均已收敛；无有效数据（缺失 / 非数值 / STALE）占位与非法配置 / 未注册组件占位规则已确认（见 `docs/UI_STYLE.md` 3.1.4）。
 - 契约详情规范化缓存已实现，但前端尚无契约详情显示组件；后续按组件契约与用户 UI 方向扩展。
 - 真实浏览器端到端自动化测试、录制管理/回放切换、HTTPS/WSS 等后续阶段未开始。
