@@ -1,7 +1,7 @@
 > 类型：权威设计
 > 权威范围：预设顶层结构、网格布局、全局外观、17 个通用组件的 config / binding / action schema 与字段语义
 > 失效条件：预设 schema、组件配置字段、状态绑定或动作绑定语义变化时
-> 最后修改：2026-12-28
+> 最后修改：2026-12-29
 
 # 组件配置 Schema
 
@@ -22,6 +22,7 @@
 - 条件以 `match` 对象表达，支持 `eq`、`in`、`gte`、`lte`，多个键按 AND 组合。
 - 有序 `cases` 按顺序首项命中；未命中、路径缺失、类型不符、STALE 时走各自定义的 `default` 或回退规则。
 - 状态绑定只读，只影响显示与可用性，任何状态更新都不得触发动作；动作只由玩家显式手势经动作绑定发送。
+- 输入组件状态绑定的可用性可由独立的 `enabled_path` + `enabled_cases` 判定（可选、成对出现），用于 `Availability { enabled, active }` 等双字段数据；不配置时保持原有 `available` / `enabled` 输出规则，见第 15、16 节。
 - `title` / `text` 仅支持单个字符串路径直接绑定；条件绑定见 `lamp`、`switch` 与输入组件状态映射。
 
 ## 4. 全局外观配置
@@ -343,9 +344,15 @@
   - `icon`：覆盖图标名，非法或缺失回退 `circle`；
   - `color`：覆盖主题色，取 8 个主题槽位名；
   - `available`：布尔，case 中默认 `true`。
+- 可选独立可用性绑定：`enabled_path` + `enabled_cases` 成对出现，均为可选字段。
+  - `enabled_path`：string，路径格式与 `path` 相同；`enabled_cases`：至少 1 条，每项 `{ match, enabled? }`，`match` 沿用通用规则，`enabled` 布尔、默认 `true`；
+  - 按顺序首项命中决定绑定可用性；未命中、`enabled_path` 路径缺失、类型不符或 STALE 时兜底 `enabled=false`；
+  - 出现这两个字段时，`cases[].available` 与 `default.available` 不允许配置（按非法配置处理），`default` 的 `label` / `icon` / `color` 仍可配置；只写其一或 `enabled_cases` 为空数组按非法配置处理；
+  - 配置后 `path` 缺失、类型不符或 STALE 时，显示字段走 `default` / 保留 `config` 默认值，但绑定可用性强制 `false`；
+  - 最终可用性 = 权限与连接判定 AND 绑定可用性；不写这两个字段时保持原有 `available` / `default` 规则。
 - 未命中的输出字段保留组件 `config` 默认值；未命中、路径缺失、类型不符、STALE 时使用 `default`；`default` 可省略，缺省时 `available` 默认 `false`，其余字段沿用 `config`。
 - 状态绑定不改变固定动作名，不触发动作；动作仍由显式点击触发。
-- 不可用原因（简化版固定文案）：权限不足为「需要控制权限」，遥测未连接为「遥测连接未建立」，状态条件不可用或数据缺失/未知/STALE 等为「当前状态不可操作」；暂不支持自定义原因文本。
+- 不可用原因（简化版固定文案）：权限不足为「需要控制权限」，遥测未连接为「遥测连接未建立」，状态条件不可用（含绑定 `enabled=false`）、数据缺失/未知/STALE 等为「当前状态不可操作」；暂不支持自定义原因文本。
 
 ## 16. `switch`
 
@@ -380,16 +387,36 @@
 - `config` 沿用输入组件共用字段；`switch` 无 `icon` 配置；`color` 省略时主题色跟随状态色，配置后按钮面/边框/副文本使用固定主题色，左侧粗边和图标仍跟随状态色。
 - `binding`：
   - 单路径 `path` + 有序 `cases`（至少 1 条），按顺序首项命中；`match` 沿用 `eq` / `in` / `gte` / `lte`，多键 AND；
-  - 输出 `state`：必填，取值 `off | on | opening | closing`；输出 `enabled`：布尔，case 中可省略，默认 `true`；
-  - `default` 可省略；缺省隐式等价于 `{ "state": "off", "enabled": false }`；显式提供时 `state` 仅允许 `off | on`，`enabled` 默认 `false`；
-  - 未命中、路径缺失、类型不符、STALE 时使用 `default`；未知/不可用沿用现有禁用态（保留 `state` 外观 + 统一 `opacity: 0.5`，不可点击）；
+  - 输出 `state`：必填，取值 `off | on | opening | closing`；单路径模式下输出 `enabled`：布尔，case 中可省略，默认 `true`；
+  - 可选独立可用性绑定：`enabled_path` + `enabled_cases` 成对出现，字段与匹配规则同第 15 节：
+    - `path` 绑定状态字段（如 `Availability` 的 `.active`），`enabled_path` 绑定可用性字段（如 `.enabled`）；出现这两个字段时 `cases[].enabled` 与 `default.enabled` 不允许配置（按非法配置处理），`default` 仅允许 `{ "state": "off" | "on" }`；只写其一或 `enabled_cases` 为空数组按非法配置处理；
+    - 两者都成功时 `state` 与 `enabled` 独立判定；`path` 缺失、类型不符或 STALE 时 `state` 取 `default.state`（缺省 `off`）且整组 `enabled=false`；`enabled_path` 缺失、类型不符、STALE 或 `enabled_cases` 未命中时 `enabled=false`，`state` 仍按 `path` 评估；
+    - 不写这两个字段时保持单路径规则：`cases[].enabled` 默认 `true`，`default.enabled` 默认 `false`；
+  - `default` 可省略；单路径模式缺省隐式等价于 `{ "state": "off", "enabled": false }`，显式提供时 `state` 仅允许 `off | on`、`enabled` 默认 `false`；拆分可用性模式缺省时 `state` 为 `off`，显式提供时只允许 `state`；
+  - 单路径模式未命中、路径缺失、类型不符、STALE 时使用 `default`；未知/不可用沿用现有禁用态（保留 `state` 外观 + 统一 `opacity: 0.5`，不可点击）；
   - 状态视觉：`off` 红 `shield` + `OFF`，`on` 绿 `shield` + `ON`，`opening` 黄 `refresh-cw` + `BUSY`，`closing` 黄 `refresh-ccw` + `BUSY`；
+  - 过程态（`opening` / `closing`）优先：显示 BUSY、禁止点击、不弹不可用提示，不叠加禁用外观，不受 `enabled=false` 影响；
   - 没有过渡态的数据源不配置 `opening` / `closing` case，不显示 BUSY；`opening` / `closing` 期间禁止点击。
 - 数据字段参考（`sc-data-interface-docs/reference/upstream/fields.toml`）：
   - Bool + `Toggle`：如 `vehicle.state.lights_enabled`、`vehicle.state.power.engines/weapons/shield_generators`、`weapons.settings.*`；
   - 部署枚举 `VehicleComponentDeploymentState`：`gear` / `vtol` / `transformation` 为 `UNSPECIFIED / RETRACTED / DEPLOYING / DEPLOYED / RETRACTING`，映射 `RETRACTED→off`、`DEPLOYED→on`、`DEPLOYING→opening`、`RETRACTING→closing`，`UNSPECIFIED`/缺失走禁用默认；可选路径缺失不是 `UNSPECIFIED` 的别名；
   - 门状态枚举：`OPENED/CLOSED`、`UNLOCKED/LOCKED`，另有 `UNSPECIFIED` 走禁用默认；
-  - Availability 三态（12 个 IFCS 设置）：`enabled=false` 不可操作，`enabled=true, active=false` 关，`enabled=true, active=true` 开；具体语义用户仍在测试，若需要同时匹配 `enabled` 与 `active` 再决定扩展多路径或调整规范化表示。
+  - Availability（12 个 IFCS 设置）：以 `path = <field>.active`、`enabled_path = <field>.enabled` 配合 `enabled_cases` 表达四态：`enabled=true, active=true` 开；`enabled=true, active=false` 关；`enabled=false, active=true` 开 + 禁用；`enabled=false, active=false` 关 + 禁用；`enabled=false` 不可操作。示例：
+    ```jsonc
+    "binding": {
+      "path": "vehicle.state.flight.settings.ifcs_coupled.active",
+      "cases": [
+        { "match": { "eq": true }, "state": "on" },
+        { "match": { "eq": false }, "state": "off" }
+      ],
+      "default": { "state": "off" },
+      "enabled_path": "vehicle.state.flight.settings.ifcs_coupled.enabled",
+      "enabled_cases": [
+        { "match": { "eq": true }, "enabled": true },
+        { "match": { "eq": false }, "enabled": false }
+      ]
+    }
+    ```
   - `transformation` 在 fields.toml 为 `Cycle`（`v_transform_deploy` / `v_transform_retract`），可作为拆分 on/off 动作映射。
   - 当前 `contracts/v2/messages.schema.json` 已派生覆盖 `lights_enabled`、`power`、`doors`、`flight.settings` 等规范化状态路径。
 
@@ -438,4 +465,4 @@
 
 ## 未定细则
 
-- Availability 字段的规范化表示与 `switch` 多路径匹配（待 `enabled` / `active` 语义测试完成后确定）。
+当前无未定项。
