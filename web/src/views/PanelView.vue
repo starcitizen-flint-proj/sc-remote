@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { useRouter } from "vue-router";
 
 import PanelEditorDrawer from "../components/PanelEditorDrawer.vue";
+import PanelNotices from "../components/PanelNotices.vue";
 import PanelRail from "../components/PanelRail.vue";
 import PanelSettingsDrawer from "../components/PanelSettingsDrawer.vue";
 import PresetRenderer from "../components/PresetRenderer.vue";
@@ -336,6 +337,7 @@ onBeforeUnmount(() => {
           {{ presetStore.notice.text }}
         </div>
         <PanelSettingsDrawer :open="settingsOpen" @close="settingsOpen = false" />
+        <PanelNotices />
       </div>
     </main>
   </NConfigProvider>

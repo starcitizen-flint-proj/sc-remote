@@ -136,6 +136,20 @@ export interface ContextChangedMessage {
   occurred_at: string;
 }
 
+export interface ActionSpec {
+  action_name: string;
+  category: string;
+  holdable: boolean;
+}
+
+export interface ActionSpecsMessage {
+  schema_version: 2;
+  type: "action.specs";
+  game_connection_id?: string;
+  sent_at: string;
+  actions: ActionSpec[];
+}
+
 export interface GameEventsMessage {
   schema_version: 2;
   type: "game.events";

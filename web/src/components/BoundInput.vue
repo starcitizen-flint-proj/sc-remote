@@ -11,21 +11,20 @@ import {
   type SwitchState,
 } from "../presets/binding";
 import {
-  describeActionFeedback,
   useActionRuntime,
   type ActionFeedback,
 } from "../stores/actionRuntime";
+import { useActionSpecsStore } from "../stores/actionSpecs";
 import { useRemoteConnection } from "../stores/connection";
+import { useNoticeStore } from "../stores/notices";
 import { useSessionStore } from "../stores/session";
 import {
   UiConfirm,
   UiHold,
-  UiNotice,
   UiSwitch,
   UiTap,
   UiTimedHold,
   type ActionFeedbackResult,
-  type NoticeScene,
   type UnavailableReason,
 } from "../ui";
 import type { UiTone } from "../ui/tokens";
@@ -43,6 +42,8 @@ const props = defineProps<{
 const session = useSessionStore();
 const connection = useRemoteConnection();
 const runtime = useActionRuntime();
+const actionSpecs = useActionSpecsStore();
+const notices = useNoticeStore();
 
 const COMPONENTS = {
   tap: UiTap,
@@ -69,9 +70,42 @@ const permissionReason = computed<UnavailableReason | null>(() => {
 const connectionReason = computed<UnavailableReason | null>(() =>
   connection.status === "connected" ? null : "connection",
 );
+function snapshotActionName(source: unknown): string | null {
+  if (typeof source !== "object" || source === null) return null;
+  const value = (source as Record<string, unknown>).action_name;
+  return typeof value === "string" && value.length > 0 ? value : null;
+}
+
+function switchActionNames(): string[] {
+  const names: string[] = [];
+  for (const direction of ["on", "off"] as const) {
+    const name = snapshotActionName(props.action[direction]);
+    if (name !== null) names.push(name);
+  }
+  return names;
+}
+
+const specBlocked = computed(() => {
+  if (props.componentId === "hold" || props.componentId === "timed_hold") {
+    const name = snapshotActionName(props.action);
+    if (name === null) return false;
+    const spec = actionSpecs.getSpec(name);
+    return spec !== undefined && !spec.holdable;
+  }
+  if (props.componentId === "switch") {
+    return switchActionNames().some((name) => {
+      const spec = actionSpecs.getSpec(name);
+      return spec !== undefined && spec.holdable;
+    });
+  }
+  return false;
+});
+
 const stateReason = computed<UnavailableReason | null>(() => {
-  if (props.componentId === "switch") return resolvedSwitch.value?.enabled ? null : "state";
-  return resolvedInput.value?.available ? null : "state";
+  if (props.componentId === "switch") {
+    return resolvedSwitch.value?.enabled && !specBlocked.value ? null : "state";
+  }
+  return resolvedInput.value?.available && !specBlocked.value ? null : "state";
 });
 const availabilityReason = computed<UnavailableReason | null>(
   () => permissionReason.value ?? connectionReason.value ?? stateReason.value,
@@ -83,20 +117,6 @@ const result = ref<ActionFeedbackResult>(null);
 const activeRequestId = ref<string | null>(null);
 let requestTimer: ReturnType<typeof setTimeout> | null = null;
 let resultTimer: ReturnType<typeof setTimeout> | null = null;
-
-interface NoticeState {
-  scene: NoticeScene;
-  text?: string;
-  reason?: UnavailableReason;
-  key: number;
-}
-const notice = ref<NoticeState | null>(null);
-let noticeKey = 0;
-
-function showNotice(scene: NoticeScene, options: { text?: string; reason?: UnavailableReason } = {}): void {
-  noticeKey += 1;
-  notice.value = { scene, ...options, key: noticeKey };
-}
 
 function clearRequestTimer(): void {
   if (requestTimer !== null) {
@@ -126,10 +146,10 @@ function applyFeedback(feedback: ActionFeedback): void {
       result.value = null;
     }, 250);
   }
-  if (feedback.outcome === "rate_limited") showNotice("rate_limit");
-  else if (feedback.outcome === "result_unknown") showNotice("result_unknown");
+  if (feedback.outcome === "rate_limited") notices.push({ scene: "rate_limit" });
+  else if (feedback.outcome === "result_unknown") notices.push({ scene: "result_unknown" });
   else if (feedback.outcome !== "ok" && props.componentId === "switch") {
-    showNotice("send_failed", { text: describeActionFeedback(feedback).text });
+    notices.push({ scene: "send_failed" });
   }
 }
 
@@ -153,7 +173,7 @@ function dispatch(actionName: string, holdMs?: number): void {
         result.value = null;
       }, 250);
     }
-    showNotice("send_failed");
+    notices.push({ scene: "send_failed" });
     return;
   }
   requestTimer = setTimeout(() => {
@@ -193,13 +213,15 @@ function onTrigger(payload?: unknown): void {
         ? (payload as Record<string, unknown>).holdMs
         : undefined;
     dispatch(name, typeof holdMs === "number" && Number.isFinite(holdMs) ? holdMs : undefined);
-  } else {
-    dispatch(name);
+    return;
   }
+  const spec = actionSpecs.getSpec(name);
+  const fixedHoldMs = spec?.holdable === true ? 50 : undefined;
+  dispatch(name, fixedHoldMs);
 }
 
 function onUnavailable(reason: UnavailableReason): void {
-  showNotice("unavailable", { reason });
+  notices.push({ scene: "unavailable", reason });
 }
 
 watch(
@@ -267,7 +289,7 @@ const componentProps = computed<Record<string, unknown>>(() => {
     return {
       ...common,
       state: (resolved?.state ?? "off") as SwitchState,
-      enabled: resolved?.enabled ?? false,
+      enabled: (resolved?.enabled ?? false) && !specBlocked.value,
       disabled: permissionReason.value !== null || connectionReason.value !== null,
       disabledReason: availabilityReason.value ?? undefined,
       unavailableReason: availabilityReason.value ?? undefined,
@@ -307,15 +329,6 @@ const componentProps = computed<Record<string, unknown>>(() => {
       @trigger="onTrigger"
       @unavailable="onUnavailable"
     />
-    <div v-if="notice" class="bound-input__notice">
-      <UiNotice
-        :key="notice.key"
-        :scene="notice.scene"
-        :text="notice.text"
-        :reason="notice.reason"
-        @close="notice = null"
-      />
-    </div>
   </div>
 </template>
 
@@ -324,13 +337,5 @@ const componentProps = computed<Record<string, unknown>>(() => {
   position: relative;
   width: 100%;
   height: 100%;
-}
-
-.bound-input__notice {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  z-index: 100;
-  transform: translateX(-50%);
 }
 </style>

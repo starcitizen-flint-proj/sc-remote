@@ -10,8 +10,10 @@ import App from "../src/App.vue";
 import type { JsonObject, SessionStateMessage } from "../src/contracts";
 import { routes } from "../src/router";
 import { useNormalizedState } from "../src/stores/normalizedState";
+import { useNoticeStore } from "../src/stores/notices";
 import { usePresetStore } from "../src/stores/preset";
 import { useSessionStore } from "../src/stores/session";
+import { useThemeStore } from "../src/stores/theme";
 import { DEFAULT_THEME_SLOTS } from "../src/themes/baseline";
 
 interface Phase0Expected {
@@ -48,6 +50,7 @@ class FakeWebSocket {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  localStorage.clear();
 });
 
 describe("Vue 应用骨架", () => {
@@ -76,6 +79,7 @@ describe("Vue 应用骨架", () => {
 
   it("已配对时挂载面板并渲染默认预设", async () => {
     vi.stubGlobal("WebSocket", FakeWebSocket);
+    const midnightSlots = { ...DEFAULT_THEME_SLOTS, Base: "#112233", Background: "#000000" };
     const themeFetch = vi.fn(
       async () =>
         ({
@@ -83,7 +87,10 @@ describe("Vue 应用骨架", () => {
           status: 200,
           json: async () => ({
             default: "DEFAULT",
-            themes: [{ id: "DEFAULT", slots: DEFAULT_THEME_SLOTS, source: "builtin" }],
+            themes: [
+              { id: "DEFAULT", slots: DEFAULT_THEME_SLOTS, source: "builtin" },
+              { id: "Midnight", slots: midnightSlots, source: "user" },
+            ],
             manufacturer_themes: {},
           }),
         }) as Response,
@@ -123,6 +130,33 @@ describe("Vue 应用骨架", () => {
     const pinButton = wrapper.find("button[aria-label='钉住']");
     await pinButton.trigger("click");
     expect(wrapper.find("[data-testid='current-context']").attributes("title")).toContain("已钉住");
+
+    expect(wrapper.text()).toContain("主题");
+    expect(wrapper.text()).toContain("跟随厂商");
+    const themeSelect = wrapper.find("select[aria-label='指定主题']");
+    expect(themeSelect.exists()).toBe(true);
+    await themeSelect.setValue("Midnight");
+    await flushPromises();
+    expect(useThemeStore().settings.specifiedThemeId).toBe("Midnight");
+    expect(useThemeStore().activePalette.id).toBe("Midnight");
+    expect(wrapper.find("main").attributes("data-theme")).toBe("Midnight");
+    expect(
+      wrapper.find("[data-testid='theme-preview'] [data-slot='Base']").attributes("title"),
+    ).toContain("#112233");
+    const specifiedModeButton = wrapper
+      .findAll("button")
+      .find((item) => item.text() === "指定主题");
+    await specifiedModeButton?.trigger("click");
+    expect(useThemeStore().settings.mode).toBe("specified");
+    expect(JSON.parse(localStorage.getItem("sc-remote.theme-settings.v1") ?? "{}")).toMatchObject({
+      mode: "specified",
+      specifiedThemeId: "Midnight",
+    });
+
+    useNoticeStore().push({ scene: "rate_limit" });
+    await flushPromises();
+    expect(wrapper.text()).toContain("操作过于频繁，请稍后再试");
+    wrapper.unmount();
   });
 
   it("编辑模式：选择组件、添加组件与撤销，修改即时保存", async () => {

@@ -94,9 +94,35 @@ def build_schema(v1: dict[str, Any]) -> dict[str, Any]:
             },
         },
     }
+    defs["actionSpec"] = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["action_name", "category", "holdable"],
+        "properties": {
+            "action_name": {"$ref": "#/$defs/actionName"},
+            "category": {"type": "string"},
+            "holdable": {"type": "boolean"},
+        },
+    }
+    defs["actionSpecs"] = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["schema_version", "type", "sent_at", "actions"],
+        "properties": {
+            "schema_version": {"const": 2},
+            "type": {"const": "action.specs"},
+            "game_connection_id": {"$ref": "#/$defs/opaqueId"},
+            "sent_at": {"$ref": "#/$defs/timestamp"},
+            "actions": {
+                "type": "array",
+                "items": {"$ref": "#/$defs/actionSpec"},
+            },
+        },
+    }
     defs.update(state_defs)
     one_of = copy.deepcopy(v1["oneOf"])
     one_of.append({"$ref": "#/$defs/gameEvents"})
+    one_of.append({"$ref": "#/$defs/actionSpecs"})
     return {
         "$schema": v1["$schema"],
         "$id": "https://sc-remote.invalid/contracts/v2/messages.schema.json",

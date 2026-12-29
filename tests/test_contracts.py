@@ -46,6 +46,7 @@ def test_every_json_example_validates() -> None:
         "delta.json",
         "game.events.json",
         "context.changed.json",
+        "action.specs.json",
         "action.command.json",
         "action.result.json",
         "error.json",
@@ -121,6 +122,17 @@ def test_phase0_expected_messages_all_validate() -> None:
             "request_id": "req-pair-0001",
             "pairing_id": "pair-1",
             "status": "approved",
+        },
+        {
+            "schema_version": 2,
+            "type": "action.specs",
+            "sent_at": "2026-12-20T00:00:00.000Z",
+            "actions": [{"action_name": "v_lights", "category": "lights", "holdable": "no"}],
+        },
+        {
+            "schema_version": 2,
+            "type": "action.specs",
+            "actions": [],
         },
     ],
 )

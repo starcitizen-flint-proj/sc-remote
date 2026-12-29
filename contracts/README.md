@@ -191,3 +191,11 @@ v2 状态树覆盖 proto 全部数据域：`game`（含 `debug`）、`vehicle`�
 - 消息字段：`schema_version`（2）、`type: "game.events"`、`game_connection_id`、`state_version`（应用本帧状态后的当前版本）、`occurred_at`（该帧 `received_at`）、`events`（非空 `GameEvent` 投影数组，元素为 `{type: 枚举名或未知整数, ...}`，未知未来字段保留）。`schema_version`、`game_connection_id`、`state_version`、`occurred_at`、`events` 必填。
 - 同一帧身份（`header.sequence` 或内容哈希）重发时跳过事件，避免重传重复触发提示；空事件数组不产出消息。
 - 事件消息只实时广播给当前已连接客户端，不进入快照、不补发给晚加入者；投递顺序为状态消息 → `game.events` → 同帧 `context.changed`。事件只作展示/提示数据，不驱动任何游戏动作。
+
+## 15. 实时动作规格（`action.specs`）
+
+- 服务端在实时游戏连接建立并读取 `ListTriggerableActions` 后，通过 WebSocket 向浏览器广播 `action.specs` 消息；示例见 [`v2/examples/action.specs.json`](v2/examples/action.specs.json)。
+- 消息字段：`schema_version`（2）、`type: "action.specs"`、`sent_at`（时间戳）、`actions`（`{ action_name, category, holdable }` 数组，可为空），有实时游戏连接时带 `game_connection_id`；不带 `state_version`，不进入状态树、录制或回放。`actions` 由服务端按 `action_name` 排序以稳定输出。
+- 连接建立时广播完整规格快照；游戏连接断开时广播 `actions: []` 且省略 `game_connection_id` 的清空消息。新订阅（首次连接、重连或刷新复用会话）在完整快照与当前上下文的 `initial` 补发之后，收到最新一份 `action.specs` 快照；没有 live 动作规格时不补发。
+- 浏览器收到后整体替换本地规格表（`action.specs` 为权威快照）；收到空 `actions`、WebSocket 断开/会话失效或快照切换到不同 `game_connection_id` 时清空，直到收到新规格。
+- 输入组件运行时按规格处理：`tap` / `confirm` 在动作 `holdable: true` 时发送 `hold_ms: 50`，否则不带 `hold_ms`；`hold` / `timed_hold` 在市场规格已知且 `holdable: false` 时禁用并提示「当前状态不可操作」；`switch` 的 `on` / `off` 任一动作已知 `holdable: true` 时禁用；未知动作按无规格处理，交给服务端 Action Guard 校验。规格表不扩大可执行范围，动作名仍须命中实时白名单并通过权限、去重与限流。

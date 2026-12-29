@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 from .access import AccessController, ListenerSettings
-from .actions import ActionGuard, ActionTransport
+from .actions import ActionGuard, ActionTransport, TriggerableActionSpec
 from .context import ContextEngine
 from .context_rules import builtin_context_rules
 from .contracts import validate_message
@@ -19,6 +19,7 @@ from .recording import JsonlRecorder
 from .sessions import SessionManager, SessionRecord
 from .telemetry import ConnectionClosed, ConnectionOpened, FrameReceived, SourceEvent
 from .themes import load_theme_catalog
+from .timestamps import format_timestamp
 
 
 def utcnow() -> datetime:
@@ -103,10 +104,49 @@ class RemoteService:
                         event.received_at,
                     )
                 )
+        if (
+            isinstance(event, ConnectionOpened)
+            and self.actions.live_connection_id == event.connection_id
+        ):
+            specs_message = self._build_action_specs_message(
+                event.connection_id,
+                self.actions.current_action_specs(),
+                event.opened_at,
+            )
+            self.hub.remember_action_specs(specs_message)
+            messages.append(specs_message)
+        elif isinstance(event, ConnectionClosed) and self.hub.has_live_action_specs():
+            clear_message = self._build_action_specs_message(None, {}, event.closed_at)
+            self.hub.remember_action_specs(clear_message)
+            messages.append(clear_message)
         for message in messages:
             validate_message(message)
             self.hub.publish(message)
         return messages
+
+    def _build_action_specs_message(
+        self,
+        connection_id: str | None,
+        specs: Mapping[str, TriggerableActionSpec],
+        sent_at: datetime,
+    ) -> dict[str, Any]:
+        actions = [
+            {
+                "action_name": spec.action_name,
+                "category": spec.category,
+                "holdable": spec.holdable,
+            }
+            for spec in sorted(specs.values(), key=lambda item: item.action_name)
+        ]
+        message: dict[str, Any] = {
+            "schema_version": 2,
+            "type": "action.specs",
+            "sent_at": format_timestamp(sent_at),
+            "actions": actions,
+        }
+        if connection_id is not None:
+            message["game_connection_id"] = connection_id
+        return message
 
     def close(self) -> None:
         self.hub.close()

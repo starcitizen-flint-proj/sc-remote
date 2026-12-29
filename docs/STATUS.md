@@ -7,7 +7,7 @@
 
 ## 当前阶段
 
-**Phase 1A 已完成（离线检查、实际进程冒烟、Windows 宿主机联调与浏览器验收均已确认通过）；Phase 1B 已落地（服务端 Action Guard、权限降权、最小审计与前端保护盖动作交互，实机动作按钮导入确认可用）；Phase 2 界面架构方向与初版通用组件清单已确认（见 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`），视觉风格已收敛到通用输入组件（按钮 / 开关）、全部通用显示组件（`value`、进度条、环形进度条、`trace`、`lamp`、`title`、`text`）与通用静态组件（`icon`、`line`）视觉规范（深色-only、默认主题色值、厂商颜色主题、按下态、横向与纵向布局、宽高两套尺寸档位、文本溢出、开关状态、禁用透明度、数值组件尺寸与配色排版回退、进度条排版与填充规则、标题 / 文本排版、文本溢出配置以及 hold / timed_hold / confirm 状态动效等见 `docs/UI_STYLE.md`）；视觉规范与组件配置 schema 已收敛（含 Availability 四态：`switch` 与输入组件绑定新增可选 `enabled_path` + `enabled_cases`）；Phase 2 通用组件 UI 的 17 个通用组件、界面级弹框与非法配置/未注册占位已全部落地，新预设 schema、组件 manifest/注册表、面板基础渲染、常驻栏（顶部/左侧自适应）/画布缩放适配、多预设与上下文自动切换/钉住、编辑模式、预设语义目录/状态路径目录/静态动作目录与编辑器两层配置帮助已落地，下一步推进正式主题设置界面与动作白名单下发；Phase 2 前置轨道 A（规范化字段与契约扩展 A1–A6，含本地化与显示文本约定）与轨道 B（服务端 Context Engine 与内置 8 个上下文）已落地；Phase 2 前置轨道 C 的色卡整理、服务端主题目录加载/接口与前端主题目录解析、设置持久化、跟随厂商匹配及最浅面板槽位变量接入已落地（正式主题设置界面与完整组件套用待 Phase 2 面板实现），Phase 2 完整画布与面板功能尚未全部实现。**
+**Phase 1A 已完成（离线检查、实际进程冒烟、Windows 宿主机联调与浏览器验收均已确认通过）；Phase 1B 已落地（服务端 Action Guard、权限降权、最小审计与前端保护盖动作交互，实机动作按钮导入确认可用）；Phase 2 界面架构方向与初版通用组件清单已确认（见 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`），视觉风格已收敛到通用输入组件（按钮 / 开关）、全部通用显示组件（`value`、进度条、环形进度条、`trace`、`lamp`、`title`、`text`）与通用静态组件（`icon`、`line`）视觉规范（深色-only、默认主题色值、厂商颜色主题、按下态、横向与纵向布局、宽高两套尺寸档位、文本溢出、开关状态、禁用透明度、数值组件尺寸与配色排版回退、进度条排版与填充规则、标题 / 文本排版、文本溢出配置以及 hold / timed_hold / confirm 状态动效等见 `docs/UI_STYLE.md`）；视觉规范与组件配置 schema 已收敛（含 Availability 四态：`switch` 与输入组件绑定新增可选 `enabled_path` + `enabled_cases`）；Phase 2 通用组件 UI 的 17 个通用组件、界面级弹框与非法配置/未注册占位已全部落地，新预设 schema、组件 manifest/注册表、面板基础渲染、常驻栏（顶部/左侧自适应）/画布缩放适配、多预设与上下文自动切换/钉住、编辑模式、正式主题设置界面、预设语义目录/状态路径目录/静态动作目录与编辑器两层配置帮助已落地，实时动作规格推送与 `holdable` 处理已落地；Phase 2 前置轨道 A（规范化字段与契约扩展 A1–A6，含本地化与显示文本约定）与轨道 B（服务端 Context Engine 与内置 8 个上下文）已落地；Phase 2 前置轨道 C 的色卡整理、服务端主题目录加载/接口与前端主题目录解析、设置持久化、跟随厂商匹配及最浅面板槽位变量接入已落地（正式主题设置界面已在后续设置抽屉落地），Phase 2 完整画布与面板功能尚未全部实现。**
 
 - Phase 0：目录与工具链、`contracts/v1/` 契约与跨语言校验用例、`TelemetrySource`、Mock、JSONL 回放、规范化状态与快照/增量生成、浏览器 `NormalizedStateStore`、会话权限判定与动作状态映射。
 - Phase 1A：Vue 3 + TypeScript + Vite 前端骨架与配对流程、WebSocket 连接 Store、四种只读显示组件与组件注册表、预设 schema/存储/导入导出；服务端管理入口、配对与会话、HTTP/WS、实时广播、录制、真实 `GameLink` 与启动器。
@@ -37,7 +37,7 @@
   - 当前生效色卡整理：带年份版本改名转正为 `RSI` / `MRAI` / `ORIG` / `GAMA`，原不带年份的旧配色移入 `themes/v1/archive/` 归档；
   - 服务端启动时扫描校验内置色卡与用户目录（默认 `themes/user/`，`SC_REMOTE_THEME_DIR` 可覆盖），生成内存主题目录；用户色卡只需 `id` 与颜色字段，支持只写部分槽位并按同 ID 内置色卡或 `DEFAULT` 继承，`DEFAULT` 适用统一覆盖规则；无效用户色卡跳过并记录警告，运行期不热加载；
   - 面板新增受会话保护的 `GET /api/themes`（`Viewer` / `Controller` 可读，`Cache-Control: no-store`），返回精简槽位、厂商元数据与厂商主题映射；
-  - 前端主题解析与设置已落地：解析校验 `/api/themes` 目录，本地保存跟随厂商/指定主题两个独立设置，按 `vehicle.manufacturer` 中英文别名匹配厂商主题，未知厂商或不在载具内回退指定主题、指定主题不可用回退 `DEFAULT`；面板最浅接入槽位 CSS 变量（`--sc-<slot-kebab>`）与 Naive 临时适配，配对页/未授权页面固定使用本地基线，接口失败回退本地 `DEFAULT` 基线；正式主题设置界面与完整组件套用随 Phase 2 面板实现。
+  - 前端主题解析与设置已落地：解析校验 `/api/themes` 目录，本地保存跟随厂商/指定主题两个独立设置，按 `vehicle.manufacturer` 中英文别名匹配厂商主题，未知厂商或不在载具内回退指定主题、指定主题不可用回退 `DEFAULT`；面板最浅接入槽位 CSS 变量（`--sc-<slot-kebab>`）与 Naive 临时适配，配对页/未授权页面固定使用本地基线，接口失败回退本地 `DEFAULT` 基线；正式主题设置界面已在设置抽屉落地。
 - Normalization v2 契约升版（已完成）：
   - 消息契约升至 `schema_version: 2`，新增 `contracts/v2/messages.schema.json` 与 `v2/examples/` 共享样本；v1 目录仅作历史保留；
   - 规范化层改为从 `proto/types.proto` 描述符派生通用状态树，覆盖 `game`（含 `debug`）、`vehicle`（含 `doors`、`annunciators`、`flight.settings`、`g_meter`、`power`、`shields` 等）、`actor`（完整 `vitals`/`state`/`environment`）、`weapons`、`turret`、`force_feedback`，不再手工维护逐字段白名单；
@@ -95,14 +95,16 @@
     - 多预设与上下文：本地预设集合持久化、`context.changed` 消费与 `context_id` 映射自动切换、无匹配回退手动预设、手动切换/钉住、`{ active_preset_id, pinned }` 本地持久化与失效回退、重复 `context_id` 拒绝；连接断开清空上下文；
     - 编辑模式：顶栏编辑开关与编辑抽屉；画布拖动/缩放按整数格吸附、最小 `1×1` 格、选中高亮与缩放手柄、编辑态拦截组件动作；新增组件默认尺寸（静态/输入 `2×1`、显示 `4×2`）放首个空位，无空位拒绝并提示；组件上移/下移、删除、placement 数值编辑；预设元数据/`style`/`layout` 编辑；`SchemaForm` 按 schema 生成 17 个组件的 `config` / `binding` / `action` 结构化表单（含条件列表增删与可用性拆分切换）并提供 JSON 编辑切换；每次有效修改即时校验保存，撤销/重做按编辑会话维护；
     - 测试位于 `web/tests/features.test.ts`（已更新）、`web/tests/presetBinding.test.ts`、`web/tests/panelShell.test.ts`、`web/tests/railPlacement.test.ts`、`web/tests/railLayout.test.ts`、`web/tests/railSettings.test.ts`，前端 typecheck、Vitest 与生产构建通过。
+    - 主题设置：设置抽屉新增「主题」分区，支持跟随厂商 / 指定主题模式切换与色卡下拉（带色块预览），即时生效并持久化；
+    - 全局提示：新增 `notices` Store 与 `PanelNotices`，同一时刻只显示一条 `UiNotice`，重复提示去重并按队列顺序展示（上限排队），WS 连接建立/断开时清空；`BoundInput` 不再各自渲染弹框，改为上报全局队列。
   - 预设帮助与语义资产（已落地）：
     - 语义目录 `catalog/presets/v1/`：17 个通用组件的职责、适用/不适用、字段语义、可校验示例与易错点，通用概念条目 `concepts.json`，诊断规则 `validation-rules.json`；覆盖率测试约束 schema 每个配置字段必须有说明、无多余字段、与注册表一致、示例全部通过预设校验；
     - 独立状态路径目录 `catalog/paths/v1/`：人工语义覆盖层按领域分文件，`tools/gen_path_catalog.py` 从 v2 状态 schema 派生路径/类型/presence 并合并生成 `paths.json`，一致性测试校验产物与源同步；当前仅标注常用路径（含全部 IFCS Availability 成对字段并覆盖 8 个内置上下文），未标注路径仍列出但不阻断使用；
     - 预设校验诊断：`validatePreset` 返回 `errors` 与 `warnings`（稳定代码、JSONPath 位置与说明），区间非严格递增与未知状态路径只告警不阻断；`validatePresetCollection` 校验跨预设 `context_id` 唯一；共享测试向量位于 `tests/fixtures/preset-validation-cases.json`；
     - 静态动作目录 `catalog/actions/v1/actions.json`：常用动作子集（标签、说明、关联状态路径），不固化实时白名单与 `holdable`；
     - 编辑器帮助接入：新建组件选择菜单显示职责与适用/不适用提示；`SchemaForm` 按语义目录与概念条目显示中文字段标题、逐项说明与示例；绑定/动作区域提供折叠说明；`path` / `enabled_path` 改为状态路径选择器（中文标签、类型、单位、当前值、搜索选择与未知路径告警）；测试位于 `web/tests/presetCatalog.test.ts`、`web/tests/pathCatalog.test.ts`、`web/tests/presetValidation.test.ts`、`web/tests/actionCatalog.test.ts`、`web/tests/presetHelpUi.test.ts` 与 `tests/test_path_catalog.py`。
-  - 未纳入本轮：正式主题设置界面（需确认视觉）；`tap` / `confirm` 对 `holdable` 白名单动作发送 `hold_ms: 50` 需要浏览器侧拿到实时动作规格，当前尚未接入；面向发布版的通用 Agent 知识库与随包校验器待发布打包形态确定后导出（知识库由上述目录与共享向量组装，不做内置 Agent）。
-  - 下一步：正式主题设置界面、实时动作白名单下发与 `tap` / `confirm` 的 `holdable` 处理；发布打包形态确定后导出发布版 Agent 知识库。
+  - 实时动作规格推送：`contracts/v2/messages.schema.json` 新增 `action.specs`（`action_name` / `category` / `holdable`，可选 `game_connection_id`）；服务端在实时游戏连接建立/断开时广播并经 `RealtimeHub` 保存最新快照，新订阅在快照与上下文补发后收到；浏览器新增 `actionSpecs` Store，`BoundInput` 对 `tap` / `confirm` 在 `holdable` 时发送 `hold_ms: 50`，`hold` / `timed_hold` 已知非 holdable 禁用，`switch` 任一动作已知 holdable 禁用；WS 断开/换连接清空规格；
+  - 剩余：`ifcs_cruise_mode` 实机补测、特化组件、真实浏览器 E2E 与录制管理等按需推进；面向发布版的通用 Agent 知识库与随包校验器待发布打包形态确定后导出（知识库由上述目录与共享向量组装，不做内置 Agent）。
 - 本地检查结果：Python 侧 lint、format、mypy strict、pytest 覆盖率门槛全部通过；前端 typecheck、Vitest 与生产构建通过。具体数量与覆盖率以本地命令输出和 CI 为准，不在本文手写。
 
 ## 已确认决策
@@ -122,7 +124,8 @@
 ## 已知缺口 / 未开始
 
 - Phase 1B 实机动作按钮导入已确认可用；完整异常结果码、限流与断线重试场景的实机覆盖可按需补验。
-- Phase 2 前置轨道 A、B 与轨道 C 服务端加载链及前端主题解析/Store 已落地；通用组件 UI（17 个通用组件、界面级弹框与占位）、新预设 schema、组件 manifest/注册表、面板基础渲染、顶栏与画布缩放/适配、多预设与上下文自动切换/钉住、编辑模式、预设语义目录/状态路径目录/静态动作目录、校验诊断与共享向量、编辑器两层帮助与路径选择器已实现；剩余特化组件、正式主题设置界面、`tap` / `confirm` 的 `holdable` 处理与发布版 Agent 知识库（待发布打包形态确定）待推进：按 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`、`docs/UI_STYLE.md` 与 `docs/UI_SCHEMA.md` 实施。
+- Phase 2 前置轨道 A、B 与轨道 C 服务端加载链及前端主题解析/Store 已落地；通用组件 UI（17 个通用组件、界面级弹框与占位）、新预设 schema、组件 manifest/注册表、面板基础渲染、常驻栏（顶部/左侧自适应，左侧可收起/展开）、画布缩放/适配、多预设与上下文自动切换/钉住、编辑模式、正式主题设置界面、实时动作规格推送与 `tap` / `confirm` 的 `holdable` 处理、预设语义目录/状态路径目录/静态动作目录、校验诊断与共享向量、编辑器两层帮助与路径选择器已实现；剩余特化组件、真实浏览器 E2E、`ifcs_cruise_mode` 实机补测与发布版 Agent 知识库（待发布打包形态确定）按需推进：按 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`、`docs/UI_STYLE.md` 与 `docs/UI_SCHEMA.md` 实施。
 - 通用输入组件视觉基础规范与交互态已收敛（含禁用透明度、hold / timed_hold / confirm 动效、悬停与键盘焦点细边框、发送中与结果图标反馈）；数值显示（`value`）、进度条（`progress_bar` / `progress_segmented` / `progress_fill`）、环形进度条（`progress_circle` / `progress_circle_segmented`）、数值趋势曲线（`trace`）、状态灯（`lamp`）、静态标题（`title`）、文本（`text`）、图标（`icon`）与分隔线（`line`）视觉规范均已收敛；无有效数据（缺失 / 非数值 / STALE）占位与非法配置 / 未注册组件占位规则已确认（见 `docs/UI_STYLE.md` 3.1.4）。
 - 契约详情规范化缓存已实现，但前端尚无契约详情显示组件；后续按组件契约与用户 UI 方向扩展。
+- `ifcs_cruise_mode` 的 `enabled` / `active` 语义实机补测步骤已整理在父仓库过程文档 `worklog/PLAN_261229_IfcsCruiseFieldwork.md`，待下次进游戏执行。
 - 真实浏览器端到端自动化测试、录制管理/回放切换、HTTPS/WSS 等后续阶段未开始。
