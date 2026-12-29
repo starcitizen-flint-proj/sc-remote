@@ -2,7 +2,9 @@
 import { computed } from "vue";
 
 import presetSchema from "../../../contracts/presets/v1/preset.schema.json";
-import { isPlainObject } from "../contracts";
+import type { CatalogFieldHelp } from "../catalog/presetCatalog";
+import { type JsonValue, isPlainObject } from "../contracts";
+import SchemaPathPicker from "./SchemaPathPicker.vue";
 
 type Schema = Record<string, unknown>;
 
@@ -11,6 +13,10 @@ const props = defineProps<{
   modelValue: unknown;
   label?: string;
   required?: boolean;
+  help?: Record<string, CatalogFieldHelp>;
+  fieldPath?: string;
+  pathPicker?: boolean;
+  currentState?: JsonValue | null;
 }>();
 
 const emit = defineEmits<{
@@ -149,6 +155,36 @@ function labelFor(key: string): string {
   return FIELD_LABELS[key] ?? key;
 }
 
+const currentPath = computed(() => props.fieldPath ?? props.label ?? "");
+
+const fieldHelp = computed<CatalogFieldHelp | undefined>(() => {
+  const help = props.help;
+  if (!help) return undefined;
+  if (props.fieldPath && help[props.fieldPath]) return help[props.fieldPath];
+  if (props.label && help[props.label]) return help[props.label];
+  return undefined;
+});
+
+const displayLabel = computed(() => fieldHelp.value?.title ?? (props.label ? labelFor(props.label) : ""));
+
+const hintText = computed(() => fieldHelp.value?.help ?? schemaDescription(resolved.value));
+
+const exampleText = computed(() => {
+  const example = fieldHelp.value?.example;
+  if (example === undefined) return "";
+  return typeof example === "string" ? example : JSON.stringify(example);
+});
+
+const isPathField = computed(
+  () => props.pathPicker === true && (props.label === "path" || props.label === "enabled_path"),
+);
+
+function childPath(key: string): string {
+  return props.fieldPath ? `${props.fieldPath}.${key}` : key;
+}
+
+const arrayItemPath = computed(() => `${currentPath.value}[]`);
+
 function updateObjectField(key: string, value: unknown): void {
   const next = { ...objectValue.value };
   if (value === undefined) delete next[key];
@@ -273,7 +309,7 @@ function schemaDescription(schema: Schema): string {
   <div class="schema-form">
     <!-- 对象 -->
     <template v-if="kind === 'object'">
-      <div v-if="label" class="schema-form__section-title">{{ label }}</div>
+      <div v-if="label" class="schema-form__section-title">{{ displayLabel }}</div>
       <SchemaForm
         v-for="entry in properties"
         :key="entry.key"
@@ -281,6 +317,10 @@ function schemaDescription(schema: Schema): string {
         :model-value="objectValue[entry.key]"
         :label="entry.key"
         :required="entry.required"
+        :help="help"
+        :field-path="childPath(entry.key)"
+        :path-picker="pathPicker"
+        :current-state="currentState"
         @update:model-value="updateObjectField(entry.key, $event)"
       />
     </template>
@@ -292,13 +332,13 @@ function schemaDescription(schema: Schema): string {
         :checked="modelValue === true"
         @change="emit('update:modelValue', ($event.target as HTMLInputElement).checked)"
       />
-      <span>{{ label ? labelFor(label) : "" }}</span>
+      <span>{{ label ? displayLabel : "" }}</span>
     </label>
 
     <!-- 枚举 -->
     <div v-else-if="kind === 'enum'" class="schema-form__field">
       <label v-if="label" class="schema-form__label">
-        {{ labelFor(label) }}<span v-if="required" class="schema-form__required">*</span>
+        {{ displayLabel }}<span v-if="required" class="schema-form__required">*</span>
       </label>
       <select class="schema-form__input" :value="displayValue(modelValue)" @change="onEnumChange">
         <option v-if="!required" value="">未设置</option>
@@ -311,7 +351,7 @@ function schemaDescription(schema: Schema): string {
     <!-- 布尔/数字/字符串联合标量 -->
     <div v-else-if="kind === 'union'" class="schema-form__field">
       <label v-if="label" class="schema-form__label">
-        {{ labelFor(label) }}<span v-if="required" class="schema-form__required">*</span>
+        {{ displayLabel }}<span v-if="required" class="schema-form__required">*</span>
       </label>
       <input
         class="schema-form__input"
@@ -325,7 +365,7 @@ function schemaDescription(schema: Schema): string {
     <!-- 数字 -->
     <div v-else-if="kind === 'number'" class="schema-form__field">
       <label v-if="label" class="schema-form__label">
-        {{ labelFor(label) }}<span v-if="required" class="schema-form__required">*</span>
+        {{ displayLabel }}<span v-if="required" class="schema-form__required">*</span>
       </label>
       <input
         class="schema-form__input"
@@ -341,9 +381,17 @@ function schemaDescription(schema: Schema): string {
     <!-- 字符串 -->
     <div v-else-if="kind === 'string'" class="schema-form__field">
       <label v-if="label" class="schema-form__label">
-        {{ labelFor(label) }}<span v-if="required" class="schema-form__required">*</span>
+        {{ displayLabel }}<span v-if="required" class="schema-form__required">*</span>
       </label>
+      <SchemaPathPicker
+        v-if="isPathField"
+        :model-value="modelValue"
+        :required="required"
+        :current-state="currentState"
+        @update:model-value="emit('update:modelValue', $event)"
+      />
       <input
+        v-else
         class="schema-form__input"
         type="text"
         :value="displayValue(modelValue)"
@@ -353,7 +401,7 @@ function schemaDescription(schema: Schema): string {
 
     <!-- 数组 -->
     <div v-else-if="kind === 'array'" class="schema-form__field">
-      <div v-if="label" class="schema-form__label">{{ labelFor(label) }}</div>
+      <div v-if="label" class="schema-form__label">{{ displayLabel }}</div>
       <div class="schema-form__array">
         <div v-for="(item, index) in arrayValue" :key="index" class="schema-form__array-item">
           <div class="schema-form__array-head">
@@ -363,6 +411,10 @@ function schemaDescription(schema: Schema): string {
           <SchemaForm
             :schema="itemSchema"
             :model-value="item"
+            :help="help"
+            :field-path="arrayItemPath"
+            :path-picker="pathPicker"
+            :current-state="currentState"
             required
             @update:model-value="updateItem(index, $event)"
           />
@@ -371,8 +423,11 @@ function schemaDescription(schema: Schema): string {
       </div>
     </div>
 
-    <p v-if="schemaDescription(resolved)" class="schema-form__hint">
-      {{ schemaDescription(resolved) }}
+    <p v-if="hintText" class="schema-form__hint" :data-help-for="currentPath">
+      {{ hintText }}
+    </p>
+    <p v-if="exampleText" class="schema-form__hint schema-form__example">
+      示例：{{ exampleText }}
     </p>
   </div>
 </template>

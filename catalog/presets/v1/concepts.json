@@ -145,6 +145,10 @@
         "lte": {
           "title": "小于等于",
           "help": "状态数值小于等于给定值。"
+        },
+        "match": {
+          "title": "条件对象",
+          "help": "条件匹配对象，多个键按 AND 组合，至少配置一个键；整体按 cases 顺序首项命中生效。"
         }
       }
     },
@@ -158,7 +162,41 @@
         "title / text 只接受单个字符串路径直接绑定，不做条件映射。",
         "value / 进度条 / trace 只接受数值型路径。",
         "状态更新、组件生命周期、预设切换、上下文变化都不能触发动作。"
-      ]
+      ],
+      "fields": {
+        "path": {
+          "title": "状态路径",
+          "help": "绑定到规范化状态树中的单个字段；字段缺失、类型不符或 STALE 时按组件规则使用 default 或回退默认值/占位。"
+        },
+        "cases": {
+          "title": "条件列表",
+          "help": "有序条件数组，至少 1 条；按顺序评估，第一条命中生效；未命中时使用 default 或组件默认回退。"
+        },
+        "default": {
+          "title": "默认输出",
+          "help": "未命中、路径缺失、类型不符或 STALE 时使用的输出；省略时按组件规则决定默认值。"
+        },
+        "state": {
+          "title": "输出开关状态",
+          "help": "switch 条件输出的状态：off 关闭、on 开启、opening 正在开（显示 BUSY）、closing 正在关（显示 BUSY）。"
+        },
+        "label": {
+          "title": "输出主文本",
+          "help": "条件命中时覆盖组件主文本；未配置则保留 config.label 的默认值。"
+        },
+        "icon": {
+          "title": "输出图标",
+          "help": "条件命中时覆盖 Lucide 图标英文名；非法或缺失回退 circle。"
+        },
+        "color": {
+          "title": "输出主题色",
+          "help": "条件命中时覆盖主题槽位色（Bright / Base / Accent1 / Accent2 / Positive / Moderate / Critical / Disabled）。"
+        },
+        "hint": {
+          "title": "输出提示文字",
+          "help": "lamp 条件命中时的提示文字；省略或空字符串表示不显示提示，不会回退 default.hint。"
+        }
+      }
     },
     {
       "id": "availability",
@@ -171,7 +209,25 @@
         "拆分版下 path 缺失、类型不符或 STALE 时：显示字段走 default，但绑定可用性强制 false。",
         "最终可用性 = 权限与连接判定 AND 绑定可用性；不可用提示固定为：需要控制权限 / 遥测连接未建立 / 当前状态不可操作。",
         "Availability 类型数据（如 IFCS 设置）用 path 绑定 .active、enabled_path 绑定 .enabled 表达四态：enabled=true,active=true 为开；enabled=true,active=false 为关；enabled=false,active=true 为开但禁用；enabled=false,active=false 为关且禁用。"
-      ]
+      ],
+      "fields": {
+        "enabled_path": {
+          "title": "可用性路径",
+          "help": "独立可用性绑定的状态路径，必须与 enabled_cases 成对出现；与 cases[].available / cases[].enabled 互斥。"
+        },
+        "enabled_cases": {
+          "title": "可用性条件",
+          "help": "有序条件数组，至少 1 条；按顺序首项命中决定 enabled；未命中、路径缺失、类型不符或 STALE 时 enabled=false。"
+        },
+        "enabled": {
+          "title": "可用",
+          "help": "条件命中时组件是否可用（布尔，默认 true）；拆分可用性模式下出现在 enabled_cases 项中，简化模式下出现在 switch 的 cases/default 中（default 默认 false）。"
+        },
+        "available": {
+          "title": "可用",
+          "help": "简化模式输入组件条件输出：条件命中时组件是否可用（布尔，默认 true）；default 缺省时 available 默认 false；出现 enabled_path + enabled_cases 时禁止配置。"
+        }
+      }
     },
     {
       "id": "action",
@@ -185,7 +241,29 @@
         "动作结果按 request_id 反馈；限流、失败、结果未知等提示见组件视觉规则；结果未知不自动重试。",
         "任何状态更新、上下文切换、数据扩展或外部输出都不能驱动动作；预设中没有脚本、表达式或自定义代码。",
         "未注册组件或非法配置显示占位与提示，不会让整个预设失败，也不会触发动作。"
-      ]
+      ],
+      "fields": {
+        "action_name": {
+          "title": "动作名",
+          "help": "要触发的游戏动作标识；必须符合小写字母/数字/下划线格式，并在运行时命中游戏实时白名单才会成功。"
+        },
+        "hold_ms": {
+          "title": "按住时长 (ms)",
+          "help": "timed_hold 必填：按下时发送的固定按住毫秒数，同时作为本地冷却时长；hold 组件不使用此字段，它发送实际按住时长。"
+        },
+        "confirm_window_ms": {
+          "title": "确认窗口 (ms)",
+          "help": "confirm 必填：首次点击后等待第二次点击的窗口毫秒数；超时只取消、不自动触发，也不自动重试。"
+        },
+        "on": {
+          "title": "开动作",
+          "help": "switch 的开启动作对象，格式为 { action_name }；当前状态为 off 且组件可用时点击发送；toggle 动作时与 off 填同一个 action_name。"
+        },
+        "off": {
+          "title": "关动作",
+          "help": "switch 的关闭动作对象，格式为 { action_name }；当前状态为 on 且组件可用时点击发送；toggle 动作时与 on 填同一个 action_name。"
+        }
+      }
     },
     {
       "id": "placeholder",

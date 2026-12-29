@@ -2,10 +2,16 @@
 import { computed, reactive, ref, watch } from "vue";
 
 import presetSchema from "../../../contracts/presets/v1/preset.schema.json";
+import {
+  getComponentCatalog,
+  getPresetConcepts,
+  type CatalogFieldHelp,
+} from "../catalog/presetCatalog";
 import { CONTEXT_LABELS } from "../contexts";
 import { type JsonObject, isPlainObject } from "../contracts";
 import { getComponent, listComponents } from "./registry";
 import { useEditorStore } from "../stores/editor";
+import { useNormalizedState } from "../stores/normalizedState";
 import { usePresetStore } from "../stores/preset";
 import type { ComponentInstance, Preset } from "../presets/types";
 import SchemaForm from "./SchemaForm.vue";
@@ -14,15 +20,21 @@ type Schema = Record<string, unknown>;
 type SectionKey = "config" | "binding" | "action";
 
 const editor = useEditorStore();
+const normalized = useNormalizedState();
 const presetStore = usePresetStore();
 
 const DEFS = (presetSchema as unknown as { $defs: Record<string, Schema> }).$defs;
 const manifests = listComponents();
+const GLOBAL_FIELD_HELP: Record<string, CatalogFieldHelp> = Object.fromEntries(
+  getPresetConcepts().topics.flatMap((topic) => Object.entries(topic.fields ?? {})),
+);
 
 const draft = ref<Preset>(clone(presetStore.preset));
 const jsonModes = reactive<Record<string, boolean>>({});
 const jsonTexts = reactive<Record<string, string>>({});
 const newComponentId = ref("value");
+
+const newComponentCatalog = computed(() => getComponentCatalog(newComponentId.value));
 
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
@@ -56,6 +68,12 @@ const selected = computed<ComponentInstance | null>(() => {
 
 const selectedManifest = computed(() =>
   selected.value ? getComponent(selected.value.component, selected.value.component_version) : undefined,
+);
+
+const selectedCatalog = computed(() =>
+  selected.value
+    ? getComponentCatalog(selected.value.component, selected.value.component_version)
+    : undefined,
 );
 
 const isInput = computed(() => selectedManifest.value?.kind === "input");
@@ -352,6 +370,17 @@ const selectedIndex = computed(() => {
         </select>
         <button type="button" class="editor-drawer__button" @click="addComponent">添加</button>
       </div>
+      <div v-if="newComponentCatalog" class="editor-drawer__tip" data-testid="component-add-tip">
+        <p class="editor-drawer__tip-title">
+          {{ newComponentCatalog.title }} · {{ newComponentCatalog.summary }}
+        </p>
+        <p class="editor-drawer__hint">
+          适合：{{ newComponentCatalog.use_when.join("；") }}
+        </p>
+        <p class="editor-drawer__hint">
+          不适合：{{ newComponentCatalog.avoid_when.join("；") }}
+        </p>
+      </div>
     </section>
 
     <section class="editor-drawer__section">
@@ -459,6 +488,7 @@ const selectedIndex = computed(() => {
       <p class="editor-drawer__hint">
         类型：{{ selectedManifest.title }}（{{ selected.component }}@{{ selected.component_version }}）
       </p>
+      <p v-if="selectedCatalog" class="editor-drawer__hint">{{ selectedCatalog.summary }}</p>
 
       <div class="editor-drawer__row editor-drawer__row--grid">
         <label class="editor-drawer__field">
@@ -547,6 +577,7 @@ const selectedIndex = computed(() => {
           v-else
           :schema="configSchema"
           :model-value="sectionValue('config') ?? {}"
+          :help="selectedCatalog?.config"
           @update:model-value="setSection('config', $event)"
         />
       </div>
@@ -570,10 +601,17 @@ const selectedIndex = computed(() => {
           @input="onJsonInput('binding', $event)"
           @change="applyJson('binding')"
         />
+        <details v-if="selectedCatalog?.binding" class="editor-drawer__help">
+          <summary>binding 说明</summary>
+          <p>{{ selectedCatalog.binding }}</p>
+        </details>
         <SchemaForm
-          v-else
+          v-if="!isJsonMode('binding')"
           :schema="bindingSchema"
           :model-value="sectionValue('binding') ?? {}"
+          :help="GLOBAL_FIELD_HELP"
+          :path-picker="true"
+          :current-state="normalized.state"
           @update:model-value="setSection('binding', $event)"
         />
       </div>
@@ -597,10 +635,15 @@ const selectedIndex = computed(() => {
           @input="onJsonInput('action', $event)"
           @change="applyJson('action')"
         />
+        <details v-if="selectedCatalog?.action" class="editor-drawer__help">
+          <summary>action 说明</summary>
+          <p>{{ selectedCatalog.action }}</p>
+        </details>
         <SchemaForm
-          v-else
+          v-if="!isJsonMode('action')"
           :schema="actionSchema"
           :model-value="sectionValue('action') ?? {}"
+          :help="GLOBAL_FIELD_HELP"
           @update:model-value="setSection('action', $event)"
         />
       </div>
@@ -741,5 +784,38 @@ const selectedIndex = computed(() => {
   margin: 8px 0 0;
   color: var(--sc-critical);
   font-size: 0.78rem;
+}
+
+.editor-drawer__tip {
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--sc-border);
+  background: color-mix(in srgb, var(--sc-bg) 70%, var(--sc-surface) 30%);
+}
+
+.editor-drawer__tip-title {
+  margin: 0;
+  color: var(--sc-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.editor-drawer__tip p {
+  margin: 4px 0 0;
+}
+
+.editor-drawer__help {
+  margin-bottom: 8px;
+  color: var(--sc-muted);
+  font-size: 0.74rem;
+}
+
+.editor-drawer__help summary {
+  cursor: pointer;
+}
+
+.editor-drawer__help p {
+  margin: 4px 0 0;
+  line-height: 1.5;
 }
 </style>
