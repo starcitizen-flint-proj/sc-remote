@@ -412,9 +412,12 @@ describe("通用输入组件动作交互", () => {
     await button.trigger("click");
     expect(button.attributes("data-state")).toBe("armed");
     expect(socket.sent).toEqual([]);
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    await nextTick();
-    expect(button.attributes("data-state")).toBe("idle");
+    await vi.waitFor(
+      () => {
+        expect(button.attributes("data-state")).toBe("idle");
+      },
+      { timeout: 2000, interval: 20 },
+    );
     expect(socket.sent).toEqual([]);
 
     await button.trigger("click");

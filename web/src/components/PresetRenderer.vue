@@ -8,6 +8,8 @@ import ComponentRenderer from "./ComponentRenderer.vue";
 const props = defineProps<{
   preset: Preset;
   state: JsonObject | null;
+  editing?: boolean;
+  selectedId?: string | null;
 }>();
 
 const canvasStyle = computed(() => ({
@@ -25,6 +27,8 @@ const canvasStyle = computed(() => ({
       :state="state"
       :layout="preset.layout"
       :style="preset.style"
+      :editing="editing"
+      :selected="selectedId === instance.id"
     />
   </div>
 </template>

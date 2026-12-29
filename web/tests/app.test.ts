@@ -10,6 +10,7 @@ import App from "../src/App.vue";
 import type { JsonObject, SessionStateMessage } from "../src/contracts";
 import { routes } from "../src/router";
 import { useNormalizedState } from "../src/stores/normalizedState";
+import { usePresetStore } from "../src/stores/preset";
 import { useSessionStore } from "../src/stores/session";
 import { DEFAULT_THEME_SLOTS } from "../src/themes/baseline";
 
@@ -119,6 +120,63 @@ describe("Vue 应用骨架", () => {
     const pinButton = wrapper.findAll("button").find((item) => item.text() === "钉住");
     await pinButton?.trigger("click");
     expect(wrapper.text()).toContain("上下文：— · 已钉住");
+  });
+
+  it("编辑模式：选择组件、添加组件与撤销，修改即时保存", async () => {
+    vi.stubGlobal("WebSocket", FakeWebSocket);
+    const themeFetch = vi.fn(
+      async () =>
+        ({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            default: "DEFAULT",
+            themes: [{ id: "DEFAULT", slots: DEFAULT_THEME_SLOTS, source: "builtin" }],
+            manufacturer_themes: {},
+          }),
+        }) as Response,
+    );
+    vi.stubGlobal("fetch", themeFetch);
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const session = useSessionStore();
+    session.setSession(sessionMessage().session);
+    const router = createRouter({ history: createMemoryHistory(), routes });
+    await router.push("/");
+    await router.isReady();
+
+    const wrapper = mount(App, { global: { plugins: [pinia, router] } });
+    await flushPromises();
+
+    const editButton = wrapper.findAll("button").find((item) => item.text() === "编辑布局");
+    expect(editButton).toBeDefined();
+    await editButton?.trigger("click");
+    await flushPromises();
+    expect(wrapper.text()).toContain("编辑模式");
+    expect(wrapper.text()).toContain("添加组件");
+
+    const handle = wrapper.find("[data-edit-handle='move'][data-component-id='speed']");
+    expect(handle.exists()).toBe(true);
+    await handle.trigger("pointerdown", { clientX: 100, clientY: 100, button: 0 });
+    window.dispatchEvent(new MouseEvent("pointermove", { clientX: 196, clientY: 100 }));
+    window.dispatchEvent(new MouseEvent("pointerup"));
+    await flushPromises();
+    expect(wrapper.text()).toContain("组件：speed");
+    expect(
+      usePresetStore().preset.components.find((item) => item.id === "speed")?.placement.x,
+    ).toBe(2);
+
+    const addButton = wrapper.findAll("button").find((item) => item.text() === "添加");
+    await addButton?.trigger("click");
+    await flushPromises();
+    expect(usePresetStore().preset.components).toHaveLength(5);
+    expect(wrapper.text()).toContain("组件：value-1");
+
+    const undoButton = wrapper.findAll("button").find((item) => item.text() === "撤销");
+    await undoButton?.trigger("click");
+    await flushPromises();
+    expect(usePresetStore().preset.components).toHaveLength(4);
+    wrapper.unmount();
   });
 
   it("Pinia 状态适配层复用领域 Store 的校验与合并", () => {

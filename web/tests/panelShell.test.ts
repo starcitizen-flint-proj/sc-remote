@@ -9,6 +9,7 @@ import {
 } from "../src/stores/canvas";
 import { useRemoteConnection } from "../src/stores/connection";
 import { useContextStore } from "../src/stores/context";
+import { useEditorStore } from "../src/stores/editor";
 import { usePresetStore } from "../src/stores/preset";
 import {
   PRESET_SELECTION_STORAGE_KEY,
@@ -255,5 +256,100 @@ describe("画布缩放 Store", () => {
     expect(useCanvasStore().zoomPercent).toBe(100);
     storage.setItem(PRESET_SELECTION_STORAGE_KEY, "not-json");
     expect(usePresetStore().pinned).toBe(false);
+  });
+});
+
+
+describe("编辑模式 Store", () => {
+  function makeEditablePreset() {
+    return {
+      ...presetWith("编辑页"),
+      layout: { type: "grid" as const, columns: 2, rows: 2, cell_size: 32 },
+      components: [],
+    };
+  }
+
+  it("添加组件、首个空位、无空位拒绝、撤销重做与即时持久化", () => {
+    const presetStore = usePresetStore();
+    expect(presetStore.setPreset(makeEditablePreset())).toBe(true);
+    const editor = useEditorStore();
+    editor.setEditing(true);
+
+    expect(editor.addComponent("value")).toBeNull();
+    expect(editor.error).toContain("没有足够空位");
+
+    const first = editor.addComponent("tap");
+    expect(first).toBe("tap-1");
+    expect(presetStore.preset.components).toHaveLength(1);
+    expect(presetStore.preset.components[0]?.placement).toEqual({ x: 0, y: 0, w: 2, h: 1 });
+    expect(editor.selectedId).toBe("tap-1");
+
+    const second = editor.addComponent("tap");
+    expect(second).toBe("tap-2");
+    expect(presetStore.preset.components[1]?.placement).toEqual({ x: 0, y: 1, w: 2, h: 1 });
+    expect(editor.addComponent("tap")).toBeNull();
+    expect(editor.error).toContain("没有足够空位");
+
+    expect(editor.undo()).toBe(true);
+    expect(presetStore.preset.components).toHaveLength(1);
+    expect(editor.canRedo).toBe(true);
+    expect(editor.redo()).toBe(true);
+    expect(presetStore.preset.components).toHaveLength(2);
+
+    expect(editor.moveComponentLayer("tap-1", "up")).toBe(true);
+    expect(presetStore.preset.components.map((item) => item.id)).toEqual(["tap-2", "tap-1"]);
+    expect(editor.moveComponentLayer("tap-1", "up")).toBe(true);
+    expect(presetStore.preset.components.map((item) => item.id)).toEqual(["tap-2", "tap-1"]);
+
+    expect(editor.moveComponentLayer("tap-1", "down")).toBe(true);
+    expect(presetStore.preset.components.map((item) => item.id)).toEqual(["tap-1", "tap-2"]);
+    expect(editor.setComponentPlacement("tap-1", { x: 0, y: 1, w: 2, h: 1 })).toBe(true);
+    expect(editor.setComponentPlacement("tap-1", { x: 1, y: 0, w: 2, h: 1 })).toBe(false);
+    expect(editor.error).toContain("超出网格列范围");
+
+    expect(
+      editor.updateComponentField("tap-1", "config", { label: "新动作", color: "Positive" }),
+    ).toBe(true);
+    expect(presetStore.preset.components[0]?.config).toMatchObject({ label: "新动作" });
+
+    expect(editor.removeComponent("tap-2")).toBe(true);
+    expect(presetStore.preset.components.map((item) => item.id)).toEqual(["tap-1"]);
+
+    editor.setEditing(false);
+    editor.setEditing(true);
+    expect(editor.canUndo).toBe(false);
+    expect(editor.selectedId).toBeNull();
+
+    setActivePinia(createPinia());
+    const reloaded = usePresetStore();
+    expect(reloaded.preset.components).toHaveLength(1);
+    expect(reloaded.preset.components[0]?.config).toMatchObject({ label: "新动作" });
+  });
+
+  it("元数据编辑校验并支持撤销", () => {
+    const presetStore = usePresetStore();
+    expect(presetStore.setPreset(makeEditablePreset())).toBe(true);
+    const editor = useEditorStore();
+    editor.setEditing(true);
+    expect(
+      editor.updatePresetMetadata((preset) => {
+        preset.name = "新名称";
+        preset.layout.columns = 3;
+      }),
+    ).toBe(true);
+    expect(presetStore.preset.name).toBe("新名称");
+    expect(presetStore.preset.layout.columns).toBe(3);
+
+    expect(
+      editor.updatePresetMetadata((preset) => {
+        preset.name = "";
+      }),
+    ).toBe(false);
+    expect(editor.error).not.toBeNull();
+    expect(presetStore.preset.name).toBe("新名称");
+
+    expect(editor.undo()).toBe(true);
+    expect(presetStore.preset.name).toBe("编辑页");
+    expect(presetStore.preset.layout.columns).toBe(2);
   });
 });

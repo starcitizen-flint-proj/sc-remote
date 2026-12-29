@@ -3,12 +3,14 @@ import { darkTheme, NConfigProvider } from "naive-ui";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
+import PanelEditorDrawer from "../components/PanelEditorDrawer.vue";
 import PanelSettingsDrawer from "../components/PanelSettingsDrawer.vue";
 import PanelTopbar from "../components/PanelTopbar.vue";
 import PresetRenderer from "../components/PresetRenderer.vue";
 import { useCanvasStore } from "../stores/canvas";
 import { useRemoteConnection } from "../stores/connection";
 import { useContextStore } from "../stores/context";
+import { useEditorStore } from "../stores/editor";
 import { useNormalizedState } from "../stores/normalizedState";
 import { usePresetStore } from "../stores/preset";
 import { useSessionStore } from "../stores/session";
@@ -21,6 +23,7 @@ const session = useSessionStore();
 const connection = useRemoteConnection();
 const context = useContextStore();
 const presetStore = usePresetStore();
+const editor = useEditorStore();
 const theme = useThemeStore();
 const canvas = useCanvasStore();
 
@@ -43,6 +46,113 @@ const logicalWidth = computed(
 const logicalHeight = computed(
   () => presetStore.preset.layout.rows * presetStore.preset.layout.cell_size,
 );
+
+const displayedPreset = computed(() => {
+  const preview = editor.preview;
+  if (preview === null) return presetStore.preset;
+  return {
+    ...presetStore.preset,
+    components: presetStore.preset.components.map((item) =>
+      item.id === preview.id ? { ...item, placement: preview.placement } : item,
+    ),
+  };
+});
+
+function onCanvasPointerDown(event: PointerEvent): void {
+  if (!editor.editing) return;
+  if (event.button !== undefined && event.button !== 0) return;
+  const target = event.target as HTMLElement | null;
+  const handle = target?.closest("[data-edit-handle]") as HTMLElement | null;
+  if (!handle) {
+    editor.select(null);
+    return;
+  }
+  const id = handle.dataset.componentId;
+  const kind = handle.dataset.editHandle;
+  if (!id || (kind !== "move" && kind !== "resize")) return;
+  const instance = presetStore.preset.components.find((item) => item.id === id);
+  if (!instance) return;
+  editor.select(id);
+  event.preventDefault();
+  event.stopPropagation();
+
+  const startX = event.clientX;
+  const startY = event.clientY;
+  const startPlacement = { ...instance.placement };
+  const zoom = canvas.effectiveZoom || 1;
+  const cell = presetStore.preset.layout.cell_size || 1;
+  const { columns, rows } = presetStore.preset.layout;
+  let moved = false;
+
+  const onMove = (moveEvent: PointerEvent): void => {
+    const dx = (moveEvent.clientX - startX) / (zoom * cell);
+    const dy = (moveEvent.clientY - startY) / (zoom * cell);
+    if (dx !== 0 || dy !== 0) moved = true;
+    if (kind === "move") {
+      const x = Math.min(
+        columns - startPlacement.w,
+        Math.max(0, Math.round(startPlacement.x + dx)),
+      );
+      const y = Math.min(
+        rows - startPlacement.h,
+        Math.max(0, Math.round(startPlacement.y + dy)),
+      );
+      editor.setPreview(id, { ...startPlacement, x, y });
+    } else {
+      const w = Math.min(
+        columns - startPlacement.x,
+        Math.max(1, Math.round(startPlacement.w + dx)),
+      );
+      const h = Math.min(
+        rows - startPlacement.y,
+        Math.max(1, Math.round(startPlacement.h + dy)),
+      );
+      editor.setPreview(id, { ...startPlacement, w, h });
+    }
+  };
+
+  const cleanup = (): void => {
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", onCancel);
+  };
+  const onUp = (): void => {
+    cleanup();
+    const preview = editor.preview;
+    editor.clearPreview();
+    if (preview === null || preview.id !== id || !moved) return;
+    const next = preview.placement;
+    if (
+      next.x === startPlacement.x &&
+      next.y === startPlacement.y &&
+      next.w === startPlacement.w &&
+      next.h === startPlacement.h
+    ) {
+      return;
+    }
+    editor.setComponentPlacement(id, next);
+  };
+  const onCancel = (): void => {
+    cleanup();
+    editor.clearPreview();
+  };
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onCancel);
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  if (!editor.editing) return;
+  if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "z") return;
+  const target = event.target as HTMLElement | null;
+  const tag = target?.tagName?.toLowerCase();
+  if (tag === "input" || tag === "textarea" || tag === "select" || target?.isContentEditable) {
+    return;
+  }
+  event.preventDefault();
+  if (event.shiftKey) editor.redo();
+  else editor.undo();
+}
 
 const stageStyle = computed(() => ({
   width: `${logicalWidth.value * canvas.effectiveZoom}px`,
@@ -129,6 +239,7 @@ onMounted(async () => {
     }
   }
   window.addEventListener("resize", measureAll);
+  window.addEventListener("keydown", onKeydown);
 });
 
 watch(
@@ -143,6 +254,7 @@ onBeforeUnmount(() => {
   topbarObserver?.disconnect();
   viewportObserver?.disconnect();
   window.removeEventListener("resize", measureAll);
+  window.removeEventListener("keydown", onKeydown);
   if (noticeTimer !== null) clearTimeout(noticeTimer);
 });
 </script>
@@ -158,12 +270,24 @@ onBeforeUnmount(() => {
         <PanelTopbar @open-settings="settingsOpen = true" />
       </div>
 
-      <div ref="viewportEl" class="panel-shell__canvas" data-testid="canvas-viewport">
-        <div class="panel-shell__stage" :style="stageStyle">
-          <div class="panel-shell__content" :style="contentStyle">
-            <PresetRenderer :preset="presetStore.preset" :state="normalized.state" />
+      <div class="panel-shell__body">
+        <div ref="viewportEl" class="panel-shell__canvas" data-testid="canvas-viewport">
+          <div class="panel-shell__stage" :style="stageStyle">
+            <div
+              class="panel-shell__content"
+              :style="contentStyle"
+              @pointerdown="onCanvasPointerDown"
+            >
+              <PresetRenderer
+                :preset="displayedPreset"
+                :state="normalized.state"
+                :editing="editor.editing"
+                :selected-id="editor.selectedId"
+              />
+            </div>
           </div>
         </div>
+        <PanelEditorDrawer v-if="editor.editing" />
       </div>
 
       <div v-if="presetStore.notice" class="panel-shell__notice" role="status">
@@ -193,8 +317,15 @@ onBeforeUnmount(() => {
   z-index: 20;
 }
 
+.panel-shell__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
 .panel-shell__canvas {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
   display: flex;
   overflow: auto;

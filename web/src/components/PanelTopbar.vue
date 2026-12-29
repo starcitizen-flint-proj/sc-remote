@@ -4,6 +4,7 @@ import { computed } from "vue";
 import { contextLabel } from "../contexts";
 import { useRemoteConnection } from "../stores/connection";
 import { useContextStore } from "../stores/context";
+import { useEditorStore } from "../stores/editor";
 import { usePresetStore } from "../stores/preset";
 import { useSessionStore } from "../stores/session";
 import StatusBadge from "./StatusBadge.vue";
@@ -15,6 +16,7 @@ defineEmits<{
 const connection = useRemoteConnection();
 const session = useSessionStore();
 const context = useContextStore();
+const editor = useEditorStore();
 const presetStore = usePresetStore();
 
 const connectionLabel = computed(() => {
@@ -36,6 +38,7 @@ const modeLabel = computed(() => (presetStore.pinned ? "已钉住" : "自动"));
 
 function onSelectPreset(event: Event): void {
   const value = (event.target as HTMLSelectElement).value;
+  if (editor.editing) editor.setEditing(false);
   presetStore.selectPreset(value);
 }
 </script>
@@ -79,10 +82,11 @@ function onSelectPreset(event: Event): void {
       <button
         type="button"
         class="panel-topbar__button"
-        disabled
-        title="编辑模式待后续实现"
+        :class="{ 'panel-topbar__button--active': editor.editing }"
+        :aria-pressed="editor.editing"
+        @click="editor.setEditing(!editor.editing)"
       >
-        编辑布局
+        {{ editor.editing ? "退出编辑" : "编辑布局" }}
       </button>
       <button
         type="button"

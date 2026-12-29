@@ -37,6 +37,8 @@ const props = defineProps<{
   state: JsonObject | null;
   layout: PresetLayout;
   style: PresetStyle;
+  editing?: boolean;
+  selected?: boolean;
 }>();
 
 const config = computed<JsonObject>(() =>
@@ -213,7 +215,15 @@ const inputComponentId = computed(() =>
 </script>
 
 <template>
-  <div class="component-cell" :style="cellStyle">
+  <div
+    class="component-cell"
+    :class="{
+      'component-cell--editing': editing,
+      'component-cell--selected': selected,
+    }"
+    :style="cellStyle"
+    :data-component-id="instance.id"
+  >
     <UiPlaceholder
       v-if="resolution.kind === 'missing'"
       kind="unknown"
@@ -270,6 +280,21 @@ const inputComponentId = computed(() =>
         :instance-id="instance.id"
       />
     </template>
+    <div
+      v-if="editing"
+      class="component-cell__edit"
+      data-edit-handle="move"
+      :data-component-id="instance.id"
+    >
+      <span v-if="selected" class="component-cell__edit-label">{{ instance.id }}</span>
+      <div
+        v-if="selected"
+        class="component-cell__resize"
+        data-edit-handle="resize"
+        :data-component-id="instance.id"
+        aria-label="调整组件大小"
+      />
+    </div>
   </div>
 </template>
 
@@ -278,5 +303,42 @@ const inputComponentId = computed(() =>
   position: absolute;
   box-sizing: border-box;
   overflow: hidden;
+}
+
+.component-cell__edit {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  cursor: move;
+  touch-action: none;
+}
+
+.component-cell--selected .component-cell__edit {
+  outline: 2px solid var(--sc-selected);
+  outline-offset: -2px;
+}
+
+.component-cell__edit-label {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  padding: 1px 4px;
+  background: var(--sc-selected);
+  color: var(--sc-background);
+  font-size: 10px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.component-cell__resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--sc-background);
+  background: var(--sc-selected);
+  cursor: nwse-resize;
+  touch-action: none;
 }
 </style>
