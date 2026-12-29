@@ -16,6 +16,7 @@ import { parsePresetJson, serializePreset, validatePreset } from "../src/presets
 import { clearStoredPreset, loadStoredPreset, saveStoredPreset } from "../src/presets/storage";
 import type { Preset } from "../src/presets/types";
 import PairView from "../src/views/PairView.vue";
+import { useActionRuntime } from "../src/stores/actionRuntime";
 import { useRemoteConnection } from "../src/stores/connection";
 import { useNormalizedState } from "../src/stores/normalizedState";
 import { usePresetStore } from "../src/stores/preset";
@@ -66,9 +67,8 @@ describe("预设 schema、存储与组件注册表", () => {
     expect(parsePresetJson(serializePreset(defaultPreset)).ok).toBe(true);
   });
 
-  it("拒绝非法预设并检查重复实例 id", () => {
-    const missingName = { ...defaultPreset, name: "" };
-    expect(validatePreset(missingName).ok).toBe(false);
+  it("拒绝非法预设并检查重复实例 id、网格越界与数值配置", () => {
+    expect(validatePreset({ ...defaultPreset, name: "" }).ok).toBe(false);
     expect(validatePreset({ ...defaultPreset, schema_version: 2 }).ok).toBe(false);
     expect(validatePreset({ ...defaultPreset, components: "bad" }).ok).toBe(false);
     const duplicate = {
@@ -88,51 +88,128 @@ describe("预设 schema、存储与组件注册表", () => {
     expect(validatePreset(badPath).ok).toBe(false);
     expect(parsePresetJson("{bad").ok).toBe(false);
     expect(parsePresetJson(JSON.stringify({ ...defaultPreset, schema_version: 9 })).ok).toBe(false);
-    expect(validatePreset({ ...defaultPreset, layout: { type: "grid", columns: 13 } }).ok).toBe(
-      false,
-    );
+    expect(validatePreset({ ...defaultPreset, layout: { type: "grid", columns: 0 } }).ok).toBe(false);
+
+    const outOfBounds = {
+      ...defaultPreset,
+      components: [
+        { ...defaultPreset.components[0], placement: { x: 10, y: 0, w: 4, h: 2 } },
+      ],
+    };
+    expect(validatePreset(outOfBounds).ok).toBe(false);
+
+    const badProgress = {
+      ...defaultPreset,
+      components: [
+        {
+          ...defaultPreset.components[1],
+          config: { label: "氢燃料", min: 1, max: 1 },
+        },
+      ],
+    };
+    expect(validatePreset(badProgress).ok).toBe(false);
+
+    const conflictingProgress = {
+      ...defaultPreset,
+      components: [
+        {
+          ...defaultPreset.components[1],
+          config: { label: "氢燃料", multiply: 100, show_percentage: true },
+        },
+      ],
+    };
+    expect(validatePreset(conflictingProgress).ok).toBe(false);
   });
 
-  it("校验动作绑定 schema 示例与保护盖字段", () => {
+  it("校验输入组件动作绑定、switch 四态绑定与可用性拆分", () => {
     const example = readExample("presets/v1/examples/action-buttons.json");
     const validated = validatePreset(example);
     expect(validated.ok).toBe(true);
     if (!validated.ok) return;
-    const tap = validated.preset.components[0];
-    const hold = validated.preset.components[1];
-    expect(tap?.action?.mode).toBe("tap");
-    expect(hold?.action?.hold_ms).toBe(800);
+    expect(validated.preset.components.map((item) => item.component)).toEqual([
+      "tap",
+      "hold",
+      "timed_hold",
+      "confirm",
+      "switch",
+    ]);
 
-    const holdMissingHoldMs = {
-      ...validated.preset,
-      components: [
-        {
-          ...validated.preset.components[1],
-          action: { action_name: "v_charge", mode: "hold" },
-        },
-      ],
+    const byId = (id: string) => {
+      const found = validated.preset.components.find((item) => item.id === id);
+      if (!found) throw new Error(`缺少示例组件 ${id}`);
+      return found;
     };
-    expect(validatePreset(holdMissingHoldMs).ok).toBe(false);
-    const tapWithHoldMs = {
+    const replace = (component: unknown) => ({
       ...validated.preset,
-      components: [
-        {
-          ...validated.preset.components[0],
-          action: { action_name: "v_lights", mode: "tap", hold_ms: 100 },
-        },
-      ],
-    };
-    expect(validatePreset(tapWithHoldMs).ok).toBe(false);
-    const invalidWindow = {
-      ...validated.preset,
-      components: [
-        {
-          ...validated.preset.components[0],
-          action: { action_name: "v_lights", mode: "tap", confirm_window_ms: 10001 },
-        },
-      ],
-    };
-    expect(validatePreset(invalidWindow).ok).toBe(false);
+      components: [component],
+    });
+
+    const scan = byId("scan");
+    expect(validatePreset(replace({ ...scan, action: { action_name: "v_scan" } })).ok).toBe(false);
+
+    const jump = byId("jump");
+    expect(validatePreset(replace({ ...jump, action: { action_name: "v_jump" } })).ok).toBe(false);
+
+    const coupled = byId("coupled");
+    expect(
+      validatePreset(replace({ ...coupled, action: { action_name: "v_lights" } })).ok,
+    ).toBe(false);
+    expect(
+      validatePreset(
+        replace({
+          ...coupled,
+          binding: {
+            path: "vehicle.flight.settings.ifcs_coupled.active",
+            cases: [{ match: { eq: true }, state: "on" }],
+            default: { state: "off" },
+            enabled_path: "vehicle.flight.settings.ifcs_coupled.enabled",
+          },
+        }),
+      ).ok,
+    ).toBe(false);
+    expect(
+      validatePreset(
+        replace({
+          ...coupled,
+          binding: {
+            path: "vehicle.flight.settings.ifcs_coupled.active",
+            cases: [{ match: { eq: true }, state: "on", enabled: true }],
+            default: { state: "off" },
+            enabled_path: "vehicle.flight.settings.ifcs_coupled.enabled",
+            enabled_cases: [{ match: { eq: true }, enabled: true }],
+          },
+        }),
+      ).ok,
+    ).toBe(false);
+
+    const lights = byId("lights");
+    expect(
+      validatePreset(
+        replace({
+          ...lights,
+          binding: {
+            path: "vehicle.lights_enabled",
+            cases: [{ match: { eq: true }, label: "开", available: true }],
+            default: { available: false },
+            enabled_path: "vehicle.flight.settings.ifcs_coupled.enabled",
+            enabled_cases: [{ match: { eq: true }, enabled: true }],
+          },
+        }),
+      ).ok,
+    ).toBe(false);
+    expect(
+      validatePreset(
+        replace({
+          ...lights,
+          binding: {
+            path: "vehicle.lights_enabled",
+            cases: [{ match: { eq: true }, label: "开" }],
+            default: { label: "默认" },
+            enabled_path: "vehicle.flight.settings.ifcs_coupled.enabled",
+          },
+        }),
+      ).ok,
+    ).toBe(false);
   });
 
   it("localStorage 保存、读取、清除与 Pinia 预设 Store", () => {
@@ -157,41 +234,45 @@ describe("预设 schema、存储与组件注册表", () => {
 
   it("组件注册表校验配置并返回缺失/非法配置状态", () => {
     expect(listComponents().map((manifest) => manifest.id)).toEqual([
-      "value_text",
+      "title",
+      "text",
+      "icon",
+      "line",
+      "value",
       "progress_bar",
-      "status_indicator",
-      "boolean_indicator",
-      "action_button",
+      "progress_segmented",
+      "progress_fill",
+      "progress_circle",
+      "progress_circle_segmented",
+      "trace",
+      "lamp",
+      "tap",
+      "hold",
+      "timed_hold",
+      "confirm",
+      "switch",
     ]);
-    const value = resolveComponent("value_text", 1, { label: "速度" });
+    const value = resolveComponent("value", 1, { label: "速度" }, { path: "a.b" });
     expect(value.kind).toBe("ok");
     if (value.kind === "ok") {
       expect(validateComponentConfig(value.manifest, { unknown: true })).not.toEqual([]);
     }
     expect(resolveComponent("missing_widget", 1, {}).kind).toBe("missing");
-    expect(resolveComponent("progress_bar", 1, { min: 1, max: 1 }).kind).toBe("invalid_config");
-    expect(resolveComponent("status_indicator", 1, { mapping: { bad: {} } }).kind).toBe(
-      "invalid_config",
-    );
     expect(
-      resolveComponent("action_button", 1, {}, { action_name: "v_lights", mode: "tap" }).kind,
-    ).toBe("ok");
-    expect(resolveComponent("action_button", 1, {}).kind).toBe("invalid_config");
-    expect(
-      resolveComponent(
-        "action_button",
-        1,
-        {},
-        { action_name: "v_charge", mode: "hold" },
-      ).kind,
+      resolveComponent("progress_bar", 1, { color: "NotAColor" }, { path: "a.b" }).kind,
     ).toBe("invalid_config");
     expect(
-      resolveComponent(
-        "value_text",
-        1,
-        {},
-        { action_name: "v_lights", mode: "tap" },
-      ).kind,
+      resolveComponent("tap", 1, {}, undefined, { action_name: "v_lights" }).kind,
+    ).toBe("ok");
+    expect(resolveComponent("tap", 1, {}).kind).toBe("invalid_config");
+    expect(
+      resolveComponent("value", 1, {}, { path: "a.b" }, { action_name: "v_lights" }).kind,
+    ).toBe("invalid_config");
+    expect(
+      resolveComponent("switch", 1, { label: "开关" }, undefined, {
+        on: { action_name: "v_lights" },
+        off: { action_name: "v_lights" },
+      }).kind,
     ).toBe("invalid_config");
     expect(resolvePath({ a: { b: 2 } }, "a.b")).toBe(2);
     expect(resolvePath({ a: { b: 2 } }, "a.missing")).toBeUndefined();
@@ -202,7 +283,7 @@ describe("预设 schema、存储与组件注册表", () => {
 describe("显示组件渲染", () => {
   const snapshot = readExample("v2/examples/snapshot.json");
 
-  it("渲染默认预设中的四种显示组件并处理缺失/陈旧", () => {
+  it("渲染默认预设中的显示组件并处理缺失/陈旧", () => {
     const state = snapshot.state as JsonObject;
     const wrapper = mount(PresetRenderer, {
       props: { preset: defaultPreset, state },
@@ -211,7 +292,9 @@ describe("显示组件渲染", () => {
     expect(wrapper.text()).toContain("154.3");
     expect(wrapper.text()).toContain("m/s");
     expect(wrapper.text()).toContain("82%");
+    expect(wrapper.text()).toContain("游戏状态");
     expect(wrapper.text()).toContain("游戏内");
+    expect(wrapper.text()).toContain("着陆状态");
     expect(wrapper.text()).toContain("飞行中");
 
     const staleState = structuredClone(state);
@@ -219,24 +302,29 @@ describe("显示组件渲染", () => {
     const staleWrapper = mount(PresetRenderer, {
       props: { preset: defaultPreset, state: staleState },
     });
-    expect(staleWrapper.text()).toContain("STALE");
+    expect(staleWrapper.text()).not.toContain("154.3");
+    expect(staleWrapper.text()).toContain("--");
 
     const missingWrapper = mount(PresetRenderer, {
       props: { preset: defaultPreset, state: null },
     });
-    expect(missingWrapper.text()).toContain("—");
+    expect(missingWrapper.text()).toContain("--");
   });
 
   it("缺失组件与非法配置显示占位而不是整体失败", () => {
+    const layout = { type: "grid" as const, columns: 24, rows: 12, cell_size: 32 };
+    const style = { border: false, background: true };
     const preset: Preset = {
       schema_version: 1,
       name: "占位测试",
-      layout: { type: "grid", columns: 1 },
+      style,
+      layout,
       components: [
         {
           id: "future",
           component: "future_widget",
           component_version: 2,
+          placement: { x: 0, y: 0, w: 2, h: 1 },
           config: {},
           binding: { path: "game.state" },
         },
@@ -244,18 +332,19 @@ describe("显示组件渲染", () => {
           id: "broken",
           component: "progress_bar",
           component_version: 1,
-          config: { min: 1, max: 1 },
+          placement: { x: 2, y: 0, w: 2, h: 1 },
+          config: { color: "NotAColor" },
           binding: { path: "vehicle.health" },
         },
       ],
     };
     const wrapper = mount(PresetRenderer, { props: { preset, state: null } });
-    expect(wrapper.text()).toContain("未注册组件 future_widget@2");
-    expect(wrapper.text()).toContain("组件配置非法");
+    expect(wrapper.text()).toContain("未知组件：future_widget@2");
+    expect(wrapper.text()).toContain("配置无效：");
   });
 });
 
-describe("显式动作按钮与保护盖", () => {
+describe("通用输入组件动作交互", () => {
   const snapshot = readExample("v2/examples/snapshot.json");
 
   function actionPreset(): Preset {
@@ -281,41 +370,13 @@ describe("显式动作按钮与保护盖", () => {
     return { pinia, session, connection, socket };
   }
 
-  function sessionUpdate(permission: "controller" | "viewer", state: "active" | "revoked" = "active") {
-    return {
-      schema_version: 2,
-      type: "session.state",
-      session: {
-        permission,
-        state,
-        issued_at: "2026-12-20T00:00:00.000Z",
-        expires_at: "2026-12-20T08:00:00.000Z",
-        ...(state === "revoked" ? { reason: "host_revoked" } : {}),
-      },
-    };
-  }
-
-  it("tap 模式保护盖：首次点击不发送，窗口内第二次点击发送一次", async () => {
-    vi.useFakeTimers();
+  it("tap 点击直接发送动作命令并接收结果反馈", async () => {
     const { pinia, connection, socket } = setupActionContext();
     const wrapper = mount(PresetRenderer, {
       props: { preset: actionPreset(), state: snapshot.state as JsonObject },
       global: { plugins: [pinia] },
     });
-    const button = wrapper.find("[data-testid='action-lights']");
-    expect(button.exists()).toBe(true);
-
-    await button.trigger("click");
-    expect(button.attributes("data-state")).toBe("armed");
-    expect(socket.sent).toEqual([]);
-
-    await vi.advanceTimersByTimeAsync(3000);
-    await nextTick();
-    expect(button.attributes("data-state")).toBe("idle");
-    expect(socket.sent).toEqual([]);
-
-    await button.trigger("click");
-    await vi.advanceTimersByTimeAsync(1000);
+    const button = wrapper.find("[data-testid='action-lights'] button");
     await button.trigger("click");
     await flushPromises();
     expect(socket.sent).toHaveLength(1);
@@ -324,7 +385,6 @@ describe("显式动作按钮与保护盖", () => {
     expect(command.action_name).toBe("v_lights");
     expect(command.hold_ms).toBeUndefined();
     expect(typeof command.request_id).toBe("string");
-
     connection.handleMessage({
       schema_version: 2,
       type: "action.result",
@@ -334,81 +394,118 @@ describe("显式动作按钮与保护盖", () => {
       message: "",
     });
     await flushPromises();
-    expect(wrapper.text()).toContain("动作已触发");
+    expect(useActionRuntime().feedbacks[String(command.request_id)]?.outcome).toBe("ok");
     wrapper.unmount();
   });
 
-  it("hold 模式保护盖：第二下发送配置的 hold_ms，超时结果未知且不自动重试", async () => {
+  it("confirm 需要窗口内二次点击才发送，超时只取消", async () => {
+    const { pinia, connection, socket } = setupActionContext();
+    const preset = actionPreset();
+    const jump = preset.components.find((item) => item.id === "jump");
+    if (!jump) throw new Error("缺少 confirm 示例");
+    jump.action = { action_name: "v_quantum_jump", confirm_window_ms: 40 };
+    const wrapper = mount(PresetRenderer, {
+      props: { preset, state: snapshot.state as JsonObject },
+      global: { plugins: [pinia] },
+    });
+    const button = wrapper.find("[data-testid='action-jump'] button");
+    await button.trigger("click");
+    expect(button.attributes("data-state")).toBe("armed");
+    expect(socket.sent).toEqual([]);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await nextTick();
+    expect(button.attributes("data-state")).toBe("idle");
+    expect(socket.sent).toEqual([]);
+
+    await button.trigger("click");
+    await button.trigger("click");
+    await flushPromises();
+    expect(socket.sent).toHaveLength(1);
+    const command = JSON.parse(socket.sent[0] ?? "{}") as JsonObject;
+    expect(command.action_name).toBe("v_quantum_jump");
+    connection.handleMessage({
+      schema_version: 2,
+      type: "action.result",
+      request_id: command.request_id,
+      action_name: "v_quantum_jump",
+      outcome: "ok",
+      message: "",
+    });
+    wrapper.unmount();
+  });
+
+  it("timed_hold 按下发送固定 hold_ms，5 秒无结果标记未知并提示且不自动重试", async () => {
     vi.useFakeTimers();
     const { pinia, connection, socket } = setupActionContext();
     const wrapper = mount(PresetRenderer, {
       props: { preset: actionPreset(), state: snapshot.state as JsonObject },
       global: { plugins: [pinia] },
     });
-    const button = wrapper.find("[data-testid='action-ping']");
-    await button.trigger("click");
-    expect(button.attributes("data-state")).toBe("armed");
-    await button.trigger("click");
+    const button = wrapper.find("[data-testid='action-scan'] button");
+    await button.trigger("pointerdown");
     await flushPromises();
     expect(socket.sent).toHaveLength(1);
     const command = JSON.parse(socket.sent[0] ?? "{}") as JsonObject;
-    expect(command.action_name).toBe("v_invoke_ping");
+    expect(command.action_name).toBe("v_scan");
     expect(command.hold_ms).toBe(800);
 
     await vi.advanceTimersByTimeAsync(5000);
     await flushPromises();
-    expect(wrapper.text()).toContain("结果未知");
+    expect(useActionRuntime().feedbacks[String(command.request_id)]?.outcome).toBe(
+      "result_unknown",
+    );
+    expect(wrapper.text()).toContain("操作结果未知");
     expect(socket.sent).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(10000);
     expect(socket.sent).toHaveLength(1);
-
-    await button.trigger("click");
-    await button.trigger("click");
-    await flushPromises();
-    expect(socket.sent).toHaveLength(2);
-    const second = JSON.parse(socket.sent[1] ?? "{}") as JsonObject;
-    expect(second.request_id).not.toBe(command.request_id);
-
     connection.handleMessage({
       schema_version: 2,
       type: "action.result",
-      request_id: second.request_id,
-      action_name: "v_invoke_ping",
-      outcome: "rate_limited",
-      error: { code: "rate_limited", message: "too fast" },
+      request_id: command.request_id,
+      action_name: "v_scan",
+      outcome: "ok",
     });
-    await flushPromises();
-    expect(wrapper.text()).toContain("触发过于频繁");
     wrapper.unmount();
   });
 
-  it("Viewer 禁用、降权立即取消已打开的保护盖", async () => {
-    vi.useFakeTimers();
+  it("switch 按遥测状态决定方向并处理四态可用性", async () => {
+    const { pinia, socket } = setupActionContext();
+    const preset = actionPreset();
+    const state = structuredClone(snapshot.state) as JsonObject;
+    const wrapper = mount(PresetRenderer, {
+      props: { preset, state },
+      global: { plugins: [pinia] },
+    });
+    const button = wrapper.find("[data-testid='action-coupled'] button");
+    expect(button.attributes("data-state")).toBe("on");
+    await button.trigger("click");
+    await flushPromises();
+    expect(socket.sent).toHaveLength(1);
+    const command = JSON.parse(socket.sent[0] ?? "{}") as JsonObject;
+    expect(command.action_name).toBe("v_ifcs_vector_decoupling_toggle");
+
+    const disabledState = structuredClone(snapshot.state) as JsonObject;
+    const settings = (((disabledState.vehicle as JsonObject).flight as JsonObject).settings as JsonObject);
+    settings.ifcs_coupled = { enabled: false, active: true };
+    await wrapper.setProps({ state: disabledState });
+    await nextTick();
+    expect(button.attributes("data-state")).toBe("on");
+    expect(button.classes()).toContain("ui-btn--disabled");
+    wrapper.unmount();
+  });
+
+  it("Viewer 禁用、点击只提示不可用原因", async () => {
     const viewerContext = setupActionContext("viewer");
-    const viewerWrapper = mount(PresetRenderer, {
+    const wrapper = mount(PresetRenderer, {
       props: { preset: actionPreset(), state: snapshot.state as JsonObject },
       global: { plugins: [viewerContext.pinia] },
     });
-    const viewerButton = viewerWrapper.find("[data-testid='action-lights']");
-    expect(viewerButton.attributes("disabled")).toBeDefined();
-    await viewerButton.trigger("click");
-    expect(viewerContext.socket.sent).toEqual([]);
-    viewerWrapper.unmount();
-
-    const context = setupActionContext("controller");
-    const wrapper = mount(PresetRenderer, {
-      props: { preset: actionPreset(), state: snapshot.state as JsonObject },
-      global: { plugins: [context.pinia] },
-    });
-    const button = wrapper.find("[data-testid='action-lights']");
+    const button = wrapper.find("[data-testid='action-lights'] button");
+    expect(button.classes()).toContain("ui-btn--disabled");
     await button.trigger("click");
-    expect(button.attributes("data-state")).toBe("armed");
-    context.connection.handleMessage(sessionUpdate("viewer"));
     await flushPromises();
-    expect(button.attributes("data-state")).toBe("idle");
-    expect(button.attributes("disabled")).toBeDefined();
-    await button.trigger("click");
-    expect(context.socket.sent).toEqual([]);
+    expect(viewerContext.socket.sent).toEqual([]);
+    expect(wrapper.text()).toContain("需要控制权限");
     wrapper.unmount();
   });
 });

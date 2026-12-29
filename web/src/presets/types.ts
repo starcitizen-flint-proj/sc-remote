@@ -1,29 +1,44 @@
 import type { JsonObject } from "../contracts";
 
-export interface ComponentBinding {
-  path: string;
+export type PresetColor =
+  | "Bright"
+  | "Base"
+  | "Accent1"
+  | "Accent2"
+  | "Positive"
+  | "Moderate"
+  | "Critical"
+  | "Disabled";
+
+export type PresetOrientation = "auto" | "horizontal" | "vertical";
+
+export interface PresetStyle {
+  border: boolean;
+  background: boolean;
 }
 
-export interface ActionBinding {
-  action_name: string;
-  mode: "tap" | "hold";
-  hold_ms?: number;
-  confirm_window_ms?: number;
+export interface PresetLayout {
+  type: "grid";
+  columns: number;
+  rows: number;
+  cell_size: number;
+}
+
+export interface ComponentPlacement {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
 export interface ComponentInstance {
   id: string;
   component: string;
   component_version: number;
-  config: JsonObject;
-  binding: ComponentBinding;
-  action?: ActionBinding;
-}
-
-export interface PresetLayout {
-  type: "grid";
-  columns: number;
-  gap?: number;
+  placement: ComponentPlacement;
+  config?: JsonObject;
+  binding?: JsonObject;
+  action?: JsonObject;
 }
 
 export interface Preset {
@@ -31,6 +46,7 @@ export interface Preset {
   name: string;
   description?: string;
   context_id?: string;
+  style: PresetStyle;
   layout: PresetLayout;
   components: ComponentInstance[];
 }

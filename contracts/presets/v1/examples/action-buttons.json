@@ -1,46 +1,72 @@
 {
   "schema_version": 1,
-  "name": "显式动作按钮示例",
-  "description": "Phase 1B 合成示例：tap 动作与 hold 动作均使用保护盖确认；不包含任何自动触发逻辑。",
+  "name": "输入组件示例",
+  "description": "通用输入组件示例：tap / hold / timed_hold / confirm / switch；动作仅由显式手势触发。",
+  "style": {
+    "border": false,
+    "background": true
+  },
   "layout": {
     "type": "grid",
-    "columns": 2,
-    "gap": 12
+    "columns": 12,
+    "rows": 4,
+    "cell_size": 64
   },
   "components": [
     {
       "id": "lights",
-      "component": "action_button",
+      "component": "tap",
       "component_version": 1,
-      "config": {
-        "label": "外部灯",
-        "description": "需要两次点击确认"
-      },
-      "binding": {
-        "path": "vehicle.lights_enabled"
-      },
-      "action": {
-        "action_name": "v_lights",
-        "mode": "tap",
-        "confirm_window_ms": 3000
-      }
+      "placement": { "x": 0, "y": 0, "w": 3, "h": 1 },
+      "config": { "label": "外部灯", "icon": "circle", "color": "Base", "orientation": "auto" },
+      "action": { "action_name": "v_lights" }
     },
     {
       "id": "ping",
-      "component": "action_button",
+      "component": "hold",
       "component_version": 1,
-      "config": {
-        "label": "脉冲扫描",
-        "description": "第二下点击后发送 hold_ms"
-      },
+      "placement": { "x": 3, "y": 0, "w": 3, "h": 1 },
+      "config": { "label": "脉冲扫描", "icon": "circle", "color": "Base", "orientation": "auto" },
+      "action": { "action_name": "v_invoke_ping" }
+    },
+    {
+      "id": "scan",
+      "component": "timed_hold",
+      "component_version": 1,
+      "placement": { "x": 6, "y": 0, "w": 3, "h": 1 },
+      "config": { "label": "定时扫描", "icon": "circle", "color": "Base", "orientation": "auto" },
+      "action": { "action_name": "v_scan", "hold_ms": 800 }
+    },
+    {
+      "id": "jump",
+      "component": "confirm",
+      "component_version": 1,
+      "placement": { "x": 9, "y": 0, "w": 3, "h": 1 },
+      "config": { "label": "量子跳跃", "icon": "circle", "color": "Base", "orientation": "auto" },
+      "action": { "action_name": "v_quantum_jump", "confirm_window_ms": 3000 }
+    },
+    {
+      "id": "coupled",
+      "component": "switch",
+      "component_version": 1,
+      "placement": { "x": 0, "y": 1, "w": 3, "h": 1 },
+      "config": { "label": "耦合模式", "orientation": "auto" },
       "binding": {
-        "path": "vehicle.scanning"
+        "path": "vehicle.flight.settings.ifcs_coupled.active",
+        "cases": [
+          { "match": { "eq": true }, "state": "on" },
+          { "match": { "eq": false }, "state": "off" }
+        ],
+        "default": { "state": "off" },
+        "enabled_path": "vehicle.flight.settings.ifcs_coupled.enabled",
+        "enabled_cases": [
+          { "match": { "eq": true }, "enabled": true },
+          { "match": { "eq": false }, "enabled": false }
+        ]
       },
       "action": {
-        "action_name": "v_invoke_ping",
-        "mode": "hold",
-        "hold_ms": 800,
-        "confirm_window_ms": 3000
+        "on": { "action_name": "v_ifcs_vector_decoupling_toggle" },
+        "off": { "action_name": "v_ifcs_vector_decoupling_toggle" }
       }
     }
   ]

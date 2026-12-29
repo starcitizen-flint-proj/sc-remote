@@ -119,7 +119,7 @@ function exportPreset(): void {
         <PresetRenderer :preset="presetStore.preset" :state="normalized.state" />
 
         <p class="hint panel-footnote">
-          当前为只读阶段：所有动作请求都会被服务端拒绝，面板不提供任何游戏动作入口。
+          动作仅由玩家显式操作触发，并经服务端 Action Guard 校验；状态变化不会触发任何动作。
         </p>
       </NCard>
     </main>

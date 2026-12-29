@@ -1,57 +1,282 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import type { JsonObject } from "../contracts";
-import { resolvePath } from "../presets/path";
-import type { ComponentInstance } from "../presets/types";
-import ComponentPlaceholder from "./ComponentPlaceholder.vue";
+import { type JsonObject, isPlainObject } from "../contracts";
+import {
+  isPresetColor,
+  isPresetOrientation,
+  resolveLampBinding,
+  resolveNumberBinding,
+  resolveStringBinding,
+} from "../presets/binding";
+import type { ComponentInstance, PresetLayout, PresetStyle } from "../presets/types";
+import {
+  UiIconBlock,
+  UiLamp,
+  UiLine,
+  UiPlaceholder,
+  UiProgressBar,
+  UiProgressCircle,
+  UiProgressCircleSegmented,
+  UiProgressFill,
+  UiProgressSegmented,
+  UiText,
+  UiTitle,
+  UiValue,
+  normalizeColorRange,
+  pickRangeColor,
+  type UiColorRangeEntry,
+} from "../ui";
+import type { UiTone } from "../ui/tokens";
+import BoundInput from "./BoundInput.vue";
+import BoundTrace from "./BoundTrace.vue";
 import { resolveComponent } from "./registry";
 
 const props = defineProps<{
   instance: ComponentInstance;
   state: JsonObject | null;
+  layout: PresetLayout;
+  style: PresetStyle;
 }>();
+
+const config = computed<JsonObject>(() =>
+  isPlainObject(props.instance.config) ? props.instance.config : {},
+);
+const binding = computed<JsonObject>(() => props.instance.binding ?? {});
+const action = computed<JsonObject>(() => props.instance.action ?? {});
 
 const resolution = computed(() =>
   resolveComponent(
     props.instance.component,
     props.instance.component_version,
     props.instance.config,
+    props.instance.binding,
     props.instance.action,
   ),
 );
-const actionProps = computed(() =>
-  resolution.value.kind === "ok" && resolution.value.manifest.supports_action
-    ? { action: props.instance.action, instanceId: props.instance.id }
-    : {},
-);
-const value = computed(() => resolvePath(props.state, props.instance.binding.path));
-const stale = computed(() => {
-  const frame = props.state?.frame;
-  return typeof frame === "object" && frame !== null && !Array.isArray(frame)
-    ? frame.stale === true
-    : false;
+
+const cellStyle = computed(() => {
+  const cell = props.layout.cell_size;
+  const placement = props.instance.placement;
+  return {
+    left: `${placement.x * cell}px`,
+    top: `${placement.y * cell}px`,
+    width: `${placement.w * cell}px`,
+    height: `${placement.h * cell}px`,
+  };
 });
+
+const outerBorder = computed(() => props.style.border);
+const showBackground = computed(() => props.style.background);
+
+function stringConfig(key: string, fallback = ""): string {
+  const value = config.value[key];
+  return typeof value === "string" ? value : fallback;
+}
+
+function numberConfig(key: string, fallback: number): number {
+  const value = config.value[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
+const tone = computed<UiTone>(() => {
+  const raw = config.value.color;
+  return isPresetColor(raw) ? raw : "Base";
+});
+
+const path = computed(() =>
+  typeof binding.value.path === "string" ? binding.value.path : "",
+);
+const numeric = computed(() =>
+  path.value.length > 0 ? resolveNumberBinding(props.state, path.value) : { value: null, stale: false },
+);
+
+const titleProps = computed(() => {
+  const align: "left" | "center" | "right" =
+    config.value.align === "center" || config.value.align === "right" ? config.value.align : "left";
+  return {
+    text: resolveStringBinding(props.state, binding.value, stringConfig("content")),
+    align,
+    color: isPresetColor(config.value.color) ? config.value.color : "Bright",
+    showBackground: showBackground.value,
+    outerBorder: outerBorder.value,
+  };
+});
+
+const textProps = computed(() => {
+  const scale: "auto" | "lock" = config.value.scale === "lock" ? "lock" : "auto";
+  const scroll: "manual" | "auto" = config.value.scroll === "manual" ? "manual" : "auto";
+  return {
+    text: resolveStringBinding(props.state, binding.value, stringConfig("content")),
+    color: isPresetColor(config.value.color) ? config.value.color : "Bright",
+    scale,
+    scroll,
+    showBackground: showBackground.value,
+    outerBorder: outerBorder.value,
+  };
+});
+
+const iconProps = computed(() => ({
+  icon: stringConfig("icon", "circle") || "circle",
+  color: isPresetColor(config.value.color) ? config.value.color : "Bright",
+  showBackground: showBackground.value,
+  outerBorder: outerBorder.value,
+}));
+
+const lineProps = computed(() => {
+  const raw = config.value.strength;
+  const strength: 0.2 | 0.5 | 0.8 | 1 =
+    raw === 0.2 || raw === 0.8 || raw === 1 ? raw : 0.5;
+  return {
+    color: isPresetColor(config.value.color) ? config.value.color : "Base",
+    strength,
+    outerBorder: outerBorder.value,
+  };
+});
+
+const lampColor = computed<UiTone | null>(() => {
+  const value = numeric.value.value;
+  if (value === null || numeric.value.stale) return null;
+  const warningLamp = isPlainObject(config.value.warning_lamp) ? config.value.warning_lamp : null;
+  if (warningLamp === null || warningLamp.enabled !== true) return null;
+  if (!Array.isArray(warningLamp.ranges) || warningLamp.ranges.length === 0) return null;
+  const range = normalizeColorRange(warningLamp.ranges, "warning_lamp.ranges");
+  return pickRangeColor(range, value);
+});
+
+const valueProps = computed(() => ({
+  label: stringConfig("label"),
+  unit: stringConfig("unit"),
+  precision: numberConfig("precision", 0),
+  multiply: numberConfig("multiply", 1),
+  value: numeric.value.value,
+  stale: numeric.value.stale,
+  lampColor: lampColor.value,
+  showBackground: showBackground.value,
+  outerBorder: outerBorder.value,
+}));
+
+const progressProps = computed<Record<string, unknown>>(() => {
+  const colorRange = Array.isArray(config.value.color_range)
+    ? (config.value.color_range as unknown as UiColorRangeEntry[])
+    : undefined;
+  const base = {
+    label: stringConfig("label"),
+    unit: stringConfig("unit"),
+    precision: numberConfig("precision", 0),
+    multiply: numberConfig("multiply", 1),
+    min: numberConfig("min", 0),
+    max: numberConfig("max", 1),
+    showPercentage: config.value.show_percentage === true,
+    color: isPresetColor(config.value.color) ? config.value.color : "Base",
+    colorRange,
+    value: numeric.value.value,
+    stale: numeric.value.stale,
+    showBackground: showBackground.value,
+    outerBorder: outerBorder.value,
+  };
+  if (
+    props.instance.component === "progress_segmented" ||
+    props.instance.component === "progress_circle_segmented"
+  ) {
+    return {
+      ...base,
+      segments: numberConfig("segments", 10),
+      colorRangeSegmented: config.value.color_range_segmented !== false,
+    };
+  }
+  if (props.instance.component === "progress_fill") {
+    return {
+      ...base,
+      orientation: isPresetOrientation(config.value.orientation)
+        ? config.value.orientation
+        : "auto",
+    };
+  }
+  return base;
+});
+
+const lamp = computed(() => resolveLampBinding(props.state, config.value, props.instance.binding));
+const lampProps = computed(() => ({
+  text: stringConfig("content"),
+  hint: lamp.value.hint,
+  color: lamp.value.color,
+  showBackground: showBackground.value,
+  outerBorder: outerBorder.value,
+}));
+
+const inputComponentId = computed(() =>
+  ["tap", "hold", "timed_hold", "confirm", "switch"].includes(props.instance.component)
+    ? (props.instance.component as "tap" | "hold" | "timed_hold" | "confirm" | "switch")
+    : null,
+);
 </script>
 
 <template>
-  <template v-if="resolution.kind === 'ok'">
-    <component
-      :is="resolution.manifest.component"
-      :config="instance.config"
-      :value="value"
-      :stale="stale"
-      v-bind="actionProps"
+  <div class="component-cell" :style="cellStyle">
+    <UiPlaceholder
+      v-if="resolution.kind === 'missing'"
+      kind="unknown"
+      :identifier="`${instance.component}@${instance.component_version}`"
     />
-  </template>
-  <ComponentPlaceholder
-    v-else-if="resolution.kind === 'missing'"
-    :title="`${instance.component}@${instance.component_version}`"
-    :message="resolution.message"
-  />
-  <ComponentPlaceholder
-    v-else
-    :title="`${instance.component}@${instance.component_version}`"
-    :message="`组件配置非法：${resolution.errors.join('; ')}`"
-  />
+    <UiPlaceholder
+      v-else-if="resolution.kind === 'invalid_config'"
+      kind="invalid"
+      :identifier="resolution.errors[0] ?? instance.id"
+    />
+    <template v-else>
+      <UiTitle v-if="instance.component === 'title'" v-bind="titleProps" />
+      <UiText v-else-if="instance.component === 'text'" v-bind="textProps" />
+      <UiIconBlock v-else-if="instance.component === 'icon'" v-bind="iconProps" />
+      <UiLine v-else-if="instance.component === 'line'" v-bind="lineProps" />
+      <UiValue v-else-if="instance.component === 'value'" v-bind="valueProps" />
+      <UiProgressBar
+        v-else-if="instance.component === 'progress_bar'"
+        v-bind="progressProps"
+      />
+      <UiProgressSegmented
+        v-else-if="instance.component === 'progress_segmented'"
+        v-bind="progressProps"
+      />
+      <UiProgressFill
+        v-else-if="instance.component === 'progress_fill'"
+        v-bind="progressProps"
+      />
+      <UiProgressCircle
+        v-else-if="instance.component === 'progress_circle'"
+        v-bind="progressProps"
+      />
+      <UiProgressCircleSegmented
+        v-else-if="instance.component === 'progress_circle_segmented'"
+        v-bind="progressProps"
+      />
+      <UiLamp v-else-if="instance.component === 'lamp'" v-bind="lampProps" />
+      <BoundTrace
+        v-else-if="instance.component === 'trace'"
+        :config="config"
+        :binding="binding"
+        :state="state"
+        :show-background="showBackground"
+        :outer-border="outerBorder"
+      />
+      <BoundInput
+        v-else-if="inputComponentId"
+        :component-id="inputComponentId"
+        :config="config"
+        :binding="binding"
+        :action="action"
+        :state="state"
+        :outer-border="outerBorder"
+        :instance-id="instance.id"
+      />
+    </template>
+  </div>
 </template>
+
+<style scoped>
+.component-cell {
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+</style>

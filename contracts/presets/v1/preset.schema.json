@@ -2,142 +2,1692 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sc-remote.invalid/contracts/presets/v1/preset.schema.json",
   "title": "sc-remote preset v1",
-  "description": "浏览器本地预设 JSON 文件的首版声明式 schema；组件配置由组件 manifest 进一步校验。",
+  "description": "浏览器本地预设 JSON 文件的声明式 schema（UI_SCHEMA）；组件 config / binding / action 均在此定义。",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "name", "layout", "components"],
+  "required": [
+    "schema_version",
+    "name",
+    "layout",
+    "components"
+  ],
   "properties": {
     "schema_version": {
       "const": 1
     },
     "name": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 80
+      "minLength": 1
     },
     "description": {
-      "type": "string",
-      "maxLength": 300
+      "type": "string"
     },
     "context_id": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9_]{0,47}$"
     },
+    "style": {
+      "$ref": "#/$defs/style"
+    },
+    "layout": {
+      "$ref": "#/$defs/layout"
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/instTitle"
+          },
+          {
+            "$ref": "#/$defs/instText"
+          },
+          {
+            "$ref": "#/$defs/instIcon"
+          },
+          {
+            "$ref": "#/$defs/instLine"
+          },
+          {
+            "$ref": "#/$defs/instValue"
+          },
+          {
+            "$ref": "#/$defs/instProgressBar"
+          },
+          {
+            "$ref": "#/$defs/instProgressSegmented"
+          },
+          {
+            "$ref": "#/$defs/instProgressFill"
+          },
+          {
+            "$ref": "#/$defs/instProgressCircle"
+          },
+          {
+            "$ref": "#/$defs/instProgressCircleSegmented"
+          },
+          {
+            "$ref": "#/$defs/instTrace"
+          },
+          {
+            "$ref": "#/$defs/instLamp"
+          },
+          {
+            "$ref": "#/$defs/instTap"
+          },
+          {
+            "$ref": "#/$defs/instHold"
+          },
+          {
+            "$ref": "#/$defs/instTimedHold"
+          },
+          {
+            "$ref": "#/$defs/instConfirm"
+          },
+          {
+            "$ref": "#/$defs/instSwitch"
+          },
+          {
+            "$ref": "#/$defs/instUnknown"
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "actionConfirm": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action_name": {
+          "$ref": "#/$defs/actionName"
+        },
+        "confirm_window_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "action_name",
+        "confirm_window_ms"
+      ]
+    },
+    "actionName": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,80}$"
+    },
+    "actionSingle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action_name": {
+          "$ref": "#/$defs/actionName"
+        }
+      },
+      "required": [
+        "action_name"
+      ]
+    },
+    "actionSwitch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "on": {
+          "$ref": "#/$defs/actionSingle"
+        },
+        "off": {
+          "$ref": "#/$defs/actionSingle"
+        }
+      },
+      "required": [
+        "on",
+        "off"
+      ]
+    },
+    "actionTimedHold": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action_name": {
+          "$ref": "#/$defs/actionName"
+        },
+        "hold_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "action_name",
+        "hold_ms"
+      ]
+    },
+    "color": {
+      "type": "string",
+      "enum": [
+        "Bright",
+        "Base",
+        "Accent1",
+        "Accent2",
+        "Positive",
+        "Moderate",
+        "Critical",
+        "Disabled"
+      ]
+    },
+    "componentId": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,47}$"
+    },
+    "enabledCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "match": {
+          "$ref": "#/$defs/match"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "match"
+      ]
+    },
+    "enabledCases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/enabledCase"
+      },
+      "minItems": 1
+    },
+    "iconConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "icon": {
+          "type": "string"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        }
+      }
+    },
+    "inputBinding": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/inputBindingSingle"
+        },
+        {
+          "$ref": "#/$defs/inputBindingSplit"
+        }
+      ]
+    },
+    "inputBindingSingle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/statePath"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inputCaseSingle"
+          },
+          "minItems": 1
+        },
+        "default": {
+          "$ref": "#/$defs/inputDefaultSingle"
+        }
+      },
+      "required": [
+        "path",
+        "cases"
+      ]
+    },
+    "inputBindingSplit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/statePath"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inputCaseSplit"
+          },
+          "minItems": 1
+        },
+        "default": {
+          "$ref": "#/$defs/inputDefaultSplit"
+        },
+        "enabled_path": {
+          "$ref": "#/$defs/statePath"
+        },
+        "enabled_cases": {
+          "$ref": "#/$defs/enabledCases"
+        }
+      },
+      "required": [
+        "path",
+        "cases",
+        "enabled_path",
+        "enabled_cases"
+      ]
+    },
+    "inputCaseSingle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "match": {
+          "$ref": "#/$defs/match"
+        },
+        "label": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "available": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "match"
+      ]
+    },
+    "inputCaseSplit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "match": {
+          "$ref": "#/$defs/match"
+        },
+        "label": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        }
+      },
+      "required": [
+        "match"
+      ]
+    },
+    "inputConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "orientation": {
+          "$ref": "#/$defs/orientation"
+        }
+      }
+    },
+    "inputDefaultSingle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "available": {
+          "type": "boolean"
+        }
+      }
+    },
+    "inputDefaultSplit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        }
+      }
+    },
+    "instConfirm": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "const": "confirm"
+        },
+        "component_version": {
+          "const": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "$ref": "#/$defs/inputConfig"
+        },
+        "binding": {
+          "$ref": "#/$defs/inputBinding"
+        },
+        "action": {
+          "$ref": "#/$defs/actionConfirm"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement",
+        "action"
+      ]
+    },
+    "instHold": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "const": "hold"
+        },
+        "component_version": {
+          "const": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "$ref": "#/$defs/inputConfig"
+        },
+        "binding": {
+          "$ref": "#/$defs/inputBinding"
+        },
+        "action": {
+          "$ref": "#/$defs/actionSingle"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement",
+        "action"
+      ]
+    },
+    "instIcon": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "const": "icon"
+        },
+        "component_version": {
+          "const": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "$ref": "#/$defs/iconConfig"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement"
+      ]
+    },
+    "instLamp": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "const": "lamp"
+        },
+        "component_version": {
+          "const": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "$ref": "#/$defs/lampConfig"
+        },
+        "binding": {
+          "$ref": "#/$defs/lampBinding"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement"
+      ]
+    },
+    "instLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "const": "line"
+        },
+        "component_version": {
+          "const": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "$ref": "#/$defs/lineConfig"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement"
+      ]
+    },
+    "instProgressBar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "const": "progress_bar"
+        },
+        "component_version": {
+          "const": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "$ref": "#/$defs/progressBarConfig"
+        },
+        "binding": {
+          "$ref": "#/$defs/pathBinding"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement",
+        "binding"
+      ]
+    },
+    "instProgressCircle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "const": "progress_circle"
+        },
+        "component_version": {
+          "const": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "$ref": "#/$defs/progressCircleConfig"
+        },
+        "binding": {
+          "$ref": "#/$defs/pathBinding"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement",
+        "binding"
+      ]
+    },
+    "instProgressCircleSegmented": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "const": "progress_circle_segmented"
+        },
+        "component_version": {
+          "const": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "$ref": "#/$defs/progressCircleSegmentedConfig"
+        },
+        "binding": {
+          "$ref": "#/$defs/pathBinding"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement",
+        "binding"
+      ]
+    },
+    "instProgressFill": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "const": "progress_fill"
+        },
+        "component_version": {
+          "const": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "$ref": "#/$defs/progressFillConfig"
+        },
+        "binding": {
+          "$ref": "#/$defs/pathBinding"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement",
+        "binding"
+      ]
+    },
+    "instProgressSegmented": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "const": "progress_segmented"
+        },
+        "component_version": {
+          "const": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "$ref": "#/$defs/progressSegmentedConfig"
+        },
+        "binding": {
+          "$ref": "#/$defs/pathBinding"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement",
+        "binding"
+      ]
+    },
+    "instSwitch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "const": "switch"
+        },
+        "component_version": {
+          "const": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "$ref": "#/$defs/switchConfig"
+        },
+        "binding": {
+          "$ref": "#/$defs/switchBinding"
+        },
+        "action": {
+          "$ref": "#/$defs/actionSwitch"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement",
+        "binding",
+        "action"
+      ]
+    },
+    "instTap": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "const": "tap"
+        },
+        "component_version": {
+          "const": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "$ref": "#/$defs/inputConfig"
+        },
+        "binding": {
+          "$ref": "#/$defs/inputBinding"
+        },
+        "action": {
+          "$ref": "#/$defs/actionSingle"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement",
+        "action"
+      ]
+    },
+    "instText": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "const": "text"
+        },
+        "component_version": {
+          "const": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "$ref": "#/$defs/textConfig"
+        },
+        "binding": {
+          "$ref": "#/$defs/pathBinding"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement"
+      ]
+    },
+    "instTimedHold": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "const": "timed_hold"
+        },
+        "component_version": {
+          "const": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "$ref": "#/$defs/inputConfig"
+        },
+        "binding": {
+          "$ref": "#/$defs/inputBinding"
+        },
+        "action": {
+          "$ref": "#/$defs/actionTimedHold"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement",
+        "action"
+      ]
+    },
+    "instTitle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "const": "title"
+        },
+        "component_version": {
+          "const": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "$ref": "#/$defs/titleConfig"
+        },
+        "binding": {
+          "$ref": "#/$defs/pathBinding"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement"
+      ]
+    },
+    "instTrace": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "const": "trace"
+        },
+        "component_version": {
+          "const": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "$ref": "#/$defs/traceConfig"
+        },
+        "binding": {
+          "$ref": "#/$defs/pathBinding"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement",
+        "binding"
+      ]
+    },
+    "instUnknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "not": {
+            "enum": [
+              "title",
+              "text",
+              "icon",
+              "line",
+              "value",
+              "progress_bar",
+              "progress_segmented",
+              "progress_fill",
+              "progress_circle",
+              "progress_circle_segmented",
+              "trace",
+              "lamp",
+              "tap",
+              "hold",
+              "timed_hold",
+              "confirm",
+              "switch"
+            ]
+          }
+        },
+        "component_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "type": "object"
+        },
+        "binding": {
+          "type": "object"
+        },
+        "action": {
+          "type": "object"
+        }
+      }
+    },
+    "instValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "component": {
+          "type": "string",
+          "const": "value"
+        },
+        "component_version": {
+          "const": 1
+        },
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "config": {
+          "$ref": "#/$defs/valueConfig"
+        },
+        "binding": {
+          "$ref": "#/$defs/pathBinding"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "component_version",
+        "placement",
+        "binding"
+      ]
+    },
+    "lampBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/statePath"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/lampCase"
+          },
+          "minItems": 1
+        },
+        "default": {
+          "$ref": "#/$defs/lampDefault"
+        }
+      },
+      "required": [
+        "path",
+        "cases"
+      ]
+    },
+    "lampCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "match": {
+          "$ref": "#/$defs/match"
+        },
+        "hint": {
+          "type": "string"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        }
+      },
+      "required": [
+        "match"
+      ]
+    },
+    "lampConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "hint": {
+          "type": "string"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        }
+      }
+    },
+    "lampDefault": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hint": {
+          "type": "string"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        }
+      }
+    },
     "layout": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["type", "columns"],
       "properties": {
         "type": {
           "const": "grid"
         },
         "columns": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 12
+          "minimum": 1
         },
-        "gap": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 48
-        }
-      }
-    },
-    "components": {
-      "type": "array",
-      "minItems": 0,
-      "maxItems": 100,
-      "items": {
-        "$ref": "#/$defs/componentInstance"
-      }
-    }
-  },
-  "$defs": {
-    "binding": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["path"],
-      "properties": {
-        "path": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
-        }
-      }
-    },
-    "actionBinding": {
-      "oneOf": [
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["action_name", "mode", "hold_ms"],
-          "properties": {
-            "action_name": {
-              "type": "string",
-              "pattern": "^[a-z0-9_]{1,80}$"
-            },
-            "mode": {
-              "const": "hold"
-            },
-            "hold_ms": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 10000
-            },
-            "confirm_window_ms": {
-              "description": "保护盖确认窗口；hold 模式缺省为 3000。",
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 10000
-            }
-          }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["action_name", "mode"],
-          "properties": {
-            "action_name": {
-              "type": "string",
-              "pattern": "^[a-z0-9_]{1,80}$"
-            },
-            "mode": {
-              "const": "tap"
-            },
-            "confirm_window_ms": {
-              "description": "保护盖确认窗口；tap 模式缺省为 0（不启用保护盖）。",
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 10000
-            }
-          }
-        }
-      ]
-    },
-    "componentInstance": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["id", "component", "component_version", "config", "binding"],
-      "properties": {
-        "id": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,47}$"
-        },
-        "component": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_]{0,47}$"
-        },
-        "component_version": {
+        "rows": {
           "type": "integer",
           "minimum": 1
         },
-        "config": {
-          "type": "object"
+        "cell_size": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "lineConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/color"
         },
-        "binding": {
-          "$ref": "#/$defs/binding"
+        "strength": {
+          "enum": [
+            0.2,
+            0.5,
+            0.8,
+            1
+          ]
+        }
+      }
+    },
+    "match": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "eq": {
+          "type": [
+            "boolean",
+            "number",
+            "string"
+          ]
         },
-        "action": {
-          "$ref": "#/$defs/actionBinding"
+        "in": {
+          "type": "array",
+          "items": {
+            "type": [
+              "boolean",
+              "number",
+              "string"
+            ]
+          },
+          "minItems": 1
+        },
+        "gte": {
+          "type": "number"
+        },
+        "lte": {
+          "type": "number"
+        }
+      }
+    },
+    "orientation": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "horizontal",
+        "vertical"
+      ]
+    },
+    "pathBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/statePath"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "w": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "h": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ]
+    },
+    "progressBarConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "precision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "multiply": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "show_percentage": {
+          "type": "boolean"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "color_range": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rangeEntry"
+          }
+        }
+      }
+    },
+    "progressCircleConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "precision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "multiply": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "show_percentage": {
+          "type": "boolean"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "color_range": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rangeEntry"
+          }
+        }
+      }
+    },
+    "progressCircleSegmentedConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "precision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "multiply": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "show_percentage": {
+          "type": "boolean"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "color_range": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rangeEntry"
+          }
+        },
+        "segments": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 32
+        },
+        "color_range_segmented": {
+          "type": "boolean"
+        }
+      }
+    },
+    "progressFillConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "precision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "multiply": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "show_percentage": {
+          "type": "boolean"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "color_range": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rangeEntry"
+          }
+        },
+        "orientation": {
+          "$ref": "#/$defs/orientation"
+        }
+      }
+    },
+    "progressSegmentedConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "precision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "multiply": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "show_percentage": {
+          "type": "boolean"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "color_range": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rangeEntry"
+          }
+        },
+        "segments": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 32
+        },
+        "color_range_segmented": {
+          "type": "boolean"
+        }
+      }
+    },
+    "rangeEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "color",
+        "value"
+      ]
+    },
+    "statePath": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "border": {
+          "type": "boolean"
+        },
+        "background": {
+          "type": "boolean"
+        }
+      }
+    },
+    "switchBinding": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/switchBindingSingle"
+        },
+        {
+          "$ref": "#/$defs/switchBindingSplit"
+        }
+      ]
+    },
+    "switchBindingSingle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/statePath"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/switchCaseSingle"
+          },
+          "minItems": 1
+        },
+        "default": {
+          "$ref": "#/$defs/switchDefaultSingle"
+        }
+      },
+      "required": [
+        "path",
+        "cases"
+      ]
+    },
+    "switchBindingSplit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/statePath"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/switchCaseSplit"
+          },
+          "minItems": 1
+        },
+        "default": {
+          "$ref": "#/$defs/switchDefaultSplit"
+        },
+        "enabled_path": {
+          "$ref": "#/$defs/statePath"
+        },
+        "enabled_cases": {
+          "$ref": "#/$defs/enabledCases"
+        }
+      },
+      "required": [
+        "path",
+        "cases",
+        "enabled_path",
+        "enabled_cases"
+      ]
+    },
+    "switchCaseSingle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "match": {
+          "$ref": "#/$defs/match"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "off",
+            "on",
+            "opening",
+            "closing"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "match",
+        "state"
+      ]
+    },
+    "switchCaseSplit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "match": {
+          "$ref": "#/$defs/match"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "off",
+            "on",
+            "opening",
+            "closing"
+          ]
+        }
+      },
+      "required": [
+        "match",
+        "state"
+      ]
+    },
+    "switchConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "orientation": {
+          "$ref": "#/$defs/orientation"
+        }
+      }
+    },
+    "switchDefaultSingle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "off",
+            "on"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "switchDefaultSplit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "off",
+            "on"
+          ]
+        }
+      }
+    },
+    "textConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "scale": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "lock"
+          ]
+        },
+        "scroll": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "auto"
+          ]
+        }
+      }
+    },
+    "titleConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "align": {
+          "type": "string",
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ]
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        }
+      }
+    },
+    "traceConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "precision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "multiply": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "window_s": {
+          "type": "number"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "color_range": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rangeEntry"
+          }
+        }
+      }
+    },
+    "valueConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "precision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "multiply": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "warning_lamp": {
+          "$ref": "#/$defs/valueWarningLamp"
+        }
+      }
+    },
+    "valueWarningLamp": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "ranges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rangeEntry"
+          }
         }
       }
     }
