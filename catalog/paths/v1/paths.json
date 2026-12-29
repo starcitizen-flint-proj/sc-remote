@@ -1,0 +1,2381 @@
+{
+  "version": 1,
+  "source_schema": "contracts/v2/messages.schema.json",
+  "schema_version": 2,
+  "state_roots": [
+    "game",
+    "vehicle",
+    "actor",
+    "weapons",
+    "turret",
+    "force_feedback"
+  ],
+  "paths": [
+    {
+      "path": "actor.environment.ambient_radiation_rate",
+      "value_type": "number",
+      "presence": "always",
+      "label": "环境辐射",
+      "summary": "角色所处环境的环境辐射强度。",
+      "recommended_components": [
+        "value",
+        "lamp"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.environment.breathable_atmosphere",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "可呼吸大气",
+      "summary": "当前环境大气是否可呼吸。",
+      "recommended_components": [
+        "lamp"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.environment.external_temperature",
+      "value_type": "number",
+      "presence": "always",
+      "label": "外部温度",
+      "summary": "角色所处环境的外部温度。",
+      "unit": "°C",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.state.crew_role",
+      "value_type": "enum",
+      "presence": "always",
+      "label": "乘员角色",
+      "summary": "角色在载具中的乘员角色枚举。",
+      "recommended_components": [
+        "lamp",
+        "text"
+      ],
+      "contexts": [
+        "ship_flight"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.state.crime_stat",
+      "value_type": "integer",
+      "presence": "always",
+      "label": "犯罪等级",
+      "summary": "角色犯罪等级数值。",
+      "recommended_components": [
+        "value",
+        "lamp"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.state.location.armistice_zone",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "停战区",
+      "summary": "当前位置是否处于停战区。",
+      "recommended_components": [
+        "lamp"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.state.location.hierarchy",
+      "value_type": "array",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "actor.state.location.jurisdiction.display_name",
+      "value_type": "string",
+      "presence": "always",
+      "label": "司法管辖区名称",
+      "summary": "当前所在地司法管辖区的展示名称。",
+      "recommended_components": [
+        "text"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.state.location.jurisdiction.id",
+      "value_type": "string",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "actor.state.locomotion",
+      "value_type": "enum",
+      "presence": "always",
+      "label": "移动状态",
+      "summary": "角色移动状态枚举（如 ACTOR_LOCOMOTION_STATE_ON_FOOT、ACTOR_LOCOMOTION_STATE_EVA、ACTOR_LOCOMOTION_STATE_SEATED）。",
+      "enum_meanings": {
+        "ACTOR_LOCOMOTION_STATE_ON_FOOT": "步行",
+        "ACTOR_LOCOMOTION_STATE_EVA": "舱外活动（EVA）",
+        "ACTOR_LOCOMOTION_STATE_SEATED": "就座"
+      },
+      "recommended_components": [
+        "lamp"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.state.operator_mode",
+      "value_type": "enum",
+      "presence": "optional",
+      "label": "操作模式",
+      "summary": "角色当前操作模式枚举（如飞行、战斗、炮塔、采矿、打捞等）；optional 字段。",
+      "enum_meanings": {
+        "ACTOR_OPERATOR_MODE_FLIGHT": "飞行",
+        "ACTOR_OPERATOR_MODE_COMBAT": "战斗",
+        "ACTOR_OPERATOR_MODE_QUANTUM_NAVIGATION": "量子导航",
+        "ACTOR_OPERATOR_MODE_TURRET": "炮塔",
+        "ACTOR_OPERATOR_MODE_MINING": "采矿",
+        "ACTOR_OPERATOR_MODE_SALVAGE": "打捞",
+        "ACTOR_OPERATOR_MODE_INACTIVE": "非活跃"
+      },
+      "recommended_components": [
+        "lamp",
+        "text"
+      ],
+      "contexts": [
+        "ship_flight",
+        "turret",
+        "mining",
+        "salvage"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.state.player_name",
+      "value_type": "string",
+      "presence": "always",
+      "label": "玩家名称",
+      "summary": "当前玩家名称文本。",
+      "recommended_components": [
+        "text"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.state.seat_name",
+      "value_type": "string",
+      "presence": "always",
+      "label": "座位名称",
+      "summary": "角色当前所坐座位的名称文本。",
+      "recommended_components": [
+        "text"
+      ],
+      "contexts": [
+        "ship_flight"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.state.tracked_contract.details.contract_id",
+      "value_type": "string",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "actor.state.tracked_contract.details.current_objective.text",
+      "value_type": "string",
+      "presence": "always",
+      "label": "当前目标",
+      "summary": "已追踪合同当前目标的说明文本。",
+      "recommended_components": [
+        "text"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.state.tracked_contract.details.ends_at_unix_ms",
+      "value_type": "integer-string",
+      "presence": "optional",
+      "curated": false
+    },
+    {
+      "path": "actor.state.tracked_contract.details.giver_name",
+      "value_type": "string",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "actor.state.tracked_contract.details.objectives_completed",
+      "value_type": "integer",
+      "presence": "always",
+      "label": "已完成目标数",
+      "summary": "已追踪合同已完成的目标数量。",
+      "recommended_components": [
+        "value"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.state.tracked_contract.details.objectives_total",
+      "value_type": "integer",
+      "presence": "always",
+      "label": "目标总数",
+      "summary": "已追踪合同的目标总数。",
+      "recommended_components": [
+        "value"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.state.tracked_contract.details.title",
+      "value_type": "string",
+      "presence": "always",
+      "label": "合同标题",
+      "summary": "已追踪合同的标题文本。",
+      "recommended_components": [
+        "title",
+        "text"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.state.tracked_contract.details_revision",
+      "value_type": "integer",
+      "presence": "optional",
+      "curated": false
+    },
+    {
+      "path": "actor.state.tracked_contract.pending",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "合同详情更新中",
+      "summary": "已追踪合同的详情是否在等待新修订。",
+      "recommended_components": [
+        "lamp"
+      ],
+      "notes": [
+        "详情迟到时保留旧详情并标记 pending。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.state.tracked_contract.revision",
+      "value_type": "integer",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "actor.state.uec_balance",
+      "value_type": "integer-string",
+      "presence": "always",
+      "label": "UEC 余额",
+      "summary": "角色账户余额；规范值为十进制整数字符串。",
+      "unit": "aUEC",
+      "recommended_components": [
+        "value"
+      ],
+      "notes": [
+        "绑定值为十进制整数字符串，value 组件按数值路径解析显示。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.vitals.body_temperature.current",
+      "value_type": "number",
+      "presence": "always",
+      "label": "体温",
+      "summary": "角色当前体温。",
+      "unit": "°C",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.vitals.body_temperature.max",
+      "value_type": "number",
+      "presence": "always",
+      "label": "体温上限",
+      "summary": "角色体温参考上限。",
+      "unit": "°C",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.vitals.gravity",
+      "value_type": "number",
+      "presence": "always",
+      "label": "局部重力",
+      "summary": "角色所在位置的局部重力。",
+      "unit": "G",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.vitals.health.current",
+      "value_type": "number",
+      "presence": "always",
+      "label": "生命值",
+      "summary": "角色当前生命值。",
+      "recommended_components": [
+        "progress_bar",
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.vitals.health.max",
+      "value_type": "number",
+      "presence": "always",
+      "label": "生命值上限",
+      "summary": "角色生命值上限。",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.vitals.heart_rate",
+      "value_type": "number",
+      "presence": "always",
+      "label": "心率",
+      "summary": "角色当前心率。",
+      "unit": "BPM",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.vitals.hunger.current",
+      "value_type": "number",
+      "presence": "always",
+      "label": "饥饿值",
+      "summary": "角色当前饥饿值。",
+      "recommended_components": [
+        "progress_bar",
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.vitals.hunger.max",
+      "value_type": "number",
+      "presence": "always",
+      "label": "饥饿值上限",
+      "summary": "角色饥饿值上限。",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.vitals.intoxication_level",
+      "value_type": "integer",
+      "presence": "always",
+      "label": "醉酒程度",
+      "summary": "角色醉酒/药物影响等级。",
+      "recommended_components": [
+        "value",
+        "lamp"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.vitals.oxygen.current",
+      "value_type": "number",
+      "presence": "always",
+      "label": "血氧",
+      "summary": "角色当前血氧值。",
+      "recommended_components": [
+        "progress_bar",
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.vitals.oxygen.max",
+      "value_type": "number",
+      "presence": "always",
+      "label": "血氧上限",
+      "summary": "角色血氧上限。",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.vitals.pressure",
+      "value_type": "number",
+      "presence": "always",
+      "label": "大气压力",
+      "summary": "角色所在位置的大气压力（原始值，显示时可能需要按单位换算缩放）。",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.vitals.thirst.current",
+      "value_type": "number",
+      "presence": "always",
+      "label": "口渴值",
+      "summary": "角色当前口渴值。",
+      "recommended_components": [
+        "progress_bar",
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "actor.vitals.thirst.max",
+      "value_type": "number",
+      "presence": "always",
+      "label": "口渴值上限",
+      "summary": "角色口渴值上限。",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "force_feedback.angular.x.damping",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "force_feedback.angular.x.resistance",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "force_feedback.angular.y.damping",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "force_feedback.angular.y.resistance",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "force_feedback.angular.z.damping",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "force_feedback.angular.z.resistance",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "force_feedback.gunfire",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "force_feedback.linear.x.damping",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "force_feedback.linear.x.resistance",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "force_feedback.linear.y.damping",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "force_feedback.linear.y.resistance",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "force_feedback.linear.z.damping",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "force_feedback.linear.z.resistance",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "force_feedback.stick_shaker",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "game.debug.fps",
+      "value_type": "number",
+      "presence": "always",
+      "label": "帧率",
+      "summary": "客户端实时帧率。",
+      "unit": "fps",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "notes": [
+        "纯调试指标，通常只在开发者面板使用。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "game.debug.frame_time_ms",
+      "value_type": "number",
+      "presence": "always",
+      "label": "帧时间",
+      "summary": "每帧耗时。",
+      "unit": "ms",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "notes": [
+        "纯调试指标。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "game.debug.gpu_ms",
+      "value_type": "number",
+      "presence": "optional",
+      "label": "GPU 帧时间",
+      "summary": "GPU 单帧耗时；无有效值时不显示。",
+      "unit": "ms",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "notes": [
+        "optional 字段，缺失时显示占位。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "game.debug.main_thread_ms",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "game.debug.network.bits_per_second_in",
+      "value_type": "integer",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "game.debug.network.bits_per_second_out",
+      "value_type": "integer",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "game.debug.network.packet_loss_percent",
+      "value_type": "number",
+      "presence": "always",
+      "label": "丢包率",
+      "summary": "网络丢包百分比。",
+      "unit": "%",
+      "recommended_components": [
+        "value"
+      ],
+      "notes": [
+        "纯调试指标。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "game.debug.network.ping_ms",
+      "value_type": "number",
+      "presence": "always",
+      "label": "网络延迟",
+      "summary": "到游戏服务器的网络延迟。",
+      "unit": "ms",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "notes": [
+        "纯调试指标。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "game.debug.render_thread_ms",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "game.debug.server.fps",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "game.debug.server.hitch_count",
+      "value_type": "integer",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "game.debug.server.max_frame_time_ms",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "game.debug.server.min_frame_time_ms",
+      "value_type": "number",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "game.debug.shard_id",
+      "value_type": "string",
+      "presence": "optional",
+      "curated": false
+    },
+    {
+      "path": "game.debug.shard_name",
+      "value_type": "string",
+      "presence": "optional",
+      "curated": false
+    },
+    {
+      "path": "game.debug.universe_time_unix_ms",
+      "value_type": "integer-string",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "game.debug.vram.budget_mb",
+      "value_type": "integer",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "game.debug.vram.used_mb",
+      "value_type": "integer",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "game.game_mode",
+      "value_type": "string",
+      "presence": "always",
+      "label": "游戏模式",
+      "summary": "当前游戏模式标识。",
+      "recommended_components": [
+        "text"
+      ],
+      "curated": true
+    },
+    {
+      "path": "game.menu_open",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "游戏菜单打开",
+      "summary": "游戏内菜单是否打开。",
+      "recommended_components": [
+        "lamp"
+      ],
+      "contexts": [
+        "menu_loading"
+      ],
+      "curated": true
+    },
+    {
+      "path": "game.state",
+      "value_type": "enum",
+      "presence": "always",
+      "label": "游戏状态",
+      "summary": "当前游戏流程状态，值为枚举名称字符串（如 GAME_STATE_IN_GAME、GAME_STATE_FRONT_END、GAME_STATE_LOADING）。",
+      "enum_meanings": {
+        "GAME_STATE_IN_GAME": "游戏内",
+        "GAME_STATE_FRONT_END": "主菜单",
+        "GAME_STATE_LOADING": "加载中"
+      },
+      "recommended_components": [
+        "lamp"
+      ],
+      "contexts": [
+        "menu_loading"
+      ],
+      "curated": true
+    },
+    {
+      "path": "turret.light_amplification",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "炮塔增亮",
+      "summary": "炮塔视角灯光放大（增亮）是否开启。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "turret"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.annunciators.cool",
+      "value_type": "enum",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "vehicle.annunciators.hit",
+      "value_type": "enum",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "vehicle.annunciators.misl",
+      "value_type": "enum",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "vehicle.annunciators.prox",
+      "value_type": "enum",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "vehicle.annunciators.pwr",
+      "value_type": "enum",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "vehicle.annunciators.qdrv",
+      "value_type": "enum",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "vehicle.annunciators.radr",
+      "value_type": "enum",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "vehicle.annunciators.shld",
+      "value_type": "enum",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "vehicle.annunciators.thr",
+      "value_type": "enum",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "vehicle.annunciators.wpn",
+      "value_type": "enum",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "vehicle.class_name",
+      "value_type": "string",
+      "presence": "always",
+      "label": "载具级别",
+      "summary": "当前载具级别/型号名称文本。",
+      "recommended_components": [
+        "title",
+        "text"
+      ],
+      "contexts": [
+        "ship_flight"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.doors.lock_state",
+      "value_type": "enum",
+      "presence": "always",
+      "label": "舱门锁定状态",
+      "summary": "载具舱门锁定状态枚举（UNLOCKED / LOCKED / UNSPECIFIED 等）。",
+      "enum_meanings": {
+        "UNLOCKED": "未锁定",
+        "LOCKED": "已锁定",
+        "UNSPECIFIED": "未知/不适用"
+      },
+      "recommended_components": [
+        "lamp"
+      ],
+      "contexts": [
+        "on_foot"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.doors.open_state",
+      "value_type": "enum",
+      "presence": "always",
+      "label": "舱门状态",
+      "summary": "载具舱门开启状态枚举（OPENED / CLOSED / UNSPECIFIED 等）。",
+      "enum_meanings": {
+        "OPENED": "已打开",
+        "CLOSED": "已关闭",
+        "UNSPECIFIED": "未知/不适用"
+      },
+      "recommended_components": [
+        "lamp"
+      ],
+      "contexts": [
+        "on_foot",
+        "ship_flight"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.instruments.altitude",
+      "value_type": "number",
+      "presence": "optional",
+      "label": "高度",
+      "summary": "载具对地高度；optional 字段（在大气内有效，太空可能缺失）。",
+      "unit": "m",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.instruments.atmospheric_density",
+      "value_type": "number",
+      "presence": "always",
+      "label": "大气密度",
+      "summary": "所在位置的大气密度。",
+      "unit": "kg/m³",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "ship_flight"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.instruments.boost.critical",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "助推储备不足",
+      "summary": "助推储备是否处于不足/告警状态。",
+      "recommended_components": [
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.instruments.boost.engaged",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "助推工作中",
+      "summary": "助推器当前是否正在工作。",
+      "recommended_components": [
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.instruments.boost.output",
+      "value_type": "number",
+      "presence": "always",
+      "label": "助推输出",
+      "summary": "助推器当前输出（0..1 比例）。",
+      "recommended_components": [
+        "progress_bar",
+        "progress_segmented",
+        "value"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "0..1 比例可用进度条 show_percentage 或 value multiply: 100、unit: \"%\"。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.instruments.boost.reserves",
+      "value_type": "number",
+      "presence": "always",
+      "label": "助推储备",
+      "summary": "助推储备剩余量（0..1 比例）。",
+      "recommended_components": [
+        "progress_bar",
+        "progress_segmented",
+        "progress_circle",
+        "value"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "0..1 比例可用进度条 show_percentage 或 value multiply: 100、unit: \"%\"。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.instruments.g_meter.current",
+      "value_type": "number",
+      "presence": "always",
+      "label": "当前 G 力",
+      "summary": "当前过载（G 力）。",
+      "unit": "G",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.instruments.g_meter.max",
+      "value_type": "number",
+      "presence": "always",
+      "label": "峰值 G 力",
+      "summary": "本次飞行记录的峰值过载（G 力）。",
+      "unit": "G",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.instruments.heading",
+      "value_type": "number",
+      "presence": "always",
+      "label": "航向",
+      "summary": "载具当前航向角度。",
+      "unit": "°",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.instruments.hydrogen_fuel",
+      "value_type": "number",
+      "presence": "always",
+      "label": "氢燃料",
+      "summary": "氢燃料剩余量（0..1 比例）。",
+      "recommended_components": [
+        "progress_bar",
+        "progress_segmented",
+        "progress_fill",
+        "progress_circle",
+        "value",
+        "trace"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "0..1 比例可直接用进度条 show_percentage，或用 value 配置 multiply: 100、unit: \"%\"。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.instruments.quantum_fuel",
+      "value_type": "number",
+      "presence": "optional",
+      "label": "量子燃料",
+      "summary": "量子燃料剩余量（0..1 比例）；optional 字段，缺失时显示占位。",
+      "recommended_components": [
+        "progress_bar",
+        "progress_segmented",
+        "progress_fill",
+        "progress_circle",
+        "value",
+        "trace"
+      ],
+      "contexts": [
+        "ship_flight",
+        "quantum_travel"
+      ],
+      "notes": [
+        "0..1 比例可直接用进度条 show_percentage，或用 value 配置 multiply: 100、unit: \"%\"。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.instruments.radar_altitude",
+      "value_type": "number",
+      "presence": "always",
+      "label": "雷达高度",
+      "summary": "对地雷达高度。",
+      "unit": "m",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.instruments.speed",
+      "value_type": "number",
+      "presence": "always",
+      "label": "速度",
+      "summary": "载具当前飞行速度，规范值单位为 m/s。",
+      "unit": "m/s",
+      "recommended_components": [
+        "value",
+        "trace",
+        "progress_bar"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "需要 km/h 显示时配置 multiply: 3.6、unit: \"km/h\"。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.instruments.vertical_speed_indicator",
+      "value_type": "number",
+      "presence": "always",
+      "label": "垂直速度",
+      "summary": "载具垂直方向速度。",
+      "unit": "m/s",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "contexts": [
+        "ship_flight"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.advanced_hud_enabled_nav",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "高级 HUD（NAV）",
+      "summary": "NAV 模式下是否启用高级 HUD。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_flight"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.advanced_hud_enabled_scm",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "高级 HUD（SCM）",
+      "summary": "SCM 模式下是否启用高级 HUD。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.advanced_hud_labels",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "高级 HUD 标签",
+      "summary": "高级 HUD 是否显示标签。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_flight"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.course_prediction",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "航线预测",
+      "summary": "是否显示航线预测。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_flight",
+        "quantum_travel"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.flight_light_amplification",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "驾驶舱增亮",
+      "summary": "驾驶舱灯光放大（增亮）是否开启。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_flight"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_command_behaviour.active",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "指令行为（控制面）状态",
+      "summary": "指令行为（控制面）当前是否处于激活/开启状态。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "Availability 四态：switch 用 path 绑定 vehicle.flight.settings.ifcs_command_behaviour.active、enabled_path 绑定 vehicle.flight.settings.ifcs_command_behaviour.enabled、enabled_cases 匹配 true/false；enabled=false 时该设置不可操作。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_command_behaviour.enabled",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "指令行为（控制面）可用性",
+      "summary": "指令行为（控制面）当前是否可用（enabled=false 表示未安装/被禁用，不可操作）。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "与 vehicle.flight.settings.ifcs_command_behaviour.active 组成 Availability 四态；作为输入组件 enabled_path，不能单独决定开关外观。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_core.active",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "IFCS 核心状态",
+      "summary": "IFCS 核心当前是否处于激活/开启状态。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "Availability 四态：switch 用 path 绑定 vehicle.flight.settings.ifcs_core.active、enabled_path 绑定 vehicle.flight.settings.ifcs_core.enabled、enabled_cases 匹配 true/false；enabled=false 时该设置不可操作。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_core.enabled",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "IFCS 核心可用性",
+      "summary": "IFCS 核心当前是否可用（enabled=false 表示未安装/被禁用，不可操作）。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "与 vehicle.flight.settings.ifcs_core.active 组成 Availability 四态；作为输入组件 enabled_path，不能单独决定开关外观。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_coupled.active",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "解耦飞行模式状态",
+      "summary": "解耦飞行模式当前是否处于激活/开启状态。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "Availability 四态：switch 用 path 绑定 vehicle.flight.settings.ifcs_coupled.active、enabled_path 绑定 vehicle.flight.settings.ifcs_coupled.enabled、enabled_cases 匹配 true/false；enabled=false 时该设置不可操作。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_coupled.enabled",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "解耦飞行模式可用性",
+      "summary": "解耦飞行模式当前是否可用（enabled=false 表示未安装/被禁用，不可操作）。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "与 vehicle.flight.settings.ifcs_coupled.active 组成 Availability 四态；作为输入组件 enabled_path，不能单独决定开关外观。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_cruise_mode.active",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "巡航控制状态",
+      "summary": "巡航控制当前是否处于激活/开启状态。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "Availability 四态：switch 用 path 绑定 vehicle.flight.settings.ifcs_cruise_mode.active、enabled_path 绑定 vehicle.flight.settings.ifcs_cruise_mode.enabled、enabled_cases 匹配 true/false；enabled=false 时该设置不可操作。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_cruise_mode.enabled",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "巡航控制可用性",
+      "summary": "巡航控制当前是否可用（enabled=false 表示未安装/被禁用，不可操作）。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "与 vehicle.flight.settings.ifcs_cruise_mode.active 组成 Availability 四态；作为输入组件 enabled_path，不能单独决定开关外观。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_esp.active",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "增强摇杆精度（ESP）状态",
+      "summary": "增强摇杆精度（ESP）当前是否处于激活/开启状态。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "Availability 四态：switch 用 path 绑定 vehicle.flight.settings.ifcs_esp.active、enabled_path 绑定 vehicle.flight.settings.ifcs_esp.enabled、enabled_cases 匹配 true/false；enabled=false 时该设置不可操作。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_esp.enabled",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "增强摇杆精度（ESP）可用性",
+      "summary": "增强摇杆精度（ESP）当前是否可用（enabled=false 表示未安装/被禁用，不可操作）。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "与 vehicle.flight.settings.ifcs_esp.active 组成 Availability 四态；作为输入组件 enabled_path，不能单独决定开关外观。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_g_safe.active",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "G-Safe 过载保护状态",
+      "summary": "G-Safe 过载保护当前是否处于激活/开启状态。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "Availability 四态：switch 用 path 绑定 vehicle.flight.settings.ifcs_g_safe.active、enabled_path 绑定 vehicle.flight.settings.ifcs_g_safe.enabled、enabled_cases 匹配 true/false；enabled=false 时该设置不可操作。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_g_safe.enabled",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "G-Safe 过载保护可用性",
+      "summary": "G-Safe 过载保护当前是否可用（enabled=false 表示未安装/被禁用，不可操作）。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "与 vehicle.flight.settings.ifcs_g_safe.active 组成 Availability 四态；作为输入组件 enabled_path，不能单独决定开关外观。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_g_safe_disabled_by_boost",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "助推禁用 G-Safe",
+      "summary": "助推期间是否禁用了 G-Safe。",
+      "recommended_components": [
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_gravity_compensation.active",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "重力补偿状态",
+      "summary": "重力补偿当前是否处于激活/开启状态。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "Availability 四态：switch 用 path 绑定 vehicle.flight.settings.ifcs_gravity_compensation.active、enabled_path 绑定 vehicle.flight.settings.ifcs_gravity_compensation.enabled、enabled_cases 匹配 true/false；enabled=false 时该设置不可操作。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_gravity_compensation.enabled",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "重力补偿可用性",
+      "summary": "重力补偿当前是否可用（enabled=false 表示未安装/被禁用，不可操作）。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "与 vehicle.flight.settings.ifcs_gravity_compensation.active 组成 Availability 四态；作为输入组件 enabled_path，不能单独决定开关外观。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_proximity_assist.active",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "近距辅助状态",
+      "summary": "近距辅助当前是否处于激活/开启状态。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "Availability 四态：switch 用 path 绑定 vehicle.flight.settings.ifcs_proximity_assist.active、enabled_path 绑定 vehicle.flight.settings.ifcs_proximity_assist.enabled、enabled_cases 匹配 true/false；enabled=false 时该设置不可操作。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_proximity_assist.enabled",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "近距辅助可用性",
+      "summary": "近距辅助当前是否可用（enabled=false 表示未安装/被禁用，不可操作）。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "与 vehicle.flight.settings.ifcs_proximity_assist.active 组成 Availability 四态；作为输入组件 enabled_path，不能单独决定开关外观。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_proximity_assist_landing.active",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "近距辅助（着陆）状态",
+      "summary": "近距辅助（着陆）当前是否处于激活/开启状态。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "Availability 四态：switch 用 path 绑定 vehicle.flight.settings.ifcs_proximity_assist_landing.active、enabled_path 绑定 vehicle.flight.settings.ifcs_proximity_assist_landing.enabled、enabled_cases 匹配 true/false；enabled=false 时该设置不可操作。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_proximity_assist_landing.enabled",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "近距辅助（着陆）可用性",
+      "summary": "近距辅助（着陆）当前是否可用（enabled=false 表示未安装/被禁用，不可操作）。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "与 vehicle.flight.settings.ifcs_proximity_assist_landing.active 组成 Availability 四态；作为输入组件 enabled_path，不能单独决定开关外观。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_spacebreak_enables_boost",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "太空刹车触发助推",
+      "summary": "太空刹车时是否同时触发助推。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_flight"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_speed_limiter.active",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "速度限制状态",
+      "summary": "速度限制当前是否处于激活/开启状态。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "Availability 四态：switch 用 path 绑定 vehicle.flight.settings.ifcs_speed_limiter.active、enabled_path 绑定 vehicle.flight.settings.ifcs_speed_limiter.enabled、enabled_cases 匹配 true/false；enabled=false 时该设置不可操作。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_speed_limiter.enabled",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "速度限制可用性",
+      "summary": "速度限制当前是否可用（enabled=false 表示未安装/被禁用，不可操作）。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "与 vehicle.flight.settings.ifcs_speed_limiter.active 组成 Availability 四态；作为输入组件 enabled_path，不能单独决定开关外观。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_stability.active",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "稳定辅助状态",
+      "summary": "稳定辅助当前是否处于激活/开启状态。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "Availability 四态：switch 用 path 绑定 vehicle.flight.settings.ifcs_stability.active、enabled_path 绑定 vehicle.flight.settings.ifcs_stability.enabled、enabled_cases 匹配 true/false；enabled=false 时该设置不可操作。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_stability.enabled",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "稳定辅助可用性",
+      "summary": "稳定辅助当前是否可用（enabled=false 表示未安装/被禁用，不可操作）。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "与 vehicle.flight.settings.ifcs_stability.active 组成 Availability 四态；作为输入组件 enabled_path，不能单独决定开关外观。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_wind_compensation.active",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "风力补偿状态",
+      "summary": "风力补偿当前是否处于激活/开启状态。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "Availability 四态：switch 用 path 绑定 vehicle.flight.settings.ifcs_wind_compensation.active、enabled_path 绑定 vehicle.flight.settings.ifcs_wind_compensation.enabled、enabled_cases 匹配 true/false；enabled=false 时该设置不可操作。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.settings.ifcs_wind_compensation.enabled",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "风力补偿可用性",
+      "summary": "风力补偿当前是否可用（enabled=false 表示未安装/被禁用，不可操作）。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "notes": [
+        "与 vehicle.flight.settings.ifcs_wind_compensation.active 组成 Availability 四态；作为输入组件 enabled_path，不能单独决定开关外观。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.state.gear",
+      "value_type": "enum",
+      "presence": "optional",
+      "label": "起落架",
+      "summary": "起落架部署状态枚举；optional 字段，缺失时不显示。",
+      "enum_meanings": {
+        "UNSPECIFIED": "未知/不适用",
+        "RETRACTED": "已收起",
+        "DEPLOYING": "展开中",
+        "DEPLOYED": "已展开",
+        "RETRACTING": "收拢中"
+      },
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight"
+      ],
+      "notes": [
+        "switch 四态映射：RETRACTED→off、DEPLOYED→on、DEPLOYING→opening、RETRACTING→closing；UNSPECIFIED 走禁用默认。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.state.is_landed",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "着陆状态",
+      "summary": "载具是否已着陆（true 已着陆 / false 飞行中）。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_flight"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.state.transformation",
+      "value_type": "enum",
+      "presence": "optional",
+      "label": "变形模式",
+      "summary": "载具变形状态枚举；optional 字段，缺失时不显示。",
+      "enum_meanings": {
+        "UNSPECIFIED": "未知/不适用",
+        "RETRACTED": "收起态",
+        "DEPLOYING": "变形中（展开方向）",
+        "DEPLOYED": "展开态",
+        "RETRACTING": "变形中（收拢方向）"
+      },
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight"
+      ],
+      "notes": [
+        "对应动作可能拆分为 v_transform_deploy / v_transform_retract，按实时白名单确认。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.flight.state.vtol",
+      "value_type": "enum",
+      "presence": "optional",
+      "label": "VTOL 推进器",
+      "summary": "VTOL 推进器部署状态枚举；optional 字段，缺失时不显示。",
+      "enum_meanings": {
+        "UNSPECIFIED": "未知/不适用",
+        "RETRACTED": "已收起",
+        "DEPLOYING": "展开中",
+        "DEPLOYED": "已展开",
+        "RETRACTING": "收拢中"
+      },
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight"
+      ],
+      "notes": [
+        "与起落架同为部署枚举，四态映射规则相同。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.health",
+      "value_type": "number",
+      "presence": "optional",
+      "label": "船体耐久",
+      "summary": "载具船体耐久度（0..1 比例）；optional 字段，缺失时显示占位。",
+      "recommended_components": [
+        "progress_bar",
+        "progress_segmented",
+        "progress_circle",
+        "value"
+      ],
+      "notes": [
+        "按 0..1 比例显示可用 progress show_percentage 或 multiply: 100、unit: \"%\"。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.lights_enabled",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "外部灯",
+      "summary": "载具外部灯光是否开启。",
+      "recommended_components": [
+        "switch",
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight"
+      ],
+      "notes": [
+        "作为 switch 状态绑定时，动作需在实时白名单中确认（如 v_lights）。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.manufacturer",
+      "value_type": "string",
+      "presence": "optional",
+      "label": "载具厂商",
+      "summary": "载具厂商名称；空串按无厂商省略（optional 字段）。",
+      "recommended_components": [
+        "text"
+      ],
+      "notes": [
+        "厂商文本来自游戏本地化，仅作展示，不要用作逻辑判断。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.master_mode.mode",
+      "value_type": "enum",
+      "presence": "always",
+      "label": "主模式",
+      "summary": "当前主模式枚举（如 SCM / NAV 等主模式名称）。",
+      "recommended_components": [
+        "lamp",
+        "text"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.master_mode.spooled",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "主模式就绪",
+      "summary": "主模式是否已完成切换/充能就绪。",
+      "recommended_components": [
+        "lamp"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.name",
+      "value_type": "string",
+      "presence": "always",
+      "label": "载具名称",
+      "summary": "当前载具名称文本。",
+      "recommended_components": [
+        "title",
+        "text"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.power.coolers",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "冷却器",
+      "summary": "冷却器开关状态。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.power.engines",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "引擎",
+      "summary": "引擎供电/开关状态。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.power.gravity_generators",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "重力发生器",
+      "summary": "重力发生器开关状态。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_flight"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.power.life_support",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "生命维持",
+      "summary": "生命维持系统开关状态。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_flight"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.power.powerplants",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "能源系统",
+      "summary": "能源系统总开关状态。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.power.sensors",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "传感器",
+      "summary": "传感器供电/开关状态。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_flight",
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.power.shield_emitters",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "护盾发射器",
+      "summary": "护盾发射器开关状态。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.power.shield_generators",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "护盾发生器",
+      "summary": "护盾发生器开关状态。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.power.weapons",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "武器",
+      "summary": "武器系统供电/开关状态。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.quantum_travel.calibration_ratio",
+      "value_type": "number",
+      "presence": "always",
+      "label": "量子校准进度",
+      "summary": "量子跳跃校准进度（0..1 比例）。",
+      "recommended_components": [
+        "progress_bar",
+        "progress_segmented",
+        "progress_fill",
+        "progress_circle",
+        "value"
+      ],
+      "contexts": [
+        "quantum_travel"
+      ],
+      "notes": [
+        "0..1 比例可直接用进度条 show_percentage。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.quantum_travel.destination.display_name",
+      "value_type": "string",
+      "presence": "always",
+      "label": "量子目的地名称",
+      "summary": "量子航行目的地的展示名称（游戏本地化文本，仅展示）。",
+      "recommended_components": [
+        "title",
+        "text"
+      ],
+      "contexts": [
+        "quantum_travel"
+      ],
+      "notes": [
+        "仅用于展示，逻辑判断用 destination.id。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.quantum_travel.destination.id",
+      "value_type": "string",
+      "presence": "always",
+      "label": "量子目的地标识",
+      "summary": "量子航行目的地的稳定标识，用于逻辑判断。",
+      "recommended_components": [
+        "text"
+      ],
+      "contexts": [
+        "quantum_travel"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.quantum_travel.eta_seconds",
+      "value_type": "number",
+      "presence": "optional",
+      "label": "量子到达剩余时间",
+      "summary": "到达目的地预计剩余秒数；optional 字段，缺失时显示占位。",
+      "unit": "s",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "quantum_travel"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.quantum_travel.remaining_distance_m",
+      "value_type": "number",
+      "presence": "optional",
+      "label": "量子剩余距离",
+      "summary": "到目的地的剩余距离；optional 字段，缺失时显示占位。",
+      "unit": "m",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "quantum_travel"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.quantum_travel.spool_ratio",
+      "value_type": "number",
+      "presence": "always",
+      "label": "量子引擎充能",
+      "summary": "量子引擎跃迁充能进度（0..1 比例）。",
+      "recommended_components": [
+        "progress_bar",
+        "progress_segmented",
+        "progress_fill",
+        "progress_circle",
+        "value"
+      ],
+      "contexts": [
+        "quantum_travel"
+      ],
+      "notes": [
+        "0..1 比例可直接用进度条 show_percentage。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.quantum_travel.state",
+      "value_type": "enum",
+      "presence": "always",
+      "label": "量子航行状态",
+      "summary": "量子航行状态机枚举（如 ALIGNING 对准中、TRAVELING 航行中、COOLDOWN 冷却中）。",
+      "enum_meanings": {
+        "QUANTUM_TRAVEL_STATE_ALIGNING": "对准中",
+        "QUANTUM_TRAVEL_STATE_TRAVELING": "量子航行中",
+        "QUANTUM_TRAVEL_STATE_COOLDOWN": "冷却中"
+      },
+      "recommended_components": [
+        "lamp"
+      ],
+      "contexts": [
+        "quantum_travel"
+      ],
+      "notes": [
+        "实际枚举名称以运行时状态为准；未知值保留原始整数。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.shields.faces",
+      "value_type": "array",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "vehicle.shields.level",
+      "value_type": "number",
+      "presence": "always",
+      "label": "护盾总量",
+      "summary": "护盾总水平（0..1 比例）。",
+      "recommended_components": [
+        "progress_bar",
+        "progress_segmented",
+        "progress_circle",
+        "progress_circle_segmented",
+        "value"
+      ],
+      "contexts": [
+        "ship_combat"
+      ],
+      "notes": [
+        "0..1 比例可用进度条 show_percentage 或 value multiply: 100、unit: \"%\"。"
+      ],
+      "curated": true
+    },
+    {
+      "path": "vehicle.type",
+      "value_type": "enum",
+      "presence": "always",
+      "label": "载具类型",
+      "summary": "载具类型枚举。",
+      "recommended_components": [
+        "text"
+      ],
+      "curated": true
+    },
+    {
+      "path": "weapons.countermeasures",
+      "value_type": "array",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "weapons.preset_index",
+      "value_type": "integer",
+      "presence": "always",
+      "label": "武器预设索引",
+      "summary": "当前武器预设索引数值。",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "weapons.preset_name",
+      "value_type": "string",
+      "presence": "always",
+      "label": "武器预设名称",
+      "summary": "当前武器预设名称文本。",
+      "recommended_components": [
+        "text"
+      ],
+      "contexts": [
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "weapons.settings.fallback_convergence_distance",
+      "value_type": "boolean",
+      "presence": "always",
+      "curated": false
+    },
+    {
+      "path": "weapons.settings.gimbals_locked",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "万向节锁定",
+      "summary": "武器万向节是否锁定。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "weapons.settings.magnified_ui",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "武器界面放大",
+      "summary": "是否放大武器界面显示。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "weapons.settings.precision_lines",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "精确瞄准线",
+      "summary": "是否显示精确瞄准线。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "weapons.settings.staggered_fire",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "错开射击",
+      "summary": "是否启用错开射击模式。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "weapons.settings.use_fading_pips",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "瞄准点淡出",
+      "summary": "是否启用瞄准点淡出。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "weapons.settings.use_lag_pips",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "滞后瞄准点",
+      "summary": "是否使用滞后瞄准点。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "weapons.settings.use_single_pips",
+      "value_type": "boolean",
+      "presence": "always",
+      "label": "单瞄准点模式",
+      "summary": "是否使用单瞄准点模式。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_combat"
+      ],
+      "curated": true
+    },
+    {
+      "path": "weapons.weapons",
+      "value_type": "array",
+      "presence": "always",
+      "curated": false
+    }
+  ]
+}

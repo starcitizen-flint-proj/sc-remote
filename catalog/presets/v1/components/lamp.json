@@ -1,0 +1,80 @@
+{
+  "component": "lamp",
+  "component_version": 1,
+  "title": "状态灯",
+  "kind": "display",
+  "summary": "状态灯：实心色块加主文本与右对齐提示文字，用颜色和短提示表达离散状态。",
+  "use_when": [
+    "把布尔、枚举等离散状态映射为颜色与短提示",
+    "显示静态标签加颜色的状态灯"
+  ],
+  "avoid_when": [
+    "数值大小或进度用 value / progress_*",
+    "需要变化主文本时用条件绑定的输入组件状态映射或特化组件",
+    "需要点击动作时用输入组件"
+  ],
+  "config": {
+    "content": {
+      "title": "主文本",
+      "help": "状态灯左侧固定显示的主文本；条件绑定不会覆盖它。默认空。",
+      "example": "起落架"
+    },
+    "hint": {
+      "title": "默认提示文字",
+      "help": "提示文字默认值；无绑定时直接显示 content + hint + color；有绑定时提示文字由 cases/default 的 hint 决定。为空或缺省时不显示提示文字。",
+      "example": ""
+    },
+    "color": {
+      "title": "颜色",
+      "help": "主题槽位色；无绑定时决定色块颜色，有绑定时作为未覆盖时的基础色。默认 Base。",
+      "example": "Base"
+    }
+  },
+  "binding": "可选条件绑定：单路径 path + 有序 cases（至少 1 条），按顺序首项命中。match 支持 eq / in / gte / lte，多键按 AND。每条 case 可输出 hint（省略或空表示不显示提示，不回退 default.hint）与 color（省略时回退 default.color）。default 可省略，默认 { hint: \"\", color: \"Base\" }。未命中、路径缺失、类型不符或 STALE 时使用 default。",
+  "examples": [
+    {
+      "id": "landed",
+      "component": "lamp",
+      "component_version": 1,
+      "placement": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 2
+      },
+      "config": {
+        "content": "起落架",
+        "hint": "",
+        "color": "Base"
+      },
+      "binding": {
+        "path": "vehicle.flight.state.is_landed",
+        "cases": [
+          {
+            "match": {
+              "eq": true
+            },
+            "hint": "已放下",
+            "color": "Positive"
+          },
+          {
+            "match": {
+              "eq": false
+            },
+            "hint": "已收起",
+            "color": "Disabled"
+          }
+        ],
+        "default": {
+          "hint": "--",
+          "color": "Base"
+        }
+      }
+    }
+  ],
+  "pitfalls": [
+    "没有独立的亮/灭输出，只用颜色与提示文字表达状态",
+    "主文本固定为 config.content，不随条件变化",
+    "不接受 action，状态变化不会触发动作"
+  ]
+}

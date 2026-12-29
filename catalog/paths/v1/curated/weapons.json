@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "paths": {
+    "weapons.settings.gimbals_locked": {
+      "label": "万向节锁定",
+      "summary": "武器万向节是否锁定。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_combat"
+      ]
+    },
+    "weapons.settings.staggered_fire": {
+      "label": "错开射击",
+      "summary": "是否启用错开射击模式。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_combat"
+      ]
+    },
+    "weapons.settings.precision_lines": {
+      "label": "精确瞄准线",
+      "summary": "是否显示精确瞄准线。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_combat"
+      ]
+    },
+    "weapons.settings.use_single_pips": {
+      "label": "单瞄准点模式",
+      "summary": "是否使用单瞄准点模式。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_combat"
+      ]
+    },
+    "weapons.settings.use_lag_pips": {
+      "label": "滞后瞄准点",
+      "summary": "是否使用滞后瞄准点。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_combat"
+      ]
+    },
+    "weapons.settings.use_fading_pips": {
+      "label": "瞄准点淡出",
+      "summary": "是否启用瞄准点淡出。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_combat"
+      ]
+    },
+    "weapons.settings.magnified_ui": {
+      "label": "武器界面放大",
+      "summary": "是否放大武器界面显示。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "ship_combat"
+      ]
+    },
+    "weapons.preset_index": {
+      "label": "武器预设索引",
+      "summary": "当前武器预设索引数值。",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "ship_combat"
+      ]
+    },
+    "weapons.preset_name": {
+      "label": "武器预设名称",
+      "summary": "当前武器预设名称文本。",
+      "recommended_components": [
+        "text"
+      ],
+      "contexts": [
+        "ship_combat"
+      ]
+    },
+    "turret.light_amplification": {
+      "label": "炮塔增亮",
+      "summary": "炮塔视角灯光放大（增亮）是否开启。",
+      "recommended_components": [
+        "lamp",
+        "switch"
+      ],
+      "contexts": [
+        "turret"
+      ]
+    }
+  }
+}

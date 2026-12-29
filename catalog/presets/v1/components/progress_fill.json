@@ -1,0 +1,111 @@
+{
+  "component": "progress_fill",
+  "component_version": 1,
+  "title": "填充条",
+  "kind": "display",
+  "summary": "填充条：数值比例直接作为组件背景填充，文字叠在填充层上。",
+  "use_when": [
+    "希望用整块背景随数值填充，而不是独立进度条",
+    "需要纵向填充方向"
+  ],
+  "avoid_when": [
+    "需要独立轨道与填充条时用 progress_bar / progress_segmented",
+    "需要环形时用 progress_circle"
+  ],
+  "config": {
+    "label": {
+      "title": "标签",
+      "help": "显示在标题区的说明文本。默认空。",
+      "example": "氢燃料"
+    },
+    "unit": {
+      "title": "单位",
+      "help": "显示在数值后的单位文本；show_percentage 开启时忽略单位。默认空。"
+    },
+    "precision": {
+      "title": "小数位数",
+      "help": "显示数值时保留的小数位数。默认 0。"
+    },
+    "multiply": {
+      "title": "显示倍率",
+      "help": "可选的有限正数，仅对显示数值做线性缩放（显示值 = 绑定值 × multiply），不影响进度比例计算；与 show_percentage 开启互斥，同时配置按非法配置处理。"
+    },
+    "min": {
+      "title": "数值域下限",
+      "help": "用于把原始绑定值归一化为 0..1 进度的下限。默认 0。",
+      "example": 0
+    },
+    "max": {
+      "title": "数值域上限",
+      "help": "用于归一化的上限，必须大于 min；原始绑定值不要求在 0..1。默认 1。",
+      "example": 1
+    },
+    "show_percentage": {
+      "title": "按比例显示百分比",
+      "help": "开启时显示 (value - min) / (max - min) × 100%，忽略 unit；关闭时显示经 multiply 缩放后的数值与单位。默认关闭。",
+      "example": false
+    },
+    "color": {
+      "title": "静态主题色",
+      "help": "没有 color_range 命中时使用的主题槽位色，影响数值文字与填充部分。默认 Base。",
+      "example": "Base"
+    },
+    "color_range": {
+      "title": "颜色区间",
+      "help": "按归一化后的进度比例（不是原始值）匹配的颜色区间数组；每项 { color, value }，按 value 严格递增，使用上界规则（x <= value 命中）；合法且命中时覆盖静态 color。",
+      "example": [
+        {
+          "color": "Critical",
+          "value": 0.2
+        },
+        {
+          "color": "Positive",
+          "value": 0.8
+        }
+      ]
+    },
+    "color_range[].color": {
+      "title": "区间颜色",
+      "help": "该区间使用的主题槽位色。",
+      "example": "Critical"
+    },
+    "color_range[].value": {
+      "title": "区间上界",
+      "help": "按归一化进度比例比较的上界（含）；区间按 value 严格递增；超过最后一项沿用最后颜色。",
+      "example": 0.2
+    },
+    "orientation": {
+      "title": "方向",
+      "help": "auto 按组件可用区域自动判定：高 ≥ 宽 × 1.2 时纵向，否则横向；horizontal 横向填充（从左到右）；vertical 纵向填充（从下到上）。默认 auto。方向只在编辑态变化。",
+      "example": "auto"
+    }
+  },
+  "binding": "必填 binding.path：单个数值型状态路径；缺失、非数值或 STALE 时显示占位并回退静态 color。",
+  "examples": [
+    {
+      "id": "throttle_fill",
+      "component": "progress_fill",
+      "component_version": 1,
+      "placement": {
+        "x": 4,
+        "y": 2,
+        "w": 2,
+        "h": 4
+      },
+      "config": {
+        "label": "节流阀",
+        "min": 0,
+        "max": 1,
+        "color": "Base",
+        "orientation": "vertical"
+      },
+      "binding": {
+        "path": "vehicle.flight.instruments.speed"
+      }
+    }
+  ],
+  "pitfalls": [
+    "横向从左到右、纵向从下到上，没有反向开关",
+    "纵向由真实几何渲染，不是 CSS 旋转"
+  ]
+}

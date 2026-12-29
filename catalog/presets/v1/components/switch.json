@@ -1,0 +1,101 @@
+{
+  "component": "switch",
+  "component_version": 1,
+  "title": "开关",
+  "kind": "input",
+  "summary": "开关按钮：外观、副文本与可用性随状态映射变化，点击按当前状态发送开或关动作。",
+  "use_when": [
+    "动作有对应状态字段（如灯光、电源、起落架、IFCS Availability 设置）",
+    "需要开/关状态视觉，或需要拆分 on/off 两个动作",
+    "需要显示 opening/closing 过渡态"
+  ],
+  "avoid_when": [
+    "没有对应状态字段、只是触发一次性动作时用 tap / hold / timed_hold / confirm"
+  ],
+  "config": {
+    "label": {
+      "title": "主文本",
+      "help": "开关按钮主文本。默认空。",
+      "example": "外部灯"
+    },
+    "color": {
+      "title": "固定主题色",
+      "help": "省略时按钮主题色跟随状态色（关红、开绿、正在开/关黄）；配置后按钮面、边框与副文本使用该固定主题色，左侧粗边和图标仍跟随状态色。",
+      "example": "Base"
+    },
+    "orientation": {
+      "title": "布局方向",
+      "help": "auto 按组件可用区域自动判定：高 ≥ 宽 × 1.2 时纵向，否则横向；horizontal 强制横向；vertical 强制纵向。默认 auto；方向只在编辑态变化。",
+      "example": "auto"
+    }
+  },
+  "binding": "binding 必填：单路径 path + 有序 cases（至少 1 条），首项命中生效；match 支持 eq / in / gte / lte，多键 AND。每条 case 必须输出 state：off | on | opening | closing。单路径模式 case 可输出 enabled（默认 true），default 可输出 state（仅 off/on）与 enabled（默认 false），default 缺省等价于 { state: \"off\", enabled: false }。可选独立可用性绑定 enabled_path + enabled_cases（成对出现，至少 1 条，match 规则同前，enabled 默认 true）：出现时禁止再配置 cases[].enabled 与 default.enabled；只写其一或 enabled_cases 为空数组按非法配置处理；default 仅允许 state。拆分模式两者都成功时 state 与 enabled 独立判定；path 缺失、类型不符或 STALE 时 state 取 default.state（缺省 off）且整组 enabled=false；enabled_path 缺失、类型不符、STALE 或 enabled_cases 未命中时 enabled=false，state 仍按 path 评估。未命中、路径缺失、类型不符、STALE 时使用 default。状态视觉固定：off 红 shield + OFF，on 绿 shield + ON，opening 黄 refresh-cw + BUSY，closing 黄 refresh-ccw + BUSY。过程态 opening/closing 优先：显示 BUSY、禁止点击、不弹不可用提示、不叠加禁用外观、不受 enabled=false 影响。",
+  "action": "action 必填且固定为 on / off 两个字段，每个为 { action_name }：同一个动作填入两栏即切换动作，也可分别填写拆分动作；不提供单动作简写；只允许非 holdable 动作。当前 state 为 off 且可用时点击发送 action.on；state 为 on 且可用时发送 action.off；opening/closing 期间不发送；禁用、无权限、断线不发送。不做客户端乐观翻转，点击后等待遥测状态变化更新显示；状态变化不会触发动作。",
+  "examples": [
+    {
+      "id": "coupled",
+      "component": "switch",
+      "component_version": 1,
+      "placement": {
+        "x": 0,
+        "y": 1,
+        "w": 3,
+        "h": 1
+      },
+      "config": {
+        "label": "耦合模式",
+        "orientation": "auto"
+      },
+      "binding": {
+        "path": "vehicle.flight.settings.ifcs_coupled.active",
+        "cases": [
+          {
+            "match": {
+              "eq": true
+            },
+            "state": "on"
+          },
+          {
+            "match": {
+              "eq": false
+            },
+            "state": "off"
+          }
+        ],
+        "default": {
+          "state": "off"
+        },
+        "enabled_path": "vehicle.flight.settings.ifcs_coupled.enabled",
+        "enabled_cases": [
+          {
+            "match": {
+              "eq": true
+            },
+            "enabled": true
+          },
+          {
+            "match": {
+              "eq": false
+            },
+            "enabled": false
+          }
+        ]
+      },
+      "action": {
+        "on": {
+          "action_name": "v_ifcs_vector_decoupling_toggle"
+        },
+        "off": {
+          "action_name": "v_ifcs_vector_decoupling_toggle"
+        }
+      }
+    }
+  ],
+  "pitfalls": [
+    "必须同时提供 binding 与 action",
+    "toggle 动作时 action.on 与 action.off 填同一个 action_name；拆分动作分别填写",
+    "没有过渡态的数据源不要配置 opening/closing case，否则可能永远显示 BUSY",
+    "enabled_path/enabled_cases 与 cases[].enabled/default.enabled 互斥，混用按非法配置处理",
+    "不做客户端乐观翻转，状态变化只来自遥测"
+  ]
+}

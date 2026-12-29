@@ -1,0 +1,46 @@
+{
+  "component": "line",
+  "component_version": 1,
+  "title": "分隔线",
+  "kind": "static",
+  "summary": "固定 1px 分隔线，按组件比例自动判定横线或竖线。",
+  "use_when": [
+    "分隔区域或组件组"
+  ],
+  "avoid_when": [
+    "需要自定义线宽或装饰图形时用其他组件或特化组件"
+  ],
+  "config": {
+    "color": {
+      "title": "颜色",
+      "help": "线色使用的主题槽位色。默认 Base。",
+      "example": "Base"
+    },
+    "strength": {
+      "title": "派生强度",
+      "help": "颜色与页面背景混合的比例：0.2（20%）、0.5（50%）、0.8（80%）、1（100%）。默认 0.5。",
+      "example": 0.5
+    }
+  },
+  "examples": [
+    {
+      "id": "divider",
+      "component": "line",
+      "component_version": 1,
+      "placement": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 1
+      },
+      "config": {
+        "color": "Base",
+        "strength": 0.5
+      }
+    }
+  ],
+  "pitfalls": [
+    "方向由组件宽高自动判定，没有方向字段",
+    "没有组件背景，不接受 binding 或 action"
+  ]
+}

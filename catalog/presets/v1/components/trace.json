@@ -1,0 +1,110 @@
+{
+  "component": "trace",
+  "component_version": 1,
+  "title": "趋势曲线",
+  "kind": "display",
+  "summary": "数值趋势曲线（面积折线）：显示当前数值与一段时间窗口内的历史采样。",
+  "use_when": [
+    "需要观察某个数值随时间的变化趋势",
+    "需要与 value 相同的数值/单位/区间配色，同时展示历史曲线"
+  ],
+  "avoid_when": [
+    "只需要当前数值时用 value",
+    "需要占比条时用 progress_*"
+  ],
+  "config": {
+    "label": {
+      "title": "标签",
+      "help": "曲线左上角的说明文本。默认空。",
+      "example": "速度"
+    },
+    "unit": {
+      "title": "单位",
+      "help": "数值显示的单位文本。默认空。",
+      "example": "m/s"
+    },
+    "precision": {
+      "title": "小数位数",
+      "help": "数值显示保留的小数位数。默认 0。"
+    },
+    "multiply": {
+      "title": "显示倍率",
+      "help": "可选的有限正数，默认 1；只缩放显示数值，不影响曲线归一化与 color_range 比例判断。"
+    },
+    "min": {
+      "title": "曲线下限",
+      "help": "曲线纵向归一化的下限，默认 0；原始值按 (value - min) / (max - min) 映射到 0–100%，超出范围夹取到顶部或底部。",
+      "example": 0
+    },
+    "max": {
+      "title": "曲线上限",
+      "help": "曲线纵向归一化的上限，必须大于 min。默认 1。",
+      "example": 1
+    },
+    "window_s": {
+      "title": "采样窗口",
+      "help": "曲线保留的最近时间窗口秒数，默认 30；超时采样点被淘汰。",
+      "example": 30
+    },
+    "color": {
+      "title": "静态主题色",
+      "help": "数值与折线的静态主题槽位色，也是无有效数据或 color_range 未命中时的回退色。默认 Base。",
+      "example": "Base"
+    },
+    "color_range": {
+      "title": "颜色区间",
+      "help": "按归一化比例（0–1，不是原始值）匹配的颜色区间数组；上界规则同进度条；合法且命中时覆盖静态 color。"
+    },
+    "color_range[].color": {
+      "title": "区间颜色",
+      "help": "该区间使用的主题槽位色。",
+      "example": "Critical"
+    },
+    "color_range[].value": {
+      "title": "区间上界",
+      "help": "归一化比例的上界（含），严格递增。",
+      "example": 0.2
+    }
+  },
+  "binding": "必填 binding.path：单个数值型状态路径；每次收到有效数值更新时追加采样点；路径缺失、非数值、STALE 或断线时不补 0，曲线在无效区间断开，恢复后从新采样点重新开始。",
+  "examples": [
+    {
+      "id": "speed_trace",
+      "component": "trace",
+      "component_version": 1,
+      "placement": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 3
+      },
+      "config": {
+        "label": "速度趋势",
+        "unit": "m/s",
+        "precision": 0,
+        "min": 0,
+        "max": 500,
+        "window_s": 30,
+        "color": "Base",
+        "color_range": [
+          {
+            "color": "Critical",
+            "value": 0.2
+          },
+          {
+            "color": "Positive",
+            "value": 0.8
+          }
+        ]
+      },
+      "binding": {
+        "path": "vehicle.flight.instruments.speed"
+      }
+    }
+  ],
+  "pitfalls": [
+    "不提供 show_percentage 与 warning_lamp",
+    "颜色区间比较归一化比例，不是 multiply 后的显示值",
+    "没有数据时不伪造 0 值或保持旧值"
+  ]
+}

@@ -1,0 +1,40 @@
+# catalog
+
+预设配置的语义目录，作为语言无关的契约资产管理。页面内帮助与发布版 Agent 知识库都从本目录导出，不另写第二份文案。
+
+## 目录
+
+```text
+catalog/
+├── presets/v1/
+│   ├── components/<component>.json   # 17 个通用组件的职责、适用/不适用、字段说明、示例、易错点
+│   └── concepts.json                 # 通用概念与规则（预设结构、布局、配色、匹配、绑定、可用性、动作、占位、尺寸）
+└── paths/v1/
+    ├── curated/*.json                # 人工维护的状态路径语义覆盖层（按领域分文件）
+    └── paths.json                    # 由 tools/gen_path_catalog.py 生成的合并产物（类型/presence + 语义 + 未标注路径）
+```
+
+## 约定
+
+- **只写语义。** 字段的范围、枚举、必填等结构约束以 `contracts/presets/v1/preset.schema.json` 为唯一来源，目录里只解释字段含义、默认值行为、交互语义与使用建议。
+- **覆盖率是硬门槛。** `web/tests/presetCatalog.test.ts` 校验 schema 中每个组件配置字段都有对应说明条目、条目里没有 schema 不存在的字段、组件标识与组件注册表一致、所有示例实例能通过预设校验。新增或修改 schema 字段时必须同步目录，否则测试失败。
+- **示例必须是可校验的完整组件实例。** 用于页面与 Agent 参考，同时充当覆盖率测试的输入。
+- 概念条目覆盖跨组件规则（条件匹配、Availability 四态、动作安全边界等），不要在各组件条目里重复整段规则。
+
+## 状态路径目录
+
+- **结构信息自动派生**：路径、值类型、presence 从 `contracts/v2/messages.schema.json` 的规范化状态树提取，不手抄类型。
+- **语义来自覆盖层**：`curated/*.json` 按路径提供中文标签、说明、单位、枚举含义、推荐组件、关联上下文与注意事项。覆盖层中出现不存在于状态树的路径、未知组件/上下文或重复定义时生成失败。
+- **生成产物入库**：`paths.json` 是生成产物，含全部状态路径（未标注语义的 `curated: false` 也会列出）；`tests/test_path_catalog.py` 校验它与源一致。
+- 生成与检查：
+  ```bash
+  uv run python tools/gen_path_catalog.py
+  uv run python tools/gen_path_catalog.py --check
+  ```
+- 覆盖层字段：`label`（必填）、`summary`（必填）、`unit`、`enum_meanings`、`recommended_components`（必须为已注册通用组件 id）、`contexts`（内置 8 个上下文 id）、`notes`。
+
+## 修改流程
+
+1. 先改 `contracts/presets/v1/preset.schema.json`（及权威文档 `docs/UI_SCHEMA.md` / `docs/UI_COMPONENTS.md`）。
+2. 同步本目录对应组件条目或概念条目；状态树字段变化时运行路径目录生成器并按需补覆盖层。
+3. 在 `web/` 下执行 `npm test -- presetCatalog pathCatalog` 与 `npm run typecheck`；在仓库根执行 `uv run pytest tests/test_path_catalog.py`。

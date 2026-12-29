@@ -1,0 +1,63 @@
+{
+  "component": "text",
+  "component_version": 1,
+  "title": "文本",
+  "kind": "static",
+  "summary": "普通只读文本，顶部左对齐、自动换行，适合说明与多行状态文本。",
+  "use_when": [
+    "显示说明、提示或多行文本",
+    "显示单个字符串状态字段",
+    "长文本需要滚动或自动滚动"
+  ],
+  "avoid_when": [
+    "单行区域标题用 title",
+    "数值、单位与精度用 value",
+    "需要按状态改变文字或颜色时用 lamp 或输入组件状态映射"
+  ],
+  "config": {
+    "content": {
+      "title": "默认文本",
+      "help": "无 binding 或绑定字段缺失时显示的文本；最终显示为空串时显示居中 <EMPTY>。",
+      "example": "启航前检查所有系统"
+    },
+    "color": {
+      "title": "颜色",
+      "help": "文本颜色槽位。默认 Bright。",
+      "example": "Base"
+    },
+    "scale": {
+      "title": "缩放处理",
+      "help": "auto 自动降尺寸：空间不足时逐级降低字号，仍放不下才进入溢出处理；lock 锁定字号。默认 auto。",
+      "example": "auto"
+    },
+    "scroll": {
+      "title": "溢出处理",
+      "help": "manual 溢出时显示滚动条；auto 溢出时自动向上循环滚动，触摸或滚轮可暂停。仅在缩放后仍超出高度时生效。默认 auto。",
+      "example": "auto"
+    }
+  },
+  "binding": "可选 binding.path：只接受单个字符串状态路径；字段存在时显示其值（空串算有效值），仅字段缺失时回退 config.content；最终文本为空串时显示 <EMPTY>；不做条件映射。",
+  "examples": [
+    {
+      "id": "hint_text",
+      "component": "text",
+      "component_version": 1,
+      "placement": {
+        "x": 0,
+        "y": 2,
+        "w": 12,
+        "h": 3
+      },
+      "config": {
+        "content": "启航前检查所有系统",
+        "color": "Base",
+        "scale": "auto",
+        "scroll": "auto"
+      }
+    }
+  ],
+  "pitfalls": [
+    "不承担数值格式化、单位换算或条件映射",
+    "颜色不随状态变化；需要条件颜色请用其他组件"
+  ]
+}

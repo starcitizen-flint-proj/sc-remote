@@ -1,0 +1,47 @@
+{
+  "component": "icon",
+  "component_version": 1,
+  "title": "图标",
+  "kind": "static",
+  "summary": "静态 Lucide 线性图标。",
+  "use_when": [
+    "显示状态无关的装饰或标识图标"
+  ],
+  "avoid_when": [
+    "需要随状态改变图标时用输入组件状态映射或特化组件",
+    "需要点击交互时用输入组件"
+  ],
+  "config": {
+    "icon": {
+      "title": "图标",
+      "help": "Lucide 图标英文名；未配置或非法图标名运行时回退 circle。",
+      "example": "shield"
+    },
+    "color": {
+      "title": "颜色",
+      "help": "图标与描边使用的主题槽位色。默认 Bright。",
+      "example": "Bright"
+    }
+  },
+  "examples": [
+    {
+      "id": "shield_icon",
+      "component": "icon",
+      "component_version": 1,
+      "placement": {
+        "x": 0,
+        "y": 0,
+        "w": 2,
+        "h": 2
+      },
+      "config": {
+        "icon": "shield",
+        "color": "Bright"
+      }
+    }
+  ],
+  "pitfalls": [
+    "不绑定状态，也不接受动作绑定",
+    "图标名不校验存在性，写错会静默回退 circle"
+  ]
+}

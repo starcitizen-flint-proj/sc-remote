@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "paths": {
+    "game.state": {
+      "label": "游戏状态",
+      "summary": "当前游戏流程状态，值为枚举名称字符串（如 GAME_STATE_IN_GAME、GAME_STATE_FRONT_END、GAME_STATE_LOADING）。",
+      "enum_meanings": {
+        "GAME_STATE_IN_GAME": "游戏内",
+        "GAME_STATE_FRONT_END": "主菜单",
+        "GAME_STATE_LOADING": "加载中"
+      },
+      "recommended_components": [
+        "lamp"
+      ],
+      "contexts": [
+        "menu_loading"
+      ]
+    },
+    "game.menu_open": {
+      "label": "游戏菜单打开",
+      "summary": "游戏内菜单是否打开。",
+      "recommended_components": [
+        "lamp"
+      ],
+      "contexts": [
+        "menu_loading"
+      ]
+    },
+    "game.game_mode": {
+      "label": "游戏模式",
+      "summary": "当前游戏模式标识。",
+      "recommended_components": [
+        "text"
+      ]
+    },
+    "game.debug.fps": {
+      "label": "帧率",
+      "summary": "客户端实时帧率。",
+      "unit": "fps",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "notes": [
+        "纯调试指标，通常只在开发者面板使用。"
+      ]
+    },
+    "game.debug.frame_time_ms": {
+      "label": "帧时间",
+      "summary": "每帧耗时。",
+      "unit": "ms",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "notes": [
+        "纯调试指标。"
+      ]
+    },
+    "game.debug.gpu_ms": {
+      "label": "GPU 帧时间",
+      "summary": "GPU 单帧耗时；无有效值时不显示。",
+      "unit": "ms",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "notes": [
+        "optional 字段，缺失时显示占位。"
+      ]
+    },
+    "game.debug.network.ping_ms": {
+      "label": "网络延迟",
+      "summary": "到游戏服务器的网络延迟。",
+      "unit": "ms",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "notes": [
+        "纯调试指标。"
+      ]
+    },
+    "game.debug.network.packet_loss_percent": {
+      "label": "丢包率",
+      "summary": "网络丢包百分比。",
+      "unit": "%",
+      "recommended_components": [
+        "value"
+      ],
+      "notes": [
+        "纯调试指标。"
+      ]
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "component": "title",
+  "component_version": 1,
+  "title": "标题",
+  "kind": "static",
+  "summary": "区域或模块的静态标题，只表达“这里叫什么”。",
+  "use_when": [
+    "为一块区域或一组组件提供标题",
+    "显示单个字符串状态字段作为标题"
+  ],
+  "avoid_when": [
+    "需要显示多行说明或状态描述时用 text",
+    "需要显示数值或单位时用 value",
+    "需要随状态改变颜色、图标或提示文字时用 lamp"
+  ],
+  "config": {
+    "content": {
+      "title": "默认文本",
+      "help": "没有 binding 或绑定字段缺失时显示的文本；为空时只显示一条横线。有绑定时字段存在就显示绑定值，空串也算有效值。",
+      "example": "系统状态"
+    },
+    "align": {
+      "title": "对齐方式",
+      "help": "left 左对齐、center 居中、right 右对齐；分界线自动填充文字两侧剩余空间。默认 left。",
+      "example": "left"
+    },
+    "color": {
+      "title": "颜色",
+      "help": "文字与 1px 分界线的主题槽位色。默认 Bright。",
+      "example": "Bright"
+    }
+  },
+  "binding": "可选 binding.path：只接受单个字符串状态路径；字段存在时显示其值，仅字段缺失时回退 config.content；不做条件映射。",
+  "examples": [
+    {
+      "id": "system_title",
+      "component": "title",
+      "component_version": 1,
+      "placement": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 2
+      },
+      "config": {
+        "content": "系统状态",
+        "align": "left",
+        "color": "Bright"
+      }
+    }
+  ],
+  "pitfalls": [
+    "不显示数值或做数字格式化",
+    "不支持条件映射、颜色随状态变化或动作绑定"
+  ]
+}

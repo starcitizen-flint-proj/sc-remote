@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "paths": {
+    "actor.vitals.health.current": {
+      "label": "生命值",
+      "summary": "角色当前生命值。",
+      "recommended_components": [
+        "progress_bar",
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.vitals.health.max": {
+      "label": "生命值上限",
+      "summary": "角色生命值上限。",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.vitals.oxygen.current": {
+      "label": "血氧",
+      "summary": "角色当前血氧值。",
+      "recommended_components": [
+        "progress_bar",
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.vitals.oxygen.max": {
+      "label": "血氧上限",
+      "summary": "角色血氧上限。",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.vitals.hunger.current": {
+      "label": "饥饿值",
+      "summary": "角色当前饥饿值。",
+      "recommended_components": [
+        "progress_bar",
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.vitals.hunger.max": {
+      "label": "饥饿值上限",
+      "summary": "角色饥饿值上限。",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.vitals.thirst.current": {
+      "label": "口渴值",
+      "summary": "角色当前口渴值。",
+      "recommended_components": [
+        "progress_bar",
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.vitals.thirst.max": {
+      "label": "口渴值上限",
+      "summary": "角色口渴值上限。",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.vitals.body_temperature.current": {
+      "label": "体温",
+      "summary": "角色当前体温。",
+      "unit": "°C",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.vitals.body_temperature.max": {
+      "label": "体温上限",
+      "summary": "角色体温参考上限。",
+      "unit": "°C",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.vitals.heart_rate": {
+      "label": "心率",
+      "summary": "角色当前心率。",
+      "unit": "BPM",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.vitals.gravity": {
+      "label": "局部重力",
+      "summary": "角色所在位置的局部重力。",
+      "unit": "G",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.vitals.pressure": {
+      "label": "大气压力",
+      "summary": "角色所在位置的大气压力（原始值，显示时可能需要按单位换算缩放）。",
+      "recommended_components": [
+        "value"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.vitals.intoxication_level": {
+      "label": "醉酒程度",
+      "summary": "角色醉酒/药物影响等级。",
+      "recommended_components": [
+        "value",
+        "lamp"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.state.locomotion": {
+      "label": "移动状态",
+      "summary": "角色移动状态枚举（如 ACTOR_LOCOMOTION_STATE_ON_FOOT、ACTOR_LOCOMOTION_STATE_EVA、ACTOR_LOCOMOTION_STATE_SEATED）。",
+      "enum_meanings": {
+        "ACTOR_LOCOMOTION_STATE_ON_FOOT": "步行",
+        "ACTOR_LOCOMOTION_STATE_EVA": "舱外活动（EVA）",
+        "ACTOR_LOCOMOTION_STATE_SEATED": "就座"
+      },
+      "recommended_components": [
+        "lamp"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.state.crew_role": {
+      "label": "乘员角色",
+      "summary": "角色在载具中的乘员角色枚举。",
+      "recommended_components": [
+        "lamp",
+        "text"
+      ],
+      "contexts": [
+        "ship_flight"
+      ]
+    },
+    "actor.state.seat_name": {
+      "label": "座位名称",
+      "summary": "角色当前所坐座位的名称文本。",
+      "recommended_components": [
+        "text"
+      ],
+      "contexts": [
+        "ship_flight"
+      ]
+    },
+    "actor.state.operator_mode": {
+      "label": "操作模式",
+      "summary": "角色当前操作模式枚举（如飞行、战斗、炮塔、采矿、打捞等）；optional 字段。",
+      "enum_meanings": {
+        "ACTOR_OPERATOR_MODE_FLIGHT": "飞行",
+        "ACTOR_OPERATOR_MODE_COMBAT": "战斗",
+        "ACTOR_OPERATOR_MODE_QUANTUM_NAVIGATION": "量子导航",
+        "ACTOR_OPERATOR_MODE_TURRET": "炮塔",
+        "ACTOR_OPERATOR_MODE_MINING": "采矿",
+        "ACTOR_OPERATOR_MODE_SALVAGE": "打捞",
+        "ACTOR_OPERATOR_MODE_INACTIVE": "非活跃"
+      },
+      "recommended_components": [
+        "lamp",
+        "text"
+      ],
+      "contexts": [
+        "ship_flight",
+        "turret",
+        "mining",
+        "salvage"
+      ]
+    },
+    "actor.state.uec_balance": {
+      "label": "UEC 余额",
+      "summary": "角色账户余额；规范值为十进制整数字符串。",
+      "unit": "aUEC",
+      "recommended_components": [
+        "value"
+      ],
+      "notes": [
+        "绑定值为十进制整数字符串，value 组件按数值路径解析显示。"
+      ]
+    },
+    "actor.state.crime_stat": {
+      "label": "犯罪等级",
+      "summary": "角色犯罪等级数值。",
+      "recommended_components": [
+        "value",
+        "lamp"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.state.player_name": {
+      "label": "玩家名称",
+      "summary": "当前玩家名称文本。",
+      "recommended_components": [
+        "text"
+      ]
+    },
+    "actor.state.location.armistice_zone": {
+      "label": "停战区",
+      "summary": "当前位置是否处于停战区。",
+      "recommended_components": [
+        "lamp"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.state.location.jurisdiction.display_name": {
+      "label": "司法管辖区名称",
+      "summary": "当前所在地司法管辖区的展示名称。",
+      "recommended_components": [
+        "text"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.state.tracked_contract.pending": {
+      "label": "合同详情更新中",
+      "summary": "已追踪合同的详情是否在等待新修订。",
+      "recommended_components": [
+        "lamp"
+      ],
+      "notes": [
+        "详情迟到时保留旧详情并标记 pending。"
+      ]
+    },
+    "actor.state.tracked_contract.details.title": {
+      "label": "合同标题",
+      "summary": "已追踪合同的标题文本。",
+      "recommended_components": [
+        "title",
+        "text"
+      ]
+    },
+    "actor.state.tracked_contract.details.current_objective.text": {
+      "label": "当前目标",
+      "summary": "已追踪合同当前目标的说明文本。",
+      "recommended_components": [
+        "text"
+      ]
+    },
+    "actor.state.tracked_contract.details.objectives_completed": {
+      "label": "已完成目标数",
+      "summary": "已追踪合同已完成的目标数量。",
+      "recommended_components": [
+        "value"
+      ]
+    },
+    "actor.state.tracked_contract.details.objectives_total": {
+      "label": "目标总数",
+      "summary": "已追踪合同的目标总数。",
+      "recommended_components": [
+        "value"
+      ]
+    },
+    "actor.environment.external_temperature": {
+      "label": "外部温度",
+      "summary": "角色所处环境的外部温度。",
+      "unit": "°C",
+      "recommended_components": [
+        "value",
+        "trace"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.environment.ambient_radiation_rate": {
+      "label": "环境辐射",
+      "summary": "角色所处环境的环境辐射强度。",
+      "recommended_components": [
+        "value",
+        "lamp"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    },
+    "actor.environment.breathable_atmosphere": {
+      "label": "可呼吸大气",
+      "summary": "当前环境大气是否可呼吸。",
+      "recommended_components": [
+        "lamp"
+      ],
+      "contexts": [
+        "on_foot"
+      ]
+    }
+  }
+}

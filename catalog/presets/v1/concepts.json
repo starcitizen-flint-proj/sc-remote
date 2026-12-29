@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "title": "预设通用概念与规则",
+  "topics": [
+    {
+      "id": "preset",
+      "title": "预设结构",
+      "summary": "一份预设是一页声明式面板配置：顶层元数据、全局外观、网格布局与组件实例列表。",
+      "rules": [
+        "预设 JSON 是面板编辑与导入导出的同一种格式；schema_version 当前为 1。",
+        "组件实例按 components 数组顺序叠放，靠后的组件在上层；允许重叠。",
+        "同一设备预设集合内 context_id 最多绑定一个预设；保存或导入遇到重复 context_id 直接拒绝并提示冲突，不自动覆盖。",
+        "不填 context_id 的预设是手动页面，不参与上下文自动切换。"
+      ],
+      "fields": {
+        "schema_version": {
+          "title": "预设版本",
+          "help": "预设契约版本，当前固定为 1。"
+        },
+        "name": {
+          "title": "名称",
+          "help": "预设显示名称，必填且不能为空。"
+        },
+        "description": {
+          "title": "说明",
+          "help": "可选的预设用途说明。"
+        },
+        "context_id": {
+          "title": "绑定上下文",
+          "help": "可选；绑定到某个内置上下文（如 ship_flight、turret、quantum_travel），未钉住时上下文切换会自动显示对应预设；同一设备内唯一。留空表示手动页面。"
+        },
+        "style": {
+          "title": "全局外观",
+          "help": "影响预设内所有组件的全局边框与背景开关。"
+        },
+        "layout": {
+          "title": "网格布局",
+          "help": "固定网格参数，决定画布逻辑尺寸与组件定位单位。"
+        },
+        "components": {
+          "title": "组件列表",
+          "help": "组件实例数组；每个实例包含 id、component、component_version、placement 以及各自的 config / binding / action。"
+        }
+      }
+    },
+    {
+      "id": "style",
+      "title": "全局外观",
+      "summary": "border 与 background 是预设级全局配置，同一预设内统一影响所有组件，组件不能单独覆盖。",
+      "rules": [
+        "style.border：1px 外边框，默认关闭；影响所有组件。",
+        "style.background：组件背景，默认开启；只影响使用基础背景的显示/静态组件（value、全部 progress_*、trace、lamp、title、text、icon），按钮类与 line 不受影响。",
+        "派生色始终与页面背景混合，不随背景开关变化。"
+      ],
+      "fields": {
+        "border": {
+          "title": "外边框",
+          "help": "为所有组件显示 1px 外边框。默认关闭。"
+        },
+        "background": {
+          "title": "组件背景",
+          "help": "为使用基础背景的组件显示底色。默认开启。"
+        }
+      }
+    },
+    {
+      "id": "layout",
+      "title": "网格与定位",
+      "summary": "组件用固定方形网格单位保存位置与尺寸；画布逻辑尺寸 = columns × cell_size 宽、rows × cell_size 高。",
+      "rules": [
+        "第 x 列左边界 = x * cell_size，第 y 行上边界 = y * cell_size；组件宽高 = w × cell_size、h × cell_size。",
+        "placement 必须满足 x + w <= columns 且 y + h <= rows，越界按非法配置拒绝。",
+        "组件不声明最小尺寸；w/h >= 1 均合法，内容由组件内部按尺寸自适应、溢出或显示占位。",
+        "不设 gap；相邻组件贴合，共享 1px 描边，间距由组件内外边框之间的 3px 外沿实现。",
+        "网格参数与 placement 不随画布缩放变化；画布适应屏幕只做整体缩放，不改变逻辑布局。"
+      ],
+      "fields": {
+        "placement.x": {
+          "title": "列坐标",
+          "help": "组件左上角所在列，从 0 开始。"
+        },
+        "placement.y": {
+          "title": "行坐标",
+          "help": "组件左上角所在行，从 0 开始。"
+        },
+        "placement.w": {
+          "title": "宽度（格）",
+          "help": "组件跨过的列数，至少 1 格。"
+        },
+        "placement.h": {
+          "title": "高度（格）",
+          "help": "组件跨过的行数，至少 1 格。"
+        },
+        "layout.columns": {
+          "title": "列数",
+          "help": "画布列数，默认 24。"
+        },
+        "layout.rows": {
+          "title": "行数",
+          "help": "画布行数，默认 12。"
+        },
+        "layout.cell_size": {
+          "title": "格边长",
+          "help": "单格边长（px），默认 32。"
+        }
+      }
+    },
+    {
+      "id": "color",
+      "title": "配色槽位",
+      "summary": "组件的 color 字段取值为主题槽位名，外观随主题切换；不要把它当作固定色值。",
+      "rules": [
+        "Bright：高亮主文本色，通常用于数值、标题与主要信息。",
+        "Base：基础色，常用于标签、线条与默认主题色。",
+        "Accent1 / Accent2：强调色，用于需要区分于基础色的主题或状态。",
+        "Positive：正常/开启/良好等正向状态。",
+        "Moderate：警告、进行中、过渡等中间状态。",
+        "Critical：危险、关闭、失败等需要立即注意的状态。",
+        "Disabled：禁用或不可用状态的颜色；它只是可选配色，不等同于组件禁用态（禁用态统一叠加 50% 透明度）。"
+      ]
+    },
+    {
+      "id": "match",
+      "title": "条件匹配",
+      "summary": "绑定条件用 match 对象描述单条规则，多个键按 AND 组合。",
+      "rules": [
+        "eq：值等于给定布尔/数字/字符串。",
+        "in：值属于给定候选列表（多值任一匹配）。",
+        "gte / lte：数值大于等于 / 小于等于给定边界，仅适用于数值。",
+        "cases 按数组顺序评估，第一条命中生效；未命中、路径缺失、类型不符或 STALE 时走各组件定义的 default 或回退规则。"
+      ],
+      "fields": {
+        "eq": {
+          "title": "等于",
+          "help": "状态值等于给定值。"
+        },
+        "in": {
+          "title": "属于",
+          "help": "状态值等于候选列表中的任意一项。"
+        },
+        "gte": {
+          "title": "大于等于",
+          "help": "状态数值大于等于给定值。"
+        },
+        "lte": {
+          "title": "小于等于",
+          "help": "状态数值小于等于给定值。"
+        }
+      }
+    },
+    {
+      "id": "binding",
+      "title": "状态绑定",
+      "summary": "绑定只读读取规范化状态路径，只影响显示与可用性，永远不触发动作。",
+      "rules": [
+        "路径格式为点分小写标识符（如 vehicle.flight.instruments.speed），对应规范化状态树（contracts/v2）。",
+        "绑定路径的字段缺失、类型不符或 STALE 时按各组件规则回退 default / config 默认值 / 占位显示。",
+        "title / text 只接受单个字符串路径直接绑定，不做条件映射。",
+        "value / 进度条 / trace 只接受数值型路径。",
+        "状态更新、组件生命周期、预设切换、上下文变化都不能触发动作。"
+      ]
+    },
+    {
+      "id": "availability",
+      "title": "可用性绑定与四态",
+      "summary": "输入组件可用性可由 cases[].available（简化版）或独立的 enabled_path + enabled_cases（拆分版）判定；两者互斥。",
+      "rules": [
+        "简化版：在 cases 或 default 中用 available 布尔表示可用性；default 省略时 available 默认 false。",
+        "拆分版：enabled_path + enabled_cases 必须成对出现，enabled_cases 至少 1 条；按顺序首项命中决定 enabled，未命中、路径缺失、类型不符或 STALE 时 enabled=false。",
+        "出现 enabled_path/enabled_cases 时禁止配置 cases[].available 与 default.available，否则按非法配置处理；只写其一或 enabled_cases 为空数组也按非法配置处理。",
+        "拆分版下 path 缺失、类型不符或 STALE 时：显示字段走 default，但绑定可用性强制 false。",
+        "最终可用性 = 权限与连接判定 AND 绑定可用性；不可用提示固定为：需要控制权限 / 遥测连接未建立 / 当前状态不可操作。",
+        "Availability 类型数据（如 IFCS 设置）用 path 绑定 .active、enabled_path 绑定 .enabled 表达四态：enabled=true,active=true 为开；enabled=true,active=false 为关；enabled=false,active=true 为开但禁用；enabled=false,active=false 为关且禁用。"
+      ]
+    },
+    {
+      "id": "action",
+      "title": "动作绑定与安全边界",
+      "summary": "动作只由浏览器用户的明确手势触发，并经服务端 Action Guard 与实时白名单校验。",
+      "rules": [
+        "动作名必须命中游戏实时动作白名单才会成功；白名单随游戏连接变化，不在预设或知识库中固化。",
+        "只读显示组件与静态组件不得绑定 action；输入组件必须绑定 action。",
+        "除 switch 外输入组件只绑定一个固定动作，不随状态切换动作；switch 用 on / off 两个字段，toggle 时填同一个动作，拆分时分别填写，且只允许非 holdable 动作。",
+        "tap 对 holdable 动作发 hold_ms: 50，非 holdable 不带 hold_ms；confirm 发送逻辑同 tap；hold 发送实际按住时长（上限 10000ms）；timed_hold 发送固定 hold_ms（1..10000）并进入等长本地冷却。",
+        "动作结果按 request_id 反馈；限流、失败、结果未知等提示见组件视觉规则；结果未知不自动重试。",
+        "任何状态更新、上下文切换、数据扩展或外部输出都不能驱动动作；预设中没有脚本、表达式或自定义代码。",
+        "未注册组件或非法配置显示占位与提示，不会让整个预设失败，也不会触发动作。"
+      ]
+    },
+    {
+      "id": "placeholder",
+      "title": "无有效数据与非法配置",
+      "summary": "绑定没有有效数值/文本或组件配置非法时，组件按自身规则显示占位，不打断整个面板。",
+      "rules": [
+        "数值绑定缺失、非数值或 STALE 时显示缺失占位；颜色类输出回退静态 color，警示灯隐藏。",
+        "title / text 绑定缺失时回退 config.content；最终显示文本为空串时 text 显示 <EMPTY>。",
+        "未注册组件或非法配置实例显示占位，不影响其他组件渲染。",
+        "输入组件在权限不足、断线、绑定不可用或被禁用时不发送动作，并通过禁用外观与不可用原因提示表达。"
+      ]
+    },
+    {
+      "id": "sizing",
+      "title": "尺寸与方向",
+      "summary": "组件不写死像素尺寸，字号档位、布局与横纵方向由组件容器实际尺寸自动判定。",
+      "rules": [
+        "显示组件按实际高度自动判档；输入组件有横纵两套尺寸档位，详见视觉规范，不在 schema 中配置。",
+        "orientation 为 auto 时：组件高度 ≥ 宽度 × 1.2 判为纵向，否则横向；仅在编辑态变化，运行态不抖动。",
+        "progress_circle / progress_circle_segmented 不使用 orientation；非正方形区域按短边正方形居中绘制。",
+        "全局画布缩放是浏览器本地设置（manual/fit、50%..200%），不写入预设 JSON、不随预设导入导出。",
+        "组件内容放不下时按各组件视觉规则降档、隐藏次要文本或显示溢出，不会改变网格逻辑尺寸。"
+      ]
+    }
+  ]
+}
