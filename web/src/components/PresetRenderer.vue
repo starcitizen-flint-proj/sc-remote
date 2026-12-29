@@ -32,7 +32,7 @@ const canvasStyle = computed(() => ({
 <style scoped>
 .preset-canvas {
   position: relative;
-  margin-top: 0.75rem;
-  overflow: auto;
+  margin: 0;
+  overflow: visible;
 }
 </style>

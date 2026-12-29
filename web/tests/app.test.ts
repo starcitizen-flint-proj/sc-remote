@@ -99,15 +99,26 @@ describe("Vue 应用骨架", () => {
     const wrapper = mount(App, { global: { plugins: [pinia, router] } });
     await flushPromises();
 
-    expect(wrapper.text()).toContain("sc-remote");
-    expect(wrapper.text()).toContain("预设：默认只读面板");
+    expect(wrapper.text()).toContain("默认只读面板");
     expect(wrapper.text()).toContain("速度");
     expect(wrapper.text()).toContain("只读权限");
+    expect(wrapper.text()).toContain("上下文：— · 自动");
+    expect(wrapper.find("[data-testid='canvas-viewport']").exists()).toBe(true);
     expect(themeFetch).toHaveBeenCalledWith("/api/themes", {
       method: "GET",
       credentials: "same-origin",
     });
     expect(wrapper.find("main").attributes("data-theme")).toBe("DEFAULT");
+
+    const settingsButton = wrapper.find("[data-testid='open-settings']");
+    await settingsButton.trigger("click");
+    expect(wrapper.text()).toContain("画布缩放");
+    expect(wrapper.find("[data-testid='zoom-percent']").text()).toBe("100%");
+    await wrapper.find("[aria-label='放大']").trigger("click");
+    expect(wrapper.find("[data-testid='zoom-percent']").text()).toBe("105%");
+    const pinButton = wrapper.findAll("button").find((item) => item.text() === "钉住");
+    await pinButton?.trigger("click");
+    expect(wrapper.text()).toContain("上下文：— · 已钉住");
   });
 
   it("Pinia 状态适配层复用领域 Store 的校验与合并", () => {
