@@ -11,6 +11,7 @@ import { useActionSpecsStore } from "../src/stores/actionSpecs";
 import { useRemoteConnection } from "../src/stores/connection";
 import { useContextStore } from "../src/stores/context";
 import { useEditorStore } from "../src/stores/editor";
+import { useNoticeStore } from "../src/stores/notices";
 import { usePresetStore } from "../src/stores/preset";
 import {
   PRESET_SELECTION_STORAGE_KEY,
@@ -414,5 +415,65 @@ describe("实时动作规格 Store", () => {
     connection.disconnect();
     expect(specs.loaded).toBe(false);
     expect(specs.getSpec("v_charge")).toBeUndefined();
+  });
+});
+
+
+describe("全局提示队列", () => {
+  it("同一时刻只展示一条、相同提示去重、关闭后按顺序推进与清空", () => {
+    const store = useNoticeStore();
+    expect(store.current).toBeNull();
+    store.push({ scene: "rate_limit" });
+    store.push({ scene: "rate_limit" });
+    store.push({ scene: "unavailable", reason: "permission" });
+    store.push({ scene: "unavailable", reason: "permission" });
+    store.push({ scene: "unavailable", reason: "state" });
+    store.push({ scene: "result_unknown" });
+    expect(store.current).toMatchObject({ scene: "rate_limit" });
+    expect(store.pending).toHaveLength(3);
+    expect(store.pending.map((item) => item.scene)).toEqual([
+      "unavailable",
+      "unavailable",
+      "result_unknown",
+    ]);
+
+    const firstId = store.current?.id;
+    store.dismiss(firstId);
+    expect(store.current).toMatchObject({ scene: "unavailable", reason: "permission" });
+    store.dismiss();
+    expect(store.current).toMatchObject({ scene: "unavailable", reason: "state" });
+    store.dismiss();
+    expect(store.current).toMatchObject({ scene: "result_unknown" });
+    expect(store.pending).toEqual([]);
+    store.dismiss();
+    expect(store.current).toBeNull();
+
+    store.push({ scene: "send_failed" });
+    store.push({ scene: "rate_limit" });
+    store.push({ scene: "result_unknown" });
+    const target = store.pending[0]?.id;
+    expect(target).toBeDefined();
+    store.dismiss(target);
+    expect(store.current).toMatchObject({ scene: "send_failed" });
+    expect(store.pending).toHaveLength(1);
+    store.dismiss(store.current?.id);
+    expect(store.current).toMatchObject({ scene: "result_unknown" });
+    store.dismiss();
+    expect(store.current).toBeNull();
+
+    store.push({ scene: "rate_limit" });
+    store.reset();
+    expect(store.current).toBeNull();
+    expect(store.pending).toEqual([]);
+  });
+
+  it("排队上限保留最近的待显示项", () => {
+    const store = useNoticeStore();
+    store.push({ scene: "rate_limit" });
+    for (let i = 0; i < 15; i += 1) {
+      store.push({ scene: "unavailable", text: `原因 ${i}`, reason: "state" });
+    }
+    expect(store.pending.length).toBeLessThanOrEqual(10);
+    expect(store.pending.at(-1)?.text).toBe("原因 14");
   });
 });

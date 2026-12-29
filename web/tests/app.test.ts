@@ -10,6 +10,7 @@ import App from "../src/App.vue";
 import type { JsonObject, SessionStateMessage } from "../src/contracts";
 import { routes } from "../src/router";
 import { useNormalizedState } from "../src/stores/normalizedState";
+import { useNoticeStore } from "../src/stores/notices";
 import { usePresetStore } from "../src/stores/preset";
 import { useSessionStore } from "../src/stores/session";
 import { useThemeStore } from "../src/stores/theme";
@@ -149,6 +150,10 @@ describe("Vue 应用骨架", () => {
     const pinButton = wrapper.findAll("button").find((item) => item.text() === "钉住");
     await pinButton?.trigger("click");
     expect(wrapper.text()).toContain("上下文：— · 已钉住");
+
+    useNoticeStore().push({ scene: "rate_limit" });
+    await flushPromises();
+    expect(wrapper.text()).toContain("操作过于频繁，请稍后再试");
     wrapper.unmount();
   });
 

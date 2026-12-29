@@ -17,6 +17,7 @@ import { useActionRuntime } from "./actionRuntime";
 import { useActionSpecsStore } from "./actionSpecs";
 import { useContextStore } from "./context";
 import { useNormalizedState } from "./normalizedState";
+import { useNoticeStore } from "./notices";
 import { useSessionStore } from "./session";
 
 export interface SocketLike {
@@ -164,6 +165,7 @@ export const useRemoteConnection = defineStore("remote-connection", () => {
   function connect(factory: SocketFactory = defaultSocketFactory): void {
     useContextStore().reset();
     useActionSpecsStore().reset();
+    useNoticeStore().reset();
     if (socket !== null) {
       const previous = socket;
       socket = null;
@@ -218,6 +220,7 @@ export const useRemoteConnection = defineStore("remote-connection", () => {
     clearReconnectTimer();
     useContextStore().reset();
     useActionSpecsStore().reset();
+    useNoticeStore().reset();
     if (socket !== null) {
       const previous = socket;
       socket = null;

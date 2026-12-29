@@ -11,22 +11,20 @@ import {
   type SwitchState,
 } from "../presets/binding";
 import {
-  describeActionFeedback,
   useActionRuntime,
   type ActionFeedback,
 } from "../stores/actionRuntime";
 import { useActionSpecsStore } from "../stores/actionSpecs";
 import { useRemoteConnection } from "../stores/connection";
+import { useNoticeStore } from "../stores/notices";
 import { useSessionStore } from "../stores/session";
 import {
   UiConfirm,
   UiHold,
-  UiNotice,
   UiSwitch,
   UiTap,
   UiTimedHold,
   type ActionFeedbackResult,
-  type NoticeScene,
   type UnavailableReason,
 } from "../ui";
 import type { UiTone } from "../ui/tokens";
@@ -45,6 +43,7 @@ const session = useSessionStore();
 const connection = useRemoteConnection();
 const runtime = useActionRuntime();
 const actionSpecs = useActionSpecsStore();
+const notices = useNoticeStore();
 
 const COMPONENTS = {
   tap: UiTap,
@@ -119,20 +118,6 @@ const activeRequestId = ref<string | null>(null);
 let requestTimer: ReturnType<typeof setTimeout> | null = null;
 let resultTimer: ReturnType<typeof setTimeout> | null = null;
 
-interface NoticeState {
-  scene: NoticeScene;
-  text?: string;
-  reason?: UnavailableReason;
-  key: number;
-}
-const notice = ref<NoticeState | null>(null);
-let noticeKey = 0;
-
-function showNotice(scene: NoticeScene, options: { text?: string; reason?: UnavailableReason } = {}): void {
-  noticeKey += 1;
-  notice.value = { scene, ...options, key: noticeKey };
-}
-
 function clearRequestTimer(): void {
   if (requestTimer !== null) {
     clearTimeout(requestTimer);
@@ -161,10 +146,10 @@ function applyFeedback(feedback: ActionFeedback): void {
       result.value = null;
     }, 250);
   }
-  if (feedback.outcome === "rate_limited") showNotice("rate_limit");
-  else if (feedback.outcome === "result_unknown") showNotice("result_unknown");
+  if (feedback.outcome === "rate_limited") notices.push({ scene: "rate_limit" });
+  else if (feedback.outcome === "result_unknown") notices.push({ scene: "result_unknown" });
   else if (feedback.outcome !== "ok" && props.componentId === "switch") {
-    showNotice("send_failed", { text: describeActionFeedback(feedback).text });
+    notices.push({ scene: "send_failed" });
   }
 }
 
@@ -188,7 +173,7 @@ function dispatch(actionName: string, holdMs?: number): void {
         result.value = null;
       }, 250);
     }
-    showNotice("send_failed");
+    notices.push({ scene: "send_failed" });
     return;
   }
   requestTimer = setTimeout(() => {
@@ -236,7 +221,7 @@ function onTrigger(payload?: unknown): void {
 }
 
 function onUnavailable(reason: UnavailableReason): void {
-  showNotice("unavailable", { reason });
+  notices.push({ scene: "unavailable", reason });
 }
 
 watch(
@@ -344,15 +329,6 @@ const componentProps = computed<Record<string, unknown>>(() => {
       @trigger="onTrigger"
       @unavailable="onUnavailable"
     />
-    <div v-if="notice" class="bound-input__notice">
-      <UiNotice
-        :key="notice.key"
-        :scene="notice.scene"
-        :text="notice.text"
-        :reason="notice.reason"
-        @close="notice = null"
-      />
-    </div>
   </div>
 </template>
 
@@ -361,13 +337,5 @@ const componentProps = computed<Record<string, unknown>>(() => {
   position: relative;
   width: 100%;
   height: 100%;
-}
-
-.bound-input__notice {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  z-index: 100;
-  transform: translateX(-50%);
 }
 </style>

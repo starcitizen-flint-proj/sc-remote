@@ -19,6 +19,7 @@ import PairView from "../src/views/PairView.vue";
 import { useActionRuntime } from "../src/stores/actionRuntime";
 import { useActionSpecsStore } from "../src/stores/actionSpecs";
 import { useRemoteConnection } from "../src/stores/connection";
+import { useNoticeStore } from "../src/stores/notices";
 import { useNormalizedState } from "../src/stores/normalizedState";
 import { usePresetStore } from "../src/stores/preset";
 import { useSessionStore } from "../src/stores/session";
@@ -458,7 +459,7 @@ describe("通用输入组件动作交互", () => {
     expect(useActionRuntime().feedbacks[String(command.request_id)]?.outcome).toBe(
       "result_unknown",
     );
-    expect(wrapper.text()).toContain("操作结果未知");
+    expect(useNoticeStore().current).toMatchObject({ scene: "result_unknown" });
     expect(socket.sent).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(10000);
     expect(socket.sent).toHaveLength(1);
@@ -530,7 +531,7 @@ describe("通用输入组件动作交互", () => {
     await scanButton.trigger("click");
     await flushPromises();
     expect(socket.sent).toHaveLength(1);
-    expect(wrapper.text()).toContain("当前状态不可操作");
+    expect(useNoticeStore().current).toMatchObject({ scene: "unavailable", reason: "state" });
 
     const switchButton = wrapper.find("[data-testid='action-coupled'] button");
     expect(switchButton.classes()).toContain("ui-btn--disabled");
@@ -557,7 +558,7 @@ describe("通用输入组件动作交互", () => {
     await button.trigger("click");
     await flushPromises();
     expect(viewerContext.socket.sent).toEqual([]);
-    expect(wrapper.text()).toContain("需要控制权限");
+    expect(useNoticeStore().current).toMatchObject({ scene: "unavailable", reason: "permission" });
     wrapper.unmount();
   });
 });
