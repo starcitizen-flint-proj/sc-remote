@@ -1,2 +1,20 @@
-extend = "../ruff.toml"
+line-length = 100
+target-version = "py314"
 extend-exclude = ["server/src/sc_remote/generated"]
+
+[lint]
+select = [
+    "E4",  # import 相关
+    "E7",  # 语句层问题
+    "E9",  # 运行时错误（语法、未定义名等）
+    "F",   # pyflakes：未使用变量/导入、重复定义
+    "I",   # isort：import 排序
+    "UP",  # pyupgrade：现代语法
+    "B",   # flake8-bugbear：可疑写法
+    "SIM", # flake8-simplify：可简化的写法
+]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
