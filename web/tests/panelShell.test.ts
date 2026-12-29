@@ -7,6 +7,7 @@ import {
   CANVAS_SETTINGS_STORAGE_KEY,
   useCanvasStore,
 } from "../src/stores/canvas";
+import { useActionSpecsStore } from "../src/stores/actionSpecs";
 import { useRemoteConnection } from "../src/stores/connection";
 import { useContextStore } from "../src/stores/context";
 import { useEditorStore } from "../src/stores/editor";
@@ -351,5 +352,67 @@ describe("编辑模式 Store", () => {
     expect(editor.undo()).toBe(true);
     expect(presetStore.preset.name).toBe("编辑页");
     expect(presetStore.preset.layout.columns).toBe(2);
+  });
+});
+
+
+describe("实时动作规格 Store", () => {
+  class FakeSocket {
+    onopen: ((event: Event) => void) | null = null;
+    onmessage: ((event: MessageEvent) => void) | null = null;
+    onclose: ((event: CloseEvent) => void) | null = null;
+    onerror: ((event: Event) => void) | null = null;
+    send(): void {}
+    close(): void {}
+  }
+
+  it("消费 action.specs，整体替换、拒绝非法消息，断开清空", () => {
+    vi.stubGlobal("window", { location: { protocol: "http:", host: "localhost" } });
+    const connection = useRemoteConnection();
+    const specs = useActionSpecsStore();
+    const socket = new FakeSocket();
+    connection.connect(() => socket);
+    socket.onopen?.(new Event("open"));
+
+    connection.handleMessage({
+      schema_version: 2,
+      type: "action.specs",
+      game_connection_id: "conn-spec-1",
+      sent_at: "2026-12-20T00:00:00.000Z",
+      actions: [
+        { action_name: "v_lights", category: "lights", holdable: false },
+        { action_name: "v_charge", category: "resource_network", holdable: true },
+      ],
+    });
+    expect(specs.loaded).toBe(true);
+    expect(specs.connectionId).toBe("conn-spec-1");
+    expect(specs.getSpec("v_lights")).toEqual({
+      action_name: "v_lights",
+      category: "lights",
+      holdable: false,
+    });
+    expect(specs.getSpec("v_charge")?.holdable).toBe(true);
+
+    connection.handleMessage({
+      schema_version: 2,
+      type: "action.specs",
+      sent_at: "2026-12-20T00:00:00.000Z",
+      actions: [{ action_name: "v_charge", category: "resource_network", holdable: false }],
+    });
+    expect(specs.getSpec("v_lights")).toBeUndefined();
+    expect(specs.getSpec("v_charge")?.holdable).toBe(false);
+    expect(specs.connectionId).toBeNull();
+
+    connection.handleMessage({
+      schema_version: 2,
+      type: "action.specs",
+      sent_at: "2026-12-20T00:00:00.000Z",
+      actions: [{ action_name: "v_scan", category: "scan", holdable: "yes" }],
+    });
+    expect(specs.getSpec("v_scan")).toBeUndefined();
+
+    connection.disconnect();
+    expect(specs.loaded).toBe(false);
+    expect(specs.getSpec("v_charge")).toBeUndefined();
   });
 });

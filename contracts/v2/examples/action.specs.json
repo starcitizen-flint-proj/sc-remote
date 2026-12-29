@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "type": "action.specs",
+  "game_connection_id": "conn-demo-1",
+  "sent_at": "2026-12-20T00:00:00.000Z",
+  "actions": [
+    {
+      "action_name": "v_lights",
+      "category": "lights_controller",
+      "holdable": false
+    },
+    {
+      "action_name": "v_invoke_ping",
+      "category": "scanning",
+      "holdable": true
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -44,30 +45,42 @@ class RealtimeHub:
         self._normalizer = normalizer
         self._max_queue = max_queue
         self._context_engine = context_engine
-        # 初始入队包含快照与可选上下文补发，容量至少容纳这两条。
-        self._queue_capacity = max(max_queue, 2) if context_engine is not None else max_queue
+        self._action_specs_message: dict[str, Any] | None = None
         self._subscribers: list[Subscriber] = []
 
     @property
     def subscriber_count(self) -> int:
         return len(self._subscribers)
 
+    def remember_action_specs(self, message: dict[str, Any] | None) -> None:
+        """保存最新动作规格快照，供后续新订阅在初始消息后补发。"""
+        self._action_specs_message = copy.deepcopy(message) if message is not None else None
+
+    def has_live_action_specs(self) -> bool:
+        message = self._action_specs_message
+        if message is None:
+            return False
+        return bool(message.get("game_connection_id")) or bool(message.get("actions"))
+
     def subscribe(self, session_id: str) -> Subscriber:
-        subscriber = Subscriber(
-            session_id=session_id,
-            queue=asyncio.Queue(maxsize=self._queue_capacity),
-        )
+        initial: list[dict[str, Any]] = []
         snapshot = self._normalizer.current_snapshot()
         if snapshot is not None:
-            # 新队列为空，初始快照与当前上下文补发一定可以入队。
-            subscriber.queue.put_nowait(snapshot)
+            initial.append(snapshot)
             if self._context_engine is not None:
                 replay = self._context_engine.replay_for_subscriber(
                     snapshot["state_version"],
                     parse_timestamp(snapshot["sent_at"]),
                 )
                 if replay is not None:
-                    subscriber.queue.put_nowait(replay)
+                    initial.append(replay)
+        if self._action_specs_message is not None:
+            initial.append(self._action_specs_message)
+        # 初始订阅不可因历史补发而被误判为慢客户端。
+        capacity = max(self._max_queue, len(initial), 1)
+        subscriber = Subscriber(session_id=session_id, queue=asyncio.Queue(maxsize=capacity))
+        for message in initial:
+            subscriber.queue.put_nowait(message)
         self._subscribers.append(subscriber)
         return subscriber
 

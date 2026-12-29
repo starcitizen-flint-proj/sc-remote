@@ -872,6 +872,56 @@
         }
       }
     },
+    "actionSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action_name",
+        "category",
+        "holdable"
+      ],
+      "properties": {
+        "action_name": {
+          "$ref": "#/$defs/actionName"
+        },
+        "category": {
+          "type": "string"
+        },
+        "holdable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "actionSpecs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "type",
+        "sent_at",
+        "actions"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "type": {
+          "const": "action.specs"
+        },
+        "game_connection_id": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "sent_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/actionSpec"
+          }
+        }
+      }
+    },
     "genericStateValue": {
       "anyOf": [
         {
@@ -3753,6 +3803,9 @@
     },
     {
       "$ref": "#/$defs/gameEvents"
+    },
+    {
+      "$ref": "#/$defs/actionSpecs"
     }
   ]
 }

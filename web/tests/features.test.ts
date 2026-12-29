@@ -17,6 +17,7 @@ import { clearStoredPreset, loadStoredPreset, saveStoredPreset } from "../src/pr
 import type { Preset } from "../src/presets/types";
 import PairView from "../src/views/PairView.vue";
 import { useActionRuntime } from "../src/stores/actionRuntime";
+import { useActionSpecsStore } from "../src/stores/actionSpecs";
 import { useRemoteConnection } from "../src/stores/connection";
 import { useNormalizedState } from "../src/stores/normalizedState";
 import { usePresetStore } from "../src/stores/preset";
@@ -494,6 +495,54 @@ describe("通用输入组件动作交互", () => {
     await nextTick();
     expect(button.attributes("data-state")).toBe("on");
     expect(button.classes()).toContain("ui-btn--disabled");
+    wrapper.unmount();
+  });
+
+  it("按实时动作规格处理 holdable：tap/confirm 发 50ms，hold/timed_hold/switch 已知违规时禁用", async () => {
+    const { pinia, socket } = setupActionContext();
+    const specs = useActionSpecsStore();
+    specs.apply({
+      schema_version: 2,
+      type: "action.specs",
+      game_connection_id: "conn-1",
+      sent_at: "2026-12-20T00:00:00.000Z",
+      actions: [
+        { action_name: "v_lights", category: "lights", holdable: true },
+        { action_name: "v_invoke_ping", category: "scan", holdable: false },
+        { action_name: "v_scan", category: "scan", holdable: false },
+        { action_name: "v_ifcs_vector_decoupling_toggle", category: "ifcs", holdable: true },
+      ],
+    });
+    const wrapper = mount(PresetRenderer, {
+      props: { preset: actionPreset(), state: snapshot.state as JsonObject },
+      global: { plugins: [pinia] },
+    });
+
+    await wrapper.find("[data-testid='action-lights'] button").trigger("click");
+    await flushPromises();
+    expect(socket.sent).toHaveLength(1);
+    const tapCommand = JSON.parse(socket.sent[0] ?? "{}") as JsonObject;
+    expect(tapCommand.action_name).toBe("v_lights");
+    expect(tapCommand.hold_ms).toBe(50);
+
+    const scanButton = wrapper.find("[data-testid='action-scan'] button");
+    expect(scanButton.classes()).toContain("ui-btn--disabled");
+    await scanButton.trigger("click");
+    await flushPromises();
+    expect(socket.sent).toHaveLength(1);
+    expect(wrapper.text()).toContain("当前状态不可操作");
+
+    const switchButton = wrapper.find("[data-testid='action-coupled'] button");
+    expect(switchButton.classes()).toContain("ui-btn--disabled");
+
+    const confirmButton = wrapper.find("[data-testid='action-jump'] button");
+    await confirmButton.trigger("click");
+    await confirmButton.trigger("click");
+    await flushPromises();
+    expect(socket.sent).toHaveLength(2);
+    const confirmCommand = JSON.parse(socket.sent[1] ?? "{}") as JsonObject;
+    expect(confirmCommand.action_name).toBe("v_quantum_jump");
+    expect(confirmCommand.hold_ms).toBeUndefined();
     wrapper.unmount();
   });
 

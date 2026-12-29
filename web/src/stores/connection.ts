@@ -6,6 +6,7 @@ import { type JsonObject, isPlainObject } from "../contracts";
 import type {
   ActionCommandMessage,
   ActionResultMessage,
+  ActionSpecsMessage,
   ContextChangedMessage,
   SessionStateMessage,
   SnapshotRequestMessage,
@@ -13,6 +14,7 @@ import type {
 } from "../contracts";
 import { isContractMessage } from "../validation";
 import { useActionRuntime } from "./actionRuntime";
+import { useActionSpecsStore } from "./actionSpecs";
 import { useContextStore } from "./context";
 import { useNormalizedState } from "./normalizedState";
 import { useSessionStore } from "./session";
@@ -83,6 +85,15 @@ export const useRemoteConnection = defineStore("remote-connection", () => {
     if (!isPlainObject(message) || message.schema_version !== 2) return;
     const type = message.type;
     if (type === "snapshot" || type === "delta") {
+      if (
+        type === "snapshot" &&
+        typeof message.game_connection_id === "string"
+      ) {
+        const specs = useActionSpecsStore();
+        if (specs.loaded && specs.connectionId !== message.game_connection_id) {
+          specs.reset();
+        }
+      }
       const normalized = useNormalizedState();
       const result = normalized.apply(message);
       if (!result.applied && result.needs_snapshot) {
@@ -108,6 +119,12 @@ export const useRemoteConnection = defineStore("remote-connection", () => {
     if (type === "context.changed") {
       if (isContractMessage(message)) {
         useContextStore().apply(message as unknown as ContextChangedMessage);
+      }
+      return;
+    }
+    if (type === "action.specs") {
+      if (isContractMessage(message)) {
+        useActionSpecsStore().apply(message as unknown as ActionSpecsMessage);
       }
       return;
     }
@@ -146,6 +163,7 @@ export const useRemoteConnection = defineStore("remote-connection", () => {
 
   function connect(factory: SocketFactory = defaultSocketFactory): void {
     useContextStore().reset();
+    useActionSpecsStore().reset();
     if (socket !== null) {
       const previous = socket;
       socket = null;
@@ -184,6 +202,7 @@ export const useRemoteConnection = defineStore("remote-connection", () => {
       isOpen = false;
       status.value = "disconnected";
       useContextStore().reset();
+      useActionSpecsStore().reset();
       if (event.code === 4401 || event.code === 4403) {
         sessionInvalid.value = true;
         stopped = true;
@@ -198,6 +217,7 @@ export const useRemoteConnection = defineStore("remote-connection", () => {
     stopped = true;
     clearReconnectTimer();
     useContextStore().reset();
+    useActionSpecsStore().reset();
     if (socket !== null) {
       const previous = socket;
       socket = null;

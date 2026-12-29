@@ -15,6 +15,7 @@ import {
   useActionRuntime,
   type ActionFeedback,
 } from "../stores/actionRuntime";
+import { useActionSpecsStore } from "../stores/actionSpecs";
 import { useRemoteConnection } from "../stores/connection";
 import { useSessionStore } from "../stores/session";
 import {
@@ -43,6 +44,7 @@ const props = defineProps<{
 const session = useSessionStore();
 const connection = useRemoteConnection();
 const runtime = useActionRuntime();
+const actionSpecs = useActionSpecsStore();
 
 const COMPONENTS = {
   tap: UiTap,
@@ -69,9 +71,42 @@ const permissionReason = computed<UnavailableReason | null>(() => {
 const connectionReason = computed<UnavailableReason | null>(() =>
   connection.status === "connected" ? null : "connection",
 );
+function snapshotActionName(source: unknown): string | null {
+  if (typeof source !== "object" || source === null) return null;
+  const value = (source as Record<string, unknown>).action_name;
+  return typeof value === "string" && value.length > 0 ? value : null;
+}
+
+function switchActionNames(): string[] {
+  const names: string[] = [];
+  for (const direction of ["on", "off"] as const) {
+    const name = snapshotActionName(props.action[direction]);
+    if (name !== null) names.push(name);
+  }
+  return names;
+}
+
+const specBlocked = computed(() => {
+  if (props.componentId === "hold" || props.componentId === "timed_hold") {
+    const name = snapshotActionName(props.action);
+    if (name === null) return false;
+    const spec = actionSpecs.getSpec(name);
+    return spec !== undefined && !spec.holdable;
+  }
+  if (props.componentId === "switch") {
+    return switchActionNames().some((name) => {
+      const spec = actionSpecs.getSpec(name);
+      return spec !== undefined && spec.holdable;
+    });
+  }
+  return false;
+});
+
 const stateReason = computed<UnavailableReason | null>(() => {
-  if (props.componentId === "switch") return resolvedSwitch.value?.enabled ? null : "state";
-  return resolvedInput.value?.available ? null : "state";
+  if (props.componentId === "switch") {
+    return resolvedSwitch.value?.enabled && !specBlocked.value ? null : "state";
+  }
+  return resolvedInput.value?.available && !specBlocked.value ? null : "state";
 });
 const availabilityReason = computed<UnavailableReason | null>(
   () => permissionReason.value ?? connectionReason.value ?? stateReason.value,
@@ -193,9 +228,11 @@ function onTrigger(payload?: unknown): void {
         ? (payload as Record<string, unknown>).holdMs
         : undefined;
     dispatch(name, typeof holdMs === "number" && Number.isFinite(holdMs) ? holdMs : undefined);
-  } else {
-    dispatch(name);
+    return;
   }
+  const spec = actionSpecs.getSpec(name);
+  const fixedHoldMs = spec?.holdable === true ? 50 : undefined;
+  dispatch(name, fixedHoldMs);
 }
 
 function onUnavailable(reason: UnavailableReason): void {
@@ -267,7 +304,7 @@ const componentProps = computed<Record<string, unknown>>(() => {
     return {
       ...common,
       state: (resolved?.state ?? "off") as SwitchState,
-      enabled: resolved?.enabled ?? false,
+      enabled: (resolved?.enabled ?? false) && !specBlocked.value,
       disabled: permissionReason.value !== null || connectionReason.value !== null,
       disabledReason: availabilityReason.value ?? undefined,
       unavailableReason: availabilityReason.value ?? undefined,

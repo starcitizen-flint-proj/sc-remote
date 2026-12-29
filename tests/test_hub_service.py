@@ -348,3 +348,72 @@ def test_context_events_are_deterministic_across_replay() -> None:
     ]
     for message in first:
         validate_message(message)
+
+
+class _LiveActionTransport:
+    def __init__(self) -> None:
+        from sc_remote.actions import TriggerableActionSpec
+
+        self.connection_id: str | None = "conn-live-spec"
+        self._specs = {
+            "v_lights": TriggerableActionSpec("v_lights", "lights_controller", False),
+            "v_charge": TriggerableActionSpec("v_charge", "resource_network", True),
+        }
+
+    @property
+    def action_specs(self) -> dict[str, Any]:
+        return dict(self._specs)
+
+    async def trigger_game_action(self, action_name: str, hold_ms: int | None) -> Any:
+        from sc_remote.actions import ActionTransportResponse
+
+        return ActionTransportResponse(status=1, message="")
+
+
+def test_action_specs_broadcast_replay_and_clear_on_disconnect() -> None:
+    service = RemoteService()
+    transport = _LiveActionTransport()
+    service.set_action_transport(transport)
+
+    opened = service.handle_source_event(ConnectionOpened("conn-live-spec", T0))
+    assert [message["type"] for message in opened] == ["action.specs"]
+    specs_message = opened[0]
+    validate_message(specs_message)
+    assert specs_message["game_connection_id"] == "conn-live-spec"
+    assert specs_message["sent_at"] == "2026-12-20T00:00:00.000Z"
+    assert specs_message["actions"] == [
+        {"action_name": "v_charge", "category": "resource_network", "holdable": True},
+        {"action_name": "v_lights", "category": "lights_controller", "holdable": False},
+    ]
+
+    snapshots = service.handle_source_event(FrameReceived(_frame("1"), T0))
+    assert snapshots and snapshots[0]["type"] == "snapshot"
+
+    async def collect() -> list[dict[str, Any]]:
+        subscriber = service.hub.subscribe("sess-spec")
+        got: list[dict[str, Any]] = []
+        while not subscriber.queue.empty():
+            got.append(await subscriber.queue.get())
+        service.hub.unsubscribe(subscriber)
+        return got
+
+    replayed = asyncio.run(collect())
+    assert [message["type"] for message in replayed] == ["snapshot", "action.specs"]
+    assert replayed[1] == specs_message
+
+    closed = service.handle_source_event(
+        ConnectionClosed("conn-live-spec", T0 + timedelta(seconds=1))
+    )
+    assert [message["type"] for message in closed] == ["action.specs"]
+    clear_message = closed[0]
+    validate_message(clear_message)
+    assert clear_message["actions"] == []
+    assert "game_connection_id" not in clear_message
+    assert clear_message["sent_at"] == "2026-12-20T00:00:01.000Z"
+
+    # 已清空后重复退出来源不再重复广播清空消息
+    again = service.handle_source_event(
+        ConnectionClosed("conn-live-spec", T0 + timedelta(seconds=2))
+    )
+    assert again == []
+    service.close()
