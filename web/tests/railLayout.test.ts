@@ -80,7 +80,15 @@ describe("常驻栏自适应布局", () => {
       const rail = wrapper.find(".panel-rail");
       expect(rail.classes()).toContain("panel-rail--left");
       expect(rail.attributes("data-rail-placement")).toBe("left");
-      // 左侧竖栏的状态文字分行显示，不再是一条长文本。
+      // 左侧竖栏用图标与短标签呈现状态/权限/上下文。
+      expect(wrapper.find(".panel-rail__permission").attributes("title")).toBe("只读权限");
+      expect(wrapper.find(".panel-rail__permission").text()).toContain("只读");
+      expect(wrapper.find(".panel-rail__connection .ui-icon").attributes("data-icon")).toMatch(
+        /^(wifi|wifi-off|loader-circle)$/,
+      );
+      expect(wrapper.find("button[aria-label='钉住']").exists()).toBe(true);
+      expect(wrapper.find("button[aria-label='编辑布局']").exists()).toBe(true);
+      expect(wrapper.find("button[aria-label='设置']").exists()).toBe(true);
       const context = wrapper.find("[data-testid='current-context']");
       expect(context.findAll("span").length).toBe(3);
       expect(context.text()).toContain("—");
@@ -97,6 +105,10 @@ describe("常驻栏自适应布局", () => {
       expect(main.classes()).toContain("panel-shell--rail-top");
       expect(wrapper.find(".panel-rail").classes()).toContain("panel-rail--top");
       expect(wrapper.find("[data-testid='current-context']").text()).toBe("上下文：— · 自动");
+      expect(wrapper.find(".panel-rail__status .status-badge").exists()).toBe(true);
+      expect(wrapper.find("button[aria-label='钉住']").text()).toBe("钉住");
+      expect(wrapper.find("button[aria-label='编辑布局']").text()).toBe("编辑布局");
+      expect(wrapper.find("button[aria-label='设置']").text()).toBe("设置");
 
       // 回到宽屏重新进入左侧；滞回区间保持当前方向。
       setViewport(1600, 900);
