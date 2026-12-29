@@ -95,6 +95,7 @@
     - 多预设与上下文：本地预设集合持久化、`context.changed` 消费与 `context_id` 映射自动切换、无匹配回退手动预设、手动切换/钉住、`{ active_preset_id, pinned }` 本地持久化与失效回退、重复 `context_id` 拒绝；连接断开清空上下文；
     - 编辑模式：顶栏编辑开关与编辑抽屉；画布拖动/缩放按整数格吸附、最小 `1×1` 格、选中高亮与缩放手柄、编辑态拦截组件动作；新增组件默认尺寸（静态/输入 `2×1`、显示 `4×2`）放首个空位，无空位拒绝并提示；组件上移/下移、删除、placement 数值编辑；预设元数据/`style`/`layout` 编辑；`SchemaForm` 按 schema 生成 17 个组件的 `config` / `binding` / `action` 结构化表单（含条件列表增删与可用性拆分切换）并提供 JSON 编辑切换；每次有效修改即时校验保存，撤销/重做按编辑会话维护；
     - 主题设置：设置抽屉新增「主题」分区，支持跟随厂商 / 指定主题模式切换与色卡下拉（带色块预览），即时生效并持久化；
+    - 全局提示：新增 `notices` Store 与 `PanelNotices`，同一时刻只显示一条 `UiNotice`，重复提示去重并按队列顺序展示（上限排队），WS 连接建立/断开时清空；`BoundInput` 不再各自渲染弹框，改为上报全局队列；
     - 测试位于 `web/tests/features.test.ts`（已更新）、`web/tests/presetBinding.test.ts`、`web/tests/panelShell.test.ts`（新增），前端 typecheck、Vitest 与生产构建通过。
   - 实时动作规格推送：`contracts/v2/messages.schema.json` 新增 `action.specs`（`action_name` / `category` / `holdable`，可选 `game_connection_id`）；服务端在实时游戏连接建立/断开时广播并经 `RealtimeHub` 保存最新快照，新订阅在快照与上下文补发后收到；浏览器新增 `actionSpecs` Store，`BoundInput` 对 `tap` / `confirm` 在 `holdable` 时发送 `hold_ms: 50`，`hold` / `timed_hold` 已知非 holdable 禁用，`switch` 任一动作已知 holdable 禁用；WS 断开/换连接清空规格；
   - 剩余：`ifcs_cruise_mode` 实机补测、特化组件、真实浏览器 E2E 与录制管理等按需推进。
@@ -119,4 +120,5 @@
 - Phase 2 前置轨道 A、B 与轨道 C 服务端加载链及前端主题解析/Store 已落地；通用组件 UI（17 个通用组件、界面级弹框与占位）、新预设 schema、组件 manifest/注册表、面板基础渲染、顶栏与画布缩放/适配、多预设与上下文自动切换/钉住、编辑模式、正式主题设置界面、实时动作规格推送与 `tap` / `confirm` 的 `holdable` 处理已实现；剩余特化组件、真实浏览器 E2E、`ifcs_cruise_mode` 实机补测等按需推进。
 - 通用输入组件视觉基础规范与交互态已收敛（含禁用透明度、hold / timed_hold / confirm 动效、悬停与键盘焦点细边框、发送中与结果图标反馈）；数值显示（`value`）、进度条（`progress_bar` / `progress_segmented` / `progress_fill`）、环形进度条（`progress_circle` / `progress_circle_segmented`）、数值趋势曲线（`trace`）、状态灯（`lamp`）、静态标题（`title`）、文本（`text`）、图标（`icon`）与分隔线（`line`）视觉规范均已收敛；无有效数据（缺失 / 非数值 / STALE）占位与非法配置 / 未注册组件占位规则已确认（见 `docs/UI_STYLE.md` 3.1.4）。
 - 契约详情规范化缓存已实现，但前端尚无契约详情显示组件；后续按组件契约与用户 UI 方向扩展。
+- `ifcs_cruise_mode` 的 `enabled` / `active` 语义实机补测步骤已整理在父仓库过程文档 `worklog/PLAN_261229_IfcsCruiseFieldwork.md`，待下次进游戏执行。
 - 真实浏览器端到端自动化测试、录制管理/回放切换、HTTPS/WSS 等后续阶段未开始。
