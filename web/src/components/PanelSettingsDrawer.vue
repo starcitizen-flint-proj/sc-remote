@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 
 import { contextLabel } from "../contexts";
 import { useCanvasStore } from "../stores/canvas";
 import { usePresetStore } from "../stores/preset";
+import { useThemeStore } from "../stores/theme";
+import type { ThemePalette, ThemeSlotName } from "../themes/types";
 
-defineProps<{
+const props = defineProps<{
   open: boolean;
 }>();
 
@@ -15,7 +17,52 @@ const emit = defineEmits<{
 
 const canvas = useCanvasStore();
 const presetStore = usePresetStore();
+const theme = useThemeStore();
 const fileInput = ref<HTMLInputElement | null>(null);
+
+const PREVIEW_SLOTS: readonly ThemeSlotName[] = [
+  "Base",
+  "Accent1",
+  "Accent2",
+  "Positive",
+  "Moderate",
+  "Critical",
+  "Bright",
+  "Background",
+];
+
+watch(
+  () => props.open,
+  (open) => {
+    if (open && theme.catalog === null && !theme.loading) void theme.loadCatalog();
+  },
+  { immediate: true },
+);
+
+const specifiedAvailable = computed(() =>
+  theme.availableThemes.some((palette) => palette.id === theme.settings.specifiedThemeId),
+);
+
+const modeHint = computed(() => {
+  if (theme.settings.mode === "specified") {
+    return "指定主题：所有场景都使用下方选择的色卡。";
+  }
+  if (theme.manufacturer) {
+    return `跟随厂商：载具内按厂商匹配色卡（当前厂商：${theme.manufacturer}），未知厂商或离开载具时使用指定主题。`;
+  }
+  return "跟随厂商：进入载具后自动匹配厂商色卡；当前不在载具内，使用指定主题。";
+});
+
+function paletteLabel(palette: ThemePalette): string {
+  const parts = [palette.id];
+  if (palette.manufacturer) parts.push(palette.manufacturer.name_zh);
+  if (palette.source === "user") parts.push("用户");
+  return parts.join(" · ");
+}
+
+function onSelectTheme(event: Event): void {
+  theme.setSpecifiedTheme((event.target as HTMLSelectElement).value);
+}
 
 const currentPreset = computed(() => presetStore.preset);
 const currentContextLabel = computed(() =>
@@ -85,6 +132,70 @@ function deleteCurrent(): void {
         <p class="panel-drawer__hint">
           {{ canvas.zoomMode === "fit" ? "适应屏幕" : "手动缩放" }} · 50%–200%，步进 5%
         </p>
+      </section>
+
+      <section class="panel-drawer__section">
+        <h3>主题</h3>
+        <div class="panel-drawer__row" role="group" aria-label="主题模式">
+          <button
+            type="button"
+            class="panel-drawer__button"
+            :class="{ 'panel-drawer__button--active': theme.settings.mode === 'follow_manufacturer' }"
+            :aria-pressed="theme.settings.mode === 'follow_manufacturer'"
+            @click="theme.setMode('follow_manufacturer')"
+          >
+            跟随厂商
+          </button>
+          <button
+            type="button"
+            class="panel-drawer__button"
+            :class="{ 'panel-drawer__button--active': theme.settings.mode === 'specified' }"
+            :aria-pressed="theme.settings.mode === 'specified'"
+            @click="theme.setMode('specified')"
+          >
+            指定主题
+          </button>
+        </div>
+        <p class="panel-drawer__hint">{{ modeHint }}</p>
+        <label class="panel-drawer__field">
+          <span>指定主题色卡</span>
+          <select
+            class="panel-drawer__select"
+            aria-label="指定主题"
+            :value="theme.settings.specifiedThemeId"
+            :disabled="theme.availableThemes.length === 0"
+            @change="onSelectTheme"
+          >
+            <option v-for="palette in theme.availableThemes" :key="palette.id" :value="palette.id">
+              {{ paletteLabel(palette) }}
+            </option>
+            <option
+              v-if="!specifiedAvailable && !theme.loading"
+              :value="theme.settings.specifiedThemeId"
+            >
+              {{ theme.settings.specifiedThemeId }}（不可用或未加载，回退 DEFAULT）
+            </option>
+          </select>
+        </label>
+        <div
+          class="panel-drawer__swatches"
+          data-testid="theme-preview"
+          :aria-label="`指定主题色卡预览：${theme.specifiedPalette.id}`"
+        >
+          <span
+            v-for="slot in PREVIEW_SLOTS"
+            :key="slot"
+            class="panel-drawer__swatch"
+            :style="{ backgroundColor: theme.specifiedPalette.slots[slot] }"
+            :title="`${slot}: ${theme.specifiedPalette.slots[slot]}`"
+            :data-slot="slot"
+          />
+        </div>
+        <p class="panel-drawer__hint">
+          指定主题预览：{{ theme.specifiedPalette.id }} · 当前生效：{{ theme.activePalette.id }}
+        </p>
+        <p v-if="theme.loading" class="panel-drawer__hint">主题目录加载中…</p>
+        <p v-if="theme.error" class="panel-drawer__error" role="alert">{{ theme.error }}</p>
       </section>
 
       <section class="panel-drawer__section">
@@ -183,6 +294,41 @@ function deleteCurrent(): void {
   min-width: 48px;
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+
+.panel-drawer__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  color: var(--sc-muted);
+  font-size: 0.76rem;
+}
+
+.panel-drawer__select {
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid var(--sc-border);
+  background: var(--sc-bg);
+  color: var(--sc-text);
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.panel-drawer__select:disabled {
+  opacity: 0.6;
+}
+
+.panel-drawer__swatches {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.panel-drawer__swatch {
+  width: 24px;
+  height: 20px;
+  border: 1px solid var(--sc-border);
 }
 
 .panel-drawer__hint {
