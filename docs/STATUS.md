@@ -108,7 +108,12 @@
     - 正式默认预设集合 [`contracts/presets/v1/defaults.json`](../contracts/presets/v1/defaults.json) 覆盖通用只读预设与 8 个内置上下文场景预设，首次启动与「恢复默认」加载整个集合，上下文自动切换直接命中对应场景预设；
     - 使用指南 [`docs/USAGE.md`](USAGE.md) 覆盖启动预检、本机管理、设备配对、面板操作、默认预设、动作安全、编辑与主题、开发者扩展组件与常见排障；
     - 代码级扩展组件示例 `speed_kmh@1`（`web/src/examples/` + `contracts/presets/v1/examples/custom-component.json` + `web/tests/extensionComponent.test.ts`）：注册表新增 `registerComponent` / `unregisterComponent` 与统一扩展组件属性，渲染器动态渲染扩展组件并复用占位/非法配置机制，`main.ts` 启动时注册示例；
-  - 剩余：`ifcs_cruise_mode` 实机补测、特化组件、真实浏览器 E2E 与录制管理等按需推进；面向发布版的通用 Agent 知识库与随包校验器待发布打包形态确定后导出（知识库由上述目录与共享向量组装，不做内置 Agent）。
+  - 真实浏览器 E2E、预设版本迁移框架与连接诊断 / 管理入口增强（已落地）：
+    - Playwright 真实浏览器 E2E（`web/playwright.config.ts`、`web/e2e/`）：夹具服务 `web/e2e/server.py` 启动真实面板 / 管理入口 / WebSocket 服务并注入可控合成遥测与 FakeActionTransport；覆盖配对核对码 / 授权期限 / 设备标签 / 权限升降与撤销、8 个上下文自动切换与钉住、设置抽屉缩放 / 主题 / 连接诊断与刷新持久化、编辑模式位移保存 / 撤销重做 / 动作拦截、移动端竖屏常驻栏、动作成功 / 限流 / 失败提示与审计筛选；
+    - 预设版本迁移框架（`web/src/presets/schema.ts`）：`migratePreset` 按版本逐级迁移并校验步进结果，高于当前版本或缺步迁移在导入时报 `E_MIGRATION`，补齐迁移链单测与拒绝未知版本基线；
+    - 面板连接诊断：设置抽屉汇总遥测连接 / 重连 / 会话权限与到期 / 游戏连接与状态版本 / 快照 / 上下文原因与优先级 / 实时动作规格 / 当前预设与钉住状态；
+    - 管理入口增强：批准配对时可选单会话授权期限（60 秒–24 小时，默认取服务端配置，Cookie 有效期跟随本次期限）、活动会话展示设备标签（配对请求 `device_label`，不进入会话契约）、审计接口与页面支持按动作名 / outcome / `client_ref` / limit 筛选；WebSocket 拒绝握手改为接受后以 4401/4403 关闭，使浏览器能识别会话失效并回到配对页；
+  - 剩余：`ifcs_cruise_mode` 实机补测、特化组件与录制管理等按需推进；面向发布版的通用 Agent 知识库与随包校验器待发布打包形态确定后导出（知识库由上述目录与共享向量组装，不做内置 Agent）。
 - 本地检查结果：Python 侧 lint、format、mypy strict、pytest 覆盖率门槛全部通过；前端 typecheck、Vitest 与生产构建通过。具体数量与覆盖率以本地命令输出和 CI 为准，不在本文手写。
 
 ## 已确认决策
@@ -128,8 +133,8 @@
 ## 已知缺口 / 未开始
 
 - Phase 1B 实机动作按钮导入已确认可用；完整异常结果码、限流与断线重试场景的实机覆盖可按需补验。
-- Phase 2 前置轨道 A、B 与轨道 C 服务端加载链及前端主题解析/Store 已落地；通用组件 UI（17 个通用组件、界面级弹框与占位）、新预设 schema、组件 manifest/注册表、面板基础渲染、常驻栏（顶部/左侧自适应，左侧可收起/展开）、画布缩放/适配、多预设与上下文自动切换/钉住、编辑模式、正式主题设置界面、实时动作规格推送与 `tap` / `confirm` 的 `holdable` 处理、预设语义目录/状态路径目录/静态动作目录、校验诊断与共享向量、编辑器两层帮助与路径选择器、正式默认预设集合、使用指南与开发者扩展组件示例已实现；剩余特化组件、真实浏览器 E2E、`ifcs_cruise_mode` 实机补测与发布版 Agent 知识库（待发布打包形态确定）按需推进：按 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`、`docs/UI_STYLE.md` 与 `docs/UI_SCHEMA.md` 实施。
+- Phase 2 前置轨道 A、B 与轨道 C 服务端加载链及前端主题解析/Store 已落地；通用组件 UI（17 个通用组件、界面级弹框与占位）、新预设 schema、组件 manifest/注册表、面板基础渲染、常驻栏（顶部/左侧自适应，左侧可收起/展开）、画布缩放/适配、多预设与上下文自动切换/钉住、编辑模式、正式主题设置界面、实时动作规格推送与 `tap` / `confirm` 的 `holdable` 处理、预设语义目录/状态路径目录/静态动作目录、校验诊断与共享向量、编辑器两层帮助与路径选择器、正式默认预设集合、使用指南与开发者扩展组件示例已实现；剩余特化组件、`ifcs_cruise_mode` 实机补测与发布版 Agent 知识库（待发布打包形态确定）按需推进：按 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`、`docs/UI_STYLE.md` 与 `docs/UI_SCHEMA.md` 实施。
 - 通用输入组件视觉基础规范与交互态已收敛（含禁用透明度、hold / timed_hold / confirm 动效、悬停与键盘焦点细边框、发送中与结果图标反馈）；数值显示（`value`）、进度条（`progress_bar` / `progress_segmented` / `progress_fill`）、环形进度条（`progress_circle` / `progress_circle_segmented`）、数值趋势曲线（`trace`）、状态灯（`lamp`）、静态标题（`title`）、文本（`text`）、图标（`icon`）与分隔线（`line`）视觉规范均已收敛；无有效数据（缺失 / 非数值 / STALE）占位与非法配置 / 未注册组件占位规则已确认（见 `docs/UI_STYLE.md` 3.1.4）。
 - 契约详情规范化缓存已实现，但前端尚无契约详情显示组件；后续按组件契约与用户 UI 方向扩展。
 - `ifcs_cruise_mode` 的 `enabled` / `active` 语义实机补测步骤已整理在父仓库过程文档 `worklog/PLAN_261229_IfcsCruiseFieldwork.md`，待下次进游戏执行。
-- 真实浏览器端到端自动化测试、录制管理/回放切换、HTTPS/WSS 等后续阶段未开始。
+- 录制管理/回放切换、HTTPS/WSS 等后续阶段未开始。

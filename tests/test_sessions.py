@@ -139,3 +139,46 @@ def test_session_revoke_expire_and_listener_notifications() -> None:
     s3_record = manager.get_session(s3.session_id)
     assert s3_record is not None and s3_record.reason == "lan_disabled"
     validate_message(manager.session_state_message(s3_record))
+
+
+def test_session_ttl_override_device_label_and_poll_max_age() -> None:
+    now = [T0]
+    manager = SessionManager(now_fn=lambda: now[0], session_ttl=timedelta(hours=8))
+    manager.open_pairing_window()
+    pairing, _ = manager.submit_pair_request(request_id="req-pair-0100", device_label="tablet")
+    assert pairing is not None
+    session = manager.approve_pairing(pairing.pairing_id, "viewer", ttl_seconds=3600)
+    assert session is not None
+    assert session.device_label == "tablet"
+    assert session.expires_at == T0 + timedelta(hours=1)
+    listed = manager.list_sessions()
+    assert listed[0]["device_label"] == "tablet"
+    assert listed[0]["expires_at"] == "2026-12-20T01:00:00.000Z"
+    # 合同会话摘要不携带设备标签（additionalProperties: false）
+    info = manager.session_info(session)
+    assert "device_label" not in info
+
+    poll = manager.poll_pairing(pairing.pending_token)
+    assert poll is not None and poll.session_max_age_seconds == 3600
+    now[0] = T0 + timedelta(minutes=10)
+    poll_later = manager.poll_pairing(pairing.pending_token)
+    assert poll_later is not None and poll_later.session_max_age_seconds == 3000
+
+    manager.open_pairing_window()
+    default_pairing, _ = manager.submit_pair_request(request_id="req-pair-0101", device_label=None)
+    assert default_pairing is not None
+    default_session = manager.approve_pairing(default_pairing.pairing_id, "controller")
+    assert default_session is not None
+    assert default_session.expires_at == now[0] + timedelta(hours=8)
+    assert default_session.device_label is None
+
+    manager.open_pairing_window()
+    bad_pairing, _ = manager.submit_pair_request(request_id="req-pair-0102", device_label="phone")
+    assert bad_pairing is not None
+    for bad_ttl in (0, 30, 90_000, True, "60", 3600.5):
+        with pytest.raises(ValueError):
+            manager.approve_pairing(
+                bad_pairing.pairing_id,
+                "viewer",
+                ttl_seconds=bad_ttl,  # type: ignore[arg-type]
+            )

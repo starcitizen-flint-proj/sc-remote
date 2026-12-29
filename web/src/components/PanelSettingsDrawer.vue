@@ -2,8 +2,13 @@
 import { computed, ref, watch } from "vue";
 
 import { contextLabel } from "../contexts";
+import { useActionSpecsStore } from "../stores/actionSpecs";
 import { useCanvasStore } from "../stores/canvas";
+import { useRemoteConnection } from "../stores/connection";
+import { useContextStore } from "../stores/context";
+import { useNormalizedState } from "../stores/normalizedState";
 import { usePresetStore } from "../stores/preset";
+import { useSessionStore } from "../stores/session";
 import { useThemeStore } from "../stores/theme";
 import type { ThemePalette, ThemeSlotName } from "../themes/types";
 
@@ -18,6 +23,11 @@ const emit = defineEmits<{
 const canvas = useCanvasStore();
 const presetStore = usePresetStore();
 const theme = useThemeStore();
+const connection = useRemoteConnection();
+const context = useContextStore();
+const actionSpecs = useActionSpecsStore();
+const normalized = useNormalizedState();
+const session = useSessionStore();
 const fileInput = ref<HTMLInputElement | null>(null);
 
 const PREVIEW_SLOTS: readonly ThemeSlotName[] = [
@@ -68,6 +78,44 @@ const currentPreset = computed(() => presetStore.preset);
 const currentContextLabel = computed(() =>
   currentPreset.value.context_id ? contextLabel(currentPreset.value.context_id) : "手动页面",
 );
+
+const diagnostics = computed(() => {
+  const statusText =
+    connection.status === "connected"
+      ? "已连接"
+      : connection.status === "connecting"
+        ? "连接中"
+        : "未连接";
+  const specCount = Object.keys(actionSpecs.specs).length;
+  const holdableCount = Object.values(actionSpecs.specs).filter((spec) => spec.holdable).length;
+  const info = session.session;
+  return {
+    connection: `${statusText}${connection.lastError ? ` · ${connection.lastError}` : ""}`,
+    reconnect: connection.reconnectAttempt > 0 ? `第 ${connection.reconnectAttempt} 次重连` : "—",
+    sessionInvalid: connection.sessionInvalid ? "是" : "否",
+    permission: session.authenticated
+      ? session.permission === "controller"
+        ? "控制权限"
+        : "只读权限"
+      : "未配对",
+    sessionExpiry: info?.expires_at ?? "—",
+    gameConnection: normalized.connectionId ?? "—",
+    stateVersion: normalized.version !== null ? `v${normalized.version}` : "—",
+    snapshot: normalized.needsSnapshot ? "需要快照" : "已就绪",
+    context: context.currentId
+      ? `${contextLabel(context.currentId)}（${context.currentId}）`
+      : "—",
+    contextReason: context.reason ?? "—",
+    contextPriority: context.priority !== null ? String(context.priority) : "—",
+    contextTime: context.occurredAt ?? "—",
+    actionSpecs: actionSpecs.loaded
+      ? `${specCount} 项（可按住 ${holdableCount}）`
+      : "未加载",
+    actionSpecsConnection: actionSpecs.connectionId ?? "—",
+    preset: `${currentPreset.value.name}（${currentContextLabel.value}）`,
+    pinned: presetStore.pinned ? "已钉住" : "自动",
+  };
+});
 
 async function onPresetFile(event: Event): Promise<void> {
   const input = event.target as HTMLInputElement;
@@ -228,6 +276,42 @@ function deleteCurrent(): void {
           {{ presetStore.importError }}
         </p>
       </section>
+
+      <section class="panel-drawer__section" data-testid="connection-diagnostics">
+        <h3>连接诊断</h3>
+        <dl class="panel-drawer__diagnostics">
+          <dt>遥测连接</dt>
+          <dd data-testid="diag-connection">{{ diagnostics.connection }}</dd>
+          <dt>重连</dt>
+          <dd>{{ diagnostics.reconnect }}</dd>
+          <dt>会话失效</dt>
+          <dd>{{ diagnostics.sessionInvalid }}</dd>
+          <dt>会话权限</dt>
+          <dd>{{ diagnostics.permission }}</dd>
+          <dt>会话到期</dt>
+          <dd>{{ diagnostics.sessionExpiry }}</dd>
+          <dt>游戏连接</dt>
+          <dd data-testid="diag-game-connection">{{ diagnostics.gameConnection }}</dd>
+          <dt>状态版本</dt>
+          <dd data-testid="diag-state-version">{{ diagnostics.stateVersion }}</dd>
+          <dt>快照</dt>
+          <dd>{{ diagnostics.snapshot }}</dd>
+          <dt>上下文</dt>
+          <dd data-testid="diag-context">{{ diagnostics.context }}</dd>
+          <dt>切换原因</dt>
+          <dd>{{ diagnostics.contextReason }} · 优先级 {{ diagnostics.contextPriority }}</dd>
+          <dt>上下文时间</dt>
+          <dd>{{ diagnostics.contextTime }}</dd>
+          <dt>动作规格</dt>
+          <dd data-testid="diag-action-specs">{{ diagnostics.actionSpecs }}</dd>
+          <dt>规格连接</dt>
+          <dd>{{ diagnostics.actionSpecsConnection }}</dd>
+          <dt>当前预设</dt>
+          <dd data-testid="diag-preset">{{ diagnostics.preset }}</dd>
+          <dt>钉住</dt>
+          <dd>{{ diagnostics.pinned }}</dd>
+        </dl>
+      </section>
     </aside>
   </div>
 </template>
@@ -356,5 +440,22 @@ function deleteCurrent(): void {
 .panel-drawer__button--active {
   border-color: var(--sc-base);
   color: var(--sc-base);
+}
+
+.panel-drawer__diagnostics {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 0.76rem;
+}
+
+.panel-drawer__diagnostics dt {
+  color: var(--sc-muted);
+}
+
+.panel-drawer__diagnostics dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 </style>

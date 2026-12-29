@@ -101,7 +101,7 @@ Source/Replay 帧格式由后续阶段文档定义，不在本文重复。
   - `switch`：固定为 `on` / `off` 两个动作字段，按当前状态选择发送方向，不做客户端乐观翻转；`binding` 可用成对可选字段 `enabled_path` + `enabled_cases` 表达 `Availability` 四态，规则见 `docs/UI_SCHEMA.md` 第 15 / 16 节；
   - 状态变化、组件挂载、预设切换和遥测更新均不触发动作；权限不足、连接断开、绑定不可用或过程态期间不发送。
   - 浏览器端 5 秒未收到结果或发送中连接断开时标记 `result_unknown`，不自动重发；新的明确操作使用新的 `request_id`。
-- 未知 `schema_version` 在导入时明确拒绝；后续版本迁移在浏览器预设模块中按版本逐步实现。
+- 预设版本迁移框架位于浏览器 `web/src/presets/schema.ts` 的 `migratePreset`：按版本号逐级执行迁移表并校验每一步把 `schema_version` 更新到下一版本；当前首版为 `v1`，迁移表为空，高于当前版本或缺步进迁移时在导入阶段以 `E_MIGRATION` 明确拒绝，版本缺失/非整数仍按 schema 结构错误处理。后续升版按版本逐级登记迁移函数与共享测试向量。
 
 ## 9. 契约详情缓存（`tracked_contract`）
 

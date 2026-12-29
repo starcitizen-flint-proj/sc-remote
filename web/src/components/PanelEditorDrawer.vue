@@ -495,6 +495,7 @@ const selectedIndex = computed(() => {
           <span>X</span>
           <input
             class="editor-drawer__input"
+            aria-label="组件 X 位置"
             type="number"
             min="0"
             :value="selected.placement.x"
@@ -505,6 +506,7 @@ const selectedIndex = computed(() => {
           <span>Y</span>
           <input
             class="editor-drawer__input"
+            aria-label="组件 Y 位置"
             type="number"
             min="0"
             :value="selected.placement.y"
@@ -515,6 +517,7 @@ const selectedIndex = computed(() => {
           <span>宽 (格)</span>
           <input
             class="editor-drawer__input"
+            aria-label="组件宽（格）"
             type="number"
             min="1"
             :value="selected.placement.w"
@@ -525,6 +528,7 @@ const selectedIndex = computed(() => {
           <span>高 (格)</span>
           <input
             class="editor-drawer__input"
+            aria-label="组件高（格）"
             type="number"
             min="1"
             :value="selected.placement.h"

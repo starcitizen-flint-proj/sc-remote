@@ -59,6 +59,9 @@ node_modules/
 .vite/
 *.tsbuildinfo
 web/design/demo/
+web/test-results/
+web/playwright-report/
+web/blob-report/
 
 # ---- 编辑器 / 操作系统 ----
 .idea/

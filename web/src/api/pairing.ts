@@ -58,6 +58,16 @@ export async function fetchSession(): Promise<SessionStateMessage | null> {
   return assertMessageType<SessionStateMessage>(data, "session.state");
 }
 
+/** 生成用于管理入口展示的设备标签（仅平台与浏览器标识，不含会话或身份信息）。 */
+export function describeDeviceLabel(): string | undefined {
+  if (typeof navigator === "undefined") return undefined;
+  const platform = typeof navigator.platform === "string" ? navigator.platform.trim() : "";
+  const ua = typeof navigator.userAgent === "string" ? navigator.userAgent.trim() : "";
+  const raw = [platform, ua].filter((part) => part.length > 0).join(" · ");
+  if (raw.length === 0) return undefined;
+  return raw.slice(0, 64);
+}
+
 export async function requestPairing(deviceLabel?: string): Promise<PairPendingMessage> {
   const payload: JsonObject = {
     schema_version: 2,

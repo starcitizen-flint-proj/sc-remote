@@ -241,18 +241,18 @@ def test_websocket_requires_origin_and_valid_session() -> None:
     stack = Stack()
     client, _ = _pair_client(stack, "viewer")
     with (
+        client.websocket_connect("/ws", headers={"Origin": "http://evil.example"}) as bad_ws,
         pytest.raises(WebSocketDisconnect) as bad_origin,
-        client.websocket_connect("/ws", headers={"Origin": "http://evil.example"}),
     ):
-        pass
+        bad_ws.receive_json()
     assert bad_origin.value.code == 4403
 
     anonymous = TestClient(create_panel_app(stack.service), base_url=PANEL_ORIGIN)
     with (
+        anonymous.websocket_connect("/ws", headers={"Origin": PANEL_ORIGIN}) as unknown_ws,
         pytest.raises(WebSocketDisconnect) as no_session,
-        anonymous.websocket_connect("/ws", headers={"Origin": PANEL_ORIGIN}),
     ):
-        pass
+        unknown_ws.receive_json()
     assert no_session.value.code == 4401
 
 
@@ -342,17 +342,17 @@ def test_websocket_snapshot_delta_action_rejected_and_revoke() -> None:
 
     assert client.get("/api/session").status_code == 401
     with (
-        pytest.raises(WebSocketDisconnect) as revoked_ws,
         client.websocket_connect(
             "/ws",
             headers={
                 "Origin": PANEL_ORIGIN,
                 "Cookie": f"sc_remote_session={client.cookies.get('sc_remote_session')}",
             },
-        ),
+        ) as revoked_ws,
+        pytest.raises(WebSocketDisconnect) as revoked_close,
     ):
-        pass
-    assert revoked_ws.value.code == 4401
+        revoked_ws.receive_json()
+    assert revoked_close.value.code == 4401
 
 
 class FakeActionTransport:
@@ -530,3 +530,94 @@ def test_admin_status_exposes_live_action_whitelist() -> None:
     assert "实时动作白名单" in stack.admin.get("/").text
     assert "动作审计" in stack.admin.get("/").text
     assert "/api/audit" in stack.admin.get("/").text
+
+
+def test_admin_session_ttl_device_label_and_audit_filters() -> None:
+    stack = Stack()
+    status = stack.admin.get("/api/status").json()
+    assert status["session_ttl_seconds"] == 600
+    assert status["session_ttl_range_seconds"] == {"min": 60, "max": 86400}
+
+    _open_pairing(stack)
+    client = TestClient(create_panel_app(stack.service), base_url=PANEL_ORIGIN)
+    assert _pair_request(stack, client, request_id="req-pair-0200").status_code == 200
+    pending = stack.admin.get("/api/status").json()["pending_pairings"][-1]
+    assert pending["device_label"] == "tablet"
+
+    # 非法授权期限被拒绝
+    for bad in (True, 30, 90_000, "3600"):
+        response = _admin_post(
+            stack,
+            f"/api/pairing/{pending['pairing_id']}/approve",
+            {"permission": "viewer", "ttl_seconds": bad},
+        )
+        assert response.status_code == 400
+        assert response.json()["error"] == "invalid_ttl"
+
+    response = _admin_post(
+        stack,
+        f"/api/pairing/{pending['pairing_id']}/approve",
+        {"permission": "viewer", "ttl_seconds": 3600},
+    )
+    assert response.status_code == 200
+    sessions = stack.admin.get("/api/status").json()["sessions"]
+    assert len(sessions) == 1
+    assert sessions[0]["device_label"] == "tablet"
+    assert sessions[0]["expires_at"] == "2026-12-20T01:00:00.000Z"
+    pair_status = client.get("/api/pair/status")
+    assert pair_status.status_code == 200
+    assert "Max-Age=3600" in pair_status.headers.get("set-cookie", "")
+    assert client.get("/api/session").status_code == 200
+
+    # 审计筛选：动作名、结果、client_ref 与 limit
+    controller, _ = _pair_client(stack, "controller")
+    transport = FakeActionTransport()
+    stack.service.set_action_transport(transport)
+    with controller.websocket_connect("/ws", headers=_ws_headers(controller)) as ws:
+        ws.send_json(
+            {
+                "schema_version": 2,
+                "type": "action.command",
+                "request_id": "req-act-0201",
+                "action_name": "v_lights",
+            }
+        )
+        assert ws.receive_json()["outcome"] == "ok"
+        ws.send_json(
+            {
+                "schema_version": 2,
+                "type": "action.command",
+                "request_id": "req-act-0202",
+                "action_name": "v_charge",
+                "hold_ms": 100,
+            }
+        )
+        assert ws.receive_json()["outcome"] == "ok"
+        ws.send_json(
+            {
+                "schema_version": 2,
+                "type": "action.command",
+                "request_id": "req-act-0203",
+                "action_name": "unknown_move",
+            }
+        )
+        rejected = ws.receive_json()
+        assert rejected["outcome"] == "unknown_action"
+
+    all_audit = stack.admin.get("/api/audit").json()
+    assert all_audit["total"] == 3 and all_audit["filtered"] == 3
+    by_action = stack.admin.get("/api/audit?action_name=v_lights").json()
+    assert [entry["request_id"] for entry in by_action["entries"]] == ["req-act-0201"]
+    assert by_action["total"] == 3 and by_action["filtered"] == 1
+    by_outcome = stack.admin.get("/api/audit?outcome=unknown_action").json()
+    assert [entry["request_id"] for entry in by_outcome["entries"]] == ["req-act-0203"]
+    client_ref = all_audit["entries"][0]["client_ref"]
+    by_ref = stack.admin.get(f"/api/audit?client_ref={client_ref}").json()
+    assert len(by_ref["entries"]) == 3
+    limited = stack.admin.get("/api/audit?limit=2").json()
+    assert [entry["request_id"] for entry in limited["entries"]] == [
+        "req-act-0202",
+        "req-act-0203",
+    ]
+    assert stack.admin.get("/api/audit?limit=0").status_code == 400
+    assert stack.admin.get("/api/audit?limit=501").status_code == 400

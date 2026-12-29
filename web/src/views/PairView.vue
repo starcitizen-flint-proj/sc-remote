@@ -3,7 +3,7 @@ import { NButton, NCard } from "naive-ui";
 import { onBeforeUnmount, ref } from "vue";
 import { useRouter } from "vue-router";
 
-import { ApiError, pollPairingStatus, requestPairing } from "../api/pairing";
+import { ApiError, describeDeviceLabel, pollPairingStatus, requestPairing } from "../api/pairing";
 import StatusBadge from "../components/StatusBadge.vue";
 import type { PairPendingMessage } from "../contracts";
 import { useSessionStore } from "../stores/session";
@@ -79,7 +79,7 @@ async function startPairing(): Promise<void> {
   message.value = "";
   pending.value = null;
   try {
-    pending.value = await requestPairing();
+    pending.value = await requestPairing(describeDeviceLabel());
     phase.value = "waiting";
     timer = setInterval(() => {
       void poll();
@@ -106,7 +106,7 @@ onBeforeUnmount(stopPolling);
       />
     </header>
 
-    <NCard title="Phase 1A 配对" size="small" class="panel-card">
+    <NCard title="设备配对" size="small" class="panel-card">
       <template v-if="phase === 'idle' || phase === 'error'">
         <p class="hint">
           请先在游戏机的本机管理入口打开两分钟配对窗口，然后点击开始配对；平板或手机需要与游戏机处于同一可信网络。

@@ -39,7 +39,10 @@ npm ci
 npm run typecheck
 npm test
 npm run build
+npm run e2e:only   # 真实浏览器 E2E（需已 build；首次按需 npx playwright install chromium）
 ```
+
+真实浏览器 E2E 默认启动 `web/e2e/server.py` 夹具服务（真实 FastAPI/WS 服务 + 可控合成遥测/FakeActionTransport），使用 Playwright Chromium 覆盖配对授权、默认预设上下文自动切换、编辑持久化、主题、动作保护与审计筛选；`npm run e2e` 会先构建前端再运行。E2E 生成物位于 `web/test-results/`（已忽略）。
 
 提交前自动修复与推送前整仓类型检查由 `.pre-commit-config.yaml` 提供，每个 clone 执行一次：
 

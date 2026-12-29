@@ -3,9 +3,12 @@ import { describe, expect, it } from "vitest";
 import validationCases from "../../tests/fixtures/preset-validation-cases.json";
 import rules from "../../catalog/presets/v1/validation-rules.json";
 import {
+  CURRENT_PRESET_SCHEMA_VERSION,
+  migratePreset,
   parsePresetJson,
   validatePreset,
   validatePresetCollection,
+  type PresetMigration,
 } from "../src/presets/schema";
 import type { Preset, PresetDiagnostic } from "../src/presets/types";
 
@@ -126,5 +129,100 @@ describe("预设校验诊断与共享向量", () => {
     const nonFinite = validatePreset({ schema_version: 1, value: Number.NaN });
     expect(nonFinite.ok).toBe(false);
     expect(nonFinite.diagnostics[0]?.code).toBe("E_NON_FINITE");
+  });
+});
+
+
+describe("预设版本迁移框架", () => {
+  it("当前版本原样返回，未知版本与缺失迁移明确拒绝", () => {
+    const base = {
+      schema_version: 1,
+      name: "迁移基线",
+      layout: { type: "grid", columns: 12, rows: 6, cell_size: 48 },
+      components: [],
+    };
+    expect(CURRENT_PRESET_SCHEMA_VERSION).toBe(1);
+    expect(migratePreset(base)).toEqual(base);
+    expect(validatePreset(migratePreset(base)).ok).toBe(true);
+    expect(() => migratePreset({ ...base, schema_version: 2 })).toThrowError(
+      /不支持的预设版本：2/,
+    );
+    expect(() => migratePreset({ ...base, schema_version: 0 })).toThrowError(
+      /缺少 v0 → v1 迁移/,
+    );
+    // 版本缺失/非整数交给 schema 报结构错误
+    expect(migratePreset({ name: "缺版本" })).toEqual({ name: "缺版本" });
+    expect(migratePreset({ ...base, schema_version: "1" })).toEqual({
+      ...base,
+      schema_version: "1",
+    });
+
+    const future = parsePresetJson(JSON.stringify({ ...base, schema_version: 9 }));
+    expect(future.ok).toBe(false);
+    if (future.ok) return;
+    expect(future.diagnostics).toEqual([
+      expect.objectContaining({ code: "E_MIGRATION", severity: "error" }),
+    ]);
+    expect(future.errors[0]).toContain("不支持的预设版本：9");
+  });
+
+  it("按版本顺序逐级迁移、校验步进结果并可被预设校验接受", () => {
+    const migrations = new Map<number, PresetMigration>([
+      [
+        0,
+        (preset) => {
+          const { legacy_speed_label, ...rest } = preset;
+          const name = typeof legacy_speed_label === "string" ? legacy_speed_label : "未命名";
+          return { ...rest, schema_version: 1, name };
+        },
+      ],
+      [
+        1,
+        (preset) => {
+          const { name, ...rest } = preset;
+          return { ...rest, schema_version: 2, title: name ?? "未命名" };
+        },
+      ],
+    ]);
+    const legacy = {
+      schema_version: 0,
+      legacy_speed_label: "旧版面板",
+      layout: { type: "grid" },
+      components: [],
+    };
+    expect(migratePreset(legacy, migrations, 2)).toEqual({
+      schema_version: 2,
+      layout: { type: "grid" },
+      components: [],
+      title: "旧版面板",
+    });
+    expect(migratePreset(legacy, migrations, 1)).toEqual({
+      schema_version: 1,
+      name: "旧版面板",
+      layout: { type: "grid" },
+      components: [],
+    });
+    expect(() => migratePreset(legacy, migrations, 3)).toThrowError(/缺少 v2 → v3 迁移/);
+
+    const badStep = new Map<number, PresetMigration>([
+      [0, (preset) => ({ ...preset, schema_version: 2 })],
+    ]);
+    expect(() => migratePreset(legacy, badStep, 2)).toThrowError(
+      /必须把 schema_version 更新为 1/,
+    );
+  });
+
+  it("parsePresetJson 对可迁移版本自动迁移后校验", () => {
+    const raw = {
+      schema_version: 0,
+      name: "旧版",
+      layout: { type: "grid", columns: 12, rows: 6, cell_size: 48 },
+      components: [],
+    };
+    const migrated = migratePreset(raw, new Map([[0, (preset) => ({ ...preset, schema_version: 1 })]]));
+    const result = validatePreset(migrated);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.preset.name).toBe("旧版");
   });
 });

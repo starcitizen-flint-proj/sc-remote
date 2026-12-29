@@ -154,7 +154,7 @@ def create_panel_app(service: RemoteService, *, static_dir: Path | None = None) 
             response.set_cookie(
                 SESSION_COOKIE,
                 poll.session_token,
-                max_age=service.options.session_ttl_seconds,
+                max_age=poll.session_max_age_seconds or service.options.session_ttl_seconds,
                 httponly=True,
                 samesite="strict",
                 path="/",
@@ -173,10 +173,13 @@ def create_panel_app(service: RemoteService, *, static_dir: Path | None = None) 
     @app.websocket("/ws")
     async def websocket_endpoint(websocket: WebSocket) -> None:
         if not panel_origin_allowed(service.access, websocket.headers.get("origin")):
+            # 先接受再以应用层关闭码关闭，浏览器才能收到 4401/4403 并停止重连。
+            await websocket.accept()
             await websocket.close(code=4403)
             return
         session = get_session(service, websocket.cookies.get(SESSION_COOKIE))
         if session is None:
+            await websocket.accept()
             await websocket.close(code=4401)
             return
         await websocket.accept()
@@ -194,8 +197,16 @@ def create_panel_app(service: RemoteService, *, static_dir: Path | None = None) 
                 task.cancel()
             await asyncio.gather(sender, receiver, close_task, return_exceptions=True)
             service.hub.unsubscribe(subscriber)
+            current = service.sessions.get_session(session.session_id)
+            close_code = (
+                1000
+                if current is not None
+                and current.state == "active"
+                and service.now() < current.expires_at
+                else 4401
+            )
             with contextlib.suppress(RuntimeError, WebSocketDisconnect):
-                await websocket.close()
+                await websocket.close(code=close_code)
 
     return app
 

@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 from .service import RemoteService
+from .sessions import MAX_SESSION_TTL_SECONDS, MIN_SESSION_TTL_SECONDS
 from .timestamps import format_timestamp
 from .web_security import loopback_host_allowed, loopback_origin_allowed
 
@@ -25,6 +26,8 @@ ADMIN_HTML = """<!doctype html>
     .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding: 0.5rem 0; border-top: 1px solid #243244; }
     .row:first-child { border-top: 0; }
     .code { font-size: 1.4rem; letter-spacing: 0.2em; color: #7dd3fc; }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+    .filters input, .filters select, .ttl-select { padding: 0.25rem 0.4rem; background: #0b1016; color: #e6edf7; border: 1px solid #243244; }
   </style>
 </head>
 <body>
@@ -52,6 +55,21 @@ ADMIN_HTML = """<!doctype html>
   </section>
   <section>
     <h2>动作审计</h2>
+    <div class="filters">
+      <input id="audit-action" type="text" placeholder="动作名" aria-label="按动作名筛选" />
+      <select id="audit-outcome" aria-label="按结果筛选">
+        <option value="">全部结果</option>
+        <option value="ok">ok</option>
+        <option value="rejected">rejected</option>
+        <option value="rate_limited">rate_limited</option>
+        <option value="unknown_action">unknown_action</option>
+        <option value="hold_not_allowed">hold_not_allowed</option>
+        <option value="failed">failed</option>
+        <option value="result_unknown">result_unknown</option>
+      </select>
+      <input id="audit-client-ref" type="text" placeholder="client_ref" aria-label="按客户端引用筛选" />
+      <button onclick="refresh()">应用筛选</button>
+    </div>
     <div id="audit">加载中…</div>
   </section>
   <section>
@@ -73,8 +91,34 @@ ADMIN_HTML = """<!doctype html>
       });
       await refresh();
     }
-    async function approve(id, permission) {
-      await call('/api/pairing/' + encodeURIComponent(id) + '/approve', { permission });
+    function formatTtl(seconds) {
+      if (seconds % 3600 === 0) return (seconds / 3600) + ' 小时';
+      if (seconds % 60 === 0) return (seconds / 60) + ' 分钟';
+      return seconds + ' 秒';
+    }
+    const ttlSelections = new Map();
+    function ttlSelect(defaultSeconds, pairingId) {
+      const select = document.createElement('select');
+      select.className = 'ttl-select';
+      select.setAttribute('aria-label', '授权期限');
+      const options = Array.from(new Set([3600, 14400, 28800, 86400, defaultSeconds]))
+        .sort((a, b) => a - b);
+      for (const seconds of options) {
+        const option = document.createElement('option');
+        option.value = String(seconds);
+        option.textContent = formatTtl(seconds) + (seconds === defaultSeconds ? '（默认）' : '');
+        select.appendChild(option);
+      }
+      select.value = String(ttlSelections.get(pairingId) ?? defaultSeconds);
+      select.addEventListener('change', () => {
+        ttlSelections.set(pairingId, Number(select.value));
+      });
+      return select;
+    }
+    async function approve(id, permission, ttl) {
+      const body = { permission };
+      if (ttl) body.ttl_seconds = Number(ttl);
+      await call('/api/pairing/' + encodeURIComponent(id) + '/approve', body);
     }
     async function reject(id) {
       await call('/api/pairing/' + encodeURIComponent(id) + '/reject');
@@ -101,9 +145,11 @@ ADMIN_HTML = """<!doctype html>
           const code = document.createElement('span');
           code.className = 'code';
           code.textContent = p.verification_code;
-          row.append(info, code,
-            makeButton('批准只读', () => approve(p.pairing_id, 'viewer')),
-            makeButton('批准控制', () => approve(p.pairing_id, 'controller')),
+          const ttl = ttlSelect(data.session_ttl_seconds || 28800, p.pairing_id);
+          row.dataset.pairingId = p.pairing_id;
+          row.append(info, code, ttl,
+            makeButton('批准只读', () => approve(p.pairing_id, 'viewer', ttl.value)),
+            makeButton('批准控制', () => approve(p.pairing_id, 'controller', ttl.value)),
             makeButton('拒绝', () => reject(p.pairing_id)));
           pairings.appendChild(row);
         }
@@ -112,7 +158,11 @@ ADMIN_HTML = """<!doctype html>
           const row = document.createElement('div');
           row.className = 'row';
           const info = document.createElement('span');
-          info.textContent = s.session_id + ' · ' + s.permission + ' · 到期 ' + s.expires_at;
+          info.textContent = s.session_id + ' · ' + (s.device_label || '未命名设备') + ' · ' +
+            s.permission + ' · 发放 ' + s.issued_at + ' · 到期 ' + s.expires_at;
+          row.dataset.sessionId = s.session_id;
+          row.dataset.deviceLabel = s.device_label || '';
+          row.dataset.permission = s.permission;
           row.append(info,
             makeButton('授权控制', () => setPermission(s.session_id, 'controller')),
             makeButton('降权只读', () => setPermission(s.session_id, 'viewer')),
@@ -134,7 +184,15 @@ ADMIN_HTML = """<!doctype html>
         if (!actions.childElementCount) {
           actions.textContent = '当前无实时动作白名单（游戏未连接或非 live 模式）';
         }
-        const auditRes = await fetch('/api/audit');
+        const params = new URLSearchParams();
+        const actionFilter = document.getElementById('audit-action').value.trim();
+        const outcomeFilter = document.getElementById('audit-outcome').value;
+        const clientRefFilter = document.getElementById('audit-client-ref').value.trim();
+        if (actionFilter) params.set('action_name', actionFilter);
+        if (outcomeFilter) params.set('outcome', outcomeFilter);
+        if (clientRefFilter) params.set('client_ref', clientRefFilter);
+        const auditUrl = '/api/audit' + (params.toString() ? ('?' + params.toString()) : '');
+        const auditRes = await fetch(auditUrl);
         const auditData = await auditRes.json();
         const audit = document.getElementById('audit');
         audit.replaceChildren();
@@ -194,6 +252,11 @@ def create_admin_app(service: RemoteService) -> FastAPI:
             "admin_host": settings.admin_host,
             "admin_port": settings.admin_port,
             "lan_hosts": list(settings.lan_hosts),
+            "session_ttl_seconds": service.options.session_ttl_seconds,
+            "session_ttl_range_seconds": {
+                "min": MIN_SESSION_TTL_SECONDS,
+                "max": MAX_SESSION_TTL_SECONDS,
+            },
             "pairing_window_expires_at": format_timestamp(window) if window else None,
             "pending_pairings": service.sessions.list_pending_pairings(service.now()),
             "sessions": service.sessions.list_sessions(service.now()),
@@ -247,7 +310,22 @@ def create_admin_app(service: RemoteService) -> FastAPI:
         permission = body.get("permission") if isinstance(body, dict) else None
         if permission not in ("viewer", "controller"):
             return JSONResponse(status_code=400, content={"error": "invalid_permission"})
-        session = service.sessions.approve_pairing(pairing_id, permission, now=service.now())
+        raw_ttl = body.get("ttl_seconds") if isinstance(body, dict) else None
+        ttl_seconds: int | None = None
+        if raw_ttl is not None:
+            if (
+                isinstance(raw_ttl, bool)
+                or not isinstance(raw_ttl, int)
+                or not (MIN_SESSION_TTL_SECONDS <= raw_ttl <= MAX_SESSION_TTL_SECONDS)
+            ):
+                return JSONResponse(status_code=400, content={"error": "invalid_ttl"})
+            ttl_seconds = raw_ttl
+        session = service.sessions.approve_pairing(
+            pairing_id,
+            permission,
+            now=service.now(),
+            ttl_seconds=ttl_seconds,
+        )
         if session is None:
             return JSONResponse(status_code=404, content={"error": "pairing_not_found"})
         return JSONResponse(content=status_payload())
@@ -279,8 +357,31 @@ def create_admin_app(service: RemoteService) -> FastAPI:
         return JSONResponse(content=status_payload())
 
     @app.get("/api/audit")
-    async def audit_entries() -> JSONResponse:
-        return JSONResponse(content={"entries": service.actions.audit.entries()})
+    async def audit_entries(
+        action_name: str | None = None,
+        outcome: str | None = None,
+        client_ref: str | None = None,
+        limit: int | None = None,
+    ) -> JSONResponse:
+        if limit is not None and not (1 <= limit <= 500):
+            return JSONResponse(status_code=400, content={"error": "invalid_limit"})
+        all_entries = service.actions.audit.entries()
+        entries = all_entries
+        if action_name:
+            entries = [entry for entry in entries if entry.get("action_name") == action_name]
+        if outcome:
+            entries = [entry for entry in entries if entry.get("outcome") == outcome]
+        if client_ref:
+            entries = [entry for entry in entries if entry.get("client_ref") == client_ref]
+        if limit is not None:
+            entries = entries[-limit:]
+        return JSONResponse(
+            content={
+                "entries": entries,
+                "total": len(all_entries),
+                "filtered": len(entries),
+            }
+        )
 
     @app.post("/api/sessions/revoke-all")
     async def revoke_all() -> JSONResponse:

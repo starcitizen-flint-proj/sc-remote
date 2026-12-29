@@ -15,6 +15,9 @@ SessionState = Literal["active", "revoked", "expired"]
 SessionReason = Literal["host_revoked", "expired", "server_restart", "lan_disabled"]
 PairingStatus = Literal["pending", "approved", "rejected", "expired", "cancelled"]
 
+MIN_SESSION_TTL_SECONDS = 60
+MAX_SESSION_TTL_SECONDS = 24 * 3600
+
 
 def utcnow() -> datetime:
     return datetime.now(UTC)
@@ -41,6 +44,7 @@ class SessionRecord:
     permission: Permission
     issued_at: datetime
     expires_at: datetime
+    device_label: str | None = None
     state: SessionState = "active"
     reason: SessionReason | None = None
 
@@ -50,6 +54,7 @@ class PairingPoll:
     pending: bool
     message: dict[str, Any] | None
     session_token: str | None = None
+    session_max_age_seconds: int | None = None
 
 
 class SessionManager:
@@ -142,14 +147,29 @@ class SessionManager:
         self._pairings_by_token[pairing.pending_token] = pairing.pairing_id
         return pairing, None
 
+    def validate_ttl_seconds(self, ttl_seconds: int | None) -> int:
+        """校验单次授权期限；缺省使用服务端默认会话时长。"""
+        if ttl_seconds is None:
+            return int(self._session_ttl.total_seconds())
+        if (
+            isinstance(ttl_seconds, bool)
+            or not isinstance(ttl_seconds, int)
+            or not (MIN_SESSION_TTL_SECONDS <= ttl_seconds <= MAX_SESSION_TTL_SECONDS)
+        ):
+            raise ValueError("授权期限不合法")
+        return ttl_seconds
+
     def approve_pairing(
         self,
         pairing_id: str,
         permission: Permission,
         now: datetime | None = None,
+        *,
+        ttl_seconds: int | None = None,
     ) -> SessionRecord | None:
         if permission not in ("viewer", "controller"):
             raise ValueError("未知权限")
+        ttl = self.validate_ttl_seconds(ttl_seconds)
         current = now or self._now()
         self._expire_pairings(current)
         pairing = self._pairings.get(pairing_id)
@@ -160,7 +180,8 @@ class SessionManager:
             token=secrets.token_urlsafe(32),
             permission=permission,
             issued_at=current,
-            expires_at=current + self._session_ttl,
+            expires_at=current + timedelta(seconds=ttl),
+            device_label=pairing.device_label,
         )
         self._sessions[session.session_id] = session
         self._sessions_by_token[session.token] = session.session_id
@@ -188,11 +209,18 @@ class SessionManager:
             return PairingPoll(pending=True, message=None)
         message = self.pair_result_message(pairing)
         token: str | None = None
+        max_age: int | None = None
         if pairing.status == "approved" and pairing.session_id is not None:
             session = self._sessions.get(pairing.session_id)
             if session is not None and self._session_is_active(session, current):
                 token = session.token
-        return PairingPoll(pending=False, message=message, session_token=token)
+                max_age = max(1, int((session.expires_at - current).total_seconds()))
+        return PairingPoll(
+            pending=False,
+            message=message,
+            session_token=token,
+            session_max_age_seconds=max_age,
+        )
 
     def pending_message(self, pairing: PairingRequest) -> dict[str, Any]:
         return {
@@ -314,6 +342,7 @@ class SessionManager:
         return [
             {
                 "session_id": session.session_id,
+                "device_label": session.device_label,
                 **self.session_info(session),
             }
             for session in self._sessions.values()

@@ -252,11 +252,53 @@ export function validatePresetCollection(presets: readonly Preset[]): PresetDiag
   return diagnostics;
 }
 
-export function migratePreset(raw: unknown): unknown {
+export const CURRENT_PRESET_SCHEMA_VERSION = 1;
+
+export type PresetMigration = (preset: JsonObject) => JsonObject;
+
+/**
+ * 历史版本迁移表：键为旧版本号，函数把该版本迁移到下一版本（并更新 schema_version）。
+ * 当前 v1 是首版，因此没有内置迁移步骤；后续升版时按版本逐级登记。
+ */
+const PRESET_MIGRATIONS: ReadonlyMap<number, PresetMigration> = new Map();
+
+/**
+ * 把预设 JSON 逐级迁移到目标版本（默认当前版本）。
+ * 版本缺失或非整数原样返回，交给 schema 校验报结构错误；
+ * 高于目标版本或缺少某一步迁移时抛出明确错误（parsePresetJson 转为 E_MIGRATION）。
+ */
+export function migratePreset(
+  raw: unknown,
+  migrations: ReadonlyMap<number, PresetMigration> = PRESET_MIGRATIONS,
+  targetVersion: number = CURRENT_PRESET_SCHEMA_VERSION,
+): unknown {
   if (!isPlainObject(raw)) return raw;
   const version = raw.schema_version;
-  if (version === 1) return raw;
-  throw new Error(`不支持的预设版本：${String(version)}`);
+  if (typeof version !== "number" || !Number.isInteger(version)) return raw;
+  if (version === targetVersion) return raw;
+  if (version > targetVersion) {
+    throw new Error(`不支持的预设版本：${String(version)}`);
+  }
+  let current: JsonObject = raw;
+  let cursor = version;
+  while (cursor < targetVersion) {
+    const migration = migrations.get(cursor);
+    if (!migration) {
+      throw new Error(
+        `不支持的预设版本：${String(version)}（缺少 v${cursor} → v${cursor + 1} 迁移）`,
+      );
+    }
+    const next = migration(current);
+    if (!isPlainObject(next)) {
+      throw new Error(`预设 v${cursor} → v${cursor + 1} 迁移结果必须是对象`);
+    }
+    if (next.schema_version !== cursor + 1) {
+      throw new Error(`预设 v${cursor} → v${cursor + 1} 迁移必须把 schema_version 更新为 ${cursor + 1}`);
+    }
+    current = next;
+    cursor += 1;
+  }
+  return current;
 }
 
 export function parsePresetJson(text: string): PresetValidationResult {
