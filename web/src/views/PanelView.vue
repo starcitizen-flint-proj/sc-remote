@@ -4,9 +4,10 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { useRouter } from "vue-router";
 
 import PanelEditorDrawer from "../components/PanelEditorDrawer.vue";
+import PanelRail from "../components/PanelRail.vue";
 import PanelSettingsDrawer from "../components/PanelSettingsDrawer.vue";
-import PanelTopbar from "../components/PanelTopbar.vue";
 import PresetRenderer from "../components/PresetRenderer.vue";
+import { type RailPlacement, resolveRailPlacement } from "../shell/railPlacement";
 import { useCanvasStore } from "../stores/canvas";
 import { useRemoteConnection } from "../stores/connection";
 import { useContextStore } from "../stores/context";
@@ -27,12 +28,17 @@ const editor = useEditorStore();
 const theme = useThemeStore();
 const canvas = useCanvasStore();
 
-const topbarEl = ref<HTMLElement | null>(null);
+const railEl = ref<HTMLElement | null>(null);
 const viewportEl = ref<HTMLElement | null>(null);
-const topbarHeight = ref(56);
+const railPlacement = ref<RailPlacement>(
+  typeof window !== "undefined"
+    ? resolveRailPlacement(window.innerWidth, window.innerHeight, null)
+    : "top",
+);
+const railSize = ref(56);
 const settingsOpen = ref(false);
 
-let topbarObserver: ResizeObserver | null = null;
+let railObserver: ResizeObserver | null = null;
 let viewportObserver: ResizeObserver | null = null;
 let noticeTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -164,30 +170,65 @@ const contentStyle = computed(() => ({
   transform: `scale(${canvas.effectiveZoom})`,
 }));
 
-function measureTopbar(): void {
-  const rect = topbarEl.value?.getBoundingClientRect();
-  const height = rect && rect.height > 0 ? Math.round(rect.height) : 56;
-  topbarHeight.value = height;
+function measureRail(): void {
+  const rect = railEl.value?.getBoundingClientRect();
+  const left = railPlacement.value === "left";
+  const measured = left ? (rect?.width ?? 0) : (rect?.height ?? 0);
+  const fallback = left ? 88 : 56;
+  railSize.value = measured > 0 ? Math.round(measured) : fallback;
 }
 
 function measureViewport(): void {
   const el = viewportEl.value;
   let width = el?.clientWidth ?? 0;
   let height = el?.clientHeight ?? 0;
-  if (width <= 0) width = typeof window !== "undefined" ? window.innerWidth : 0;
+  if (width <= 0) {
+    width =
+      typeof window !== "undefined"
+        ? Math.max(
+            0,
+            railPlacement.value === "left" ? window.innerWidth - railSize.value : window.innerWidth,
+          )
+        : 0;
+  }
   if (height <= 0) {
     height =
       typeof window !== "undefined"
-        ? Math.max(0, window.innerHeight - topbarHeight.value)
+        ? Math.max(
+            0,
+            railPlacement.value === "top" ? window.innerHeight - railSize.value : window.innerHeight,
+          )
         : 0;
   }
   canvas.setViewport(width, height);
 }
 
 function measureAll(): void {
-  measureTopbar();
+  measureRail();
   measureViewport();
 }
+
+function updateRailPlacement(): void {
+  if (typeof window === "undefined") return;
+  railPlacement.value = resolveRailPlacement(
+    window.innerWidth,
+    window.innerHeight,
+    railPlacement.value,
+  );
+}
+
+function handleResize(): void {
+  updateRailPlacement();
+  void nextTick(() => measureAll());
+}
+
+watch(
+  railPlacement,
+  () => {
+    void nextTick(() => measureAll());
+  },
+  { flush: "post" },
+);
 
 watch(
   () => context.currentId,
@@ -226,19 +267,20 @@ onMounted(async () => {
   }
   connection.connect();
   void theme.loadCatalog();
+  updateRailPlacement();
   await nextTick();
   measureAll();
   if (typeof ResizeObserver !== "undefined") {
-    if (topbarEl.value) {
-      topbarObserver = new ResizeObserver(() => measureAll());
-      topbarObserver.observe(topbarEl.value);
+    if (railEl.value) {
+      railObserver = new ResizeObserver(() => measureAll());
+      railObserver.observe(railEl.value);
     }
     if (viewportEl.value) {
       viewportObserver = new ResizeObserver(() => measureViewport());
       viewportObserver.observe(viewportEl.value);
     }
   }
-  window.addEventListener("resize", measureAll);
+  window.addEventListener("resize", handleResize);
   window.addEventListener("keydown", onKeydown);
 });
 
@@ -251,9 +293,9 @@ watch(
 
 onBeforeUnmount(() => {
   connection.disconnect();
-  topbarObserver?.disconnect();
+  railObserver?.disconnect();
   viewportObserver?.disconnect();
-  window.removeEventListener("resize", measureAll);
+  window.removeEventListener("resize", handleResize);
   window.removeEventListener("keydown", onKeydown);
   if (noticeTimer !== null) clearTimeout(noticeTimer);
 });
@@ -263,11 +305,13 @@ onBeforeUnmount(() => {
   <NConfigProvider :theme="darkTheme" :theme-overrides="panelThemeOverrides">
     <main
       class="app-shell panel-shell"
-      :style="[theme.cssVariables, { '--panel-topbar-height': `${topbarHeight}px` }]"
+      :class="`panel-shell--rail-${railPlacement}`"
+      :style="[theme.cssVariables, { '--panel-rail-size': `${railSize}px` }]"
       :data-theme="theme.activePalette.id"
+      :data-rail-placement="railPlacement"
     >
-      <div ref="topbarEl" class="panel-shell__topbar">
-        <PanelTopbar @open-settings="settingsOpen = true" />
+      <div ref="railEl" class="panel-shell__rail">
+        <PanelRail :placement="railPlacement" @open-settings="settingsOpen = true" />
       </div>
 
       <div class="panel-shell__body">
@@ -288,13 +332,11 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <PanelEditorDrawer v-if="editor.editing" />
+        <div v-if="presetStore.notice" class="panel-shell__notice" role="status">
+          {{ presetStore.notice.text }}
+        </div>
+        <PanelSettingsDrawer :open="settingsOpen" @close="settingsOpen = false" />
       </div>
-
-      <div v-if="presetStore.notice" class="panel-shell__notice" role="status">
-        {{ presetStore.notice.text }}
-      </div>
-
-      <PanelSettingsDrawer :open="settingsOpen" @close="settingsOpen = false" />
     </main>
   </NConfigProvider>
 </template>
@@ -312,13 +354,21 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 
-.panel-shell__topbar {
+.app-shell.panel-shell[data-rail-placement="left"] {
+  flex-direction: row;
+}
+
+.panel-shell__rail {
   flex: none;
+  min-width: 0;
+  min-height: 0;
   z-index: 20;
 }
 
 .panel-shell__body {
+  position: relative;
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
   display: flex;
 }
@@ -346,11 +396,11 @@ onBeforeUnmount(() => {
 }
 
 .panel-shell__notice {
-  position: fixed;
-  top: calc(var(--panel-topbar-height, 56px) + 12px);
+  position: absolute;
+  top: 12px;
   left: 50%;
   z-index: 35;
-  max-width: min(520px, calc(100vw - 24px));
+  max-width: min(520px, calc(100% - 24px));
   padding: 8px 12px;
   border: 1px solid var(--sc-border);
   background: var(--sc-surface);

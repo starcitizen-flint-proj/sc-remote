@@ -123,11 +123,8 @@ function deleteCurrent(): void {
 
 <style scoped>
 .panel-drawer__overlay {
-  position: fixed;
-  top: var(--panel-topbar-height, 56px);
-  right: 0;
-  bottom: 0;
-  left: 0;
+  position: absolute;
+  inset: 0;
   z-index: 40;
   background: rgb(0 0 0 / 45%);
 }

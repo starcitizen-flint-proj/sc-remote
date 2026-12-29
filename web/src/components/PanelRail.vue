@@ -2,12 +2,17 @@
 import { computed } from "vue";
 
 import { contextLabel } from "../contexts";
+import type { RailPlacement } from "../shell/railPlacement";
 import { useRemoteConnection } from "../stores/connection";
 import { useContextStore } from "../stores/context";
 import { useEditorStore } from "../stores/editor";
 import { usePresetStore } from "../stores/preset";
 import { useSessionStore } from "../stores/session";
 import StatusBadge from "./StatusBadge.vue";
+
+defineProps<{
+  placement: RailPlacement;
+}>();
 
 defineEmits<{
   openSettings: [];
@@ -44,20 +49,29 @@ function onSelectPreset(event: Event): void {
 </script>
 
 <template>
-  <header class="panel-topbar">
-    <div class="panel-topbar__group panel-topbar__status">
+  <header
+    class="panel-rail"
+    :class="`panel-rail--${placement}`"
+    :data-rail-placement="placement"
+  >
+    <div class="panel-rail__group panel-rail__status">
       <StatusBadge :label="connectionLabel" :tone="connectionTone" />
       <StatusBadge :label="sessionLabel" :tone="session.canControl ? 'warn' : 'neutral'" />
-      <span class="panel-topbar__context" data-testid="current-context">
-        上下文：{{ contextText }} · {{ modeLabel }}
-      </span>
+      <div class="panel-rail__context" data-testid="current-context">
+        <template v-if="placement === 'left'">
+          <span class="panel-rail__context-caption">上下文</span>
+          <span class="panel-rail__context-name">{{ contextText }}</span>
+          <span class="panel-rail__context-mode">{{ modeLabel }}</span>
+        </template>
+        <template v-else>上下文：{{ contextText }} · {{ modeLabel }}</template>
+      </div>
     </div>
 
-    <div class="panel-topbar__group panel-topbar__switch">
-      <label class="panel-topbar__field">
+    <div class="panel-rail__group panel-rail__switch">
+      <label class="panel-rail__field">
         <span>预设</span>
         <select
-          class="panel-topbar__select"
+          class="panel-rail__select"
           aria-label="切换预设"
           :value="presetStore.activeId"
           @change="onSelectPreset"
@@ -69,8 +83,8 @@ function onSelectPreset(event: Event): void {
       </label>
       <button
         type="button"
-        class="panel-topbar__button"
-        :class="{ 'panel-topbar__button--active': presetStore.pinned }"
+        class="panel-rail__button"
+        :class="{ 'panel-rail__button--active': presetStore.pinned }"
         :aria-pressed="presetStore.pinned"
         @click="presetStore.togglePin()"
       >
@@ -78,11 +92,11 @@ function onSelectPreset(event: Event): void {
       </button>
     </div>
 
-    <div class="panel-topbar__group panel-topbar__control">
+    <div class="panel-rail__group panel-rail__control">
       <button
         type="button"
-        class="panel-topbar__button"
-        :class="{ 'panel-topbar__button--active': editor.editing }"
+        class="panel-rail__button"
+        :class="{ 'panel-rail__button--active': editor.editing }"
         :aria-pressed="editor.editing"
         @click="editor.setEditing(!editor.editing)"
       >
@@ -90,7 +104,7 @@ function onSelectPreset(event: Event): void {
       </button>
       <button
         type="button"
-        class="panel-topbar__button"
+        class="panel-rail__button"
         data-testid="open-settings"
         @click="$emit('openSettings')"
       >
@@ -101,7 +115,7 @@ function onSelectPreset(event: Event): void {
 </template>
 
 <style scoped>
-.panel-topbar {
+.panel-rail {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -111,33 +125,33 @@ function onSelectPreset(event: Event): void {
   background: var(--sc-surface);
 }
 
-.panel-topbar__group {
+.panel-rail__group {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-.panel-topbar__status {
+.panel-rail__status {
   flex: 1 1 auto;
 }
 
-.panel-topbar__switch {
+.panel-rail__switch {
   flex: 1 1 auto;
   justify-content: center;
 }
 
-.panel-topbar__control {
+.panel-rail__control {
   flex: 0 0 auto;
 }
 
-.panel-topbar__context {
+.panel-rail__context {
   color: var(--sc-muted);
   font-size: 0.8rem;
   white-space: nowrap;
 }
 
-.panel-topbar__field {
+.panel-rail__field {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -145,7 +159,7 @@ function onSelectPreset(event: Event): void {
   font-size: 0.8rem;
 }
 
-.panel-topbar__select {
+.panel-rail__select {
   max-width: 220px;
   padding: 4px 8px;
   border: 1px solid var(--sc-border);
@@ -154,7 +168,7 @@ function onSelectPreset(event: Event): void {
   font: inherit;
 }
 
-.panel-topbar__button {
+.panel-rail__button {
   padding: 4px 10px;
   border: 1px solid var(--sc-border);
   background: var(--sc-bg);
@@ -163,24 +177,112 @@ function onSelectPreset(event: Event): void {
   cursor: pointer;
 }
 
-.panel-topbar__button:hover:not(:disabled) {
+.panel-rail__button:hover:not(:disabled) {
   border-color: var(--sc-base);
 }
 
-.panel-topbar__button:disabled {
+.panel-rail__button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.panel-topbar__button--active {
+.panel-rail__button--active {
   border-color: var(--sc-base);
   color: var(--sc-base);
 }
 
+/* 左侧竖栏：沿长边方向布置，内容纵向堆叠并占满栏宽 */
+.panel-rail--left {
+  width: clamp(80px, 10vw, 96px);
+  height: 100%;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 12px;
+  padding: 8px;
+  overflow-y: auto;
+  border-right: 1px solid var(--sc-border);
+  border-bottom: none;
+}
+
+.panel-rail--left .panel-rail__group {
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+}
+
+.panel-rail--left .panel-rail__control {
+  margin-top: auto;
+}
+
+.panel-rail--left :deep(.status-badge) {
+  justify-content: center;
+  width: 100%;
+  padding: 4px 2px;
+  font-size: 0.72rem;
+  text-align: center;
+  white-space: normal;
+}
+
+.panel-rail--left .panel-rail__context {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: 4px 0;
+  border-top: 1px solid var(--sc-border);
+  border-bottom: 1px solid var(--sc-border);
+  font-size: 0.74rem;
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+}
+
+.panel-rail__context-caption {
+  color: var(--sc-muted);
+  font-size: 0.68rem;
+}
+
+.panel-rail__context-name {
+  color: var(--sc-text);
+  font-weight: 600;
+}
+
+.panel-rail__context-mode {
+  color: var(--sc-base);
+  font-size: 0.7rem;
+}
+
+.panel-rail--left .panel-rail__field {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+}
+
+.panel-rail--left .panel-rail__select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 4px;
+  font-size: 0.76rem;
+}
+
+.panel-rail--left .panel-rail__button {
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 4px;
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
 @media (max-width: 720px) {
-  .panel-topbar__status,
-  .panel-topbar__switch,
-  .panel-topbar__control {
+  .panel-rail--top .panel-rail__status,
+  .panel-rail--top .panel-rail__switch,
+  .panel-rail--top .panel-rail__control {
     flex: 1 1 100%;
     justify-content: flex-start;
   }

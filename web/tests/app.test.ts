@@ -103,7 +103,9 @@ describe("Vue 应用骨架", () => {
     expect(wrapper.text()).toContain("默认只读面板");
     expect(wrapper.text()).toContain("速度");
     expect(wrapper.text()).toContain("只读权限");
-    expect(wrapper.text()).toContain("上下文：— · 自动");
+    const currentContext = wrapper.find("[data-testid='current-context']").text();
+    expect(currentContext).toContain("—");
+    expect(currentContext).toContain("自动");
     expect(wrapper.find("[data-testid='canvas-viewport']").exists()).toBe(true);
     expect(themeFetch).toHaveBeenCalledWith("/api/themes", {
       method: "GET",
@@ -119,7 +121,7 @@ describe("Vue 应用骨架", () => {
     expect(wrapper.find("[data-testid='zoom-percent']").text()).toBe("105%");
     const pinButton = wrapper.findAll("button").find((item) => item.text() === "钉住");
     await pinButton?.trigger("click");
-    expect(wrapper.text()).toContain("上下文：— · 已钉住");
+    expect(wrapper.find("[data-testid='current-context']").text()).toContain("已钉住");
   });
 
   it("编辑模式：选择组件、添加组件与撤销，修改即时保存", async () => {
