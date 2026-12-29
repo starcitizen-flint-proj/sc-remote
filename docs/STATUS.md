@@ -91,7 +91,7 @@
     - 契约示例 `default.json`、`action-buttons.json` 更新为新组件；旧 Phase 1A 组件实现移除；
     - 组件 manifest / 注册表 `web/src/components/registry.ts` 接入 17 个 manifest，使用共享 schema 校验组件配置与实例；未知组件 / 非法配置显示 `UiPlaceholder`；
     - 面板基础渲染 `PresetRenderer` / `ComponentRenderer` / `BoundTrace` / `BoundInput` 按 `layout` 与 `placement` 绝对定位，覆盖 17 个组件状态绑定、`switch` 四态、`value` 警示灯与 `trace` 采样；输入组件经现有连接与 `actionRuntime` 发送动作，含权限 / 连接门控、不可用提示、发送中与结果反馈、5 秒结果未知标记与界面级弹框；
-    - 面板壳与画布：常驻栏展示连接/权限/上下文（自动或已钉住）、预设切换与钉住按钮、编辑布局与设置入口；常驻栏按视口宽高比在顶部横栏与左侧竖栏间自适应切换（进入左栏 1.25、退回顶部 1.15 滞回；左侧竖栏状态与上下文分行、预设选择占满栏宽、按钮全宽且最小高度 40px），抽屉遮罩、提示与视口测量以常驻栏以外内容区域为锚点；设置抽屉提供画布缩放（`manual | fit`、50%–200%、5% 步进、视口变化重算、`sc-remote.canvas-settings.v1` 本地持久化）与预设导入/导出/恢复默认/删除；
+    - 面板壳与画布：常驻栏展示连接/权限/上下文（自动或已钉住）、预设切换与钉住按钮、编辑布局与设置入口；常驻栏按视口宽高比在顶部横栏与左侧竖栏间自适应切换（进入左栏 1.25、退回顶部 1.15 滞回；左侧竖栏以图标和短标签呈现连接/权限/上下文，预设选择占满栏宽，钉住/编辑/设置改为 40px 高全宽图标按钮并保留可访问名称），抽屉遮罩、提示与视口测量以常驻栏以外内容区域为锚点；设置抽屉提供画布缩放（`manual | fit`、50%–200%、5% 步进、视口变化重算、`sc-remote.canvas-settings.v1` 本地持久化）与预设导入/导出/恢复默认/删除；
     - 多预设与上下文：本地预设集合持久化、`context.changed` 消费与 `context_id` 映射自动切换、无匹配回退手动预设、手动切换/钉住、`{ active_preset_id, pinned }` 本地持久化与失效回退、重复 `context_id` 拒绝；连接断开清空上下文；
     - 编辑模式：顶栏编辑开关与编辑抽屉；画布拖动/缩放按整数格吸附、最小 `1×1` 格、选中高亮与缩放手柄、编辑态拦截组件动作；新增组件默认尺寸（静态/输入 `2×1`、显示 `4×2`）放首个空位，无空位拒绝并提示；组件上移/下移、删除、placement 数值编辑；预设元数据/`style`/`layout` 编辑；`SchemaForm` 按 schema 生成 17 个组件的 `config` / `binding` / `action` 结构化表单（含条件列表增删与可用性拆分切换）并提供 JSON 编辑切换；每次有效修改即时校验保存，撤销/重做按编辑会话维护；
     - 测试位于 `web/tests/features.test.ts`（已更新）、`web/tests/presetBinding.test.ts`、`web/tests/panelShell.test.ts`、`web/tests/railPlacement.test.ts`、`web/tests/railLayout.test.ts`，前端 typecheck、Vitest 与生产构建通过。
