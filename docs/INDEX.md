@@ -1,7 +1,7 @@
 > 类型：入口
 > 权威范围：本仓库文档地图、阅读顺序与文档分工
 > 失效条件：文档或阅读顺序变化时
-> 最后修改：2026-12-28
+> 最后修改：2026-12-29
 
 # 文档地图
 
@@ -11,6 +11,7 @@
 | --- | --- |
 | 这个项目是什么、怎么部署、边界在哪 | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | 现在做到哪一步、有什么缺口 | [STATUS.md](STATUS.md) |
+| 怎么启动、配对、使用默认预设与扩展组件 | [USAGE.md](USAGE.md) |
 | 局域网访问、启动提醒、设备配对与可选 HTTPS | [架构第 2 节](ARCHITECTURE.md#2-部署与信任边界) |
 | 分层模块、数据流、多客户端与扩展模型 | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | 动作触发与外部扩展的合规边界 | [ARCHITECTURE.md](ARCHITECTURE.md) |

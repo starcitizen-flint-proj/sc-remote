@@ -10,7 +10,8 @@ import { createMemoryHistory, createRouter } from "vue-router";
 import PresetRenderer from "../src/components/PresetRenderer.vue";
 import { listComponents, resolveComponent, validateComponentConfig } from "../src/components/registry";
 import type { JsonObject } from "../src/contracts";
-import { defaultPreset } from "../src/presets/defaultPreset";
+import { CONTEXT_LABELS } from "../src/contexts";
+import { defaultPreset, defaultPresetEntries } from "../src/presets/defaultPreset";
 import { resolvePath } from "../src/presets/path";
 import { parsePresetJson, serializePreset, validatePreset } from "../src/presets/schema";
 import { clearStoredPreset, loadStoredPreset, saveStoredPreset } from "../src/presets/storage";
@@ -59,7 +60,7 @@ afterEach(() => {
 });
 
 describe("预设 schema、存储与组件注册表", () => {
-  it("默认预设与契约示例有效且一致", () => {
+  it("默认预设集合与契约示例有效且一致", () => {
     const example = readExample("presets/v1/examples/default.json");
     const validated = validatePreset(example);
     expect(validated.ok).toBe(true);
@@ -67,6 +68,24 @@ describe("预设 schema、存储与组件注册表", () => {
     expect(validated.preset).toEqual(defaultPreset);
     expect(validatePreset(defaultPreset).ok).toBe(true);
     expect(parsePresetJson(serializePreset(defaultPreset)).ok).toBe(true);
+
+    const collection = readExample("presets/v1/defaults.json") as unknown as {
+      version: number;
+      presets: Array<{ id: string; preset: Preset }>;
+    };
+    expect(collection.version).toBe(1);
+    expect(defaultPresetEntries.map((entry) => entry.id)).toEqual(
+      collection.presets.map((entry) => entry.id),
+    );
+    const contextIds: string[] = [];
+    for (const entry of defaultPresetEntries) {
+      const result = validatePreset(entry.preset);
+      expect(result.ok, `默认预设 ${entry.id} 无效`).toBe(true);
+      if (!result.ok) continue;
+      expect(result.diagnostics.filter((item) => item.severity === "warning")).toEqual([]);
+      if (entry.preset.context_id !== undefined) contextIds.push(entry.preset.context_id);
+    }
+    expect(contextIds.sort()).toEqual(Object.keys(CONTEXT_LABELS).sort());
   });
 
   it("拒绝非法预设并检查重复实例 id、网格越界与数值配置", () => {

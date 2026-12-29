@@ -3,6 +3,7 @@
 Star Citizen 遥测与动作接口的远程控制/显示面板项目：游戏所在机器运行服务端，浏览器通过局域网访问可自定义的控制与显示界面。
 
 - 文档入口：[docs/INDEX.md](docs/INDEX.md)
+- 使用指南：[docs/USAGE.md](docs/USAGE.md)
 - 开发状态：[docs/STATUS.md](docs/STATUS.md)
 - 架构与边界：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - 开发路线：[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)

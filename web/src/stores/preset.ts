@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 
 import { contextLabel } from "../contexts";
-import { defaultPreset } from "../presets/defaultPreset";
+import { defaultPreset, defaultPresetEntries } from "../presets/defaultPreset";
 import { parsePresetJson, serializePreset, validatePreset } from "../presets/schema";
 import {
   loadStoredPresetCollection,
@@ -32,14 +32,24 @@ function makePresetId(): string {
   return `preset-${uuid}`;
 }
 
-function defaultEntry(): StoredPresetEntry {
-  return { id: "default", preset: structuredClone(defaultPreset) };
+function defaultEntries(): StoredPresetEntry[] {
+  return defaultPresetEntries.map((entry) => ({
+    id: entry.id,
+    preset: structuredClone(entry.preset),
+  }));
+}
+
+function fallbackDefaultEntry(entries: readonly StoredPresetEntry[]): StoredPresetEntry {
+  return (
+    entries.find((entry) => !entry.preset.context_id) ??
+    entries[0] ?? { id: "default", preset: structuredClone(defaultPreset) }
+  );
 }
 
 export const usePresetStore = defineStore("preset", () => {
   const loaded = loadStoredPresetCollection();
   const entries = ref<StoredPresetEntry[]>(
-    loaded !== null && loaded.length > 0 ? loaded : [defaultEntry()],
+    loaded !== null && loaded.length > 0 ? loaded : defaultEntries(),
   );
 
   const selection = loadStoredPresetSelection();
@@ -48,8 +58,7 @@ export const usePresetStore = defineStore("preset", () => {
     entries.value.some((entry) => entry.id === selection.active_preset_id)
       ? selection.active_preset_id
       : null;
-  const fallbackEntry =
-    entries.value.find((entry) => !entry.preset.context_id) ?? entries.value[0] ?? defaultEntry();
+  const fallbackEntry = fallbackDefaultEntry(entries.value);
   const activeId = ref(storedActive ?? fallbackEntry.id);
   const pinned = ref(storedActive !== null ? selection.pinned : false);
   const currentContextId = ref<string | null>(null);
@@ -59,9 +68,7 @@ export const usePresetStore = defineStore("preset", () => {
   function activeEntry(): StoredPresetEntry {
     return (
       entries.value.find((entry) => entry.id === activeId.value) ??
-      entries.value.find((entry) => !entry.preset.context_id) ??
-      entries.value[0] ??
-      defaultEntry()
+      fallbackDefaultEntry(entries.value)
     );
   }
 
@@ -210,8 +217,8 @@ export const usePresetStore = defineStore("preset", () => {
   }
 
   function resetDefault(): void {
-    entries.value = [defaultEntry()];
-    activeId.value = "default";
+    entries.value = defaultEntries();
+    activeId.value = fallbackDefaultEntry(entries.value).id;
     pinned.value = true;
     notice.value = null;
     importError.value = null;

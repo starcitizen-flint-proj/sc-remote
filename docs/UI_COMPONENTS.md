@@ -91,7 +91,14 @@
 
 以下内容尚未确认，实现前需要单独定稿：
 
-- 通用组件配置与绑定 schema 见 [UI_SCHEMA.md](UI_SCHEMA.md)；
 - 复杂单位换算交给特化组件承担；通用数值显示组件仅提供 `multiply` 线性显示缩放；
 - 初版只实现 17 个通用组件，特化组件清单与绑定字段后置到后续版本；
 - 视觉细则的当前确认进展见 [UI_STYLE.md](UI_STYLE.md)。
+
+## 4. 开发者扩展组件
+
+- 扩展组件与内置组件使用同一套预设契约：预设 schema 的未知组件分支接受未内置的 `component`，组件名、版本、`config` / `binding` / `action` 仍为声明式 JSON；未注册时显示未知组件占位，非法配置显示非法配置占位。
+- 代码级注册入口为 `web/src/components/registry.ts` 的 `registerComponent`：声明 `id`、`version`、`title`、`kind`、`supports_action`、Vue 组件，以及可选的 `configSchema`（独立 JSON Schema，Draft 2020-12）与 `validate`（实例级额外校验）。
+- 渲染器向扩展组件传入统一属性：`config`、`binding`、`action`、`state`、`instanceId`、`showBackground`、`outerBorder`；扩展组件不得因状态更新触发动作，输入类扩展须遵守 [ARCHITECTURE.md](ARCHITECTURE.md) 的动作边界。
+- 示例见 `web/src/examples/SpeedKmh.vue`、`web/src/examples/speedKmh.ts`、`contracts/presets/v1/examples/custom-component.json` 与 `web/tests/extensionComponent.test.ts`；使用说明见 [USAGE.md](USAGE.md) 第 8 节。
+- 组件配置与绑定 schema 仍以 [UI_SCHEMA.md](UI_SCHEMA.md) 为准。

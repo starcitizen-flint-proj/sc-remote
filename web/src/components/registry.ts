@@ -2,7 +2,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 import type { Component } from "vue";
 
 import presetSchema from "../../../contracts/presets/v1/preset.schema.json";
-import type { JsonObject } from "../contracts";
+import { type JsonObject, isPlainObject } from "../contracts";
 import {
   UiConfirm,
   UiHold,
@@ -32,6 +32,36 @@ export interface ComponentManifest {
   supports_action: boolean;
   instanceDef: string;
   configDef: string;
+}
+
+/** 代码级扩展组件由渲染器传入的标准属性（与内置组件同一套预设契约）。 */
+export interface ExtensionComponentProps {
+  config: JsonObject;
+  binding: JsonObject;
+  action: JsonObject;
+  state: JsonObject | null;
+  instanceId: string;
+  showBackground: boolean;
+  outerBorder: boolean;
+}
+
+export interface ExtensionValidationInput {
+  config: JsonObject;
+  binding: JsonObject | undefined;
+  action: JsonObject | undefined;
+}
+
+export interface ComponentExtension {
+  id: string;
+  version: number;
+  title: string;
+  component: Component;
+  kind: "display" | "static" | "input";
+  supports_action: boolean;
+  /** 该组件 config 的独立 JSON Schema（Draft 2020-12，不使用外部 $ref）；缺省不做结构校验。 */
+  configSchema?: Record<string, unknown>;
+  /** 实例级额外校验（可选），返回错误消息列表；空数组表示通过。 */
+  validate?: (input: ExtensionValidationInput) => string[];
 }
 
 export type ComponentResolution =
@@ -70,12 +100,70 @@ function compilePointer(defName: string): ReturnType<typeof ajv.compile> {
   return validator;
 }
 
+type ExtensionValidator = (input: ExtensionValidationInput) => string[];
+
 const configValidators = new Map<string, ReturnType<typeof ajv.compile>>();
 const instanceValidators = new Map<string, ReturnType<typeof ajv.compile>>();
+const customManifests = new Map<string, ComponentManifest>();
+const customValidators = new Map<string, ExtensionValidator>();
 for (const manifest of manifestList) {
   const key = `${manifest.id}@${manifest.version}`;
   configValidators.set(key, compilePointer(manifest.configDef));
   instanceValidators.set(key, compilePointer(manifest.instanceDef));
+}
+
+/**
+ * 注册一个代码级扩展组件。扩展组件与内置组件使用同一份组件契约进入预设与渲染链路：
+ * - 预设 schema 的 `instUnknown` 分支接受未知组件名（config / binding / action 为对象）；
+ * - 组件级字段校验由 `configSchema` 与 `validate` 承担，非法时显示非法配置占位；
+ * - 渲染器把 `ExtensionComponentProps` 传给扩展组件，扩展组件不能触发动作，除非其自身实现显式输入交互。
+ */
+export function registerComponent(extension: ComponentExtension): void {
+  const key = `${extension.id}@${extension.version}`;
+  if (manifestList.some((manifest) => `${manifest.id}@${manifest.version}` === key)) {
+    throw new Error(`不能覆盖内置组件 ${key}`);
+  }
+  if (customManifests.has(key)) {
+    throw new Error(`组件 ${key} 已注册`);
+  }
+  const manifest: ComponentManifest = {
+    id: extension.id,
+    version: extension.version,
+    title: extension.title,
+    component: extension.component,
+    kind: extension.kind,
+    supports_action: extension.supports_action,
+    instanceDef: "",
+    configDef: "",
+  };
+  let configValidator: ReturnType<typeof ajv.compile> | null = null;
+  if (extension.configSchema !== undefined) {
+    configValidator = ajv.compile(extension.configSchema);
+  }
+  if (configValidator !== null) configValidators.set(key, configValidator);
+  customManifests.set(key, manifest);
+  customValidators.set(key, (input) => {
+    const errors: string[] = [];
+    if (configValidator !== null) {
+      if (!configValidator(input.config)) errors.push(...formatErrors(configValidator));
+    }
+    if (extension.validate !== undefined) errors.push(...extension.validate(input));
+    return errors;
+  });
+}
+
+/** 注销一个扩展组件（主要供测试与按需卸载使用）。 */
+export function unregisterComponent(id: string, version: number): boolean {
+  const key = `${id}@${version}`;
+  if (!customManifests.has(key)) return false;
+  customManifests.delete(key);
+  customValidators.delete(key);
+  configValidators.delete(key);
+  return true;
+}
+
+export function listCustomComponents(): ComponentManifest[] {
+  return [...customManifests.values()];
 }
 
 function formatErrors(validator: ReturnType<typeof ajv.compile>): string[] {
@@ -85,7 +173,10 @@ function formatErrors(validator: ReturnType<typeof ajv.compile>): string[] {
 }
 
 export function getComponent(id: string, version: number): ComponentManifest | undefined {
-  return manifestList.find((manifest) => manifest.id === id && manifest.version === version);
+  return (
+    manifestList.find((manifest) => manifest.id === id && manifest.version === version) ??
+    customManifests.get(`${id}@${version}`)
+  );
 }
 
 export function listComponents(): ComponentManifest[] {
@@ -93,8 +184,11 @@ export function listComponents(): ComponentManifest[] {
 }
 
 export function validateComponentConfig(manifest: ComponentManifest, config: JsonObject): string[] {
-  const validator = configValidators.get(`${manifest.id}@${manifest.version}`);
-  if (!validator) return ["缺少组件配置校验器"];
+  const key = `${manifest.id}@${manifest.version}`;
+  const validator = configValidators.get(key);
+  if (!validator) {
+    return customManifests.has(key) ? [] : ["缺少组件配置校验器"];
+  }
   return validator(config) ? [] : formatErrors(validator);
 }
 
@@ -109,7 +203,21 @@ export function resolveComponent(
   if (!manifest) {
     return { kind: "missing", message: `未注册组件 ${component}@${version}` };
   }
-  const validator = instanceValidators.get(`${manifest.id}@${manifest.version}`);
+  const key = `${manifest.id}@${manifest.version}`;
+  const extensionValidator = customValidators.get(key);
+  if (extensionValidator !== undefined) {
+    if (config !== undefined && !isPlainObject(config)) {
+      return { kind: "invalid_config", manifest, errors: ["config 必须是对象"] };
+    }
+    const errors = extensionValidator({
+      config: isPlainObject(config) ? config : {},
+      binding,
+      action,
+    });
+    if (errors.length > 0) return { kind: "invalid_config", manifest, errors };
+    return { kind: "ok", manifest };
+  }
+  const validator = instanceValidators.get(key);
   if (!validator) {
     return { kind: "invalid_config", manifest, errors: ["缺少组件实例校验器"] };
   }

@@ -1,8 +1,9 @@
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CONTEXT_LABELS } from "../src/contexts";
 import type { ContextChangedMessage } from "../src/contracts";
-import { defaultPreset } from "../src/presets/defaultPreset";
+import { defaultPreset, defaultPresetEntries } from "../src/presets/defaultPreset";
 import {
   CANVAS_SETTINGS_STORAGE_KEY,
   useCanvasStore,
@@ -15,6 +16,7 @@ import { useNoticeStore } from "../src/stores/notices";
 import { usePresetStore } from "../src/stores/preset";
 import {
   PRESET_SELECTION_STORAGE_KEY,
+  saveStoredPresetCollection,
   saveStoredPresetSelection,
 } from "../src/presets/storage";
 
@@ -52,6 +54,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+function seedManualOnly(): void {
+  saveStoredPresetCollection(
+    [{ id: "default", preset: structuredClone(defaultPreset) }],
+    storage,
+  );
+}
+
 function presetWith(name: string, contextId?: string) {
   return {
     ...structuredClone(defaultPreset),
@@ -62,6 +71,7 @@ function presetWith(name: string, contextId?: string) {
 
 describe("多预设与上下文自动切换", () => {
   it("导入、手动选择钉住、上下文自动切换与解除钉住", () => {
+    seedManualOnly();
     const store = usePresetStore();
     expect(store.preset.name).toBe(defaultPreset.name);
     expect(store.presetOptions).toHaveLength(1);
@@ -107,6 +117,7 @@ describe("多预设与上下文自动切换", () => {
   });
 
   it("重复 context_id 的导入与保存被拒绝", () => {
+    seedManualOnly();
     const store = usePresetStore();
     expect(store.importJson(JSON.stringify(presetWith("徒步页", "on_foot")))).toBe(true);
     const before = store.presetOptions.length;
@@ -121,6 +132,7 @@ describe("多预设与上下文自动切换", () => {
   });
 
   it("钉住状态与活动预设跨刷新持久化；失效活动预设回退为未钉住", () => {
+    seedManualOnly();
     const store = usePresetStore();
     expect(store.importJson(JSON.stringify(presetWith("徒步页", "on_foot")))).toBe(true);
     store.togglePin();
@@ -152,6 +164,7 @@ describe("多预设与上下文自动切换", () => {
   });
 
   it("删除预设与恢复默认限制", () => {
+    seedManualOnly();
     const store = usePresetStore();
     expect(store.deletePreset(store.activeId)).toBe(false);
     expect(store.importError).toContain("至少保留一个预设");
@@ -160,9 +173,24 @@ describe("多预设与上下文自动切换", () => {
     expect(store.deletePreset(id)).toBe(true);
     expect(store.presetOptions).toHaveLength(1);
     store.resetDefault();
-    expect(store.presetOptions).toHaveLength(1);
+    expect(store.presetOptions).toHaveLength(defaultPresetEntries.length);
     expect(store.preset.name).toBe(defaultPreset.name);
     expect(store.pinned).toBe(true);
+  });
+
+  it("首次启动加载正式默认预设集合，上下文自动切换到对应场景预设", () => {
+    const store = usePresetStore();
+    expect(store.presetOptions).toHaveLength(defaultPresetEntries.length);
+    expect(store.preset.name).toBe(defaultPreset.name);
+    expect(store.pinned).toBe(false);
+
+    const expectedContexts = Object.keys(CONTEXT_LABELS);
+    for (const contextId of expectedContexts) {
+      store.applyContext(contextId);
+      expect(store.preset.context_id).toBe(contextId);
+      expect(store.preset.name).not.toBe(defaultPreset.name);
+      expect(store.notice?.kind).toBe("auto");
+    }
   });
 });
 

@@ -279,6 +279,17 @@ const inputComponentId = computed(() =>
         :outer-border="outerBorder"
         :instance-id="instance.id"
       />
+      <component
+        v-else
+        :is="resolution.manifest.component"
+        :config="config"
+        :binding="binding"
+        :action="action"
+        :state="state"
+        :instance-id="instance.id"
+        :show-background="showBackground"
+        :outer-border="outerBorder"
+      />
     </template>
     <div
       v-if="editing"

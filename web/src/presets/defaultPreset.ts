@@ -1,58 +1,43 @@
+import defaultsData from "../../../contracts/presets/v1/defaults.json";
+import { validatePreset, validatePresetCollection } from "./schema";
 import type { Preset } from "./types";
 
-export const defaultPreset: Preset = {
-  schema_version: 1,
-  name: "默认只读面板",
-  description: "合成示例：只读显示组件与状态绑定，不包含任何动作绑定。",
-  style: { border: false, background: true },
-  layout: { type: "grid", columns: 12, rows: 6, cell_size: 48 },
-  components: [
-    {
-      id: "speed",
-      component: "value",
-      component_version: 1,
-      placement: { x: 0, y: 0, w: 4, h: 2 },
-      config: { label: "速度", unit: "m/s", precision: 1 },
-      binding: { path: "vehicle.flight.instruments.speed" },
-    },
-    {
-      id: "hydrogen",
-      component: "progress_bar",
-      component_version: 1,
-      placement: { x: 4, y: 0, w: 4, h: 2 },
-      config: { label: "氢燃料", show_percentage: true },
-      binding: { path: "vehicle.flight.instruments.hydrogen_fuel" },
-    },
-    {
-      id: "game-state",
-      component: "lamp",
-      component_version: 1,
-      placement: { x: 8, y: 0, w: 4, h: 2 },
-      config: { content: "游戏状态", color: "Base" },
-      binding: {
-        path: "game.state",
-        cases: [
-          { match: { in: ["GAME_STATE_IN_GAME"] }, hint: "游戏内", color: "Positive" },
-          { match: { in: ["GAME_STATE_FRONT_END"] }, hint: "主菜单", color: "Base" },
-          { match: { in: ["GAME_STATE_LOADING"] }, hint: "加载中", color: "Moderate" },
-        ],
-        default: { hint: "--", color: "Disabled" },
-      },
-    },
-    {
-      id: "landed",
-      component: "lamp",
-      component_version: 1,
-      placement: { x: 0, y: 2, w: 4, h: 2 },
-      config: { content: "着陆状态", color: "Base" },
-      binding: {
-        path: "vehicle.flight.state.is_landed",
-        cases: [
-          { match: { eq: true }, hint: "已着陆", color: "Positive" },
-          { match: { eq: false }, hint: "飞行中", color: "Base" },
-        ],
-        default: { hint: "--", color: "Disabled" },
-      },
-    },
-  ],
-};
+export interface DefaultPresetEntry {
+  id: string;
+  preset: Preset;
+}
+
+interface DefaultPresetCollectionFile {
+  version: number;
+  presets: Array<{ id: string; preset: unknown }>;
+}
+
+/**
+ * 读取契约目录中的正式默认预设集合（`contracts/presets/v1/defaults.json`）。
+ * 集合在模块加载时校验，非法数据直接抛错，避免静默回退到半成品预设。
+ */
+function loadDefaultPresetEntries(): DefaultPresetEntry[] {
+  const data = defaultsData as unknown as DefaultPresetCollectionFile;
+  if (data.version !== 1) throw new Error(`不支持的默认预设集合版本：${String(data.version)}`);
+  const entries: DefaultPresetEntry[] = data.presets.map(({ id, preset }) => {
+    const result = validatePreset(preset);
+    if (!result.ok) {
+      throw new Error(`默认预设 ${id} 无效：${result.errors.join("; ")}`);
+    }
+    return { id, preset: result.preset };
+  });
+  const diagnostics = validatePresetCollection(entries.map((entry) => entry.preset));
+  const errors = diagnostics.filter((item) => item.severity === "error");
+  if (errors.length > 0) {
+    throw new Error(`默认预设集合无效：${errors.map((item) => item.message).join("; ")}`);
+  }
+  return entries;
+}
+
+export const defaultPresetEntries: readonly DefaultPresetEntry[] = loadDefaultPresetEntries();
+
+const manualEntry = defaultPresetEntries.find((entry) => entry.preset.context_id === undefined);
+if (!manualEntry) throw new Error("默认预设集合缺少未绑定上下文的通用预设");
+
+/** 未匹配上下文时使用的通用只读预设。 */
+export const defaultPreset: Preset = manualEntry.preset;

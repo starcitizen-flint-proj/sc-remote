@@ -1,7 +1,7 @@
 > 类型：权威契约说明
 > 权威范围：浏览器 ↔ 服务端 JSON 契约的通用语义、缺失与清除规则、单位/时间/序列化、版本与重连规则、描述符派生状态树、事件通道与本地化约定
 > 失效条件：契约版本、字段语义或序列化规则变化时
-> 最后修改：2026-12-28
+> 最后修改：2026-12-29
 
 # 浏览器契约
 
@@ -93,6 +93,8 @@ Source/Replay 帧格式由后续阶段文档定义，不在本文重复。
 - 预设 schema 覆盖 17 个通用组件的 `config` / `binding` / `action`，并为未注册的 `component` 保留占位分支（按未知组件处理，不使整个预设失败）。schema 通过后，浏览器还会检查组件实例 `id` 唯一、网格越界、数值组件 `min < max`、`multiply` 与 `show_percentage` 互斥，并压实 `style` / `layout` 默认值。
 - 组件注册表按 manifest 映射通用组件并复用同一份 schema 校验组件实例；未知组件或非法配置显示占位与提示，不让同一预设中的其他组件失败。
 - 内置通用组件（`component_version: 1`）：显示与静态组件 `title`、`text`、`icon`、`line`、`value`、`progress_bar`、`progress_segmented`、`progress_fill`、`progress_circle`、`progress_circle_segmented`、`trace`、`lamp`；输入组件 `tap`、`hold`、`timed_hold`、`confirm`、`switch`。示例见 [`presets/v1/examples/default.json`](presets/v1/examples/default.json) 与 [`presets/v1/examples/action-buttons.json`](presets/v1/examples/action-buttons.json)。
+- 正式默认预设集合位于 [`presets/v1/defaults.json`](presets/v1/defaults.json)，格式为 `{ "version": 1, "presets": [{ "id", "preset" }] }`：包含未绑定上下文的通用预设与 8 个内置上下文（`menu_loading`、`ship_flight`、`ship_combat`、`quantum_travel`、`on_foot`、`turret`、`mining`、`salvage`）各自对应的场景预设；浏览器首次启动与「恢复默认」加载该集合，集合中 `context_id` 必须唯一且全部通过预设校验。
+- 代码级扩展组件示例见 [`presets/v1/examples/custom-component.json`](presets/v1/examples/custom-component.json)（`speed_kmh@1`），通过 schema 的未知组件分支进入预设；注册与校验接口见 [`docs/UI_COMPONENTS.md`](../docs/UI_COMPONENTS.md) 第 4 节。
 - 动作绑定 `action`：
   - `action_name`：引擎动作 ID，格式同消息契约 `actionName`，运行时由服务端实时白名单最终校验；
   - `tap`：输出 `{ action_name }`；`hold`：输出 `{ action_name }`（按住时长由手势给出）；`timed_hold`：输出 `{ action_name, hold_ms }`（`hold_ms` 必填，发送预设固定时长）；`confirm`：输出 `{ action_name, confirm_window_ms }`（`confirm_window_ms` 必填，窗口内二次点击才发送）；

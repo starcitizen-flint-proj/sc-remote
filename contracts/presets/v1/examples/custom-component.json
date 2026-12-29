@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "name": "扩展组件示例",
+  "description": "代码级扩展组件示例：speed_kmh 将 m/s 换算为 km/h，沿用通用组件契约与预设 schema 的未知组件分支。",
+  "style": {
+    "border": false,
+    "background": true
+  },
+  "layout": {
+    "type": "grid",
+    "columns": 12,
+    "rows": 4,
+    "cell_size": 64
+  },
+  "components": [
+    {
+      "id": "speed-kmh",
+      "component": "speed_kmh",
+      "component_version": 1,
+      "placement": { "x": 0, "y": 0, "w": 4, "h": 2 },
+      "config": { "label": "速度", "precision": 1 },
+      "binding": { "path": "vehicle.flight.instruments.speed" }
+    },
+    {
+      "id": "speed-ms",
+      "component": "value",
+      "component_version": 1,
+      "placement": { "x": 4, "y": 0, "w": 4, "h": 2 },
+      "config": { "label": "速度", "unit": "m/s", "precision": 1 },
+      "binding": { "path": "vehicle.flight.instruments.speed" }
+    }
+  ]
+}
