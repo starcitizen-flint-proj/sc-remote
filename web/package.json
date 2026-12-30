@@ -10,7 +10,8 @@
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
     "e2e": "npm run build && playwright test",
-    "e2e:only": "playwright test"
+    "e2e:only": "playwright test",
+    "e2e:ui": "npm run build && playwright test e2e/ui-style.spec.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",
