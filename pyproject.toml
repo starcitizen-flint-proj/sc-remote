@@ -1,6 +1,6 @@
 [project]
 name = "sc-remote"
-version = "0.1.0"
+version = "0.1.0a1"
 description = "Star Citizen 遥测与动作接口远程控制/显示面板服务端"
 requires-python = ">=3.14"
 dependencies = [
@@ -9,6 +9,7 @@ dependencies = [
     "jsonschema>=4.23.0",
     "protobuf>=6.0.0",
     "uvicorn>=0.34.0",
+    "websockets>=14.0",
 ]
 
 [dependency-groups]
@@ -17,13 +18,13 @@ dev = [
     "httpx2>=2.18.0",
     "mypy>=2.0.0",
     "pre-commit>=4.0.0",
+    "pyinstaller>=6.16.0",
     "pytest>=9.0.0",
     "pytest-cov>=7.0.0",
     "ruff>=0.17.0",
     "types-grpcio>=1.0.0",
     "types-jsonschema",
     "types-protobuf>=6.0.0",
-    "websockets>=14.0",
 ]
 
 [tool.uv]

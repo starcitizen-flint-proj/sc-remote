@@ -9,16 +9,22 @@ from collections.abc import Sequence
 
 from .config import PassphraseError, load_settings
 from .game_link import parse_loopback_endpoint
+from .paths import is_frozen
 from .runner import preflight_report, serve
+from .version import VERSION
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    if "--version" in args:
+        print(VERSION)
+        return 0
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
     logger = logging.getLogger("sc_remote")
-    args = list(sys.argv[1:] if argv is None else argv)
+    logger.info("sc-remote %s（%s）", VERSION, "冻结包" if is_frozen() else "源码")
     try:
         settings = load_settings()
         parse_loopback_endpoint(settings.game_endpoint)

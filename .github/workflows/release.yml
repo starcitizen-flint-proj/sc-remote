@@ -1,0 +1,52 @@
+name: Package (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: "3.14"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: 安装 Python 依赖
+        run: uv sync --locked
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: 安装前端依赖
+        working-directory: web
+        run: npm ci
+
+      - name: 构建前端
+        working-directory: web
+        run: npm run build
+
+      - name: 构建 Windows 便携包
+        run: uv run python tools/build_package.py
+
+      - name: 打包产物烟测
+        run: uv run python tools/smoke_test_package.py "dist/sc-remote-*.zip"
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: sc-remote-win-x64
+          path: |
+            dist/sc-remote-*.zip
+            dist/sc-remote-*.zip.sha256

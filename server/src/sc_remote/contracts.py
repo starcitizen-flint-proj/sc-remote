@@ -4,18 +4,18 @@ from __future__ import annotations
 
 import json
 from functools import lru_cache
-from pathlib import Path
 from typing import Any
 
 import jsonschema
 from jsonschema import Draft202012Validator, FormatChecker
 
 from .integers import decimal64
+from .paths import contracts_v2_dir
 from .timestamps import format_timestamp, parse_timestamp
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-SCHEMA_PATH = REPO_ROOT / "contracts" / "v2" / "messages.schema.json"
-EXAMPLES_DIR = REPO_ROOT / "contracts" / "v2" / "examples"
+CONTRACTS_V2_DIR = contracts_v2_dir()
+SCHEMA_PATH = CONTRACTS_V2_DIR / "messages.schema.json"
+EXAMPLES_DIR = CONTRACTS_V2_DIR / "examples"
 _formats = FormatChecker()
 
 

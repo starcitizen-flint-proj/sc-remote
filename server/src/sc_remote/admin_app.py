@@ -7,9 +7,11 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 
+from .paths import app_root, is_frozen
 from .service import RemoteService
 from .sessions import MAX_SESSION_TTL_SECONDS, MIN_SESSION_TTL_SECONDS
 from .timestamps import format_timestamp
+from .version import VERSION
 from .web_security import loopback_host_allowed, loopback_origin_allowed
 
 ADMIN_HTML = """<!doctype html>
@@ -247,6 +249,9 @@ def create_admin_app(service: RemoteService) -> FastAPI:
         specs = service.actions.current_action_specs()
         return {
             "lan_enabled": service.access.lan_enabled,
+            "version": VERSION,
+            "frozen": is_frozen(),
+            "data_root": str(app_root()),
             "panel_host": settings.panel_host,
             "panel_port": settings.panel_port,
             "admin_host": settings.admin_host,

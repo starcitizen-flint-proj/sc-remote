@@ -1,3 +1,5 @@
 """sc-remote 服务端领域层。"""
 
-__version__ = "0.1.0"
+from .version import VERSION
+
+__version__ = VERSION

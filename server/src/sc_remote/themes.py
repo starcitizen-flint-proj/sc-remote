@@ -13,11 +13,12 @@ from typing import Any, Literal, cast
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError as JsonSchemaValidationError
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-THEMES_V1_DIR = REPO_ROOT / "themes" / "v1"
+from .paths import default_user_theme_dir, themes_v1_dir
+
+THEMES_V1_DIR = themes_v1_dir()
 BUILTIN_PALETTES_DIR = THEMES_V1_DIR / "palettes"
 PALETTE_SCHEMA_PATH = THEMES_V1_DIR / "hud-palette.schema.json"
-DEFAULT_USER_THEME_DIR = REPO_ROOT / "themes" / "user"
+DEFAULT_USER_THEME_DIR = default_user_theme_dir()
 
 SLOT_NAMES: tuple[str, ...] = (
     "Base",

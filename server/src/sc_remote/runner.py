@@ -6,7 +6,6 @@ import asyncio
 import contextlib
 import logging
 import socket
-from pathlib import Path
 from typing import Any
 
 import uvicorn
@@ -16,10 +15,10 @@ from .admin_app import create_admin_app
 from .config import ServerSettings
 from .game_link import GrpcGameLink, parse_loopback_endpoint
 from .panel_app import create_panel_app
+from .paths import web_dist_dir
 from .service import RemoteService, ServiceOptions
 from .themes import ThemeCatalogError, load_theme_catalog
 
-WEB_DIST = Path(__file__).resolve().parents[3] / "web" / "dist"
 LOOPBACK_HOST = "127.0.0.1"
 LAN_BIND_HOST = "0.0.0.0"
 
@@ -155,8 +154,9 @@ def preflight_report(settings: ServerSettings) -> tuple[bool, list[str]]:
         else:
             lines.append(f"{label}端口 {host}:{port}：已被占用")
             ok = False
-    if (WEB_DIST / "index.html").is_file():
-        lines.append(f"前端构建：已就绪（{WEB_DIST}）")
+    web_dist = web_dist_dir()
+    if (web_dist / "index.html").is_file():
+        lines.append(f"前端构建：已就绪（{web_dist}）")
     else:
         lines.append("前端构建：未找到 web/dist/index.html（请先在 web 目录执行 npm run build）")
     if settings.lan_hosts:
@@ -188,7 +188,7 @@ def build_runtime(settings: ServerSettings) -> tuple[RemoteService, FastAPI, Fas
             theme_dir=settings.theme_dir,
         )
     )
-    panel_app = create_panel_app(service, static_dir=WEB_DIST)
+    panel_app = create_panel_app(service, static_dir=web_dist_dir())
     admin_app = create_admin_app(service)
     return service, panel_app, admin_app
 

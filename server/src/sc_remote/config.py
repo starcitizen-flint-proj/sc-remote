@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .access import ListenerSettings
 from .network import detect_lan_hosts
+from .paths import app_root, default_env_path, is_frozen
 
 
 class PassphraseError(ValueError):
@@ -89,6 +90,16 @@ def parse_env_file(path: Path) -> dict[str, str]:
     return values
 
 
+def _resolve_optional_path(raw: str, base_dir: Path) -> Path | None:
+    text = raw.strip()
+    if not text:
+        return None
+    path = Path(text)
+    if not path.is_absolute():
+        path = base_dir / path
+    return path
+
+
 def _env_int(values: Mapping[str, str], key: str, default: int) -> int:
     raw = values.get(key)
     if raw is None or raw == "":
@@ -107,8 +118,9 @@ def load_settings(
     *,
     env_path: Path | None = None,
 ) -> ServerSettings:
-    """环境变量优先于本地 .env；口令只进内存，不写入日志。"""
-    base = parse_env_file(env_path if env_path is not None else Path(".env"))
+    """环境变量优先于本地 .env；冻结包默认读取 exe 同目录 .env。"""
+    env_file = env_path if env_path is not None else default_env_path()
+    base = parse_env_file(env_file)
     merged = {**base, **dict(os.environ if environ is None else environ)}
 
     raw_passphrase = merged.get("SC_REMOTE_GAME_PASSPHRASE")
@@ -122,11 +134,9 @@ def load_settings(
     else:
         lan_hosts = detect_lan_hosts()
 
-    raw_record = merged.get("SC_REMOTE_RECORD_PATH", "").strip()
-    record_path = Path(raw_record) if raw_record else None
-
-    raw_theme_dir = merged.get("SC_REMOTE_THEME_DIR", "").strip()
-    theme_dir = Path(raw_theme_dir) if raw_theme_dir else None
+    data_base = app_root() if is_frozen() else Path.cwd()
+    record_path = _resolve_optional_path(merged.get("SC_REMOTE_RECORD_PATH", ""), data_base)
+    theme_dir = _resolve_optional_path(merged.get("SC_REMOTE_THEME_DIR", ""), data_base)
 
     endpoint = merged.get("SC_REMOTE_GAME_ENDPOINT", "127.0.0.1:2942").strip()
     if not endpoint:
