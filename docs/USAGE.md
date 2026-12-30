@@ -11,6 +11,24 @@
 
 服务端必须运行在与 Star Citizen 同一台机器上。游戏 gRPC 只连接本机回环地址（默认 `127.0.0.1:2942`），不要开启游戏的 External 监听。
 
+### Windows 便携试用包
+
+发布产物为 `sc-remote-<版本>-win-x64.zip`，解压到可写目录即可使用，无需安装 Python 或 Node：
+
+1. 将压缩包整个解压到可写目录（不要放在 `Program Files` 等只读目录）；
+2. 把同目录 `.env.example` 复制为 `.env`，填写 `SC_REMOTE_GAME_PASSPHRASE`；
+3. 双击 `check.bat` 运行预检，通过后双击 `start.bat` 启动服务端；
+4. 后续步骤同下方管理入口与配对流程；
+5. 配置读取 exe 同目录 `.env`，用户色卡默认放 exe 同目录 `themes\user\`，录制等相对路径也相对该目录；`USAGE.md`、`README.txt` 与 `licenses\` 随包提供；
+6. 包为未签名程序，Windows SmartScreen 可能提示；内部试用选择“仍要运行”即可。
+
+源码方式启动见下方。
+
+```bash
+# 查看版本（打包后为 sc-remote.exe --version）
+uv run python run.py --version
+```
+
 ```bash
 # WSL2 / Linux 侧首次准备
 uv sync
@@ -101,10 +119,16 @@ uv run python run.py
 
 正式默认预设集合位于 [`contracts/presets/v1/defaults.json`](../contracts/presets/v1/defaults.json)，格式为 `{ "version": 1, "presets": [{ "id", "preset" }] }`，共包含：
 
-- 1 个未绑定上下文的通用只读预设「默认只读面板」（`id: default`），用于无匹配上下文时的回退；
+- 1 个未绑定上下文的通用只读预设「竖屏总览」（`id: default`），用于无匹配上下文时的回退；
 - 8 个与内置上下文一一对应的场景预设（`id` 与 `context_id` 同名）。
 
-首次启动（浏览器本地没有预设集合）即加载上述集合；进入游戏后上下文自动切换会直接选中对应场景预设，无需手写 JSON。设置抽屉的「恢复默认」会重新载入整个默认集合。
+当前默认集合按 16 寸左右竖屏副屏设计：统一采用 `16 × 24` 网格、`cell_size: 60`（画布逻辑尺寸 960 × 1440）。组件集中在上半屏第 0–11 行，下半屏第 12–23 行完全留空，便于在编辑模式中添加和调整测试组件；其他屏幕请在设置抽屉中按需开启「适应屏幕」或手动调整缩放。
+
+- 上半屏保留主读数、燃料 / 状态条、大号开关与操作按钮，并覆盖全部 17 个通用组件（含 `icon`、`line`、`progress_segmented`、`progress_fill`、`progress_circle`、`progress_circle_segmented`、`hold`、`timed_hold` 等测试组件）；
+- 所有 `switch` 的 `enabled_path` 与 `enabled_cases` 字段保留但留空（空字符串 / 空数组），主状态路径有效时开关保持可用，便于实机测试；
+- 所有页面组件位于上半屏且无重叠；具体组件与状态路径可在编辑模式中继续调整。
+
+首次启动（浏览器本地没有预设集合）即加载上述集合；进入游戏后上下文自动切换会直接选中对应场景预设，无需手写 JSON。设置抽屉的「恢复默认」会重新载入整个默认集合（浏览器本地已保存旧预设时也用它覆盖为当前默认集合）。
 
 默认集合中的输入组件使用上游常用动作名（如 `v_lights`、`v_toggle_landing_system`）；动作是否可用由实时白名单与权限决定，Viewer 或未知动作会显示禁用态，轻点提示原因。
 
@@ -155,5 +179,7 @@ uv run python run.py
 | 面板数据全是占位 | 遥测未连接、游戏不在对应上下文或字段是 optional 且当前缺失；检查常驻栏连接状态与管理入口状态 |
 | 切换场景后页面没变 | 当前预设已钉住，点击钉住按钮解除后再观察自动切换，或手动选择对应预设 |
 | 想恢复初始界面 | 设置抽屉「预设」分区点击「恢复默认」；如需恢复缩放/主题/侧栏状态，可清除浏览器本地存储中对应 `sc-remote.*` 键 |
+| 便携包启动提示无法读取口令或预检找不到前端 | 确认解压目录可写，`.env` 与 `sc-remote.exe` 位于同一目录；不要把 exe 单独移出文件夹 |
+| 便携包首次启动弹防火墙 | 仅勾选专用网络放行；服务端本身不会自动修改防火墙 |
 
 更多边界与已知缺口见 [STATUS.md](STATUS.md)，后续阶段与低优先级选做（HTTPS/WSS、录制管理、数据扩展等）见 [DEVELOPMENT.md](DEVELOPMENT.md)。

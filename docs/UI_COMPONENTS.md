@@ -59,7 +59,7 @@
 - 横向填充方向固定为从左到右、纵向填充方向固定为从下到上，不做反向开关；
 - 不使用 CSS 旋转实现纵向，按真实几何分别渲染，保证文字正向与边框清晰；
 - 尺寸过小时优先隐藏次要文本（单位、辅助标签），不压缩主读数；
-- `progress_circle` 与 `progress_circle_segmented` 不使用 `orientation` 配置，不做横向 / 纵向切换；分段环形细则见 [UI_STYLE.md](UI_STYLE.md) 第 3.6 节。
+- `progress_circle` 与 `progress_circle_segmented` 不使用 `orientation` 配置，不做横向 / 纵向切换；两者支持 `reverse` 布尔配置（默认 `false` 从 12 点顺时针填充，`true` 从 12 点逆时针逆向填充），分段环形细则见 [UI_STYLE.md](UI_STYLE.md) 第 3.6 节。
 
 ### 1.4 通用输入组件
 

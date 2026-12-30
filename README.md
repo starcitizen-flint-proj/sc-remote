@@ -25,6 +25,8 @@ Star Citizen 遥测与动作接口的远程控制/显示面板项目：游戏所
 
 ## 开发检查
 
+产品版本号位于 `server/src/sc_remote/version.py`（与契约 `schema_version`、预设版本相互独立）。
+
 WSL2 侧使用 uv 托管的 Python 3.14 与仓库内 `.venv`；镜像设置见 `uv.toml`。
 
 ```bash
@@ -44,11 +46,31 @@ npm run e2e:only   # 真实浏览器 E2E（需已 build；首次按需 npx playw
 
 真实浏览器 E2E 默认启动 `web/e2e/server.py` 夹具服务（真实 FastAPI/WS 服务 + 可控合成遥测/FakeActionTransport），使用 Playwright Chromium 覆盖配对授权、默认预设上下文自动切换、编辑持久化、主题、动作保护与审计筛选；`npm run e2e` 会先构建前端再运行。E2E 生成物位于 `web/test-results/`（已忽略）。
 
+CI（`.github/workflows/ci.yml`）在构建后会安装 Chromium 与中文字体并运行全部真实浏览器 E2E 与 UI 样式矩阵（仅几何与样式断言，不启用截图基线），同时把 `web/test-results/ui-review/` 上传为 artifact。
+
+UI 样式测试轮使用 `npm run e2e:ui`（或先构建后 `npx playwright test e2e/ui-style.spec.ts`）：Playwright 配置会自动启动测试专用的 Vite 服务提供 `web/ui-matrix.html` 组件矩阵页（该页只用于测试，不进入发布版 `dist`），在真实 Chromium 中按精确像素尺寸检查 17 个通用组件、占位与弹框的尺寸档位边界、裁剪、遮挡、输入组件交互态，并可用 `web/ui-matrix.html?suite=orientationProbe` 查看纵向布局按钮（tap / hold / timed_hold / confirm / switch）的横向文本与模拟竖排文本对照（竖排仅单列结果计入更优，多列换行不算）；测试输出截图与 `orientation-probe.json` 等报告到 `web/test-results/ui-review/`（已忽略，供人工与多模态走查）。截图需要系统安装中文字体（如 Microsoft YaHei / Noto Sans CJK），否则中文会渲染为方框。
+
 提交前自动修复与推送前整仓类型检查由 `.pre-commit-config.yaml` 提供，每个 clone 执行一次：
 
 ```bash
 uv run pre-commit install
 ```
+
+## 构建 Windows 便携试用包
+
+共用一套 `packaging/` 与 `tools/` 脚本，产物为 `dist/sc-remote-<版本>-win-x64.zip`（PyInstaller onedir，目标机无需 Python/Node）：
+
+```powershell
+# 先构建前端（web/dist），再在 Windows 侧环境执行打包与烟测
+cd web; npm ci; npm run build; cd ..
+.venv_win\Scripts\python.exe tools\build_package.py
+.venv_win\Scripts\python.exe tools\smoke_test_package.py dist\sc-remote-*.zip
+```
+
+- 运行时只读资源（前端构建、契约 schema、内置主题色卡）由 `server/src/sc_remote/paths.py` 在源码与冻结包两种布局下解析；
+- 便携包配置读取 exe 同目录的 `.env`、用户色卡默认放 exe 同目录 `themes\user\`，录制等相对路径也相对该目录；
+- GitHub Actions 工作流 `.github/workflows/release.yml` 在 `workflow_dispatch` 或 `v*` tag 时于 Windows runner 构建、烟测并上传 zip 与 sha256；
+- 打包排除 `.env`、`themes/user/`、日志与测试，`licenses/` 随包携带上游 `LICENSE` / `NOTICE`。
 
 ## 运行服务端
 
@@ -56,6 +78,8 @@ uv run pre-commit install
 cp .env.example .env       # 填写本机游戏口令；.env 已被 git 忽略
 uv run python run.py       # 或：PYTHONPATH=server/src uv run python -m sc_remote
 ```
+
+- 查看版本：`uv run python run.py --version`（打包后为 `sc-remote.exe --version`）。
 
 - 启动前预检（检查回环端点、口令格式、端口占用、前端构建与局域网地址，不显示口令内容）：
   `uv run python run.py --check`

@@ -1,7 +1,7 @@
 > 类型：权威设计
 > 权威范围：预设顶层结构、网格布局、全局外观、17 个通用组件的 config / binding / action schema 与字段语义
 > 失效条件：预设 schema、组件配置字段、状态绑定或动作绑定语义变化时
-> 最后修改：2026-12-29
+> 最后修改：2026-12-30
 
 # 组件配置 Schema
 
@@ -22,7 +22,7 @@
 - 条件以 `match` 对象表达，支持 `eq`、`in`、`gte`、`lte`，多个键按 AND 组合。
 - 有序 `cases` 按顺序首项命中；未命中、路径缺失、类型不符、STALE 时走各自定义的 `default` 或回退规则。
 - 状态绑定只读，只影响显示与可用性，任何状态更新都不得触发动作；动作只由玩家显式手势经动作绑定发送。
-- 输入组件状态绑定的可用性可由独立的 `enabled_path` + `enabled_cases` 判定（可选、成对出现），用于 `Availability { enabled, active }` 等双字段数据；不配置时保持原有 `available` / `enabled` 输出规则，见第 15、16 节。
+- 输入组件状态绑定的可用性可由独立的 `enabled_path` + `enabled_cases` 判定（可选、成对出现；`enabled_path` 可留空字符串表示不做额外可用性限制），用于 `Availability { enabled, active }` 等双字段数据；不配置时保持原有 `available` / `enabled` 输出规则，见第 15、16 节。
 - `title` / `text` 仅支持单个字符串路径直接绑定；条件绑定见 `lamp`、`switch` 与输入组件状态映射。
 
 ## 4. 全局外观配置
@@ -216,8 +216,7 @@
     - `false`：回退为普通进度条取色方式，按当前进度比例从 `color_range` 选出一个统一主题色，所有段共用；不可用回退 `color`。
     - 非分段组件不提供该字段。
   - `progress_fill`：`orientation`，`auto | horizontal | vertical`，默认 `auto`；`auto` 按可用区域高 ≥ 宽 × 1.2 判纵向，否则横向；显式值覆盖自动结果；方向只在编辑态变化。
-  - `progress_circle` / `progress_circle_segmented`：无 `orientation`。
-  - 环形顺时针从 12 点方向开始填充。
+  - `progress_circle` / `progress_circle_segmented`：无 `orientation`；`reverse` 布尔，默认 `false`；`false` 时从 12 点方向顺时针填充，`true` 时从 12 点方向逆时针逆向填充；只影响填充方向与前沿位置，不改变数值显示与配色取值顺序。
 
 ## 11. `lamp`
 
@@ -345,9 +344,10 @@
   - `color`：覆盖主题色，取 8 个主题槽位名；
   - `available`：布尔，case 中默认 `true`。
 - 可选独立可用性绑定：`enabled_path` + `enabled_cases` 成对出现，均为可选字段。
-  - `enabled_path`：string，路径格式与 `path` 相同；`enabled_cases`：至少 1 条，每项 `{ match, enabled? }`，`match` 沿用通用规则，`enabled` 布尔、默认 `true`；
-  - 按顺序首项命中决定绑定可用性；未命中、`enabled_path` 路径缺失、类型不符或 STALE 时兜底 `enabled=false`；
-  - 出现这两个字段时，`cases[].available` 与 `default.available` 不允许配置（按非法配置处理），`default` 的 `label` / `icon` / `color` 仍可配置；只写其一或 `enabled_cases` 为空数组按非法配置处理；
+  - `enabled_path`：string，路径格式与 `path` 相同，允许为空字符串；`enabled_cases`：条件数组，每项 `{ match, enabled? }`，`match` 沿用通用规则，`enabled` 布尔、默认 `true`；
+  - `enabled_path` 为非空路径时 `enabled_cases` 至少 1 条，按顺序首项命中决定绑定可用性；未命中、`enabled_path` 路径缺失、类型不符或 STALE 时兜底 `enabled=false`；
+  - `enabled_path` 为空字符串时不做额外可用性判定，主 `path` 状态有效即视为可用，`enabled_cases` 可为空数组且不参与判定；主 `path` 缺失、类型不符或 STALE 时仍强制不可用；
+  - 出现这两个字段时，`cases[].available` 与 `default.available` 不允许配置（按非法配置处理），`default` 的 `label` / `icon` / `color` 仍可配置；只写其一，或 `enabled_path` 非空但 `enabled_cases` 为空数组按非法配置处理；
   - 配置后 `path` 缺失、类型不符或 STALE 时，显示字段走 `default` / 保留 `config` 默认值，但绑定可用性强制 `false`；
   - 最终可用性 = 权限与连接判定 AND 绑定可用性；不写这两个字段时保持原有 `available` / `default` 规则。
 - 未命中的输出字段保留组件 `config` 默认值；未命中、路径缺失、类型不符、STALE 时使用 `default`；`default` 可省略，缺省时 `available` 默认 `false`，其余字段沿用 `config`。
@@ -389,8 +389,8 @@
   - 单路径 `path` + 有序 `cases`（至少 1 条），按顺序首项命中；`match` 沿用 `eq` / `in` / `gte` / `lte`，多键 AND；
   - 输出 `state`：必填，取值 `off | on | opening | closing`；单路径模式下输出 `enabled`：布尔，case 中可省略，默认 `true`；
   - 可选独立可用性绑定：`enabled_path` + `enabled_cases` 成对出现，字段与匹配规则同第 15 节：
-    - `path` 绑定状态字段（如 `Availability` 的 `.active`），`enabled_path` 绑定可用性字段（如 `.enabled`）；出现这两个字段时 `cases[].enabled` 与 `default.enabled` 不允许配置（按非法配置处理），`default` 仅允许 `{ "state": "off" | "on" }`；只写其一或 `enabled_cases` 为空数组按非法配置处理；
-    - 两者都成功时 `state` 与 `enabled` 独立判定；`path` 缺失、类型不符或 STALE 时 `state` 取 `default.state`（缺省 `off`）且整组 `enabled=false`；`enabled_path` 缺失、类型不符、STALE 或 `enabled_cases` 未命中时 `enabled=false`，`state` 仍按 `path` 评估；
+    - `path` 绑定状态字段（如 `Availability` 的 `.active`），`enabled_path` 绑定可用性字段（如 `.enabled`）；`enabled_path` 允许留空字符串，留空时不做额外可用性限制、`path` 状态有效即可用，`enabled_cases` 可为空数组；出现这两个字段时 `cases[].enabled` 与 `default.enabled` 不允许配置（按非法配置处理），`default` 仅允许 `{ "state": "off" | "on" }`；只写其一，或 `enabled_path` 非空但 `enabled_cases` 为空数组按非法配置处理；
+    - 两者都成功时 `state` 与 `enabled` 独立判定；`path` 缺失、类型不符或 STALE 时 `state` 取 `default.state`（缺省 `off`）且整组 `enabled=false`；`enabled_path` 非空但缺失、类型不符、STALE 或 `enabled_cases` 未命中时 `enabled=false`，`state` 仍按 `path` 评估；`enabled_path` 留空且 `path` 有效时 `enabled=true`；
     - 不写这两个字段时保持单路径规则：`cases[].enabled` 默认 `true`，`default.enabled` 默认 `false`；
   - `default` 可省略；单路径模式缺省隐式等价于 `{ "state": "off", "enabled": false }`，显式提供时 `state` 仅允许 `off | on`、`enabled` 默认 `false`；拆分可用性模式缺省时 `state` 为 `off`，显式提供时只允许 `state`；
   - 单路径模式未命中、路径缺失、类型不符、STALE 时使用 `default`；未知/不可用沿用现有禁用态（保留 `state` 外观 + 统一 `opacity: 0.5`，不可点击）；
@@ -459,7 +459,7 @@
   - `x` / `y`：整数 `>= 0`；
   - `w` / `h`：整数 `>= 1`；
   - 强校验 `x + w <= columns`、`y + h <= rows`；
-  - `w` / `h` 不设额外下限，组件不声明最小尺寸；`w/h >= 1` 均合法，内容按组件自身规则自适应、溢出或占位；
+  - `w` / `h` 不设额外下限，组件不声明最小尺寸；例外：输入组件（`tap` / `hold` / `timed_hold` / `confirm` / `switch`）实际高度 `h × cell_size` 不得小于 `20px`（`E_INPUT_MIN_HEIGHT`，见 `UI_STYLE.md` 3.2.1），其余组件 `w/h >= 1` 均合法，内容按组件自身规则自适应、溢出或占位；
   - 缺少 `placement` 按非法配置处理；导入时越界或非法直接校验报错；已有预设中的坏实例按非法配置显示占位。
 - 允许组件重叠：层级按 `components` 数组顺序，数组靠后的组件在上层。
 

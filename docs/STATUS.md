@@ -1,7 +1,7 @@
 > 类型：状态
 > 权威范围：当前已完成阶段、已验收结果、阻塞项与已确认决策
 > 失效条件：阶段推进、验收结论变化或出现新的阻塞时
-> 最后修改：2026-12-29
+> 最后修改：2026-12-30
 
 # 开发状态
 
@@ -105,15 +105,28 @@
     - 编辑器帮助接入：新建组件选择菜单显示职责与适用/不适用提示；`SchemaForm` 按语义目录与概念条目显示中文字段标题、逐项说明与示例；绑定/动作区域提供折叠说明；`path` / `enabled_path` 改为状态路径选择器（中文标签、类型、单位、当前值、搜索选择与未知路径告警）；测试位于 `web/tests/presetCatalog.test.ts`、`web/tests/pathCatalog.test.ts`、`web/tests/presetValidation.test.ts`、`web/tests/actionCatalog.test.ts`、`web/tests/presetHelpUi.test.ts` 与 `tests/test_path_catalog.py`。
   - 实时动作规格推送：`contracts/v2/messages.schema.json` 新增 `action.specs`（`action_name` / `category` / `holdable`，可选 `game_connection_id`）；服务端在实时游戏连接建立/断开时广播并经 `RealtimeHub` 保存最新快照，新订阅在快照与上下文补发后收到；浏览器新增 `actionSpecs` Store，`BoundInput` 对 `tap` / `confirm` 在 `holdable` 时发送 `hold_ms: 50`，`hold` / `timed_hold` 已知非 holdable 禁用，`switch` 任一动作已知 holdable 禁用；WS 断开/换连接清空规格；
   - 默认预设、使用文档与扩展组件示例（已落地）：
-    - 正式默认预设集合 [`contracts/presets/v1/defaults.json`](../contracts/presets/v1/defaults.json) 覆盖通用只读预设与 8 个内置上下文场景预设，首次启动与「恢复默认」加载整个集合，上下文自动切换直接命中对应场景预设；
+    - 正式默认预设集合 [`contracts/presets/v1/defaults.json`](../contracts/presets/v1/defaults.json) 覆盖通用只读预设「竖屏总览」与 8 个内置上下文场景预设，首次启动与「恢复默认」加载整个集合，上下文自动切换直接命中对应场景预设；默认集合按 16 寸竖屏副屏重排为 16×24 网格 / `cell_size: 60`（组件位于上半屏第 0–11 行，下半屏第 12–23 行留空；覆盖全部 17 个通用组件，含环形 / 分段进度与 hold / timed_hold 测试组件；所有 `switch` 的 `enabled_path` / `enabled_cases` 留空以保持可用），`web/tests/features.test.ts` 同步校验；
     - 使用指南 [`docs/USAGE.md`](USAGE.md) 覆盖启动预检、本机管理、设备配对、面板操作、默认预设、动作安全、编辑与主题、开发者扩展组件与常见排障；
     - 代码级扩展组件示例 `speed_kmh@1`（`web/src/examples/` + `contracts/presets/v1/examples/custom-component.json` + `web/tests/extensionComponent.test.ts`）：注册表新增 `registerComponent` / `unregisterComponent` 与统一扩展组件属性，渲染器动态渲染扩展组件并复用占位/非法配置机制，`main.ts` 启动时注册示例；
+  - UI 样式测试轮（已落地）：
+    - 新增测试专用组件矩阵页 `web/ui-matrix.html`（Vite 测试服务提供，不进入发布版 dist）与 Playwright 用例 `web/e2e/ui-style.spec.ts`：按精确像素渲染全部通用组件、占位、弹框与档位边界用例，自动检查档位、组件外框尺寸、文本越界/裁剪、文本与警示灯重叠、环形圆环边长与中心文字是否显示；
+    - 面板场景覆盖 960×1440 竖屏副屏（含 150% 缩放）、1440×900 / 1920×1080 桌面宽屏、800×1200 移动端与设置抽屉、`cell_size=36` 细网格预设（24×40 网格、开启外边框）与编辑网格；截图与审计 JSON 输出到 `web/test-results/ui-review/`（已忽略），已结合多模态截图走查；
+    - 修复两处真实浏览器布局缺陷：`useElementSize` / `useElementHeight` 改用含 padding / 外边框的布局尺寸（`offsetWidth` / `offsetHeight`）替代 ResizeObserver `contentRect`，修复档位边界（如 44/60/80/120px）在真实浏览器中被扣掉 6–8px 后判档偏小、环形圆环被二次扣除外沿而偏小的问题；`UiProgressCircle` / `UiProgressCircleSegmented` 将中心文字适配测量的 ref 从覆盖整圆的 `.ui-progress-circle__center` 改到实际文字块 `.ui-progress-circle__text`，修复中心文字在所有尺寸下恒被隐藏的问题（135×150 等尺寸现按规范降档显示）；
+    - 规范空白已定稿并落地（2026-12-30，见 `docs/UI_STYLE.md` 3.2.1 / 3.4.5 / 3.5.1 / 3.8.3）：`progress_bar` / `progress_segmented` 高度不足兜底按「压缩间距与内边距（标题区间距、标题区行间距压至 2px，其余到 0）→ 隐藏单位 → 隐藏说明文本」逐级尝试并保持数值与进度条本体可见；输入组件最小实际高度为 `20px`（`micro` 档实际覆盖 `20–23px`），预设校验新增 `E_INPUT_MIN_HEIGHT` 并登记到校验规则目录与共享测试向量，编辑态拖动缩放与新增组件按 `ceil(20 / cell_size)` 格限制最小高度；`value` / `lamp` 溢出兜底在内容区右侧显示 `Bright 50% 派生` 省略号 `…`（`value` 带警示灯时位于警示灯左侧 3px 外）并遮住被裁切文本。
+    - 交互态测试补全与悬停修复（2026-12-30）：`web/e2e/ui-style.spec.ts` 新增交互态用例，覆盖悬停 / 按下 / 禁用悬停、`hold` 图标替换与旋转及移出取消、`timed_hold` 覆盖层推进与 160ms 恢复、`confirm` 倒计时 / 二次确认 / 超时取消、发送中图标变色与成功 / 失败 / 未知结果图标 200ms 反馈时序；测试发现按钮悬停细边提亮因 `--ui-btn-thin` 来自根节点内联变量而无法被同名 CSS 变量覆盖，改为直接覆盖 `::before` 细边颜色并保持 `switch` 左侧粗边状态色不变，已写入 `button.css` 并覆盖切换按钮回归断言；
+    - CI 已接入真实浏览器 E2E 与 UI 样式矩阵（`.github/workflows/ci.yml`）：安装 Playwright Chromium 与 `fonts-noto-cjk`，运行 `npx playwright test`（仅几何与样式断言，不启用截图基线），并上传 `web/test-results/ui-review/` 走查产物；
+    - 按钮纵向布局竖排文本探针（测试用，未改生产布局逻辑）：`web/src/ui/matrix/orientationProbe.ts` **仅评估 auto 判定为纵向布局的按钮**，在相同纵向按钮尺寸 / 档位 / 图标与副文本槽位约束下，模拟文本改为竖排（字步进 = 字号、列宽 = 字号 × 1.1，按可用高度分列）；**只认单列结果**：竖排文本如果触发多列换行，一律不计入更优或修复截断。矩阵页 `?suite=orientationProbe` 对照渲染当前纵向按钮与测试模拟竖排文本，报告输出 `web/test-results/ui-review/orientation-probe.json`。已验证 tap / hold / timed_hold / confirm / switch：此前 80×160「投放干扰弹」等提升字号或 120×200 switch 28→32px 的用例均需 2 列，按单列口径全部排除；当前用例集中没有任何单列竖排能放得下且字号大于横排文本，单列竖排（如 tap 28×69「外部灯」、28×81「锁定目标」）只修复截断、字号不变，不算更优；副文本槽位（HOLD / DELY / CONF / ON）在竖排模拟中仍保留并可见。
   - 真实浏览器 E2E、预设版本迁移框架与连接诊断 / 管理入口增强（已落地）：
     - Playwright 真实浏览器 E2E（`web/playwright.config.ts`、`web/e2e/`）：夹具服务 `web/e2e/server.py` 启动真实面板 / 管理入口 / WebSocket 服务并注入可控合成遥测与 FakeActionTransport；覆盖配对核对码 / 授权期限 / 设备标签 / 权限升降与撤销、8 个上下文自动切换与钉住、设置抽屉缩放 / 主题 / 连接诊断与刷新持久化、编辑模式位移保存 / 撤销重做 / 动作拦截、移动端竖屏常驻栏、动作成功 / 限流 / 失败提示与审计筛选；
     - 预设版本迁移框架（`web/src/presets/schema.ts`）：`migratePreset` 按版本逐级迁移并校验步进结果，高于当前版本或缺步迁移在导入时报 `E_MIGRATION`，补齐迁移链单测与拒绝未知版本基线；
     - 面板连接诊断：设置抽屉汇总遥测连接 / 重连 / 会话权限与到期 / 游戏连接与状态版本 / 快照 / 上下文原因与优先级 / 实时动作规格 / 当前预设与钉住状态；
     - 管理入口增强：批准配对时可选单会话授权期限（60 秒–24 小时，默认取服务端配置，Cookie 有效期跟随本次期限）、活动会话展示设备标签（配对请求 `device_label`，不进入会话契约）、审计接口与页面支持按动作名 / outcome / `client_ref` / limit 筛选；WebSocket 拒绝握手改为接受后以 4401/4403 关闭，使浏览器能识别会话失效并回到配对页；
-  - 剩余：`ifcs_cruise_mode` 实机补测、特化组件与录制管理等按需推进；面向发布版的通用 Agent 知识库与随包校验器待发布打包形态确定后导出（知识库由上述目录与共享向量组装，不做内置 Agent）。
+  - Windows 便携试用包（已落地）：
+    - 产品版本独立为 `server/src/sc_remote/version.py`（当前 `0.1.0-alpha.1`），`run.py --version` 与管理入口 `/api/status` 暴露版本与冻结包标记；`websockets` 移入运行时依赖；
+    - 新增 `server/src/sc_remote/paths.py` 统一源码 / PyInstaller 冻结包资源与数据路径：运行时资源取冻结包 `_internal`，`.env` 与相对录制 / 用户色卡路径相对 exe 同目录，用户色卡默认 `exe 目录/themes/user`；
+    - `tools/build_package.py` 用 `packaging/sc-remote.spec` 生成 PyInstaller onedir 便携包并打包为 `dist/sc-remote-<版本>-win-x64.zip` 与 `.sha256`，附带 `start.bat`、`check.bat`、`README.txt`、`USAGE.md`、`licenses/` 与 `build-info.json`；
+    - `tools/smoke_test_package.py` 对解压后的包执行 `--version`、`--check`、真实启动、面板与管理入口 HTTP、未授权 WebSocket 4401 与口令不泄漏检查；`.github/workflows/release.yml` 在 Windows runner 上手工或 `v*` tag 构建并上传产物；新增 `tests/test_paths.py`；
+  - 剩余：特化组件与录制管理等按需推进（`ifcs_cruise_mode` 的实机行为已在 `sc-data-interface-test` / `sc-data-interface-docs` 项目中记录，不再列为待补测）；面向发布版的通用 Agent 知识库与随包校验器待后续导出（知识库由上述目录与共享向量组装，不做内置 Agent）；真实 Windows 游戏机 / 手机平板触摸 / 长时间运行的 M7 发布验收尚未按清单完成。
 - 本地检查结果：Python 侧 lint、format、mypy strict、pytest 覆盖率门槛全部通过；前端 typecheck、Vitest 与生产构建通过。具体数量与覆盖率以本地命令输出和 CI 为准，不在本文手写。
 
 ## 已确认决策
@@ -133,8 +146,8 @@
 ## 已知缺口 / 未开始
 
 - Phase 1B 实机动作按钮导入已确认可用；完整异常结果码、限流与断线重试场景的实机覆盖可按需补验。
-- Phase 2 前置轨道 A、B 与轨道 C 服务端加载链及前端主题解析/Store 已落地；通用组件 UI（17 个通用组件、界面级弹框与占位）、新预设 schema、组件 manifest/注册表、面板基础渲染、常驻栏（顶部/左侧自适应，左侧可收起/展开）、画布缩放/适配、多预设与上下文自动切换/钉住、编辑模式、正式主题设置界面、实时动作规格推送与 `tap` / `confirm` 的 `holdable` 处理、预设语义目录/状态路径目录/静态动作目录、校验诊断与共享向量、编辑器两层帮助与路径选择器、正式默认预设集合、使用指南与开发者扩展组件示例已实现；剩余特化组件、`ifcs_cruise_mode` 实机补测与发布版 Agent 知识库（待发布打包形态确定）按需推进：按 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`、`docs/UI_STYLE.md` 与 `docs/UI_SCHEMA.md` 实施。
-- 通用输入组件视觉基础规范与交互态已收敛（含禁用透明度、hold / timed_hold / confirm 动效、悬停与键盘焦点细边框、发送中与结果图标反馈）；数值显示（`value`）、进度条（`progress_bar` / `progress_segmented` / `progress_fill`）、环形进度条（`progress_circle` / `progress_circle_segmented`）、数值趋势曲线（`trace`）、状态灯（`lamp`）、静态标题（`title`）、文本（`text`）、图标（`icon`）与分隔线（`line`）视觉规范均已收敛；无有效数据（缺失 / 非数值 / STALE）占位与非法配置 / 未注册组件占位规则已确认（见 `docs/UI_STYLE.md` 3.1.4）。
+- Phase 2 前置轨道 A、B 与轨道 C 服务端加载链及前端主题解析/Store 已落地；通用组件 UI（17 个通用组件、界面级弹框与占位）、新预设 schema、组件 manifest/注册表、面板基础渲染、常驻栏（顶部/左侧自适应，左侧可收起/展开）、画布缩放/适配、多预设与上下文自动切换/钉住、编辑模式、正式主题设置界面、实时动作规格推送与 `tap` / `confirm` 的 `holdable` 处理、预设语义目录/状态路径目录/静态动作目录、校验诊断与共享向量、编辑器两层帮助与路径选择器、正式默认预设集合、使用指南与开发者扩展组件示例已实现；剩余特化组件与发布版 Agent 知识库（待发布打包形态确定）按需推进（`ifcs_cruise_mode` 已不在此列）：按 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`、`docs/UI_STYLE.md` 与 `docs/UI_SCHEMA.md` 实施。
+- 通用输入组件视觉基础规范与交互态已收敛（含禁用透明度、hold / timed_hold / confirm 动效、悬停与键盘焦点细边框、发送中与结果图标反馈）；数值显示（`value`）、进度条（`progress_bar` / `progress_segmented` / `progress_fill`）、环形进度条（`progress_circle` / `progress_circle_segmented`，含 `reverse` 逆向填充与始终显示的前沿 Bright 指示条）、数值趋势曲线（`trace`）、状态灯（`lamp`）、静态标题（`title`）、文本（`text`）、图标（`icon`）与分隔线（`line`）视觉规范均已收敛；无有效数据（缺失 / 非数值 / STALE）占位与非法配置 / 未注册组件占位规则已确认（见 `docs/UI_STYLE.md` 3.1.4）；编辑模式网格边界描边与数值组件表单 / 路径选择器编辑修正已落地。
 - 契约详情规范化缓存已实现，但前端尚无契约详情显示组件；后续按组件契约与用户 UI 方向扩展。
-- `ifcs_cruise_mode` 的 `enabled` / `active` 语义实机补测步骤已整理在父仓库过程文档 `worklog/PLAN_261229_IfcsCruiseFieldwork.md`，待下次进游戏执行。
+- `ifcs_cruise_mode` 的实机行为已在接口测试 / 接口文档相关项目中测试记录，结论已同步到接口文档（`03-Flight.md`、`CHANGES.md`、`fields-registry.md`），父仓库过程计划 `PLAN_261229_IfcsCruiseFieldwork.md` 已结案归档。
 - 录制管理/回放切换、HTTPS/WSS 等后续阶段未开始。
