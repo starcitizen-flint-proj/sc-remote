@@ -1,29 +1,16 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, inject, onBeforeUnmount, onMounted, ref } from "vue";
 
-import type { PocPackSettings, ValueFlipModel } from "./pack-types";
+import type { PartialPackSettings, ValueFlipModel } from "./pack-types";
 
 const props = defineProps<{
   model: ValueFlipModel;
-  settings: PocPackSettings;
+  settings: PartialPackSettings;
   assets: Readonly<Record<string, string>>;
 }>();
 
 const injected = inject<{ readonly value: string } | null>("poc-host-context", null);
 const mounted = ref(false);
-const flipKey = ref(0);
-const previous = ref(props.model.valueText);
-
-watch(
-  () => props.model.valueText,
-  (next) => {
-    if (next !== previous.value) {
-      previous.value = next;
-      flipKey.value += 1;
-    }
-  },
-);
-
 const chars = computed(() => Array.from(props.model.valueText));
 const lampCss = computed(() => {
   if (props.model.lampColor === null) return null;
@@ -47,12 +34,12 @@ const lifecycle = (): Record<string, number> | null => {
 onMounted(() => {
   mounted.value = true;
   const counters = lifecycle();
-  if (counters !== undefined) counters.mounted = (counters.mounted ?? 0) + 1;
+  if (counters !== null) counters.mounted = (counters.mounted ?? 0) + 1;
 });
 
 onBeforeUnmount(() => {
   const counters = lifecycle();
-  if (counters !== undefined) counters.unmounted = (counters.unmounted ?? 0) + 1;
+  if (counters !== null) counters.unmounted = (counters.unmounted ?? 0) + 1;
 });
 </script>
 
@@ -76,7 +63,7 @@ onBeforeUnmount(() => {
   >
     <div class="poc-value__frame">
       <span v-if="model.label" class="poc-value__label">{{ model.label }}</span>
-      <span class="poc-value__digits" :key="flipKey" aria-live="polite">
+      <span class="poc-value__digits" aria-live="polite">
         <span
           v-for="(char, index) in chars"
           :key="`${index}-${char}`"
@@ -116,10 +103,12 @@ onBeforeUnmount(() => {
 
 .poc-value__frame {
   position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
   align-items: center;
-  gap: 0.6em;
+  justify-content: center;
+  gap: 2px 0.6em;
   width: 100%;
   height: 100%;
   padding: 6px 12px;
@@ -148,6 +137,10 @@ onBeforeUnmount(() => {
 }
 
 .poc-value__label {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   overflow: hidden;
   color: var(--sc-base, #b3e5fc);
   font-size: 16px;
@@ -157,6 +150,7 @@ onBeforeUnmount(() => {
 
 .poc-value__digits {
   display: inline-flex;
+  flex: none;
   gap: 2px;
   color: var(--sc-bright, #f4f6f8);
   font-family: "partial-pack-flip", "DejaVu Sans Mono", monospace;
@@ -193,11 +187,13 @@ onBeforeUnmount(() => {
 }
 
 .poc-value__unit {
+  flex: none;
   color: var(--sc-base, #b3e5fc);
   font-size: 18px;
 }
 
 .poc-value__lamp {
+  flex: none;
   width: 8px;
   height: calc(100% - 12px);
   border-radius: 1px;
@@ -216,6 +212,9 @@ onBeforeUnmount(() => {
 }
 
 .poc-value__emblem {
+  position: absolute;
+  left: 10px;
+  bottom: 6px;
   width: 20px;
   height: 20px;
   filter: invert(82%) sepia(13%) saturate(460%) hue-rotate(173deg);
