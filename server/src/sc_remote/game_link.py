@@ -287,6 +287,8 @@ class GrpcGameLink:
                 raise
             except Exception as exc:
                 failure = classify_error(exc)
+                if _rpc_code_name(exc) is None:
+                    self._logger.exception("游戏连接处理异常")
                 if connection_id is not None:
                     self._clear_connection()
                     self._state = "disconnected"
