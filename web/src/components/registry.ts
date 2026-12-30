@@ -3,31 +3,12 @@ import type { Component } from "vue";
 
 import presetSchema from "../../../contracts/presets/v1/preset.schema.json";
 import { type JsonObject, isPlainObject } from "../contracts";
-import {
-  UiConfirm,
-  UiHold,
-  UiIconBlock,
-  UiLamp,
-  UiLine,
-  UiProgressBar,
-  UiProgressCircle,
-  UiProgressCircleSegmented,
-  UiProgressFill,
-  UiProgressSegmented,
-  UiSwitch,
-  UiTap,
-  UiText,
-  UiTimedHold,
-  UiTitle,
-  UiTrace,
-  UiValue,
-} from "../ui";
-
 export interface ComponentManifest {
   id: string;
   version: number;
   title: string;
-  component: Component;
+  /** 仅代码级扩展组件保存 Vue 实现；内置组件外观由默认视图解析器提供。 */
+  component?: Component;
   kind: "display" | "static" | "input";
   supports_action: boolean;
   instanceDef: string;
@@ -70,23 +51,23 @@ export type ComponentResolution =
   | { kind: "invalid_config"; manifest: ComponentManifest; errors: string[] };
 
 const manifestList: ComponentManifest[] = [
-  { id: "title", version: 1, title: "标题", component: UiTitle, kind: "static", supports_action: false, instanceDef: "instTitle", configDef: "titleConfig" },
-  { id: "text", version: 1, title: "文本", component: UiText, kind: "static", supports_action: false, instanceDef: "instText", configDef: "textConfig" },
-  { id: "icon", version: 1, title: "图标", component: UiIconBlock, kind: "static", supports_action: false, instanceDef: "instIcon", configDef: "iconConfig" },
-  { id: "line", version: 1, title: "分隔线", component: UiLine, kind: "static", supports_action: false, instanceDef: "instLine", configDef: "lineConfig" },
-  { id: "value", version: 1, title: "数值", component: UiValue, kind: "display", supports_action: false, instanceDef: "instValue", configDef: "valueConfig" },
-  { id: "progress_bar", version: 1, title: "连续进度条", component: UiProgressBar, kind: "display", supports_action: false, instanceDef: "instProgressBar", configDef: "progressBarConfig" },
-  { id: "progress_segmented", version: 1, title: "分段进度条", component: UiProgressSegmented, kind: "display", supports_action: false, instanceDef: "instProgressSegmented", configDef: "progressSegmentedConfig" },
-  { id: "progress_fill", version: 1, title: "填充条", component: UiProgressFill, kind: "display", supports_action: false, instanceDef: "instProgressFill", configDef: "progressFillConfig" },
-  { id: "progress_circle", version: 1, title: "环形进度条", component: UiProgressCircle, kind: "display", supports_action: false, instanceDef: "instProgressCircle", configDef: "progressCircleConfig" },
-  { id: "progress_circle_segmented", version: 1, title: "分段环形进度条", component: UiProgressCircleSegmented, kind: "display", supports_action: false, instanceDef: "instProgressCircleSegmented", configDef: "progressCircleSegmentedConfig" },
-  { id: "trace", version: 1, title: "趋势曲线", component: UiTrace, kind: "display", supports_action: false, instanceDef: "instTrace", configDef: "traceConfig" },
-  { id: "lamp", version: 1, title: "状态灯", component: UiLamp, kind: "display", supports_action: false, instanceDef: "instLamp", configDef: "lampConfig" },
-  { id: "tap", version: 1, title: "点按按钮", component: UiTap, kind: "input", supports_action: true, instanceDef: "instTap", configDef: "inputConfig" },
-  { id: "hold", version: 1, title: "长按按钮", component: UiHold, kind: "input", supports_action: true, instanceDef: "instHold", configDef: "inputConfig" },
-  { id: "timed_hold", version: 1, title: "定时自锁按钮", component: UiTimedHold, kind: "input", supports_action: true, instanceDef: "instTimedHold", configDef: "inputConfig" },
-  { id: "confirm", version: 1, title: "确认按钮", component: UiConfirm, kind: "input", supports_action: true, instanceDef: "instConfirm", configDef: "inputConfig" },
-  { id: "switch", version: 1, title: "开关", component: UiSwitch, kind: "input", supports_action: true, instanceDef: "instSwitch", configDef: "switchConfig" },
+  { id: "title", version: 1, title: "标题", kind: "static", supports_action: false, instanceDef: "instTitle", configDef: "titleConfig" },
+  { id: "text", version: 1, title: "文本", kind: "static", supports_action: false, instanceDef: "instText", configDef: "textConfig" },
+  { id: "icon", version: 1, title: "图标", kind: "static", supports_action: false, instanceDef: "instIcon", configDef: "iconConfig" },
+  { id: "line", version: 1, title: "分隔线", kind: "static", supports_action: false, instanceDef: "instLine", configDef: "lineConfig" },
+  { id: "value", version: 1, title: "数值", kind: "display", supports_action: false, instanceDef: "instValue", configDef: "valueConfig" },
+  { id: "progress_bar", version: 1, title: "连续进度条", kind: "display", supports_action: false, instanceDef: "instProgressBar", configDef: "progressBarConfig" },
+  { id: "progress_segmented", version: 1, title: "分段进度条", kind: "display", supports_action: false, instanceDef: "instProgressSegmented", configDef: "progressSegmentedConfig" },
+  { id: "progress_fill", version: 1, title: "填充条", kind: "display", supports_action: false, instanceDef: "instProgressFill", configDef: "progressFillConfig" },
+  { id: "progress_circle", version: 1, title: "环形进度条", kind: "display", supports_action: false, instanceDef: "instProgressCircle", configDef: "progressCircleConfig" },
+  { id: "progress_circle_segmented", version: 1, title: "分段环形进度条", kind: "display", supports_action: false, instanceDef: "instProgressCircleSegmented", configDef: "progressCircleSegmentedConfig" },
+  { id: "trace", version: 1, title: "趋势曲线", kind: "display", supports_action: false, instanceDef: "instTrace", configDef: "traceConfig" },
+  { id: "lamp", version: 1, title: "状态灯", kind: "display", supports_action: false, instanceDef: "instLamp", configDef: "lampConfig" },
+  { id: "tap", version: 1, title: "点按按钮", kind: "input", supports_action: true, instanceDef: "instTap", configDef: "inputConfig" },
+  { id: "hold", version: 1, title: "长按按钮", kind: "input", supports_action: true, instanceDef: "instHold", configDef: "inputConfig" },
+  { id: "timed_hold", version: 1, title: "定时自锁按钮", kind: "input", supports_action: true, instanceDef: "instTimedHold", configDef: "inputConfig" },
+  { id: "confirm", version: 1, title: "确认按钮", kind: "input", supports_action: true, instanceDef: "instConfirm", configDef: "inputConfig" },
+  { id: "switch", version: 1, title: "开关", kind: "input", supports_action: true, instanceDef: "instSwitch", configDef: "switchConfig" },
 ];
 
 const ajv = new Ajv2020({ strict: true, allowUnionTypes: true, ownProperties: true });

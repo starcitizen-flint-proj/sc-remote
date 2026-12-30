@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, shallowRef, watch } from "vue";
 
 import { type JsonObject, isPlainObject } from "../contracts";
 import {
@@ -28,6 +28,11 @@ import {
   type UiColorRangeEntry,
 } from "../ui";
 import type { UiTone } from "../ui/tokens";
+import type { ComponentKey, ReadOnlyComponentKey, TraceSample } from "../packs/api/types";
+import { buildReadOnlyModel } from "../packs/core/models";
+import ViewBoundary from "../packs/core/ViewBoundary.vue";
+import { defaultViewResolver } from "../packs/core/resolver-default";
+import { TraceSampler } from "../packs/core/trace";
 import BoundInput from "./BoundInput.vue";
 import BoundTrace from "./BoundTrace.vue";
 import { resolveComponent } from "./registry";
@@ -70,6 +75,59 @@ const cellStyle = computed(() => {
 
 const outerBorder = computed(() => props.style.border);
 const showBackground = computed(() => props.style.background);
+
+const viewKey = computed<ComponentKey>(
+  () => `${props.instance.component}@${props.instance.component_version}` as ComponentKey,
+);
+const defaultView = computed(() => defaultViewResolver.resolve(viewKey.value));
+const traceSampler = new TraceSampler();
+const traceSnapshot = shallowRef<{ samples: readonly TraceSample[]; now: number }>({
+  samples: [],
+  now: Date.now(),
+});
+
+function traceWindowSeconds(): number {
+  const raw = config.value.window_s;
+  return typeof raw === "number" && Number.isFinite(raw) ? raw : 30;
+}
+
+watch(
+  () => props.state,
+  (state) => {
+    if (props.instance.component !== "trace") return;
+    const now = Date.now();
+    const path = typeof binding.value.path === "string" ? binding.value.path : "";
+    const numeric =
+      path.length > 0
+        ? resolveNumberBinding(state, path)
+        : { value: null, stale: false };
+    const windowS = traceWindowSeconds();
+    traceSampler.record(numeric.value, numeric.stale, now, windowS);
+    traceSnapshot.value = { samples: traceSampler.snapshot(now, windowS), now };
+  },
+  { immediate: true },
+);
+
+const readOnlyModel = computed(() => {
+  if (defaultView.value === null) return null;
+  const snapshot = traceSnapshot.value;
+  return buildReadOnlyModel(
+    viewKey.value as ReadOnlyComponentKey,
+    {
+      config: config.value,
+      binding: binding.value,
+      state: props.state,
+      showBackground: showBackground.value,
+      outerBorder: outerBorder.value,
+    },
+    { samples: snapshot.samples, now: snapshot.now },
+  );
+});
+
+const extensionComponent = computed(() => {
+  const resolutionValue = resolution.value;
+  return resolutionValue.kind === "ok" ? (resolutionValue.manifest.component ?? null) : null;
+});
 
 function stringConfig(key: string, fallback = ""): string {
   const value = config.value[key];
@@ -246,7 +304,13 @@ const inputComponentId = computed(() =>
       :identifier="resolution.errors[0] ?? instance.id"
     />
     <template v-else>
-      <UiTitle v-if="instance.component === 'title'" v-bind="titleProps" />
+      <ViewBoundary
+        v-if="defaultView && readOnlyModel"
+        :component="defaultView.component"
+        :model="readOnlyModel"
+        :component-key="viewKey"
+      />
+      <UiTitle v-else-if="instance.component === 'title'" v-bind="titleProps" />
       <UiText v-else-if="instance.component === 'text'" v-bind="textProps" />
       <UiIconBlock v-else-if="instance.component === 'icon'" v-bind="iconProps" />
       <UiLine v-else-if="instance.component === 'line'" v-bind="lineProps" />
@@ -292,7 +356,7 @@ const inputComponentId = computed(() =>
       />
       <component
         v-else
-        :is="resolution.manifest.component"
+        :is="extensionComponent"
         :config="config"
         :binding="binding"
         :action="action"

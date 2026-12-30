@@ -327,6 +327,7 @@ onBeforeUnmount(() => {
             >
               <PresetRenderer
                 :preset="displayedPreset"
+                :preset-key="presetStore.activeId"
                 :state="normalized.state"
                 :editing="editor.editing"
                 :selected-id="editor.selectedId"

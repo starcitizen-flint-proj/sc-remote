@@ -10,6 +10,8 @@ const props = defineProps<{
   state: JsonObject | null;
   editing?: boolean;
   selectedId?: string | null;
+  /** 本地预设身份：切换预设时即使实例 ID 相同也重建实例状态（如 trace 采样历史）。 */
+  presetKey?: string;
 }>();
 
 const canvasStyle = computed(() => ({
@@ -28,7 +30,7 @@ const gridLineStyle = computed(() => {
   <div class="preset-canvas" :class="{ 'preset-canvas--editing': editing }" :style="canvasStyle">
     <ComponentRenderer
       v-for="instance in preset.components"
-      :key="instance.id"
+      :key="`${props.presetKey ?? 'preset'}:${instance.id}:${instance.component}@${instance.component_version}`"
       :instance="instance"
       :state="state"
       :layout="preset.layout"

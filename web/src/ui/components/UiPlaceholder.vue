@@ -11,7 +11,7 @@ import { UI_OUTER_BORDER_COLOR, UI_SURFACE_BACKGROUND } from "../tokens";
  */
 const props = withDefaults(
   defineProps<{
-    kind: "unknown" | "invalid";
+    kind: "unknown" | "invalid" | "error";
     /** 组件 id 或字段 / 错误标识。 */
     identifier?: string;
   }>(),
@@ -26,7 +26,11 @@ const shortText = ref(false);
 let observer: ResizeObserver | null = null;
 let generation = 0;
 
-const shortLabel = computed(() => (props.kind === "unknown" ? "未知组件" : "配置无效"));
+const shortLabel = computed(() => {
+  if (props.kind === "unknown") return "未知组件";
+  if (props.kind === "error") return "组件故障";
+  return "配置无效";
+});
 const fullText = computed(() =>
   props.identifier.length > 0 ? `${shortLabel.value}：${props.identifier}` : shortLabel.value,
 );
