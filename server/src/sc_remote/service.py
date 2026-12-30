@@ -20,6 +20,7 @@ from .sessions import SessionManager, SessionRecord
 from .telemetry import ConnectionClosed, ConnectionOpened, FrameReceived, SourceEvent
 from .themes import load_theme_catalog
 from .timestamps import format_timestamp
+from .ui_packs import load_ui_pack_catalog
 
 
 def utcnow() -> datetime:
@@ -34,6 +35,8 @@ class ServiceOptions:
     max_client_queue: int = 128
     record_path: Path | None = None
     theme_dir: Path | None = None
+    ui_packs_dir: Path | None = None
+    ui_pack_settings_dir: Path | None = None
 
 
 class RemoteService:
@@ -67,6 +70,10 @@ class RemoteService:
         self.sessions.add_state_listener(self._on_session_state)
         self.actions = ActionGuard(self.sessions, now_fn=now_fn)
         self.themes = load_theme_catalog(user_dir=self.options.theme_dir)
+        self.ui_packs = load_ui_pack_catalog(
+            user_dir=self.options.ui_packs_dir,
+            settings_dir=self.options.ui_pack_settings_dir,
+        )
 
     def _on_session_state(self, session: SessionRecord) -> None:
         message = self.sessions.session_state_message(session)

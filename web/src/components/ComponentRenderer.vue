@@ -4,7 +4,7 @@ import { computed, shallowRef, watch } from "vue";
 import { type JsonObject, isPlainObject } from "../contracts";
 import type { ComponentKey, ReadOnlyComponentKey, TraceSample } from "../packs/api/types";
 import { buildReadOnlyModel } from "../packs/core/models";
-import { defaultViewResolver } from "../packs/core/resolver-default";
+import { activeExternalResources, resolveActiveView, resolveBuiltinView } from "../packs/core/activeViews";
 import { TraceSampler } from "../packs/core/trace";
 import ViewBoundary from "../packs/core/ViewBoundary.vue";
 import { resolveNumberBinding } from "../presets/binding";
@@ -55,7 +55,9 @@ const showBackground = computed(() => props.style.background);
 const viewKey = computed<ComponentKey>(
   () => `${props.instance.component}@${props.instance.component_version}` as ComponentKey,
 );
-const defaultView = computed(() => defaultViewResolver.resolve(viewKey.value));
+const activeView = computed(() => resolveActiveView(viewKey.value));
+const builtinView = computed(() => resolveBuiltinView(viewKey.value));
+const externalResources = computed(() => activeExternalResources());
 const traceSampler = new TraceSampler();
 const traceSnapshot = shallowRef<{ samples: readonly TraceSample[]; now: number }>({
   samples: [],
@@ -83,7 +85,12 @@ watch(
 );
 
 const readOnlyModel = computed(() => {
-  if (defaultView.value === null || inputComponentId.value !== null) return null;
+  if (
+    activeView.value === null ||
+    ["tap", "hold", "timed_hold", "confirm", "switch"].includes(props.instance.component)
+  ) {
+    return null;
+  }
   const snapshot = traceSnapshot.value;
   return buildReadOnlyModel(
     viewKey.value as ReadOnlyComponentKey,
@@ -142,12 +149,32 @@ const inputComponentId = computed(() =>
         :instance-id="instance.id"
         :editing="editing ?? false"
       />
-      <ViewBoundary
-        v-else-if="defaultView && readOnlyModel"
-        :component="defaultView.component"
-        :model="readOnlyModel"
-        :component-key="viewKey"
-      />
+      <template v-else-if="activeView && readOnlyModel">
+        <div
+          v-if="activeView.scope"
+          class="ui-pack-scope"
+          :data-sc-ui-pack="activeView.scope"
+        >
+          <ViewBoundary
+            :component="activeView.component"
+            :model="readOnlyModel"
+            :component-key="viewKey"
+            :external="true"
+            :settings="externalResources.settings"
+            :assets="externalResources.assets"
+            :fallback-component="builtinView?.component ?? null"
+            :fallback-model="readOnlyModel"
+          />
+        </div>
+        <ViewBoundary
+          v-else
+          :component="activeView.component"
+          :model="readOnlyModel"
+          :component-key="viewKey"
+          :fallback-component="builtinView?.component ?? null"
+          :fallback-model="readOnlyModel"
+        />
+      </template>
       <component
         v-else-if="extensionComponent"
         :is="extensionComponent"
@@ -180,6 +207,11 @@ const inputComponentId = computed(() =>
 </template>
 
 <style scoped>
+.ui-pack-scope {
+  width: 100%;
+  height: 100%;
+}
+
 .component-cell {
   position: absolute;
   box-sizing: border-box;

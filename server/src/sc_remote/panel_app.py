@@ -90,6 +90,48 @@ def create_panel_app(service: RemoteService, *, static_dir: Path | None = None) 
         response.headers["Cache-Control"] = "no-store"
         return response
 
+    def pack_headers(response: Response, cache_control: str = "private, no-store") -> Response:
+        response.headers["Cache-Control"] = cache_control
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
+
+    @app.get("/api/ui-packs")
+    async def ui_packs(request: Request) -> Response:
+        session = get_session(service, request.cookies.get(SESSION_COOKIE))
+        if session is None:
+            response = error_response("unauthenticated", "会话无效或已失效", status_code=401)
+            return pack_headers(response)
+        return pack_headers(JSONResponse(content=service.ui_packs.as_dict()))
+
+    @app.get("/api/ui-packs/{pack_id}/{revision}/manifest")
+    async def ui_pack_manifest(request: Request, pack_id: str, revision: str) -> Response:
+        session = get_session(service, request.cookies.get(SESSION_COOKIE))
+        if session is None:
+            response = error_response("unauthenticated", "会话无效或已失效", status_code=401)
+            return pack_headers(response)
+        pack = service.ui_packs.get(pack_id, revision)
+        if pack is None:
+            response = error_response("not_found", "外观包不存在或修订已失效", status_code=404)
+            return pack_headers(response)
+        return pack_headers(JSONResponse(content=pack.manifest_payload()))
+
+    @app.get("/api/ui-packs/{pack_id}/{revision}/assets/{asset_path:path}")
+    async def ui_pack_asset(
+        request: Request, pack_id: str, revision: str, asset_path: str
+    ) -> Response:
+        session = get_session(service, request.cookies.get(SESSION_COOKIE))
+        if session is None:
+            response = error_response("unauthenticated", "会话无效或已失效", status_code=401)
+            return pack_headers(response)
+        pack = service.ui_packs.get(pack_id, revision)
+        if pack is None:
+            return pack_headers(Response(status_code=404, content=b""))
+        found = pack.asset(asset_path)
+        if found is None:
+            return pack_headers(Response(status_code=404, content=b""))
+        content, media_type = found
+        return pack_headers(Response(content=content, media_type=media_type))
+
     @app.post("/api/pair/request")
     async def pair_request(request: Request) -> Response:
         if not panel_origin_allowed(service.access, request.headers.get("origin")):

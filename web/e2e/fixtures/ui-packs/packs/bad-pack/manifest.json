@@ -1,0 +1,1 @@
+{ "api_version": 1, "id": "bad-pack", "name": "损坏包", "version": "1.0.0", "entry": "missing.js", "components": ["value@1"], "vue": "^3.5.0" }

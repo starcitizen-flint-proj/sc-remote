@@ -5,11 +5,14 @@ import type { ComponentKey } from "../api/types";
 export interface ViewLayer {
   readonly name: string;
   readonly views: Partial<Record<ComponentKey, Component>>;
+  /** 外部包样式作用域标识，如 `poc-pack@1.0.0`；内置层为空。 */
+  readonly scope?: string;
 }
 
 export interface ResolvedView {
   readonly component: Component;
   readonly layer: string;
+  readonly scope?: string;
 }
 
 /**
@@ -26,7 +29,11 @@ export class ViewResolver {
   resolve(key: ComponentKey): ResolvedView | null {
     for (const layer of this.layers) {
       const component = layer.views[key];
-      if (component !== undefined) return { component, layer: layer.name };
+      if (component !== undefined) {
+        return layer.scope !== undefined
+          ? { component, layer: layer.name, scope: layer.scope }
+          : { component, layer: layer.name };
+      }
     }
     return null;
   }

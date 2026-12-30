@@ -18,6 +18,7 @@ from .panel_app import create_panel_app
 from .paths import web_dist_dir
 from .service import RemoteService, ServiceOptions
 from .themes import ThemeCatalogError, load_theme_catalog
+from .ui_packs import UiPackCatalogError, load_ui_pack_catalog
 
 LOOPBACK_HOST = "127.0.0.1"
 LAN_BIND_HOST = "0.0.0.0"
@@ -173,6 +174,21 @@ def preflight_report(settings: ServerSettings) -> tuple[bool, list[str]]:
     else:
         skipped = f"，跳过 {len(catalog.skipped)} 个无效用户色卡" if catalog.skipped else ""
         lines.append(f"主题色卡：{len(catalog.palettes)} 个可用{skipped}")
+    try:
+        pack_catalog = load_ui_pack_catalog(
+            user_dir=settings.ui_packs_dir,
+            settings_dir=settings.ui_pack_settings_dir,
+        )
+    except UiPackCatalogError as exc:
+        lines.append(f"组件外观包：加载失败（{exc}）")
+        ok = False
+    else:
+        skipped_packs = f"，跳过 {len(pack_catalog.skipped)} 个包" if pack_catalog.skipped else ""
+        lines.append(f"组件外观包：{len(pack_catalog.packs)} 个可用{skipped_packs}")
+        for item in pack_catalog.skipped:
+            lines.append(f"外观包跳过：{item.name}（{item.reason}）")
+        for pack_id, warning in pack_catalog.warnings():
+            lines.append(f"外观包参数告警：{pack_id}: {warning}")
     return ok, lines
 
 
@@ -186,6 +202,8 @@ def build_runtime(settings: ServerSettings) -> tuple[RemoteService, FastAPI, Fas
             max_client_queue=settings.max_client_queue,
             record_path=settings.record_path,
             theme_dir=settings.theme_dir,
+            ui_packs_dir=settings.ui_packs_dir,
+            ui_pack_settings_dir=settings.ui_pack_settings_dir,
         )
     )
     panel_app = create_panel_app(service, static_dir=web_dist_dir())

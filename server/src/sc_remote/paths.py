@@ -40,6 +40,22 @@ def themes_v1_dir() -> Path:
     return bundle_root() / "themes" / "v1"
 
 
+def ui_packs_v1_dir() -> Path:
+    return bundle_root() / "contracts" / "ui-packs" / "v1"
+
+
+def ui_pack_schema_path() -> Path:
+    return ui_packs_v1_dir() / "pack.schema.json"
+
+
+def default_user_ui_packs_dir() -> Path:
+    return app_root() / "ui-packs"
+
+
+def default_ui_pack_settings_dir() -> Path:
+    return app_root() / "ui-pack-settings"
+
+
 def default_user_theme_dir() -> Path:
     return app_root() / "themes" / "user"
 

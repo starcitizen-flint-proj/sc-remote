@@ -1,0 +1,11 @@
+{
+  "api_version": 1,
+  "id": "other-pack",
+  "name": "另一个外观包",
+  "version": "1.0.0",
+  "entry": "pack.js",
+  "styles": ["pack.css"],
+  "assets": [],
+  "components": ["value@1"],
+  "vue": "^3.5.0"
+}

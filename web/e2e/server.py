@@ -8,8 +8,11 @@ FakeActionTransport，供 Playwright 在完整浏览器中验证配对、默认�
 from __future__ import annotations
 
 import asyncio
+import atexit
 import os
+import shutil
 import sys
+import tempfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -32,6 +35,18 @@ PANEL_PORT = int(os.environ.get("SC_REMOTE_E2E_PANEL_PORT", "8875"))
 ADMIN_PORT = int(os.environ.get("SC_REMOTE_E2E_ADMIN_PORT", "8876"))
 CONTROL_PORT = int(os.environ.get("SC_REMOTE_E2E_CONTROL_PORT", "8877"))
 WEB_DIST = ROOT / "web" / "dist"
+UI_PACK_FIXTURE_ROOT = ROOT / "web" / "e2e" / "fixtures" / "ui-packs"
+
+
+def prepare_ui_pack_fixture_dirs() -> tuple[Path, Path]:
+    base = Path(tempfile.mkdtemp(prefix="sc-remote-e2e-ui-packs-"))
+    packs = base / "packs"
+    settings = base / "settings"
+    shutil.copytree(UI_PACK_FIXTURE_ROOT / "packs", packs)
+    shutil.copytree(UI_PACK_FIXTURE_ROOT / "settings", settings)
+    atexit.register(shutil.rmtree, base, ignore_errors=True)
+    return packs, settings
+
 
 START_TIME = datetime(2026, 12, 20, 0, 0, 0, tzinfo=UTC)
 
@@ -220,6 +235,7 @@ def build_frame(scenario: str, sequence: int, speed: float) -> dict[str, Any]:
 
 class E2EHarness:
     def __init__(self) -> None:
+        ui_packs_dir, ui_pack_settings_dir = prepare_ui_pack_fixture_dirs()
         options = ServiceOptions(
             listeners=ListenerSettings(
                 panel_host="127.0.0.1",
@@ -230,6 +246,8 @@ class E2EHarness:
             ),
             session_ttl_seconds=8 * 3600,
             pairing_window_seconds=120,
+            ui_packs_dir=ui_packs_dir,
+            ui_pack_settings_dir=ui_pack_settings_dir,
         )
         self.clock = datetime.now(UTC)
         self.service = RemoteService(options=options, now_fn=lambda: self.clock)

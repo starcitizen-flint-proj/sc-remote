@@ -57,6 +57,8 @@ class ServerSettings:
     lan_hosts: tuple[str, ...] = ()
     record_path: Path | None = None
     theme_dir: Path | None = None
+    ui_packs_dir: Path | None = None
+    ui_pack_settings_dir: Path | None = None
     session_ttl_seconds: int = 8 * 3600
     pairing_window_seconds: int = 120
     max_client_queue: int = 128
@@ -137,6 +139,10 @@ def load_settings(
     data_base = app_root() if is_frozen() else Path.cwd()
     record_path = _resolve_optional_path(merged.get("SC_REMOTE_RECORD_PATH", ""), data_base)
     theme_dir = _resolve_optional_path(merged.get("SC_REMOTE_THEME_DIR", ""), data_base)
+    ui_packs_dir = _resolve_optional_path(merged.get("SC_REMOTE_UI_PACKS_DIR", ""), data_base)
+    ui_pack_settings_dir = _resolve_optional_path(
+        merged.get("SC_REMOTE_UI_PACK_SETTINGS_DIR", ""), data_base
+    )
 
     endpoint = merged.get("SC_REMOTE_GAME_ENDPOINT", "127.0.0.1:2942").strip()
     if not endpoint:
@@ -152,6 +158,8 @@ def load_settings(
         lan_hosts=lan_hosts,
         record_path=record_path,
         theme_dir=theme_dir,
+        ui_packs_dir=ui_packs_dir,
+        ui_pack_settings_dir=ui_pack_settings_dir,
         session_ttl_seconds=_env_int(merged, "SC_REMOTE_SESSION_TTL_SECONDS", 8 * 3600),
         pairing_window_seconds=_env_int(merged, "SC_REMOTE_PAIRING_WINDOW_SECONDS", 120),
         max_client_queue=_env_int(merged, "SC_REMOTE_MAX_CLIENT_QUEUE", 128),

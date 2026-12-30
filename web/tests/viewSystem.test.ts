@@ -102,6 +102,48 @@ describe("P1 视图解析器与错误边界", () => {
     expect(wrapper.find(".ok-view").text()).toBe("恢复");
     expect(wrapper.text()).not.toContain("组件故障");
   });
+
+  it("外部视图失败回退一次内置视图；内置也失败时显示故障占位", async () => {
+    const broken = defineComponent({
+      setup() {
+        throw new Error("external boom");
+      },
+      render: () => null,
+    });
+    const builtin = defineComponent({
+      props: ["model"],
+      render() {
+        return h("div", { class: "builtin-fallback" }, (this.model as { label?: string }).label ?? "");
+      },
+    });
+    const fallback = mount(ViewBoundary, {
+      props: {
+        component: broken,
+        model: { label: "回退内容" },
+        componentKey: "value@1",
+        external: true,
+        fallbackComponent: builtin,
+        fallbackModel: { label: "回退内容" },
+      },
+    });
+    await flushPromises();
+    expect(fallback.find(".builtin-fallback").text()).toBe("回退内容");
+    expect(fallback.emitted("failed")).toEqual([["value@1"]]);
+
+    const bothBroken = mount(ViewBoundary, {
+      props: {
+        component: broken,
+        model: {},
+        componentKey: "value@1",
+        external: true,
+        fallbackComponent: broken,
+        fallbackModel: {},
+      },
+    });
+    await flushPromises();
+    expect(bothBroken.text()).toContain("组件故障");
+    expect(bothBroken.text()).toContain("value@1");
+  });
 });
 
 describe("P1 只读视图模型构造", () => {

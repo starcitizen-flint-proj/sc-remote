@@ -160,3 +160,11 @@ export function isInputFeedbackResult(value: unknown): value is InputFeedbackRes
     value === "unknown"
   );
 }
+
+export interface InputModelByKind {
+  tap: TapViewModel;
+  hold: HoldViewModel;
+  timed_hold: TimedHoldViewModel;
+  confirm: ConfirmViewModel;
+  switch: SwitchViewModel;
+}

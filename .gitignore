@@ -41,8 +41,10 @@ htmlcov/
 *.pem
 *.key
 
-# ---- 用户主题色卡 ----
+# ---- 用户主题色卡与外观包 ----
 themes/user/
+/ui-packs/
+/ui-pack-settings/
 
 # ---- 日志 / 临时文件 ----
 *.log

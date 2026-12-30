@@ -18,6 +18,7 @@ import { useNormalizedState } from "../stores/normalizedState";
 import { usePresetStore } from "../stores/preset";
 import { useSessionStore } from "../stores/session";
 import { useThemeStore } from "../stores/theme";
+import { useUiPackStore } from "../stores/uiPack";
 import { buildNaiveThemeOverrides } from "../themes/naive";
 
 const router = useRouter();
@@ -28,6 +29,7 @@ const context = useContextStore();
 const presetStore = usePresetStore();
 const editor = useEditorStore();
 const theme = useThemeStore();
+const uiPack = useUiPackStore();
 const canvas = useCanvasStore();
 
 const railEl = ref<HTMLElement | null>(null);
@@ -270,6 +272,7 @@ onMounted(async () => {
   }
   connection.connect();
   void theme.loadCatalog();
+  void uiPack.activateForPage();
   updateRailPlacement();
   await nextTick();
   measureAll();
@@ -288,6 +291,13 @@ onMounted(async () => {
 });
 
 watch(
+  () => uiPack.ready,
+  (ready) => {
+    if (ready) void nextTick(() => measureAll());
+  },
+);
+
+watch(
   () => connection.sessionInvalid,
   (invalid) => {
     if (invalid) void router.replace({ name: "pair" });
@@ -296,6 +306,7 @@ watch(
 
 onBeforeUnmount(() => {
   connection.disconnect();
+  uiPack.release();
   railObserver?.disconnect();
   viewportObserver?.disconnect();
   window.removeEventListener("resize", handleResize);
@@ -319,7 +330,7 @@ onBeforeUnmount(() => {
 
       <div class="panel-shell__body">
         <div ref="viewportEl" class="panel-shell__canvas" data-testid="canvas-viewport">
-          <div class="panel-shell__stage" :style="stageStyle">
+          <div v-if="uiPack.ready" class="panel-shell__stage" :style="stageStyle">
             <div
               class="panel-shell__content"
               :style="contentStyle"
@@ -334,10 +345,35 @@ onBeforeUnmount(() => {
               />
             </div>
           </div>
+          <div
+            v-else
+            class="panel-shell__pack-loading"
+            data-testid="ui-pack-loading"
+            role="status"
+          >
+            组件外观包加载中…
+          </div>
         </div>
         <PanelEditorDrawer v-if="editor.editing" />
         <div v-if="presetStore.notice" class="panel-shell__notice" role="status">
           {{ presetStore.notice.text }}
+        </div>
+        <div
+          v-if="uiPack.fallbackNotice"
+          class="panel-shell__notice panel-shell__notice--pack"
+          role="status"
+          data-testid="ui-pack-fallback-notice"
+        >
+          {{ uiPack.fallbackNotice }}
+          <button
+            type="button"
+            class="panel-shell__notice-close"
+            aria-label="关闭外观包提示"
+            data-testid="ui-pack-notice-dismiss"
+            @click="uiPack.dismissFallbackNotice()"
+          >
+            关闭
+          </button>
         </div>
         <PanelSettingsDrawer :open="settingsOpen" @close="settingsOpen = false" />
         <PanelNotices />
@@ -398,6 +434,28 @@ onBeforeUnmount(() => {
   top: 0;
   left: 0;
   transform-origin: top left;
+}
+
+.panel-shell__pack-loading {
+  margin: auto;
+  color: var(--sc-muted);
+  font-size: 0.9rem;
+}
+
+.panel-shell__notice--pack {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-shell__notice-close {
+  padding: 2px 8px;
+  border: 1px solid var(--sc-border);
+  background: var(--sc-bg);
+  color: var(--sc-text);
+  font: inherit;
+  cursor: pointer;
 }
 
 .panel-shell__notice {

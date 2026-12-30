@@ -28,7 +28,7 @@ import {
   type InputBaseParams,
   type InputViewModel,
 } from "../packs/core/inputModels";
-import { defaultViewResolver } from "../packs/core/resolver-default";
+import { activeExternalResources, resolveActiveView, resolveBuiltinView } from "../packs/core/activeViews";
 import ViewBoundary from "../packs/core/ViewBoundary.vue";
 import {
   isPresetColor,
@@ -354,7 +354,9 @@ const baseParams = computed<InputBaseParams>(() => ({
 }));
 
 const viewKey = computed<ComponentKey>(() => `${props.componentId}@1` as ComponentKey);
-const resolvedView = computed(() => defaultViewResolver.resolve(viewKey.value));
+const resolvedView = computed(() => resolveActiveView(viewKey.value));
+const builtinView = computed(() => resolveBuiltinView(viewKey.value));
+const externalResources = computed(() => activeExternalResources());
 const inputModel = computed<InputViewModel | null>(() => {
   const base = baseParams.value;
   const snap = snapshot.value;
@@ -388,11 +390,30 @@ function handleViewFailed(): void {
 
 <template>
   <div class="bound-input" :data-testid="`action-${instanceId}`">
+    <div
+      v-if="resolvedView && inputModel && resolvedView.scope"
+      class="ui-pack-scope"
+      :data-sc-ui-pack="resolvedView.scope"
+    >
+      <ViewBoundary
+        :component="resolvedView.component"
+        :model="inputModel"
+        :component-key="viewKey"
+        :external="true"
+        :settings="externalResources.settings"
+        :assets="externalResources.assets"
+        :fallback-component="builtinView?.component ?? null"
+        :fallback-model="inputModel"
+        @failed="handleViewFailed"
+      />
+    </div>
     <ViewBoundary
-      v-if="resolvedView && inputModel"
+      v-else-if="resolvedView && inputModel"
       :component="resolvedView.component"
       :model="inputModel"
       :component-key="viewKey"
+      :fallback-component="builtinView?.component ?? null"
+      :fallback-model="inputModel"
       @failed="handleViewFailed"
     />
     <UiPlaceholder v-else kind="error" :identifier="viewKey" />
@@ -400,6 +421,11 @@ function handleViewFailed(): void {
 </template>
 
 <style scoped>
+.ui-pack-scope {
+  width: 100%;
+  height: 100%;
+}
+
 .bound-input {
   position: relative;
   width: 100%;

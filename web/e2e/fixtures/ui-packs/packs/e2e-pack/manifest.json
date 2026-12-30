@@ -1,0 +1,14 @@
+{
+  "api_version": 1,
+  "id": "e2e-pack",
+  "name": "E2E 外观包",
+  "version": "1.0.0",
+  "entry": "pack.js",
+  "styles": ["pack.css"],
+  "assets": ["assets/emblem.svg"],
+  "components": ["value@1"],
+  "vue": "^3.5.0",
+  "settings": {
+    "glow": { "type": "number", "default": 0.5, "min": 0, "max": 1 }
+  }
+}

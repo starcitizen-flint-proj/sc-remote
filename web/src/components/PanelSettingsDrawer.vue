@@ -10,6 +10,7 @@ import { useNormalizedState } from "../stores/normalizedState";
 import { usePresetStore } from "../stores/preset";
 import { useSessionStore } from "../stores/session";
 import { useThemeStore } from "../stores/theme";
+import { useUiPackStore } from "../stores/uiPack";
 import type { ThemePalette, ThemeSlotName } from "../themes/types";
 
 const props = defineProps<{
@@ -23,6 +24,7 @@ const emit = defineEmits<{
 const canvas = useCanvasStore();
 const presetStore = usePresetStore();
 const theme = useThemeStore();
+const uiPack = useUiPackStore();
 const connection = useRemoteConnection();
 const context = useContextStore();
 const actionSpecs = useActionSpecsStore();
@@ -45,6 +47,7 @@ watch(
   () => props.open,
   (open) => {
     if (open && theme.catalog === null && !theme.loading) void theme.loadCatalog();
+    if (open && uiPack.catalog === null && !uiPack.catalogLoading) void uiPack.loadCatalog();
   },
   { immediate: true },
 );
@@ -116,6 +119,57 @@ const diagnostics = computed(() => {
     pinned: presetStore.pinned ? "已钉住" : "自动",
   };
 });
+
+const packOptions = computed(() => {
+  const options = [
+    {
+      value: "builtin:default",
+      label: "内置默认（builtin:default）",
+      active:
+        uiPack.activeSelection.source === "builtin" && uiPack.activeSelection.id === "default",
+    },
+  ];
+  const visibleIds = new Set<string>();
+  for (const pack of uiPack.catalog?.packs ?? []) {
+    visibleIds.add(pack.id);
+    options.push({
+      value: `external:${pack.id}`,
+      label: `${pack.name}（external:${pack.id} · v${pack.version}）`,
+      active:
+        uiPack.activeSelection.source === "external" && uiPack.activeSelection.id === pack.id,
+    });
+  }
+  if (
+    uiPack.savedSelection.source === "external" &&
+    !visibleIds.has(uiPack.savedSelection.id)
+  ) {
+    options.push({
+      value: `external:${uiPack.savedSelection.id}`,
+      label: `external:${uiPack.savedSelection.id}（不可用或未加载）`,
+      active: false,
+    });
+  }
+  return options;
+});
+
+const selectedPackKey = computed(
+  () => `${uiPack.savedSelection.source}:${uiPack.savedSelection.id}`,
+);
+
+function onSelectPack(event: Event): void {
+  const select = event.target as HTMLSelectElement;
+  if (!uiPack.selectByKey(select.value)) {
+    select.value = selectedPackKey.value;
+  }
+}
+
+function reloadPage(): void {
+  if (typeof window !== "undefined") window.location.reload();
+}
+
+function restoreBuiltin(): void {
+  if (uiPack.restoreBuiltinSelection()) reloadPage();
+}
 
 async function onPresetFile(event: Event): Promise<void> {
   const input = event.target as HTMLInputElement;
@@ -244,6 +298,80 @@ function deleteCurrent(): void {
         </p>
         <p v-if="theme.loading" class="panel-drawer__hint">主题目录加载中…</p>
         <p v-if="theme.error" class="panel-drawer__error" role="alert">{{ theme.error }}</p>
+      </section>
+
+      <section class="panel-drawer__section" data-testid="ui-pack-settings">
+        <h3>组件外观包</h3>
+        <p class="panel-drawer__hint">
+          当前生效：<span data-testid="ui-pack-active">{{ uiPack.activeLabel }}</span>
+        </p>
+        <label class="panel-drawer__field">
+          <span>设备外观包</span>
+          <select
+            class="panel-drawer__select"
+            aria-label="组件外观包"
+            data-testid="ui-pack-select"
+            :value="selectedPackKey"
+            :disabled="uiPack.catalogLoading && uiPack.catalog === null"
+            @change="onSelectPack"
+          >
+            <option v-for="option in packOptions" :key="option.value" :value="option.value">
+              {{ option.label }}{{ option.active ? " · 当前生效" : "" }}
+            </option>
+          </select>
+        </label>
+        <p v-if="uiPack.forcedBuiltin" class="panel-drawer__hint" data-testid="ui-pack-forced">
+          当前页面已强制使用内置外观（?ui-pack=builtin）。
+        </p>
+        <p v-if="uiPack.catalogLoading && uiPack.catalog === null" class="panel-drawer__hint">
+          外观包目录加载中…
+        </p>
+        <p
+          v-if="uiPack.catalogError"
+          class="panel-drawer__error"
+          role="alert"
+          data-testid="ui-pack-catalog-error"
+        >
+          {{ uiPack.catalogError }}（未更改当前选择）
+        </p>
+        <p
+          v-if="!uiPack.savedExternalAvailable"
+          class="panel-drawer__error"
+          role="alert"
+          data-testid="ui-pack-saved-unavailable"
+        >
+          已保存的选择不可用，当前使用内置外观。
+        </p>
+        <p
+          v-if="uiPack.storageError"
+          class="panel-drawer__error"
+          role="alert"
+          data-testid="ui-pack-storage-error"
+        >
+          {{ uiPack.storageError }}
+        </p>
+        <div v-if="uiPack.reloadRequired" class="panel-drawer__row" data-testid="ui-pack-reload-hint">
+          <span class="panel-drawer__hint">已保存，刷新页面后生效。</span>
+          <button
+            type="button"
+            class="panel-drawer__button"
+            data-testid="ui-pack-refresh"
+            @click="reloadPage"
+          >
+            立即刷新
+          </button>
+          <button
+            type="button"
+            class="panel-drawer__button"
+            data-testid="ui-pack-restore"
+            @click="restoreBuiltin"
+          >
+            恢复内置
+          </button>
+        </div>
+        <p v-else class="panel-drawer__hint">
+          切换已安装外观包后刷新页面生效；本页不加载未选中的包。
+        </p>
       </section>
 
       <section class="panel-drawer__section">
