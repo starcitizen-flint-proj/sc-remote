@@ -1,63 +1,439 @@
 {
   "schema_version": 1,
-  "name": "默认只读面板",
-  "description": "合成示例：只读显示组件与状态绑定，不包含任何动作绑定。",
+  "name": "竖屏总览",
+  "description": "16 寸竖屏布局（上半屏组件、下半屏留空）：通用只读总览，无动作绑定，未匹配上下文时的回退页。",
   "style": {
     "border": false,
     "background": true
   },
   "layout": {
     "type": "grid",
-    "columns": 12,
-    "rows": 6,
-    "cell_size": 48
+    "columns": 16,
+    "rows": 24,
+    "cell_size": 60
   },
   "components": [
     {
-      "id": "speed",
-      "component": "value",
+      "id": "page-title",
+      "component": "title",
       "component_version": 1,
-      "placement": { "x": 0, "y": 0, "w": 4, "h": 2 },
-      "config": { "label": "速度", "unit": "m/s", "precision": 1 },
-      "binding": { "path": "vehicle.flight.instruments.speed" }
-    },
-    {
-      "id": "hydrogen",
-      "component": "progress_bar",
-      "component_version": 1,
-      "placement": { "x": 4, "y": 0, "w": 4, "h": 2 },
-      "config": { "label": "氢燃料", "show_percentage": true },
-      "binding": { "path": "vehicle.flight.instruments.hydrogen_fuel" }
+      "placement": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 1
+      },
+      "config": {
+        "content": "竖屏总览",
+        "align": "left",
+        "color": "Bright"
+      }
     },
     {
       "id": "game-state",
       "component": "lamp",
       "component_version": 1,
-      "placement": { "x": 8, "y": 0, "w": 4, "h": 2 },
-      "config": { "content": "游戏状态", "color": "Base" },
+      "placement": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 1
+      },
+      "config": {
+        "content": "游戏状态",
+        "color": "Base"
+      },
       "binding": {
         "path": "game.state",
         "cases": [
-          { "match": { "in": ["GAME_STATE_IN_GAME"] }, "hint": "游戏内", "color": "Positive" },
-          { "match": { "in": ["GAME_STATE_FRONT_END"] }, "hint": "主菜单", "color": "Base" },
-          { "match": { "in": ["GAME_STATE_LOADING"] }, "hint": "加载中", "color": "Moderate" }
+          {
+            "match": {
+              "in": [
+                "GAME_STATE_IN_GAME"
+              ]
+            },
+            "hint": "游戏内",
+            "color": "Positive"
+          },
+          {
+            "match": {
+              "in": [
+                "GAME_STATE_FRONT_END"
+              ]
+            },
+            "hint": "主菜单",
+            "color": "Base"
+          },
+          {
+            "match": {
+              "in": [
+                "GAME_STATE_LOADING"
+              ]
+            },
+            "hint": "加载中",
+            "color": "Moderate"
+          }
         ],
-        "default": { "hint": "--", "color": "Disabled" }
+        "default": {
+          "hint": "--",
+          "color": "Disabled"
+        }
+      }
+    },
+    {
+      "id": "menu-open",
+      "component": "lamp",
+      "component_version": 1,
+      "placement": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 1
+      },
+      "config": {
+        "content": "游戏菜单",
+        "color": "Base"
+      },
+      "binding": {
+        "path": "game.menu_open",
+        "cases": [
+          {
+            "match": {
+              "eq": true
+            },
+            "hint": "已打开",
+            "color": "Moderate"
+          },
+          {
+            "match": {
+              "eq": false
+            },
+            "hint": "已关闭",
+            "color": "Base"
+          }
+        ],
+        "default": {
+          "hint": "--",
+          "color": "Disabled"
+        }
+      }
+    },
+    {
+      "id": "speed",
+      "component": "value",
+      "component_version": 1,
+      "placement": {
+        "x": 0,
+        "y": 1,
+        "w": 4,
+        "h": 3
+      },
+      "config": {
+        "label": "速度",
+        "precision": 1,
+        "unit": "m/s"
+      },
+      "binding": {
+        "path": "vehicle.flight.instruments.speed"
+      }
+    },
+    {
+      "id": "altitude",
+      "component": "value",
+      "component_version": 1,
+      "placement": {
+        "x": 4,
+        "y": 1,
+        "w": 4,
+        "h": 3
+      },
+      "config": {
+        "label": "高度",
+        "precision": 0,
+        "unit": "m"
+      },
+      "binding": {
+        "path": "vehicle.flight.instruments.altitude"
+      }
+    },
+    {
+      "id": "fps",
+      "component": "value",
+      "component_version": 1,
+      "placement": {
+        "x": 8,
+        "y": 1,
+        "w": 4,
+        "h": 3
+      },
+      "config": {
+        "label": "帧率",
+        "precision": 0,
+        "unit": "fps"
+      },
+      "binding": {
+        "path": "game.debug.fps"
+      }
+    },
+    {
+      "id": "ping",
+      "component": "value",
+      "component_version": 1,
+      "placement": {
+        "x": 12,
+        "y": 1,
+        "w": 4,
+        "h": 3
+      },
+      "config": {
+        "label": "网络延迟",
+        "precision": 0,
+        "unit": "ms"
+      },
+      "binding": {
+        "path": "game.debug.network.ping_ms"
+      }
+    },
+    {
+      "id": "hydrogen-fuel",
+      "component": "progress_bar",
+      "component_version": 1,
+      "placement": {
+        "x": 0,
+        "y": 4,
+        "w": 5,
+        "h": 2
+      },
+      "config": {
+        "label": "氢燃料",
+        "min": 0,
+        "max": 1,
+        "show_percentage": true,
+        "color_range": [
+          {
+            "color": "Critical",
+            "value": 0.2
+          },
+          {
+            "color": "Positive",
+            "value": 0.5
+          }
+        ]
+      },
+      "binding": {
+        "path": "vehicle.flight.instruments.hydrogen_fuel"
+      }
+    },
+    {
+      "id": "quantum-fuel",
+      "component": "progress_bar",
+      "component_version": 1,
+      "placement": {
+        "x": 5,
+        "y": 4,
+        "w": 5,
+        "h": 2
+      },
+      "config": {
+        "label": "量子燃料",
+        "min": 0,
+        "max": 1,
+        "show_percentage": true,
+        "color_range": [
+          {
+            "color": "Critical",
+            "value": 0.2
+          },
+          {
+            "color": "Positive",
+            "value": 0.5
+          }
+        ]
+      },
+      "binding": {
+        "path": "vehicle.flight.instruments.quantum_fuel"
+      }
+    },
+    {
+      "id": "boost-reserves",
+      "component": "progress_bar",
+      "component_version": 1,
+      "placement": {
+        "x": 10,
+        "y": 4,
+        "w": 6,
+        "h": 2
+      },
+      "config": {
+        "label": "助推储备",
+        "min": 0,
+        "max": 1,
+        "show_percentage": true,
+        "color_range": [
+          {
+            "color": "Critical",
+            "value": 0.2
+          },
+          {
+            "color": "Positive",
+            "value": 0.5
+          }
+        ]
+      },
+      "binding": {
+        "path": "vehicle.flight.instruments.boost.reserves"
+      }
+    },
+    {
+      "id": "master-mode",
+      "component": "lamp",
+      "component_version": 1,
+      "placement": {
+        "x": 0,
+        "y": 6,
+        "w": 8,
+        "h": 2
+      },
+      "config": {
+        "content": "主模式就绪",
+        "color": "Base"
+      },
+      "binding": {
+        "path": "vehicle.master_mode.spooled",
+        "cases": [
+          {
+            "match": {
+              "eq": true
+            },
+            "hint": "就绪",
+            "color": "Positive"
+          },
+          {
+            "match": {
+              "eq": false
+            },
+            "hint": "未就绪",
+            "color": "Moderate"
+          }
+        ],
+        "default": {
+          "hint": "--",
+          "color": "Disabled"
+        }
       }
     },
     {
       "id": "landed",
       "component": "lamp",
       "component_version": 1,
-      "placement": { "x": 0, "y": 2, "w": 4, "h": 2 },
-      "config": { "content": "着陆状态", "color": "Base" },
+      "placement": {
+        "x": 8,
+        "y": 6,
+        "w": 8,
+        "h": 2
+      },
+      "config": {
+        "content": "着陆状态",
+        "color": "Base"
+      },
       "binding": {
         "path": "vehicle.flight.state.is_landed",
         "cases": [
-          { "match": { "eq": true }, "hint": "已着陆", "color": "Positive" },
-          { "match": { "eq": false }, "hint": "飞行中", "color": "Base" }
+          {
+            "match": {
+              "eq": true
+            },
+            "hint": "已着陆",
+            "color": "Positive"
+          },
+          {
+            "match": {
+              "eq": false
+            },
+            "hint": "飞行中",
+            "color": "Base"
+          }
         ],
-        "default": { "hint": "--", "color": "Disabled" }
+        "default": {
+          "hint": "--",
+          "color": "Disabled"
+        }
+      }
+    },
+    {
+      "id": "lights",
+      "component": "lamp",
+      "component_version": 1,
+      "placement": {
+        "x": 0,
+        "y": 8,
+        "w": 8,
+        "h": 2
+      },
+      "config": {
+        "content": "外部灯",
+        "color": "Base"
+      },
+      "binding": {
+        "path": "vehicle.lights_enabled",
+        "cases": [
+          {
+            "match": {
+              "eq": true
+            },
+            "hint": "开启",
+            "color": "Positive"
+          },
+          {
+            "match": {
+              "eq": false
+            },
+            "hint": "关闭",
+            "color": "Base"
+          }
+        ],
+        "default": {
+          "hint": "--",
+          "color": "Disabled"
+        }
+      }
+    },
+    {
+      "id": "boost-state",
+      "component": "lamp",
+      "component_version": 1,
+      "placement": {
+        "x": 8,
+        "y": 8,
+        "w": 8,
+        "h": 2
+      },
+      "config": {
+        "content": "助推状态",
+        "color": "Base"
+      },
+      "binding": {
+        "path": "vehicle.flight.instruments.boost.critical",
+        "cases": [
+          {
+            "match": {
+              "eq": true
+            },
+            "hint": "储备不足",
+            "color": "Critical"
+          },
+          {
+            "match": {
+              "eq": false
+            },
+            "hint": "正常",
+            "color": "Positive"
+          }
+        ],
+        "default": {
+          "hint": "--",
+          "color": "Disabled"
+        }
       }
     }
   ]

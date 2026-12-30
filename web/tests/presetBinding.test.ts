@@ -86,6 +86,21 @@ describe("switch 绑定解析", () => {
     });
   });
 
+  it("enabled_path 留空时不做额外可用性限制，主状态有效即可用", () => {
+    const blankBinding = { ...splitSwitchBinding, enabled_path: "", enabled_cases: [] };
+    expect(resolveSwitchBinding(availabilityState(false, true), blankBinding)).toEqual({
+      state: "on",
+      enabled: true,
+    });
+    expect(resolveSwitchBinding(availabilityState(false, false), blankBinding)).toEqual({
+      state: "off",
+      enabled: true,
+    });
+    expect(resolveSwitchBinding({}, blankBinding)).toEqual({ state: "off", enabled: false });
+    const stale = { frame: { stale: true }, ...availabilityState(true, true) };
+    expect(resolveSwitchBinding(stale, blankBinding)).toEqual({ state: "off", enabled: false });
+  });
+
   it("单路径模式保持原有 case/default enabled 语义", () => {
     const binding = {
       path: "vehicle.lights_enabled",
@@ -184,6 +199,14 @@ describe("非 switch 输入组件绑定解析", () => {
     });
     const stale = { frame: { stale: true }, ...availabilityState(true, true) };
     expect(resolveInputBinding(stale, config, binding)).toMatchObject({
+      label: "未知",
+      available: false,
+    });
+    const blankBinding = { ...binding, enabled_path: "", enabled_cases: [] };
+    expect(
+      resolveInputBinding(availabilityState(false, false), config, blankBinding),
+    ).toMatchObject({ label: "关", available: true });
+    expect(resolveInputBinding({}, config, blankBinding)).toMatchObject({
       label: "未知",
       available: false,
     });

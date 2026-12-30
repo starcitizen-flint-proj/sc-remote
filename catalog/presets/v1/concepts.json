@@ -204,8 +204,8 @@
       "summary": "输入组件可用性可由 cases[].available（简化版）或独立的 enabled_path + enabled_cases（拆分版）判定；两者互斥。",
       "rules": [
         "简化版：在 cases 或 default 中用 available 布尔表示可用性；default 省略时 available 默认 false。",
-        "拆分版：enabled_path + enabled_cases 必须成对出现，enabled_cases 至少 1 条；按顺序首项命中决定 enabled，未命中、路径缺失、类型不符或 STALE 时 enabled=false。",
-        "出现 enabled_path/enabled_cases 时禁止配置 cases[].available 与 default.available，否则按非法配置处理；只写其一或 enabled_cases 为空数组也按非法配置处理。",
+        "拆分版：enabled_path + enabled_cases 必须成对出现；enabled_path 为空字符串时表示不做额外可用性限制（path 状态有效即可用，此时 enabled_cases 可为空数组）；enabled_path 非空时 enabled_cases 至少 1 条，按顺序首项命中决定 enabled，未命中、路径缺失、类型不符或 STALE 时 enabled=false。",
+        "出现 enabled_path/enabled_cases 时禁止配置 cases[].available 与 default.available，否则按非法配置处理；只写其一，或 enabled_path 非空但 enabled_cases 为空数组也按非法配置处理。",
         "拆分版下 path 缺失、类型不符或 STALE 时：显示字段走 default，但绑定可用性强制 false。",
         "最终可用性 = 权限与连接判定 AND 绑定可用性；不可用提示固定为：需要控制权限 / 遥测连接未建立 / 当前状态不可操作。",
         "Availability 类型数据（如 IFCS 设置）用 path 绑定 .active、enabled_path 绑定 .enabled 表达四态：enabled=true,active=true 为开；enabled=true,active=false 为关；enabled=false,active=true 为开但禁用；enabled=false,active=false 为关且禁用。"
@@ -213,11 +213,11 @@
       "fields": {
         "enabled_path": {
           "title": "可用性路径",
-          "help": "独立可用性绑定的状态路径，必须与 enabled_cases 成对出现；与 cases[].available / cases[].enabled 互斥。"
+          "help": "独立可用性绑定的状态路径；可留空字符串（留空时不做额外可用性限制，path 状态有效即可用）。必须与 enabled_cases 成对出现；与 cases[].available / cases[].enabled 互斥。"
         },
         "enabled_cases": {
           "title": "可用性条件",
-          "help": "有序条件数组，至少 1 条；按顺序首项命中决定 enabled；未命中、路径缺失、类型不符或 STALE 时 enabled=false。"
+          "help": "有序条件数组；enabled_path 非空时至少 1 条，按顺序首项命中决定 enabled，未命中、路径缺失、类型不符或 STALE 时 enabled=false；enabled_path 留空时可为空数组。"
         },
         "enabled": {
           "title": "可用",

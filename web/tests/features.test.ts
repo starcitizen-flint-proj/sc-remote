@@ -78,14 +78,47 @@ describe("预设 schema、存储与组件注册表", () => {
       collection.presets.map((entry) => entry.id),
     );
     const contextIds: string[] = [];
+    const usedComponents = new Set<string>();
     for (const entry of defaultPresetEntries) {
       const result = validatePreset(entry.preset);
       expect(result.ok, `默认预设 ${entry.id} 无效`).toBe(true);
       if (!result.ok) continue;
       expect(result.diagnostics.filter((item) => item.severity === "warning")).toEqual([]);
       if (entry.preset.context_id !== undefined) contextIds.push(entry.preset.context_id);
+      const { layout } = entry.preset;
+      expect(layout.columns).toBe(16);
+      expect(layout.rows).toBe(24);
+      expect(layout.cell_size).toBe(60);
+      for (const component of entry.preset.components) {
+        usedComponents.add(component.component);
+        expect(component.placement.y + component.placement.h).toBeLessThanOrEqual(layout.rows / 2);
+        if (component.component === "switch") {
+          expect(component.binding?.enabled_path).toBe("");
+          expect(component.binding?.enabled_cases).toEqual([]);
+        }
+      }
     }
     expect(contextIds.sort()).toEqual(Object.keys(CONTEXT_LABELS).sort());
+    const allComponents = [
+      "title",
+      "text",
+      "icon",
+      "line",
+      "value",
+      "progress_bar",
+      "progress_segmented",
+      "progress_fill",
+      "progress_circle",
+      "progress_circle_segmented",
+      "trace",
+      "lamp",
+      "tap",
+      "hold",
+      "timed_hold",
+      "confirm",
+      "switch",
+    ];
+    expect([...usedComponents].sort()).toEqual(allComponents.sort());
   });
 
   it("拒绝非法预设并检查重复实例 id、网格越界与数值配置", () => {
@@ -111,19 +144,26 @@ describe("预设 schema、存储与组件注册表", () => {
     expect(parsePresetJson(JSON.stringify({ ...defaultPreset, schema_version: 9 })).ok).toBe(false);
     expect(validatePreset({ ...defaultPreset, layout: { type: "grid", columns: 0 } }).ok).toBe(false);
 
+    const columns = defaultPreset.layout.columns;
     const outOfBounds = {
       ...defaultPreset,
       components: [
-        { ...defaultPreset.components[0], placement: { x: 10, y: 0, w: 4, h: 2 } },
+        { ...defaultPreset.components[0], placement: { x: columns - 1, y: 0, w: 4, h: 2 } },
       ],
     };
     expect(validatePreset(outOfBounds).ok).toBe(false);
+
+    const progressComponent = defaultPreset.components.find(
+      (component) => component.component === "progress_bar",
+    );
+    expect(progressComponent).toBeDefined();
+    if (!progressComponent) return;
 
     const badProgress = {
       ...defaultPreset,
       components: [
         {
-          ...defaultPreset.components[1],
+          ...progressComponent,
           config: { label: "氢燃料", min: 1, max: 1 },
         },
       ],
@@ -134,12 +174,40 @@ describe("预设 schema、存储与组件注册表", () => {
       ...defaultPreset,
       components: [
         {
-          ...defaultPreset.components[1],
+          ...progressComponent,
           config: { label: "氢燃料", multiply: 100, show_percentage: true },
         },
       ],
     };
     expect(validatePreset(conflictingProgress).ok).toBe(false);
+
+    const blankEnabledSwitch = {
+      id: "blank-enabled",
+      component: "switch",
+      component_version: 1,
+      placement: { x: 0, y: 0, w: 2, h: 1 },
+      config: { label: "测试开关", orientation: "auto" },
+      binding: {
+        path: "vehicle.lights_enabled",
+        cases: [
+          { match: { eq: true }, state: "on" },
+          { match: { eq: false }, state: "off" },
+        ],
+        default: { state: "off" },
+        enabled_path: "",
+        enabled_cases: [],
+      },
+      action: {
+        on: { action_name: "v_lights" },
+        off: { action_name: "v_lights" },
+      },
+    };
+    expect(validatePreset({ ...defaultPreset, components: [blankEnabledSwitch] }).ok).toBe(true);
+    const nonBlankEmptyCases = {
+      ...blankEnabledSwitch,
+      binding: { ...blankEnabledSwitch.binding, enabled_path: "vehicle.lights_enabled" },
+    };
+    expect(validatePreset({ ...defaultPreset, components: [nonBlankEmptyCases] }).ok).toBe(false);
   });
 
   it("校验输入组件动作绑定、switch 四态绑定与可用性拆分", () => {
@@ -167,6 +235,11 @@ describe("预设 schema、存储与组件注册表", () => {
 
     const scan = byId("scan");
     expect(validatePreset(replace({ ...scan, action: { action_name: "v_scan" } })).ok).toBe(false);
+
+    const tapLights = byId("lights");
+    expect(
+      validatePreset(replace({ ...tapLights, action: { action_name: "toggleEquipHelmet" } })).ok,
+    ).toBe(true);
 
     const jump = byId("jump");
     expect(validatePreset(replace({ ...jump, action: { action_name: "v_jump" } })).ok).toBe(false);
@@ -362,6 +435,29 @@ describe("显示组件渲染", () => {
     const wrapper = mount(PresetRenderer, { props: { preset, state: null } });
     expect(wrapper.text()).toContain("未知组件：future_widget@2");
     expect(wrapper.text()).toContain("配置无效：");
+  });
+
+  it("编辑模式显示网格边界描边，运行态隐藏", () => {
+    const layout = { type: "grid" as const, columns: 4, rows: 3, cell_size: 20 };
+    const preset: Preset = {
+      schema_version: 1,
+      name: "网格测试",
+      style: { border: false, background: true },
+      layout,
+      components: [],
+    };
+    const editing = mount(PresetRenderer, {
+      props: { preset, state: null, editing: true },
+    });
+    const grid = editing.find("[data-testid='edit-grid']");
+    expect(grid.exists()).toBe(true);
+    expect((grid.element as HTMLElement).style.getPropertyValue("--preset-grid-step")).toBe("20px");
+    expect(editing.find(".preset-canvas").classes()).toContain("preset-canvas--editing");
+
+    const running = mount(PresetRenderer, {
+      props: { preset, state: null, editing: false },
+    });
+    expect(running.find("[data-testid='edit-grid']").exists()).toBe(false);
   });
 });
 

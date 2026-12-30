@@ -15,6 +15,37 @@ from sc_remote.contracts import (
 )
 
 
+def test_action_name_accepts_official_camel_case_action() -> None:
+    validate_message(
+        {
+            "schema_version": 2,
+            "type": "action.specs",
+            "game_connection_id": "conn-1",
+            "sent_at": "2026-12-29T00:00:00.000Z",
+            "actions": [
+                {"action_name": "toggleEquipHelmet", "category": "player", "holdable": False},
+            ],
+        }
+    )
+    validate_message(
+        {
+            "schema_version": 2,
+            "type": "action.command",
+            "request_id": "req-act-0001",
+            "action_name": "toggleEquipHelmet",
+        }
+    )
+    with pytest.raises(ContractViolation):
+        validate_message(
+            {
+                "schema_version": 2,
+                "type": "action.command",
+                "request_id": "req-act-0001",
+                "action_name": "bad-action",
+            }
+        )
+
+
 def test_schema_is_self_consistent_and_versioned() -> None:
     schema = load_schema()
     assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"

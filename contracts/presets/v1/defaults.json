@@ -5,54 +5,33 @@
       "id": "default",
       "preset": {
         "schema_version": 1,
-        "name": "默认只读面板",
-        "description": "合成示例：只读显示组件与状态绑定，不包含任何动作绑定。",
+        "name": "竖屏总览",
+        "description": "16 寸竖屏布局（上半屏组件、下半屏留空）：通用只读总览，无动作绑定，未匹配上下文时的回退页。",
         "style": {
           "border": false,
           "background": true
         },
         "layout": {
           "type": "grid",
-          "columns": 12,
-          "rows": 6,
-          "cell_size": 48
+          "columns": 16,
+          "rows": 24,
+          "cell_size": 60
         },
         "components": [
           {
-            "id": "speed",
-            "component": "value",
+            "id": "page-title",
+            "component": "title",
             "component_version": 1,
             "placement": {
               "x": 0,
               "y": 0,
-              "w": 4,
-              "h": 2
+              "w": 8,
+              "h": 1
             },
             "config": {
-              "label": "速度",
-              "unit": "m/s",
-              "precision": 1
-            },
-            "binding": {
-              "path": "vehicle.flight.instruments.speed"
-            }
-          },
-          {
-            "id": "hydrogen",
-            "component": "progress_bar",
-            "component_version": 1,
-            "placement": {
-              "x": 4,
-              "y": 0,
-              "w": 4,
-              "h": 2
-            },
-            "config": {
-              "label": "氢燃料",
-              "show_percentage": true
-            },
-            "binding": {
-              "path": "vehicle.flight.instruments.hydrogen_fuel"
+              "content": "竖屏总览",
+              "align": "left",
+              "color": "Bright"
             }
           },
           {
@@ -63,132 +42,6 @@
               "x": 8,
               "y": 0,
               "w": 4,
-              "h": 2
-            },
-            "config": {
-              "content": "游戏状态",
-              "color": "Base"
-            },
-            "binding": {
-              "path": "game.state",
-              "cases": [
-                {
-                  "match": {
-                    "in": [
-                      "GAME_STATE_IN_GAME"
-                    ]
-                  },
-                  "hint": "游戏内",
-                  "color": "Positive"
-                },
-                {
-                  "match": {
-                    "in": [
-                      "GAME_STATE_FRONT_END"
-                    ]
-                  },
-                  "hint": "主菜单",
-                  "color": "Base"
-                },
-                {
-                  "match": {
-                    "in": [
-                      "GAME_STATE_LOADING"
-                    ]
-                  },
-                  "hint": "加载中",
-                  "color": "Moderate"
-                }
-              ],
-              "default": {
-                "hint": "--",
-                "color": "Disabled"
-              }
-            }
-          },
-          {
-            "id": "landed",
-            "component": "lamp",
-            "component_version": 1,
-            "placement": {
-              "x": 0,
-              "y": 2,
-              "w": 4,
-              "h": 2
-            },
-            "config": {
-              "content": "着陆状态",
-              "color": "Base"
-            },
-            "binding": {
-              "path": "vehicle.flight.state.is_landed",
-              "cases": [
-                {
-                  "match": {
-                    "eq": true
-                  },
-                  "hint": "已着陆",
-                  "color": "Positive"
-                },
-                {
-                  "match": {
-                    "eq": false
-                  },
-                  "hint": "飞行中",
-                  "color": "Base"
-                }
-              ],
-              "default": {
-                "hint": "--",
-                "color": "Disabled"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "menu_loading",
-      "preset": {
-        "schema_version": 1,
-        "name": "菜单与加载",
-        "description": "主菜单与加载场景：游戏状态、菜单开关与基础诊断读数。",
-        "context_id": "menu_loading",
-        "style": {
-          "border": false,
-          "background": true
-        },
-        "layout": {
-          "type": "grid",
-          "columns": 24,
-          "rows": 12,
-          "cell_size": 48
-        },
-        "components": [
-          {
-            "id": "page-title",
-            "component": "title",
-            "component_version": 1,
-            "placement": {
-              "x": 0,
-              "y": 0,
-              "w": 12,
-              "h": 1
-            },
-            "config": {
-              "content": "主菜单与加载",
-              "align": "left",
-              "color": "Bright"
-            }
-          },
-          {
-            "id": "game-state",
-            "component": "lamp",
-            "component_version": 1,
-            "placement": {
-              "x": 12,
-              "y": 0,
-              "w": 6,
               "h": 1
             },
             "config": {
@@ -237,9 +90,452 @@
             "component": "lamp",
             "component_version": 1,
             "placement": {
-              "x": 18,
+              "x": 12,
               "y": 0,
+              "w": 4,
+              "h": 1
+            },
+            "config": {
+              "content": "游戏菜单",
+              "color": "Base"
+            },
+            "binding": {
+              "path": "game.menu_open",
+              "cases": [
+                {
+                  "match": {
+                    "eq": true
+                  },
+                  "hint": "已打开",
+                  "color": "Moderate"
+                },
+                {
+                  "match": {
+                    "eq": false
+                  },
+                  "hint": "已关闭",
+                  "color": "Base"
+                }
+              ],
+              "default": {
+                "hint": "--",
+                "color": "Disabled"
+              }
+            }
+          },
+          {
+            "id": "speed",
+            "component": "value",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 1,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "速度",
+              "precision": 1,
+              "unit": "m/s"
+            },
+            "binding": {
+              "path": "vehicle.flight.instruments.speed"
+            }
+          },
+          {
+            "id": "altitude",
+            "component": "value",
+            "component_version": 1,
+            "placement": {
+              "x": 4,
+              "y": 1,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "高度",
+              "precision": 0,
+              "unit": "m"
+            },
+            "binding": {
+              "path": "vehicle.flight.instruments.altitude"
+            }
+          },
+          {
+            "id": "fps",
+            "component": "value",
+            "component_version": 1,
+            "placement": {
+              "x": 8,
+              "y": 1,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "帧率",
+              "precision": 0,
+              "unit": "fps"
+            },
+            "binding": {
+              "path": "game.debug.fps"
+            }
+          },
+          {
+            "id": "ping",
+            "component": "value",
+            "component_version": 1,
+            "placement": {
+              "x": 12,
+              "y": 1,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "网络延迟",
+              "precision": 0,
+              "unit": "ms"
+            },
+            "binding": {
+              "path": "game.debug.network.ping_ms"
+            }
+          },
+          {
+            "id": "hydrogen-fuel",
+            "component": "progress_bar",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 4,
+              "w": 5,
+              "h": 2
+            },
+            "config": {
+              "label": "氢燃料",
+              "min": 0,
+              "max": 1,
+              "show_percentage": true,
+              "color_range": [
+                {
+                  "color": "Critical",
+                  "value": 0.2
+                },
+                {
+                  "color": "Positive",
+                  "value": 0.5
+                }
+              ]
+            },
+            "binding": {
+              "path": "vehicle.flight.instruments.hydrogen_fuel"
+            }
+          },
+          {
+            "id": "quantum-fuel",
+            "component": "progress_bar",
+            "component_version": 1,
+            "placement": {
+              "x": 5,
+              "y": 4,
+              "w": 5,
+              "h": 2
+            },
+            "config": {
+              "label": "量子燃料",
+              "min": 0,
+              "max": 1,
+              "show_percentage": true,
+              "color_range": [
+                {
+                  "color": "Critical",
+                  "value": 0.2
+                },
+                {
+                  "color": "Positive",
+                  "value": 0.5
+                }
+              ]
+            },
+            "binding": {
+              "path": "vehicle.flight.instruments.quantum_fuel"
+            }
+          },
+          {
+            "id": "boost-reserves",
+            "component": "progress_bar",
+            "component_version": 1,
+            "placement": {
+              "x": 10,
+              "y": 4,
               "w": 6,
+              "h": 2
+            },
+            "config": {
+              "label": "助推储备",
+              "min": 0,
+              "max": 1,
+              "show_percentage": true,
+              "color_range": [
+                {
+                  "color": "Critical",
+                  "value": 0.2
+                },
+                {
+                  "color": "Positive",
+                  "value": 0.5
+                }
+              ]
+            },
+            "binding": {
+              "path": "vehicle.flight.instruments.boost.reserves"
+            }
+          },
+          {
+            "id": "master-mode",
+            "component": "lamp",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 6,
+              "w": 8,
+              "h": 2
+            },
+            "config": {
+              "content": "主模式就绪",
+              "color": "Base"
+            },
+            "binding": {
+              "path": "vehicle.master_mode.spooled",
+              "cases": [
+                {
+                  "match": {
+                    "eq": true
+                  },
+                  "hint": "就绪",
+                  "color": "Positive"
+                },
+                {
+                  "match": {
+                    "eq": false
+                  },
+                  "hint": "未就绪",
+                  "color": "Moderate"
+                }
+              ],
+              "default": {
+                "hint": "--",
+                "color": "Disabled"
+              }
+            }
+          },
+          {
+            "id": "landed",
+            "component": "lamp",
+            "component_version": 1,
+            "placement": {
+              "x": 8,
+              "y": 6,
+              "w": 8,
+              "h": 2
+            },
+            "config": {
+              "content": "着陆状态",
+              "color": "Base"
+            },
+            "binding": {
+              "path": "vehicle.flight.state.is_landed",
+              "cases": [
+                {
+                  "match": {
+                    "eq": true
+                  },
+                  "hint": "已着陆",
+                  "color": "Positive"
+                },
+                {
+                  "match": {
+                    "eq": false
+                  },
+                  "hint": "飞行中",
+                  "color": "Base"
+                }
+              ],
+              "default": {
+                "hint": "--",
+                "color": "Disabled"
+              }
+            }
+          },
+          {
+            "id": "lights",
+            "component": "lamp",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 8,
+              "w": 8,
+              "h": 2
+            },
+            "config": {
+              "content": "外部灯",
+              "color": "Base"
+            },
+            "binding": {
+              "path": "vehicle.lights_enabled",
+              "cases": [
+                {
+                  "match": {
+                    "eq": true
+                  },
+                  "hint": "开启",
+                  "color": "Positive"
+                },
+                {
+                  "match": {
+                    "eq": false
+                  },
+                  "hint": "关闭",
+                  "color": "Base"
+                }
+              ],
+              "default": {
+                "hint": "--",
+                "color": "Disabled"
+              }
+            }
+          },
+          {
+            "id": "boost-state",
+            "component": "lamp",
+            "component_version": 1,
+            "placement": {
+              "x": 8,
+              "y": 8,
+              "w": 8,
+              "h": 2
+            },
+            "config": {
+              "content": "助推状态",
+              "color": "Base"
+            },
+            "binding": {
+              "path": "vehicle.flight.instruments.boost.critical",
+              "cases": [
+                {
+                  "match": {
+                    "eq": true
+                  },
+                  "hint": "储备不足",
+                  "color": "Critical"
+                },
+                {
+                  "match": {
+                    "eq": false
+                  },
+                  "hint": "正常",
+                  "color": "Positive"
+                }
+              ],
+              "default": {
+                "hint": "--",
+                "color": "Disabled"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "menu_loading",
+      "preset": {
+        "schema_version": 1,
+        "name": "菜单与加载",
+        "description": "16 寸竖屏布局（上半屏组件、下半屏留空）：游戏状态、菜单开关、诊断读数与帧率 / 延迟曲线。",
+        "style": {
+          "border": false,
+          "background": true
+        },
+        "layout": {
+          "type": "grid",
+          "columns": 16,
+          "rows": 24,
+          "cell_size": 60
+        },
+        "components": [
+          {
+            "id": "page-title",
+            "component": "title",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 0,
+              "w": 8,
+              "h": 1
+            },
+            "config": {
+              "content": "主菜单与加载",
+              "align": "left",
+              "color": "Bright"
+            }
+          },
+          {
+            "id": "game-state",
+            "component": "lamp",
+            "component_version": 1,
+            "placement": {
+              "x": 8,
+              "y": 0,
+              "w": 4,
+              "h": 1
+            },
+            "config": {
+              "content": "游戏状态",
+              "color": "Base"
+            },
+            "binding": {
+              "path": "game.state",
+              "cases": [
+                {
+                  "match": {
+                    "in": [
+                      "GAME_STATE_IN_GAME"
+                    ]
+                  },
+                  "hint": "游戏内",
+                  "color": "Positive"
+                },
+                {
+                  "match": {
+                    "in": [
+                      "GAME_STATE_FRONT_END"
+                    ]
+                  },
+                  "hint": "主菜单",
+                  "color": "Base"
+                },
+                {
+                  "match": {
+                    "in": [
+                      "GAME_STATE_LOADING"
+                    ]
+                  },
+                  "hint": "加载中",
+                  "color": "Moderate"
+                }
+              ],
+              "default": {
+                "hint": "--",
+                "color": "Disabled"
+              }
+            }
+          },
+          {
+            "id": "menu-open",
+            "component": "lamp",
+            "component_version": 1,
+            "placement": {
+              "x": 12,
+              "y": 0,
+              "w": 4,
               "h": 1
             },
             "config": {
@@ -277,8 +573,8 @@
             "placement": {
               "x": 0,
               "y": 1,
-              "w": 6,
-              "h": 2
+              "w": 4,
+              "h": 3
             },
             "config": {
               "label": "帧率",
@@ -294,10 +590,10 @@
             "component": "value",
             "component_version": 1,
             "placement": {
-              "x": 6,
+              "x": 4,
               "y": 1,
-              "w": 6,
-              "h": 2
+              "w": 4,
+              "h": 3
             },
             "config": {
               "label": "帧时间",
@@ -313,10 +609,10 @@
             "component": "value",
             "component_version": 1,
             "placement": {
-              "x": 12,
+              "x": 8,
               "y": 1,
-              "w": 6,
-              "h": 2
+              "w": 4,
+              "h": 3
             },
             "config": {
               "label": "网络延迟",
@@ -332,10 +628,10 @@
             "component": "value",
             "component_version": 1,
             "placement": {
-              "x": 18,
+              "x": 12,
               "y": 1,
-              "w": 6,
-              "h": 2
+              "w": 4,
+              "h": 3
             },
             "config": {
               "label": "丢包率",
@@ -352,8 +648,8 @@
             "component_version": 1,
             "placement": {
               "x": 0,
-              "y": 3,
-              "w": 12,
+              "y": 4,
+              "w": 16,
               "h": 2
             },
             "config": {
@@ -365,8 +661,85 @@
             "binding": {
               "path": "game.game_mode"
             }
+          },
+          {
+            "id": "fps-trace",
+            "component": "trace",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 6,
+              "w": 8,
+              "h": 4
+            },
+            "config": {
+              "label": "帧率曲线",
+              "unit": "fps",
+              "precision": 0,
+              "min": 0,
+              "max": 144,
+              "window_s": 30,
+              "color": "Accent1"
+            },
+            "binding": {
+              "path": "game.debug.fps"
+            }
+          },
+          {
+            "id": "ping-trace",
+            "component": "trace",
+            "component_version": 1,
+            "placement": {
+              "x": 8,
+              "y": 6,
+              "w": 8,
+              "h": 4
+            },
+            "config": {
+              "label": "延迟曲线",
+              "unit": "ms",
+              "precision": 0,
+              "min": 0,
+              "max": 300,
+              "window_s": 30,
+              "color": "Base"
+            },
+            "binding": {
+              "path": "game.debug.network.ping_ms"
+            }
+          },
+          {
+            "id": "menu-icon",
+            "component": "icon",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 10,
+              "w": 2,
+              "h": 2
+            },
+            "config": {
+              "icon": "activity",
+              "color": "Accent1"
+            }
+          },
+          {
+            "id": "menu-divider",
+            "component": "line",
+            "component_version": 1,
+            "placement": {
+              "x": 2,
+              "y": 10,
+              "w": 14,
+              "h": 2
+            },
+            "config": {
+              "color": "Base",
+              "strength": 0.5
+            }
           }
-        ]
+        ],
+        "context_id": "menu_loading"
       }
     },
     {
@@ -374,17 +747,16 @@
       "preset": {
         "schema_version": 1,
         "name": "舰船飞行",
-        "description": "驾驶场景：速度、高度、燃料与常用开关（外部灯 / 起落架 / 解耦 / VTOL）。",
-        "context_id": "ship_flight",
+        "description": "16 寸竖屏布局（上半屏组件、下半屏留空）：4 项主读数、3 项燃料/助推条与 8 个大号触摸开关。",
         "style": {
           "border": false,
           "background": true
         },
         "layout": {
           "type": "grid",
-          "columns": 24,
-          "rows": 12,
-          "cell_size": 48
+          "columns": 16,
+          "rows": 24,
+          "cell_size": 60
         },
         "components": [
           {
@@ -394,7 +766,7 @@
             "placement": {
               "x": 0,
               "y": 0,
-              "w": 16,
+              "w": 8,
               "h": 1
             },
             "config": {
@@ -411,7 +783,7 @@
             "component": "lamp",
             "component_version": 1,
             "placement": {
-              "x": 16,
+              "x": 8,
               "y": 0,
               "w": 4,
               "h": 1
@@ -449,7 +821,7 @@
             "component": "lamp",
             "component_version": 1,
             "placement": {
-              "x": 20,
+              "x": 12,
               "y": 0,
               "w": 4,
               "h": 1
@@ -490,7 +862,7 @@
               "x": 0,
               "y": 1,
               "w": 4,
-              "h": 2
+              "h": 3
             },
             "config": {
               "label": "速度",
@@ -509,7 +881,7 @@
               "x": 4,
               "y": 1,
               "w": 4,
-              "h": 2
+              "h": 3
             },
             "config": {
               "label": "高度",
@@ -528,7 +900,7 @@
               "x": 8,
               "y": 1,
               "w": 4,
-              "h": 2
+              "h": 3
             },
             "config": {
               "label": "雷达高度",
@@ -547,7 +919,7 @@
               "x": 12,
               "y": 1,
               "w": 4,
-              "h": 2
+              "h": 3
             },
             "config": {
               "label": "当前 G 力",
@@ -563,9 +935,9 @@
             "component": "progress_bar",
             "component_version": 1,
             "placement": {
-              "x": 16,
-              "y": 1,
-              "w": 8,
+              "x": 0,
+              "y": 4,
+              "w": 5,
               "h": 2
             },
             "config": {
@@ -593,9 +965,9 @@
             "component": "progress_bar",
             "component_version": 1,
             "placement": {
-              "x": 0,
-              "y": 3,
-              "w": 8,
+              "x": 5,
+              "y": 4,
+              "w": 5,
               "h": 2
             },
             "config": {
@@ -623,9 +995,9 @@
             "component": "progress_bar",
             "component_version": 1,
             "placement": {
-              "x": 8,
-              "y": 3,
-              "w": 8,
+              "x": 10,
+              "y": 4,
+              "w": 6,
               "h": 2
             },
             "config": {
@@ -640,7 +1012,7 @@
                 },
                 {
                   "color": "Positive",
-                  "value": 0.5
+                  "value": 0.4
                 }
               ]
             },
@@ -649,51 +1021,13 @@
             }
           },
           {
-            "id": "boost-state",
-            "component": "lamp",
-            "component_version": 1,
-            "placement": {
-              "x": 16,
-              "y": 3,
-              "w": 8,
-              "h": 2
-            },
-            "config": {
-              "content": "助推状态",
-              "color": "Base"
-            },
-            "binding": {
-              "path": "vehicle.flight.instruments.boost.critical",
-              "cases": [
-                {
-                  "match": {
-                    "eq": true
-                  },
-                  "hint": "储备不足",
-                  "color": "Critical"
-                },
-                {
-                  "match": {
-                    "eq": false
-                  },
-                  "hint": "正常",
-                  "color": "Positive"
-                }
-              ],
-              "default": {
-                "hint": "--",
-                "color": "Disabled"
-              }
-            }
-          },
-          {
             "id": "lights",
             "component": "switch",
             "component_version": 1,
             "placement": {
               "x": 0,
-              "y": 5,
-              "w": 6,
+              "y": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -717,9 +1051,10 @@
                 }
               ],
               "default": {
-                "state": "off",
-                "enabled": false
-              }
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
             },
             "action": {
               "on": {
@@ -735,9 +1070,9 @@
             "component": "switch",
             "component_version": 1,
             "placement": {
-              "x": 6,
-              "y": 5,
-              "w": 6,
+              "x": 4,
+              "y": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -781,9 +1116,10 @@
                 }
               ],
               "default": {
-                "state": "off",
-                "enabled": false
-              }
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
             },
             "action": {
               "on": {
@@ -799,9 +1135,9 @@
             "component": "switch",
             "component_version": 1,
             "placement": {
-              "x": 12,
-              "y": 5,
-              "w": 6,
+              "x": 8,
+              "y": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -827,21 +1163,8 @@
               "default": {
                 "state": "off"
               },
-              "enabled_path": "vehicle.flight.settings.ifcs_coupled.enabled",
-              "enabled_cases": [
-                {
-                  "match": {
-                    "eq": true
-                  },
-                  "enabled": true
-                },
-                {
-                  "match": {
-                    "eq": false
-                  },
-                  "enabled": false
-                }
-              ]
+              "enabled_path": "",
+              "enabled_cases": []
             },
             "action": {
               "on": {
@@ -857,9 +1180,9 @@
             "component": "switch",
             "component_version": 1,
             "placement": {
-              "x": 18,
-              "y": 5,
-              "w": 6,
+              "x": 12,
+              "y": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -903,9 +1226,10 @@
                 }
               ],
               "default": {
-                "state": "off",
-                "enabled": false
-              }
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
             },
             "action": {
               "on": {
@@ -915,8 +1239,211 @@
                 "action_name": "v_vtol_toggle"
               }
             }
+          },
+          {
+            "id": "g-safe",
+            "component": "switch",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 8,
+              "w": 4,
+              "h": 2
+            },
+            "config": {
+              "label": "G-Safe",
+              "orientation": "auto"
+            },
+            "binding": {
+              "path": "vehicle.flight.settings.ifcs_g_safe.active",
+              "cases": [
+                {
+                  "match": {
+                    "eq": true
+                  },
+                  "state": "on"
+                },
+                {
+                  "match": {
+                    "eq": false
+                  },
+                  "state": "off"
+                }
+              ],
+              "default": {
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
+            },
+            "action": {
+              "on": {
+                "action_name": "v_ifcs_toggle_gforce_safety"
+              },
+              "off": {
+                "action_name": "v_ifcs_toggle_gforce_safety"
+              }
+            }
+          },
+          {
+            "id": "speed-limiter",
+            "component": "switch",
+            "component_version": 1,
+            "placement": {
+              "x": 4,
+              "y": 8,
+              "w": 4,
+              "h": 2
+            },
+            "config": {
+              "label": "速度限制",
+              "orientation": "auto"
+            },
+            "binding": {
+              "path": "vehicle.flight.settings.ifcs_speed_limiter.active",
+              "cases": [
+                {
+                  "match": {
+                    "eq": true
+                  },
+                  "state": "on"
+                },
+                {
+                  "match": {
+                    "eq": false
+                  },
+                  "state": "off"
+                }
+              ],
+              "default": {
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
+            },
+            "action": {
+              "on": {
+                "action_name": "v_ifcs_speed_limiter_toggle"
+              },
+              "off": {
+                "action_name": "v_ifcs_speed_limiter_toggle"
+              }
+            }
+          },
+          {
+            "id": "esp",
+            "component": "switch",
+            "component_version": 1,
+            "placement": {
+              "x": 8,
+              "y": 8,
+              "w": 4,
+              "h": 2
+            },
+            "config": {
+              "label": "ESP",
+              "orientation": "auto"
+            },
+            "binding": {
+              "path": "vehicle.flight.settings.ifcs_esp.active",
+              "cases": [
+                {
+                  "match": {
+                    "eq": true
+                  },
+                  "state": "on"
+                },
+                {
+                  "match": {
+                    "eq": false
+                  },
+                  "state": "off"
+                }
+              ],
+              "default": {
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
+            },
+            "action": {
+              "on": {
+                "action_name": "v_ifcs_toggle_esp"
+              },
+              "off": {
+                "action_name": "v_ifcs_toggle_esp"
+              }
+            }
+          },
+          {
+            "id": "stability",
+            "component": "switch",
+            "component_version": 1,
+            "placement": {
+              "x": 12,
+              "y": 8,
+              "w": 4,
+              "h": 2
+            },
+            "config": {
+              "label": "稳定辅助",
+              "orientation": "auto"
+            },
+            "binding": {
+              "path": "vehicle.flight.settings.ifcs_stability.active",
+              "cases": [
+                {
+                  "match": {
+                    "eq": true
+                  },
+                  "state": "on"
+                },
+                {
+                  "match": {
+                    "eq": false
+                  },
+                  "state": "off"
+                }
+              ],
+              "default": {
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
+            },
+            "action": {
+              "on": {
+                "action_name": "v_ifcs_stability_toggle"
+              },
+              "off": {
+                "action_name": "v_ifcs_stability_toggle"
+              }
+            }
+          },
+          {
+            "id": "boost-fill",
+            "component": "progress_fill",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 10,
+              "w": 5,
+              "h": 2
+            },
+            "config": {
+              "label": "助推填充",
+              "min": 0,
+              "max": 1,
+              "show_percentage": true,
+              "color": "Accent2",
+              "orientation": "horizontal"
+            },
+            "binding": {
+              "path": "vehicle.flight.instruments.boost.reserves"
+            }
           }
-        ]
+        ],
+        "context_id": "ship_flight"
       }
     },
     {
@@ -924,17 +1451,16 @@
       "preset": {
         "schema_version": 1,
         "name": "舰船战斗",
-        "description": "战斗场景：速度与高度、护盾与船体、武器预设与常用战斗开关。",
-        "context_id": "ship_combat",
+        "description": "16 寸竖屏布局（上半屏组件、下半屏留空）：速度 / 高度 / G 力 / 武器预设、护盾与船体条、电源与武器设置大号开关。",
         "style": {
           "border": false,
           "background": true
         },
         "layout": {
           "type": "grid",
-          "columns": 24,
-          "rows": 12,
-          "cell_size": 48
+          "columns": 16,
+          "rows": 24,
+          "cell_size": 60
         },
         "components": [
           {
@@ -944,7 +1470,7 @@
             "placement": {
               "x": 0,
               "y": 0,
-              "w": 16,
+              "w": 8,
               "h": 1
             },
             "config": {
@@ -961,7 +1487,7 @@
             "component": "lamp",
             "component_version": 1,
             "placement": {
-              "x": 16,
+              "x": 8,
               "y": 0,
               "w": 4,
               "h": 1
@@ -999,7 +1525,7 @@
             "component": "lamp",
             "component_version": 1,
             "placement": {
-              "x": 20,
+              "x": 12,
               "y": 0,
               "w": 4,
               "h": 1
@@ -1040,7 +1566,7 @@
               "x": 0,
               "y": 1,
               "w": 4,
-              "h": 2
+              "h": 3
             },
             "config": {
               "label": "速度",
@@ -1059,7 +1585,7 @@
               "x": 4,
               "y": 1,
               "w": 4,
-              "h": 2
+              "h": 3
             },
             "config": {
               "label": "高度",
@@ -1078,7 +1604,7 @@
               "x": 8,
               "y": 1,
               "w": 4,
-              "h": 2
+              "h": 3
             },
             "config": {
               "label": "当前 G 力",
@@ -1096,8 +1622,8 @@
             "placement": {
               "x": 12,
               "y": 1,
-              "w": 12,
-              "h": 2
+              "w": 4,
+              "h": 3
             },
             "config": {
               "content": "武器预设",
@@ -1115,12 +1641,12 @@
             "component_version": 1,
             "placement": {
               "x": 0,
-              "y": 3,
-              "w": 8,
+              "y": 4,
+              "w": 5,
               "h": 2
             },
             "config": {
-              "label": "护盾",
+              "label": "护盾总量",
               "min": 0,
               "max": 1,
               "show_percentage": true,
@@ -1148,9 +1674,9 @@
             "component": "progress_bar",
             "component_version": 1,
             "placement": {
-              "x": 8,
-              "y": 3,
-              "w": 8,
+              "x": 5,
+              "y": 4,
+              "w": 5,
               "h": 2
             },
             "config": {
@@ -1182,9 +1708,9 @@
             "component": "progress_bar",
             "component_version": 1,
             "placement": {
-              "x": 16,
-              "y": 3,
-              "w": 8,
+              "x": 10,
+              "y": 4,
+              "w": 6,
               "h": 2
             },
             "config": {
@@ -1213,8 +1739,8 @@
             "component_version": 1,
             "placement": {
               "x": 0,
-              "y": 5,
-              "w": 6,
+              "y": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -1238,9 +1764,10 @@
                 }
               ],
               "default": {
-                "state": "off",
-                "enabled": false
-              }
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
             },
             "action": {
               "on": {
@@ -1256,9 +1783,9 @@
             "component": "switch",
             "component_version": 1,
             "placement": {
-              "x": 6,
-              "y": 5,
-              "w": 6,
+              "x": 4,
+              "y": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -1282,9 +1809,10 @@
                 }
               ],
               "default": {
-                "state": "off",
-                "enabled": false
-              }
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
             },
             "action": {
               "on": {
@@ -1300,9 +1828,9 @@
             "component": "switch",
             "component_version": 1,
             "placement": {
-              "x": 12,
-              "y": 5,
-              "w": 6,
+              "x": 8,
+              "y": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -1326,9 +1854,10 @@
                 }
               ],
               "default": {
-                "state": "off",
-                "enabled": false
-              }
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
             },
             "action": {
               "on": {
@@ -1344,9 +1873,9 @@
             "component": "switch",
             "component_version": 1,
             "placement": {
-              "x": 18,
-              "y": 5,
-              "w": 6,
+              "x": 12,
+              "y": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -1372,21 +1901,8 @@
               "default": {
                 "state": "off"
               },
-              "enabled_path": "vehicle.flight.settings.ifcs_g_safe.enabled",
-              "enabled_cases": [
-                {
-                  "match": {
-                    "eq": true
-                  },
-                  "enabled": true
-                },
-                {
-                  "match": {
-                    "eq": false
-                  },
-                  "enabled": false
-                }
-              ]
+              "enabled_path": "",
+              "enabled_cases": []
             },
             "action": {
               "on": {
@@ -1396,8 +1912,226 @@
                 "action_name": "v_ifcs_toggle_gforce_safety"
               }
             }
+          },
+          {
+            "id": "weapon-ui-scale",
+            "component": "switch",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 8,
+              "w": 4,
+              "h": 2
+            },
+            "config": {
+              "label": "界面放大",
+              "orientation": "auto"
+            },
+            "binding": {
+              "path": "weapons.settings.magnified_ui",
+              "cases": [
+                {
+                  "match": {
+                    "eq": true
+                  },
+                  "state": "on"
+                },
+                {
+                  "match": {
+                    "eq": false
+                  },
+                  "state": "off"
+                }
+              ],
+              "default": {
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
+            },
+            "action": {
+              "on": {
+                "action_name": "v_weapon_ui_scale_toggle"
+              },
+              "off": {
+                "action_name": "v_weapon_ui_scale_toggle"
+              }
+            }
+          },
+          {
+            "id": "staggered-fire",
+            "component": "switch",
+            "component_version": 1,
+            "placement": {
+              "x": 4,
+              "y": 8,
+              "w": 4,
+              "h": 2
+            },
+            "config": {
+              "label": "错开射击",
+              "orientation": "auto"
+            },
+            "binding": {
+              "path": "weapons.settings.staggered_fire",
+              "cases": [
+                {
+                  "match": {
+                    "eq": true
+                  },
+                  "state": "on"
+                },
+                {
+                  "match": {
+                    "eq": false
+                  },
+                  "state": "off"
+                }
+              ],
+              "default": {
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
+            },
+            "action": {
+              "on": {
+                "action_name": "v_weapon_staggered_fire_toggle"
+              },
+              "off": {
+                "action_name": "v_weapon_staggered_fire_toggle"
+              }
+            }
+          },
+          {
+            "id": "pip-fade",
+            "component": "switch",
+            "component_version": 1,
+            "placement": {
+              "x": 8,
+              "y": 8,
+              "w": 4,
+              "h": 2
+            },
+            "config": {
+              "label": "瞄准点淡出",
+              "orientation": "auto"
+            },
+            "binding": {
+              "path": "weapons.settings.use_fading_pips",
+              "cases": [
+                {
+                  "match": {
+                    "eq": true
+                  },
+                  "state": "on"
+                },
+                {
+                  "match": {
+                    "eq": false
+                  },
+                  "state": "off"
+                }
+              ],
+              "default": {
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
+            },
+            "action": {
+              "on": {
+                "action_name": "v_weapon_pip_fade_toggle"
+              },
+              "off": {
+                "action_name": "v_weapon_pip_fade_toggle"
+              }
+            }
+          },
+          {
+            "id": "precision-lines",
+            "component": "switch",
+            "component_version": 1,
+            "placement": {
+              "x": 12,
+              "y": 8,
+              "w": 4,
+              "h": 2
+            },
+            "config": {
+              "label": "精确瞄准线",
+              "orientation": "auto"
+            },
+            "binding": {
+              "path": "weapons.settings.precision_lines",
+              "cases": [
+                {
+                  "match": {
+                    "eq": true
+                  },
+                  "state": "on"
+                },
+                {
+                  "match": {
+                    "eq": false
+                  },
+                  "state": "off"
+                }
+              ],
+              "default": {
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
+            },
+            "action": {
+              "on": {
+                "action_name": "v_weapon_pip_prec_line_toggle"
+              },
+              "off": {
+                "action_name": "v_weapon_pip_prec_line_toggle"
+              }
+            }
+          },
+          {
+            "id": "shield-segmented",
+            "component": "progress_segmented",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 10,
+              "w": 5,
+              "h": 2
+            },
+            "config": {
+              "label": "护盾分段",
+              "min": 0,
+              "max": 1,
+              "show_percentage": true,
+              "color": "Base",
+              "color_range": [
+                {
+                  "color": "Critical",
+                  "value": 0.25
+                },
+                {
+                  "color": "Moderate",
+                  "value": 0.5
+                },
+                {
+                  "color": "Positive",
+                  "value": 0.75
+                }
+              ],
+              "segments": 10,
+              "color_range_segmented": true
+            },
+            "binding": {
+              "path": "vehicle.shields.level"
+            }
           }
-        ]
+        ],
+        "context_id": "ship_combat"
       }
     },
     {
@@ -1405,17 +2139,16 @@
       "preset": {
         "schema_version": 1,
         "name": "量子航行",
-        "description": "量子航行场景：目的地、航行状态、充能与校准、剩余时间与距离。",
-        "context_id": "quantum_travel",
+        "description": "16 寸竖屏布局（上半屏组件、下半屏留空）：目的地、量子状态、充能与校准、剩余时间/距离与大号确认按钮。",
         "style": {
           "border": false,
           "background": true
         },
         "layout": {
           "type": "grid",
-          "columns": 24,
-          "rows": 12,
-          "cell_size": 48
+          "columns": 16,
+          "rows": 24,
+          "cell_size": 60
         },
         "components": [
           {
@@ -1438,14 +2171,227 @@
             }
           },
           {
-            "id": "quantum-state",
+            "id": "master-mode",
             "component": "lamp",
             "component_version": 1,
             "placement": {
               "x": 12,
               "y": 0,
-              "w": 6,
+              "w": 4,
               "h": 1
+            },
+            "config": {
+              "content": "主模式就绪",
+              "color": "Base"
+            },
+            "binding": {
+              "path": "vehicle.master_mode.spooled",
+              "cases": [
+                {
+                  "match": {
+                    "eq": true
+                  },
+                  "hint": "就绪",
+                  "color": "Positive"
+                },
+                {
+                  "match": {
+                    "eq": false
+                  },
+                  "hint": "未就绪",
+                  "color": "Moderate"
+                }
+              ],
+              "default": {
+                "hint": "--",
+                "color": "Disabled"
+              }
+            }
+          },
+          {
+            "id": "eta",
+            "component": "value",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 1,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "剩余时间",
+              "precision": 0,
+              "unit": "s"
+            },
+            "binding": {
+              "path": "vehicle.quantum_travel.eta_seconds"
+            }
+          },
+          {
+            "id": "distance",
+            "component": "value",
+            "component_version": 1,
+            "placement": {
+              "x": 4,
+              "y": 1,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "剩余距离",
+              "precision": 1,
+              "unit": "km",
+              "multiply": 0.001
+            },
+            "binding": {
+              "path": "vehicle.quantum_travel.remaining_distance_m"
+            }
+          },
+          {
+            "id": "speed",
+            "component": "value",
+            "component_version": 1,
+            "placement": {
+              "x": 8,
+              "y": 1,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "速度",
+              "precision": 1,
+              "unit": "m/s"
+            },
+            "binding": {
+              "path": "vehicle.flight.instruments.speed"
+            }
+          },
+          {
+            "id": "altitude",
+            "component": "value",
+            "component_version": 1,
+            "placement": {
+              "x": 12,
+              "y": 1,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "高度",
+              "precision": 0,
+              "unit": "m"
+            },
+            "binding": {
+              "path": "vehicle.flight.instruments.altitude"
+            }
+          },
+          {
+            "id": "spool-ratio",
+            "component": "progress_bar",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 4,
+              "w": 5,
+              "h": 2
+            },
+            "config": {
+              "label": "引擎充能",
+              "min": 0,
+              "max": 1,
+              "show_percentage": true,
+              "color_range": [
+                {
+                  "color": "Critical",
+                  "value": 0.2
+                },
+                {
+                  "color": "Moderate",
+                  "value": 0.5
+                },
+                {
+                  "color": "Positive",
+                  "value": 0.8
+                }
+              ]
+            },
+            "binding": {
+              "path": "vehicle.quantum_travel.spool_ratio"
+            }
+          },
+          {
+            "id": "calibration-ratio",
+            "component": "progress_bar",
+            "component_version": 1,
+            "placement": {
+              "x": 5,
+              "y": 4,
+              "w": 5,
+              "h": 2
+            },
+            "config": {
+              "label": "校准进度",
+              "min": 0,
+              "max": 1,
+              "show_percentage": true,
+              "color_range": [
+                {
+                  "color": "Critical",
+                  "value": 0.2
+                },
+                {
+                  "color": "Moderate",
+                  "value": 0.5
+                },
+                {
+                  "color": "Positive",
+                  "value": 0.8
+                }
+              ]
+            },
+            "binding": {
+              "path": "vehicle.quantum_travel.calibration_ratio"
+            }
+          },
+          {
+            "id": "quantum-fuel",
+            "component": "progress_bar",
+            "component_version": 1,
+            "placement": {
+              "x": 10,
+              "y": 4,
+              "w": 6,
+              "h": 2
+            },
+            "config": {
+              "label": "量子燃料",
+              "min": 0,
+              "max": 1,
+              "show_percentage": true,
+              "color_range": [
+                {
+                  "color": "Critical",
+                  "value": 0.2
+                },
+                {
+                  "color": "Positive",
+                  "value": 0.4
+                }
+              ]
+            },
+            "binding": {
+              "path": "vehicle.flight.instruments.quantum_fuel"
+            }
+          },
+          {
+            "id": "quantum-state",
+            "component": "lamp",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 6,
+              "w": 8,
+              "h": 2
             },
             "config": {
               "content": "量子状态",
@@ -1507,119 +2453,51 @@
             }
           },
           {
-            "id": "master-mode",
-            "component": "lamp",
-            "component_version": 1,
-            "placement": {
-              "x": 18,
-              "y": 0,
-              "w": 6,
-              "h": 1
-            },
-            "config": {
-              "content": "主模式就绪",
-              "color": "Base"
-            },
-            "binding": {
-              "path": "vehicle.master_mode.spooled",
-              "cases": [
-                {
-                  "match": {
-                    "eq": true
-                  },
-                  "hint": "就绪",
-                  "color": "Positive"
-                },
-                {
-                  "match": {
-                    "eq": false
-                  },
-                  "hint": "未就绪",
-                  "color": "Moderate"
-                }
-              ],
-              "default": {
-                "hint": "--",
-                "color": "Disabled"
-              }
-            }
-          },
-          {
-            "id": "spool-ratio",
-            "component": "progress_bar",
-            "component_version": 1,
-            "placement": {
-              "x": 0,
-              "y": 1,
-              "w": 8,
-              "h": 2
-            },
-            "config": {
-              "label": "引擎充能",
-              "min": 0,
-              "max": 1,
-              "show_percentage": true,
-              "color_range": [
-                {
-                  "color": "Critical",
-                  "value": 0.2
-                },
-                {
-                  "color": "Moderate",
-                  "value": 0.5
-                },
-                {
-                  "color": "Positive",
-                  "value": 0.8
-                }
-              ]
-            },
-            "binding": {
-              "path": "vehicle.quantum_travel.spool_ratio"
-            }
-          },
-          {
-            "id": "calibration-ratio",
-            "component": "progress_bar",
+            "id": "quantum-jump",
+            "component": "confirm",
             "component_version": 1,
             "placement": {
               "x": 8,
-              "y": 1,
+              "y": 6,
               "w": 8,
               "h": 2
             },
             "config": {
-              "label": "校准进度",
-              "min": 0,
-              "max": 1,
-              "show_percentage": true,
-              "color_range": [
-                {
-                  "color": "Critical",
-                  "value": 0.2
-                },
-                {
-                  "color": "Moderate",
-                  "value": 0.5
-                },
-                {
-                  "color": "Positive",
-                  "value": 0.8
-                }
-              ]
+              "label": "量子跳跃",
+              "icon": "zap",
+              "color": "Accent1",
+              "orientation": "auto"
             },
-            "binding": {
-              "path": "vehicle.quantum_travel.calibration_ratio"
+            "action": {
+              "action_name": "v_quantum_jump",
+              "confirm_window_ms": 3000
             }
           },
           {
-            "id": "quantum-fuel",
-            "component": "progress_bar",
+            "id": "jump-hint",
+            "component": "text",
             "component_version": 1,
             "placement": {
-              "x": 16,
-              "y": 1,
-              "w": 8,
+              "x": 0,
+              "y": 8,
+              "w": 16,
+              "h": 2
+            },
+            "config": {
+              "content": "对准后充能并校准，确认窗口内再次点击执行跳跃",
+              "color": "Base",
+              "scale": "auto",
+              "scroll": "auto"
+            }
+          },
+          {
+            "id": "quantum-fuel-circle",
+            "component": "progress_circle_segmented",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 10,
+              "w": 2,
               "h": 2
             },
             "config": {
@@ -1627,116 +2505,33 @@
               "min": 0,
               "max": 1,
               "show_percentage": true,
-              "color_range": [
-                {
-                  "color": "Critical",
-                  "value": 0.2
-                },
-                {
-                  "color": "Positive",
-                  "value": 0.4
-                }
-              ]
+              "color": "Base",
+              "segments": 10,
+              "color_range_segmented": true
             },
             "binding": {
               "path": "vehicle.flight.instruments.quantum_fuel"
             }
-          },
-          {
-            "id": "eta",
-            "component": "value",
-            "component_version": 1,
-            "placement": {
-              "x": 0,
-              "y": 3,
-              "w": 6,
-              "h": 2
-            },
-            "config": {
-              "label": "剩余时间",
-              "precision": 0,
-              "unit": "s"
-            },
-            "binding": {
-              "path": "vehicle.quantum_travel.eta_seconds"
-            }
-          },
-          {
-            "id": "distance",
-            "component": "value",
-            "component_version": 1,
-            "placement": {
-              "x": 6,
-              "y": 3,
-              "w": 6,
-              "h": 2
-            },
-            "config": {
-              "label": "剩余距离",
-              "precision": 0,
-              "unit": "m"
-            },
-            "binding": {
-              "path": "vehicle.quantum_travel.remaining_distance_m"
-            }
-          },
-          {
-            "id": "speed",
-            "component": "value",
-            "component_version": 1,
-            "placement": {
-              "x": 12,
-              "y": 3,
-              "w": 6,
-              "h": 2
-            },
-            "config": {
-              "label": "速度",
-              "precision": 1,
-              "unit": "m/s"
-            },
-            "binding": {
-              "path": "vehicle.flight.instruments.speed"
-            }
-          },
-          {
-            "id": "altitude",
-            "component": "value",
-            "component_version": 1,
-            "placement": {
-              "x": 18,
-              "y": 3,
-              "w": 6,
-              "h": 2
-            },
-            "config": {
-              "label": "高度",
-              "precision": 0,
-              "unit": "m"
-            },
-            "binding": {
-              "path": "vehicle.flight.instruments.altitude"
-            }
           }
-        ]
+        ],
+        "context_id": "quantum_travel"
       }
     },
     {
       "id": "on_foot",
       "preset": {
         "schema_version": 1,
-        "name": "徒步",
-        "description": "徒步场景：生命体征、环境、移动状态与舱门状态。",
-        "context_id": "on_foot",
+        "name": "徒步状态",
+        "description": "16 寸竖屏布局（上半屏组件、下半屏留空）：生命体征、环境读数、大号手电 / 擦拭面罩按钮与舱门状态。",
         "style": {
           "border": false,
           "background": true
         },
         "layout": {
           "type": "grid",
-          "columns": 24,
-          "rows": 12,
-          "cell_size": 48
+          "columns": 16,
+          "rows": 24,
+          "cell_size": 60
         },
         "components": [
           {
@@ -1746,7 +2541,7 @@
             "placement": {
               "x": 0,
               "y": 0,
-              "w": 12,
+              "w": 6,
               "h": 1
             },
             "config": {
@@ -1760,9 +2555,9 @@
             "component": "lamp",
             "component_version": 1,
             "placement": {
-              "x": 12,
+              "x": 6,
               "y": 0,
-              "w": 6,
+              "w": 5,
               "h": 1
             },
             "config": {
@@ -1811,9 +2606,9 @@
             "component": "lamp",
             "component_version": 1,
             "placement": {
-              "x": 18,
+              "x": 11,
               "y": 0,
-              "w": 6,
+              "w": 5,
               "h": 1
             },
             "config": {
@@ -1851,7 +2646,7 @@
             "placement": {
               "x": 0,
               "y": 1,
-              "w": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -1883,9 +2678,9 @@
             "component": "progress_bar",
             "component_version": 1,
             "placement": {
-              "x": 6,
+              "x": 4,
               "y": 1,
-              "w": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -1917,9 +2712,9 @@
             "component": "progress_bar",
             "component_version": 1,
             "placement": {
-              "x": 12,
+              "x": 8,
               "y": 1,
-              "w": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -1947,9 +2742,9 @@
             "component": "progress_bar",
             "component_version": 1,
             "placement": {
-              "x": 18,
+              "x": 12,
               "y": 1,
-              "w": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -2053,8 +2848,8 @@
             "component": "value",
             "component_version": 1,
             "placement": {
-              "x": 16,
-              "y": 3,
+              "x": 0,
+              "y": 5,
               "w": 4,
               "h": 2
             },
@@ -2071,8 +2866,8 @@
             "component": "value",
             "component_version": 1,
             "placement": {
-              "x": 20,
-              "y": 3,
+              "x": 4,
+              "y": 5,
               "w": 4,
               "h": 2
             },
@@ -2085,14 +2880,74 @@
             }
           },
           {
+            "id": "jurisdiction",
+            "component": "text",
+            "component_version": 1,
+            "placement": {
+              "x": 8,
+              "y": 5,
+              "w": 8,
+              "h": 2
+            },
+            "config": {
+              "content": "司法管辖区",
+              "color": "Base",
+              "scale": "auto",
+              "scroll": "auto"
+            },
+            "binding": {
+              "path": "actor.state.location.jurisdiction.display_name"
+            }
+          },
+          {
+            "id": "flashlight",
+            "component": "tap",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 7,
+              "w": 8,
+              "h": 2
+            },
+            "config": {
+              "label": "手电",
+              "icon": "flashlight",
+              "color": "Accent1",
+              "orientation": "auto"
+            },
+            "action": {
+              "action_name": "toggle_flashlight"
+            }
+          },
+          {
+            "id": "visor-wipe",
+            "component": "tap",
+            "component_version": 1,
+            "placement": {
+              "x": 8,
+              "y": 7,
+              "w": 8,
+              "h": 2
+            },
+            "config": {
+              "label": "擦拭面罩",
+              "icon": "sparkles",
+              "color": "Base",
+              "orientation": "auto"
+            },
+            "action": {
+              "action_name": "visor_wipe"
+            }
+          },
+          {
             "id": "doors-open",
             "component": "lamp",
             "component_version": 1,
             "placement": {
               "x": 0,
-              "y": 5,
-              "w": 6,
-              "h": 2
+              "y": 9,
+              "w": 8,
+              "h": 1
             },
             "config": {
               "content": "舱门状态",
@@ -2140,10 +2995,10 @@
             "component": "lamp",
             "component_version": 1,
             "placement": {
-              "x": 6,
-              "y": 5,
-              "w": 6,
-              "h": 2
+              "x": 8,
+              "y": 9,
+              "w": 8,
+              "h": 1
             },
             "config": {
               "content": "门锁状态",
@@ -2185,8 +3040,30 @@
                 "color": "Disabled"
               }
             }
+          },
+          {
+            "id": "oxygen-circle",
+            "component": "progress_circle",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 10,
+              "w": 2,
+              "h": 2
+            },
+            "config": {
+              "label": "血氧",
+              "min": 0,
+              "max": 100,
+              "show_percentage": true,
+              "color": "Accent2"
+            },
+            "binding": {
+              "path": "actor.vitals.oxygen.current"
+            }
           }
-        ]
+        ],
+        "context_id": "on_foot"
       }
     },
     {
@@ -2194,17 +3071,16 @@
       "preset": {
         "schema_version": 1,
         "name": "炮塔",
-        "description": "炮塔场景：操作模式、炮塔增亮开关与飞行基础读数。",
-        "context_id": "turret",
+        "description": "16 寸竖屏布局（上半屏组件、下半屏留空）：飞行读数、燃料/船体条、大号操作模式、炮塔增亮开关与雷达脉冲按钮。",
         "style": {
           "border": false,
           "background": true
         },
         "layout": {
           "type": "grid",
-          "columns": 24,
-          "rows": 12,
-          "cell_size": 48
+          "columns": 16,
+          "rows": 24,
+          "cell_size": 60
         },
         "components": [
           {
@@ -2214,7 +3090,7 @@
             "placement": {
               "x": 0,
               "y": 0,
-              "w": 12,
+              "w": 16,
               "h": 1
             },
             "config": {
@@ -2227,14 +3103,214 @@
             }
           },
           {
+            "id": "speed",
+            "component": "value",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 1,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "速度",
+              "precision": 1,
+              "unit": "m/s"
+            },
+            "binding": {
+              "path": "vehicle.flight.instruments.speed"
+            }
+          },
+          {
+            "id": "altitude",
+            "component": "value",
+            "component_version": 1,
+            "placement": {
+              "x": 4,
+              "y": 1,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "高度",
+              "precision": 0,
+              "unit": "m"
+            },
+            "binding": {
+              "path": "vehicle.flight.instruments.altitude"
+            }
+          },
+          {
+            "id": "g-meter",
+            "component": "value",
+            "component_version": 1,
+            "placement": {
+              "x": 8,
+              "y": 1,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "当前 G 力",
+              "precision": 1,
+              "unit": "G"
+            },
+            "binding": {
+              "path": "vehicle.flight.instruments.g_meter.current"
+            }
+          },
+          {
+            "id": "heading",
+            "component": "value",
+            "component_version": 1,
+            "placement": {
+              "x": 12,
+              "y": 1,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "航向",
+              "precision": 1,
+              "unit": "°"
+            },
+            "binding": {
+              "path": "vehicle.flight.instruments.heading"
+            }
+          },
+          {
+            "id": "hydrogen-fuel",
+            "component": "progress_bar",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 4,
+              "w": 4,
+              "h": 2
+            },
+            "config": {
+              "label": "氢燃料",
+              "min": 0,
+              "max": 1,
+              "show_percentage": true,
+              "color_range": [
+                {
+                  "color": "Critical",
+                  "value": 0.2
+                },
+                {
+                  "color": "Positive",
+                  "value": 0.5
+                }
+              ]
+            },
+            "binding": {
+              "path": "vehicle.flight.instruments.hydrogen_fuel"
+            }
+          },
+          {
+            "id": "quantum-fuel",
+            "component": "progress_bar",
+            "component_version": 1,
+            "placement": {
+              "x": 4,
+              "y": 4,
+              "w": 4,
+              "h": 2
+            },
+            "config": {
+              "label": "量子燃料",
+              "min": 0,
+              "max": 1,
+              "show_percentage": true,
+              "color_range": [
+                {
+                  "color": "Critical",
+                  "value": 0.2
+                },
+                {
+                  "color": "Positive",
+                  "value": 0.5
+                }
+              ]
+            },
+            "binding": {
+              "path": "vehicle.flight.instruments.quantum_fuel"
+            }
+          },
+          {
+            "id": "boost-reserves",
+            "component": "progress_bar",
+            "component_version": 1,
+            "placement": {
+              "x": 8,
+              "y": 4,
+              "w": 4,
+              "h": 2
+            },
+            "config": {
+              "label": "助推储备",
+              "min": 0,
+              "max": 1,
+              "show_percentage": true,
+              "color_range": [
+                {
+                  "color": "Critical",
+                  "value": 0.2
+                },
+                {
+                  "color": "Positive",
+                  "value": 0.5
+                }
+              ]
+            },
+            "binding": {
+              "path": "vehicle.flight.instruments.boost.reserves"
+            }
+          },
+          {
+            "id": "hull",
+            "component": "progress_bar",
+            "component_version": 1,
+            "placement": {
+              "x": 12,
+              "y": 4,
+              "w": 4,
+              "h": 2
+            },
+            "config": {
+              "label": "船体耐久",
+              "min": 0,
+              "max": 1,
+              "show_percentage": true,
+              "color_range": [
+                {
+                  "color": "Critical",
+                  "value": 0.25
+                },
+                {
+                  "color": "Moderate",
+                  "value": 0.5
+                },
+                {
+                  "color": "Positive",
+                  "value": 0.75
+                }
+              ]
+            },
+            "binding": {
+              "path": "vehicle.health"
+            }
+          },
+          {
             "id": "operator-mode",
             "component": "lamp",
             "component_version": 1,
             "placement": {
-              "x": 12,
-              "y": 0,
-              "w": 6,
-              "h": 1
+              "x": 0,
+              "y": 6,
+              "w": 8,
+              "h": 2
             },
             "config": {
               "content": "操作模式",
@@ -2318,10 +3394,10 @@
             "component": "switch",
             "component_version": 1,
             "placement": {
-              "x": 18,
-              "y": 0,
-              "w": 6,
-              "h": 1
+              "x": 8,
+              "y": 6,
+              "w": 8,
+              "h": 2
             },
             "config": {
               "label": "炮塔增亮",
@@ -2344,9 +3420,10 @@
                 }
               ],
               "default": {
-                "state": "off",
-                "enabled": false
-              }
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
             },
             "action": {
               "on": {
@@ -2358,179 +3435,13 @@
             }
           },
           {
-            "id": "speed",
-            "component": "value",
-            "component_version": 1,
-            "placement": {
-              "x": 0,
-              "y": 1,
-              "w": 6,
-              "h": 2
-            },
-            "config": {
-              "label": "速度",
-              "precision": 1,
-              "unit": "m/s"
-            },
-            "binding": {
-              "path": "vehicle.flight.instruments.speed"
-            }
-          },
-          {
-            "id": "altitude",
-            "component": "value",
-            "component_version": 1,
-            "placement": {
-              "x": 6,
-              "y": 1,
-              "w": 6,
-              "h": 2
-            },
-            "config": {
-              "label": "高度",
-              "precision": 0,
-              "unit": "m"
-            },
-            "binding": {
-              "path": "vehicle.flight.instruments.altitude"
-            }
-          },
-          {
-            "id": "g-meter",
-            "component": "value",
-            "component_version": 1,
-            "placement": {
-              "x": 12,
-              "y": 1,
-              "w": 6,
-              "h": 2
-            },
-            "config": {
-              "label": "当前 G 力",
-              "precision": 1,
-              "unit": "G"
-            },
-            "binding": {
-              "path": "vehicle.flight.instruments.g_meter.current"
-            }
-          },
-          {
-            "id": "hydrogen-fuel",
-            "component": "progress_bar",
-            "component_version": 1,
-            "placement": {
-              "x": 18,
-              "y": 1,
-              "w": 6,
-              "h": 2
-            },
-            "config": {
-              "label": "氢燃料",
-              "min": 0,
-              "max": 1,
-              "show_percentage": true,
-              "color_range": [
-                {
-                  "color": "Critical",
-                  "value": 0.2
-                },
-                {
-                  "color": "Positive",
-                  "value": 0.5
-                }
-              ]
-            },
-            "binding": {
-              "path": "vehicle.flight.instruments.hydrogen_fuel"
-            }
-          },
-          {
-            "id": "quantum-fuel",
-            "component": "progress_bar",
-            "component_version": 1,
-            "placement": {
-              "x": 0,
-              "y": 3,
-              "w": 6,
-              "h": 2
-            },
-            "config": {
-              "label": "量子燃料",
-              "min": 0,
-              "max": 1,
-              "show_percentage": true,
-              "color_range": [
-                {
-                  "color": "Critical",
-                  "value": 0.2
-                },
-                {
-                  "color": "Positive",
-                  "value": 0.5
-                }
-              ]
-            },
-            "binding": {
-              "path": "vehicle.flight.instruments.quantum_fuel"
-            }
-          },
-          {
-            "id": "boost-reserves",
-            "component": "progress_bar",
-            "component_version": 1,
-            "placement": {
-              "x": 6,
-              "y": 3,
-              "w": 6,
-              "h": 2
-            },
-            "config": {
-              "label": "助推储备",
-              "min": 0,
-              "max": 1,
-              "show_percentage": true,
-              "color_range": [
-                {
-                  "color": "Critical",
-                  "value": 0.2
-                },
-                {
-                  "color": "Positive",
-                  "value": 0.5
-                }
-              ]
-            },
-            "binding": {
-              "path": "vehicle.flight.instruments.boost.reserves"
-            }
-          },
-          {
-            "id": "heading",
-            "component": "value",
-            "component_version": 1,
-            "placement": {
-              "x": 12,
-              "y": 3,
-              "w": 6,
-              "h": 2
-            },
-            "config": {
-              "label": "航向",
-              "precision": 1,
-              "unit": "°"
-            },
-            "binding": {
-              "path": "vehicle.flight.instruments.heading"
-            }
-          },
-          {
             "id": "vertical-speed",
             "component": "value",
             "component_version": 1,
             "placement": {
-              "x": 18,
-              "y": 3,
-              "w": 6,
+              "x": 0,
+              "y": 8,
+              "w": 8,
               "h": 2
             },
             "config": {
@@ -2541,8 +3452,49 @@
             "binding": {
               "path": "vehicle.flight.instruments.vertical_speed_indicator"
             }
+          },
+          {
+            "id": "radar-ping",
+            "component": "tap",
+            "component_version": 1,
+            "placement": {
+              "x": 8,
+              "y": 8,
+              "w": 8,
+              "h": 2
+            },
+            "config": {
+              "label": "雷达脉冲",
+              "icon": "radar",
+              "color": "Accent1",
+              "orientation": "auto"
+            },
+            "action": {
+              "action_name": "v_invoke_ping"
+            }
+          },
+          {
+            "id": "radar-ping-hold",
+            "component": "hold",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 10,
+              "w": 8,
+              "h": 2
+            },
+            "config": {
+              "label": "持续扫描",
+              "icon": "radar",
+              "color": "Accent1",
+              "orientation": "auto"
+            },
+            "action": {
+              "action_name": "v_invoke_ping"
+            }
           }
-        ]
+        ],
+        "context_id": "turret"
       }
     },
     {
@@ -2550,17 +3502,16 @@
       "preset": {
         "schema_version": 1,
         "name": "采矿",
-        "description": "采矿场景：操作模式与飞行基础读数、燃料与常用开关。",
-        "context_id": "mining",
+        "description": "16 寸竖屏布局（上半屏组件、下半屏留空）：速度 / 高度 / 雷达高度 / 垂直速度、燃料与船体条、常用开关与采矿按钮。",
         "style": {
           "border": false,
           "background": true
         },
         "layout": {
           "type": "grid",
-          "columns": 24,
-          "rows": 12,
-          "cell_size": 48
+          "columns": 16,
+          "rows": 24,
+          "cell_size": 60
         },
         "components": [
           {
@@ -2570,7 +3521,7 @@
             "placement": {
               "x": 0,
               "y": 0,
-              "w": 12,
+              "w": 8,
               "h": 1
             },
             "config": {
@@ -2587,9 +3538,9 @@
             "component": "lamp",
             "component_version": 1,
             "placement": {
-              "x": 12,
+              "x": 8,
               "y": 0,
-              "w": 6,
+              "w": 4,
               "h": 1
             },
             "config": {
@@ -2599,24 +3550,6 @@
             "binding": {
               "path": "actor.state.operator_mode",
               "cases": [
-                {
-                  "match": {
-                    "in": [
-                      "ACTOR_OPERATOR_MODE_MINING"
-                    ]
-                  },
-                  "hint": "采矿",
-                  "color": "Positive"
-                },
-                {
-                  "match": {
-                    "in": [
-                      "ACTOR_OPERATOR_MODE_FLIGHT"
-                    ]
-                  },
-                  "hint": "飞行",
-                  "color": "Base"
-                },
                 {
                   "match": {
                     "in": [
@@ -2642,6 +3575,15 @@
                     ]
                   },
                   "hint": "炮塔",
+                  "color": "Positive"
+                },
+                {
+                  "match": {
+                    "in": [
+                      "ACTOR_OPERATOR_MODE_MINING"
+                    ]
+                  },
+                  "hint": "采矿",
                   "color": "Positive"
                 },
                 {
@@ -2683,9 +3625,9 @@
             "component": "lamp",
             "component_version": 1,
             "placement": {
-              "x": 18,
+              "x": 12,
               "y": 0,
-              "w": 6,
+              "w": 4,
               "h": 1
             },
             "config": {
@@ -2724,7 +3666,7 @@
               "x": 0,
               "y": 1,
               "w": 4,
-              "h": 2
+              "h": 3
             },
             "config": {
               "label": "速度",
@@ -2743,7 +3685,7 @@
               "x": 4,
               "y": 1,
               "w": 4,
-              "h": 2
+              "h": 3
             },
             "config": {
               "label": "高度",
@@ -2762,7 +3704,7 @@
               "x": 8,
               "y": 1,
               "w": 4,
-              "h": 2
+              "h": 3
             },
             "config": {
               "label": "雷达高度",
@@ -2774,52 +3716,14 @@
             }
           },
           {
-            "id": "g-meter",
+            "id": "vertical-speed",
             "component": "value",
             "component_version": 1,
             "placement": {
               "x": 12,
               "y": 1,
               "w": 4,
-              "h": 2
-            },
-            "config": {
-              "label": "当前 G 力",
-              "precision": 1,
-              "unit": "G"
-            },
-            "binding": {
-              "path": "vehicle.flight.instruments.g_meter.current"
-            }
-          },
-          {
-            "id": "heading",
-            "component": "value",
-            "component_version": 1,
-            "placement": {
-              "x": 16,
-              "y": 1,
-              "w": 4,
-              "h": 2
-            },
-            "config": {
-              "label": "航向",
-              "precision": 1,
-              "unit": "°"
-            },
-            "binding": {
-              "path": "vehicle.flight.instruments.heading"
-            }
-          },
-          {
-            "id": "vertical-speed",
-            "component": "value",
-            "component_version": 1,
-            "placement": {
-              "x": 20,
-              "y": 1,
-              "w": 4,
-              "h": 2
+              "h": 3
             },
             "config": {
               "label": "垂直速度",
@@ -2836,8 +3740,8 @@
             "component_version": 1,
             "placement": {
               "x": 0,
-              "y": 3,
-              "w": 6,
+              "y": 4,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -2865,9 +3769,9 @@
             "component": "progress_bar",
             "component_version": 1,
             "placement": {
-              "x": 6,
-              "y": 3,
-              "w": 6,
+              "x": 4,
+              "y": 4,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -2895,9 +3799,9 @@
             "component": "progress_bar",
             "component_version": 1,
             "placement": {
-              "x": 12,
-              "y": 3,
-              "w": 6,
+              "x": 8,
+              "y": 4,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -2925,9 +3829,9 @@
             "component": "progress_bar",
             "component_version": 1,
             "placement": {
-              "x": 18,
-              "y": 3,
-              "w": 6,
+              "x": 12,
+              "y": 4,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -2960,8 +3864,8 @@
             "component_version": 1,
             "placement": {
               "x": 0,
-              "y": 5,
-              "w": 6,
+              "y": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -2985,9 +3889,10 @@
                 }
               ],
               "default": {
-                "state": "off",
-                "enabled": false
-              }
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
             },
             "action": {
               "on": {
@@ -3003,9 +3908,9 @@
             "component": "switch",
             "component_version": 1,
             "placement": {
-              "x": 6,
-              "y": 5,
-              "w": 6,
+              "x": 4,
+              "y": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -3049,9 +3954,10 @@
                 }
               ],
               "default": {
-                "state": "off",
-                "enabled": false
-              }
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
             },
             "action": {
               "on": {
@@ -3067,9 +3973,9 @@
             "component": "switch",
             "component_version": 1,
             "placement": {
-              "x": 12,
-              "y": 5,
-              "w": 6,
+              "x": 8,
+              "y": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -3095,21 +4001,8 @@
               "default": {
                 "state": "off"
               },
-              "enabled_path": "vehicle.flight.settings.ifcs_coupled.enabled",
-              "enabled_cases": [
-                {
-                  "match": {
-                    "eq": true
-                  },
-                  "enabled": true
-                },
-                {
-                  "match": {
-                    "eq": false
-                  },
-                  "enabled": false
-                }
-              ]
+              "enabled_path": "",
+              "enabled_cases": []
             },
             "action": {
               "on": {
@@ -3125,9 +4018,9 @@
             "component": "switch",
             "component_version": 1,
             "placement": {
-              "x": 18,
-              "y": 5,
-              "w": 6,
+              "x": 12,
+              "y": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -3153,21 +4046,8 @@
               "default": {
                 "state": "off"
               },
-              "enabled_path": "vehicle.flight.settings.ifcs_g_safe.enabled",
-              "enabled_cases": [
-                {
-                  "match": {
-                    "eq": true
-                  },
-                  "enabled": true
-                },
-                {
-                  "match": {
-                    "eq": false
-                  },
-                  "enabled": false
-                }
-              ]
+              "enabled_path": "",
+              "enabled_cases": []
             },
             "action": {
               "on": {
@@ -3177,8 +4057,70 @@
                 "action_name": "v_ifcs_toggle_gforce_safety"
               }
             }
+          },
+          {
+            "id": "mining-laser-type",
+            "component": "tap",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 8,
+              "w": 8,
+              "h": 2
+            },
+            "config": {
+              "label": "激光类型",
+              "icon": "pickaxe",
+              "color": "Accent1",
+              "orientation": "auto"
+            },
+            "action": {
+              "action_name": "v_toggle_mining_laser_type"
+            }
+          },
+          {
+            "id": "mining-consumable",
+            "component": "tap",
+            "component_version": 1,
+            "placement": {
+              "x": 8,
+              "y": 8,
+              "w": 8,
+              "h": 2
+            },
+            "config": {
+              "label": "消耗品 1",
+              "icon": "package",
+              "color": "Base",
+              "orientation": "auto"
+            },
+            "action": {
+              "action_name": "v_mining_use_consumable1"
+            }
+          },
+          {
+            "id": "scan-timed",
+            "component": "timed_hold",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 10,
+              "w": 8,
+              "h": 2
+            },
+            "config": {
+              "label": "定时扫描",
+              "icon": "scan",
+              "color": "Base",
+              "orientation": "auto"
+            },
+            "action": {
+              "action_name": "v_scan",
+              "hold_ms": 800
+            }
           }
-        ]
+        ],
+        "context_id": "mining"
       }
     },
     {
@@ -3186,17 +4128,16 @@
       "preset": {
         "schema_version": 1,
         "name": "打捞",
-        "description": "打捞场景：操作模式与飞行基础读数、燃料与常用开关。",
-        "context_id": "salvage",
+        "description": "16 寸竖屏布局（上半屏组件、下半屏留空）：速度 / 高度 / 雷达高度 / 垂直速度、燃料与船体条、常用开关与打捞聚焦按钮。",
         "style": {
           "border": false,
           "background": true
         },
         "layout": {
           "type": "grid",
-          "columns": 24,
-          "rows": 12,
-          "cell_size": 48
+          "columns": 16,
+          "rows": 24,
+          "cell_size": 60
         },
         "components": [
           {
@@ -3206,7 +4147,7 @@
             "placement": {
               "x": 0,
               "y": 0,
-              "w": 12,
+              "w": 8,
               "h": 1
             },
             "config": {
@@ -3223,9 +4164,9 @@
             "component": "lamp",
             "component_version": 1,
             "placement": {
-              "x": 12,
+              "x": 8,
               "y": 0,
-              "w": 6,
+              "w": 4,
               "h": 1
             },
             "config": {
@@ -3235,24 +4176,6 @@
             "binding": {
               "path": "actor.state.operator_mode",
               "cases": [
-                {
-                  "match": {
-                    "in": [
-                      "ACTOR_OPERATOR_MODE_SALVAGE"
-                    ]
-                  },
-                  "hint": "打捞",
-                  "color": "Positive"
-                },
-                {
-                  "match": {
-                    "in": [
-                      "ACTOR_OPERATOR_MODE_FLIGHT"
-                    ]
-                  },
-                  "hint": "飞行",
-                  "color": "Base"
-                },
                 {
                   "match": {
                     "in": [
@@ -3292,6 +4215,15 @@
                 {
                   "match": {
                     "in": [
+                      "ACTOR_OPERATOR_MODE_SALVAGE"
+                    ]
+                  },
+                  "hint": "打捞",
+                  "color": "Positive"
+                },
+                {
+                  "match": {
+                    "in": [
                       "ACTOR_OPERATOR_MODE_QUANTUM_NAVIGATION"
                     ]
                   },
@@ -3319,9 +4251,9 @@
             "component": "lamp",
             "component_version": 1,
             "placement": {
-              "x": 18,
+              "x": 12,
               "y": 0,
-              "w": 6,
+              "w": 4,
               "h": 1
             },
             "config": {
@@ -3360,7 +4292,7 @@
               "x": 0,
               "y": 1,
               "w": 4,
-              "h": 2
+              "h": 3
             },
             "config": {
               "label": "速度",
@@ -3379,7 +4311,7 @@
               "x": 4,
               "y": 1,
               "w": 4,
-              "h": 2
+              "h": 3
             },
             "config": {
               "label": "高度",
@@ -3398,7 +4330,7 @@
               "x": 8,
               "y": 1,
               "w": 4,
-              "h": 2
+              "h": 3
             },
             "config": {
               "label": "雷达高度",
@@ -3410,52 +4342,14 @@
             }
           },
           {
-            "id": "g-meter",
+            "id": "vertical-speed",
             "component": "value",
             "component_version": 1,
             "placement": {
               "x": 12,
               "y": 1,
               "w": 4,
-              "h": 2
-            },
-            "config": {
-              "label": "当前 G 力",
-              "precision": 1,
-              "unit": "G"
-            },
-            "binding": {
-              "path": "vehicle.flight.instruments.g_meter.current"
-            }
-          },
-          {
-            "id": "heading",
-            "component": "value",
-            "component_version": 1,
-            "placement": {
-              "x": 16,
-              "y": 1,
-              "w": 4,
-              "h": 2
-            },
-            "config": {
-              "label": "航向",
-              "precision": 1,
-              "unit": "°"
-            },
-            "binding": {
-              "path": "vehicle.flight.instruments.heading"
-            }
-          },
-          {
-            "id": "vertical-speed",
-            "component": "value",
-            "component_version": 1,
-            "placement": {
-              "x": 20,
-              "y": 1,
-              "w": 4,
-              "h": 2
+              "h": 3
             },
             "config": {
               "label": "垂直速度",
@@ -3472,8 +4366,8 @@
             "component_version": 1,
             "placement": {
               "x": 0,
-              "y": 3,
-              "w": 6,
+              "y": 4,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -3501,9 +4395,9 @@
             "component": "progress_bar",
             "component_version": 1,
             "placement": {
-              "x": 6,
-              "y": 3,
-              "w": 6,
+              "x": 4,
+              "y": 4,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -3531,9 +4425,9 @@
             "component": "progress_bar",
             "component_version": 1,
             "placement": {
-              "x": 12,
-              "y": 3,
-              "w": 6,
+              "x": 8,
+              "y": 4,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -3561,9 +4455,9 @@
             "component": "progress_bar",
             "component_version": 1,
             "placement": {
-              "x": 18,
-              "y": 3,
-              "w": 6,
+              "x": 12,
+              "y": 4,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -3596,8 +4490,8 @@
             "component_version": 1,
             "placement": {
               "x": 0,
-              "y": 5,
-              "w": 6,
+              "y": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -3621,9 +4515,10 @@
                 }
               ],
               "default": {
-                "state": "off",
-                "enabled": false
-              }
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
             },
             "action": {
               "on": {
@@ -3639,9 +4534,9 @@
             "component": "switch",
             "component_version": 1,
             "placement": {
-              "x": 6,
-              "y": 5,
-              "w": 6,
+              "x": 4,
+              "y": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -3685,9 +4580,10 @@
                 }
               ],
               "default": {
-                "state": "off",
-                "enabled": false
-              }
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
             },
             "action": {
               "on": {
@@ -3703,9 +4599,9 @@
             "component": "switch",
             "component_version": 1,
             "placement": {
-              "x": 12,
-              "y": 5,
-              "w": 6,
+              "x": 8,
+              "y": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -3731,21 +4627,8 @@
               "default": {
                 "state": "off"
               },
-              "enabled_path": "vehicle.flight.settings.ifcs_coupled.enabled",
-              "enabled_cases": [
-                {
-                  "match": {
-                    "eq": true
-                  },
-                  "enabled": true
-                },
-                {
-                  "match": {
-                    "eq": false
-                  },
-                  "enabled": false
-                }
-              ]
+              "enabled_path": "",
+              "enabled_cases": []
             },
             "action": {
               "on": {
@@ -3761,9 +4644,9 @@
             "component": "switch",
             "component_version": 1,
             "placement": {
-              "x": 18,
-              "y": 5,
-              "w": 6,
+              "x": 12,
+              "y": 6,
+              "w": 4,
               "h": 2
             },
             "config": {
@@ -3807,9 +4690,10 @@
                 }
               ],
               "default": {
-                "state": "off",
-                "enabled": false
-              }
+                "state": "off"
+              },
+              "enabled_path": "",
+              "enabled_cases": []
             },
             "action": {
               "on": {
@@ -3819,8 +4703,89 @@
                 "action_name": "v_vtol_toggle"
               }
             }
+          },
+          {
+            "id": "salvage-gimbal-mode",
+            "component": "tap",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 8,
+              "w": 4,
+              "h": 2
+            },
+            "config": {
+              "label": "万向节模式",
+              "icon": "rotate-cw",
+              "color": "Accent1",
+              "orientation": "auto"
+            },
+            "action": {
+              "action_name": "v_salvage_toggle_gimbal_mode"
+            }
+          },
+          {
+            "id": "salvage-gimbal-reset",
+            "component": "tap",
+            "component_version": 1,
+            "placement": {
+              "x": 4,
+              "y": 8,
+              "w": 4,
+              "h": 2
+            },
+            "config": {
+              "label": "重置万向节",
+              "icon": "rotate-ccw",
+              "color": "Base",
+              "orientation": "auto"
+            },
+            "action": {
+              "action_name": "v_salvage_reset_gimbal"
+            }
+          },
+          {
+            "id": "salvage-focus-fracture",
+            "component": "tap",
+            "component_version": 1,
+            "placement": {
+              "x": 8,
+              "y": 8,
+              "w": 4,
+              "h": 2
+            },
+            "config": {
+              "label": "聚焦裂解",
+              "icon": "crosshair",
+              "color": "Accent1",
+              "orientation": "auto"
+            },
+            "action": {
+              "action_name": "v_salvage_focus_fracture"
+            }
+          },
+          {
+            "id": "salvage-focus-disintegrate",
+            "component": "tap",
+            "component_version": 1,
+            "placement": {
+              "x": 12,
+              "y": 8,
+              "w": 4,
+              "h": 2
+            },
+            "config": {
+              "label": "聚焦分解",
+              "icon": "flame",
+              "color": "Base",
+              "orientation": "auto"
+            },
+            "action": {
+              "action_name": "v_salvage_focus_disintegrate"
+            }
           }
-        ]
+        ],
+        "context_id": "salvage"
       }
     }
   ]

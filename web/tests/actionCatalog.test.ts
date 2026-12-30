@@ -9,7 +9,7 @@ import { getComponentCatalog, listComponentCatalogs } from "../src/catalog/prese
 import { getStatePath } from "../src/catalog/pathCatalog";
 import type { ComponentInstance } from "../src/presets/types";
 
-const ACTION_NAME_PATTERN = /^[a-z0-9_]{1,80}$/;
+const ACTION_NAME_PATTERN = /^[A-Za-z0-9_]{1,80}$/;
 
 function collectActionNames(instance: ComponentInstance): string[] {
   const action = instance.action;
@@ -83,6 +83,7 @@ describe("静态动作目录", () => {
       "v_invoke_ping",
       "v_scan",
       "v_quantum_jump",
+      "toggleEquipHelmet",
     ]) {
       expect(names, `缺少动作 ${required}`).toContain(required);
     }

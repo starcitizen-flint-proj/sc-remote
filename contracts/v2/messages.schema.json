@@ -45,7 +45,7 @@
       "not": {
         "pattern": "\\s"
       },
-      "pattern": "^[a-z0-9_]{1,80}$"
+      "pattern": "^[A-Za-z0-9_]{1,80}$"
     },
     "contextId": {
       "type": "string",

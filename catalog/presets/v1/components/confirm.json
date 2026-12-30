@@ -33,7 +33,7 @@
       "example": "auto"
     }
   },
-  "binding": "可选只读状态绑定：单路径 path + 有序 cases（至少 1 条）+ 可选 default；match 支持 eq / in / gte / lte，多键 AND，首项命中生效。case 可覆盖 label、icon、color、available（默认 true）；未覆盖字段保留 config 默认值。未命中、路径缺失、类型不符或 STALE 时使用 default；default 省略时 available 默认 false、其余沿用 config。可选独立可用性绑定 enabled_path + enabled_cases（成对出现，至少 1 条）：按顺序首项命中决定 enabled，未命中/缺失/类型不符/STALE 时 enabled=false；出现这两个字段时禁止再配置 cases[].available 与 default.available；只写其一或 enabled_cases 为空数组按非法配置处理；配置后 path 缺失/类型不符/STALE 时显示字段走 default，但绑定可用性强制 false。状态绑定只影响显示与可用性，不改变绑定动作、不触发动作。",
+  "binding": "可选只读状态绑定：单路径 path + 有序 cases（至少 1 条）+ 可选 default；match 支持 eq / in / gte / lte，多键 AND，首项命中生效。case 可覆盖 label、icon、color、available（默认 true）；未覆盖字段保留 config 默认值。未命中、路径缺失、类型不符或 STALE 时使用 default；default 省略时 available 默认 false、其余沿用 config。可选独立可用性绑定 enabled_path + enabled_cases（成对出现；enabled_path 可留空字符串，留空时表示不做额外可用性限制、path 状态有效即可用，此时 enabled_cases 可为空数组）：enabled_path 非空时按顺序首项命中决定 enabled，未命中/缺失/类型不符/STALE 时 enabled=false；出现这两个字段时禁止再配置 cases[].available 与 default.available；只写其一或 enabled_path 非空但 enabled_cases 为空数组按非法配置处理；配置后 path 缺失/类型不符/STALE 时显示字段走 default，但绑定可用性强制 false。状态绑定只影响显示与可用性，不改变绑定动作、不触发动作。",
   "action": "必填 action.action_name 与 action.confirm_window_ms（1..10000）：只绑定一个固定动作。首次点击只进入确认态并开始倒计时，不发送动作；窗口内再次点击才发送动作（发送逻辑同 tap：holdable 动作发送 hold_ms: 50，非 holdable 不带 hold_ms）；超时只取消，不自动触发、不自动重试。",
   "examples": [
     {

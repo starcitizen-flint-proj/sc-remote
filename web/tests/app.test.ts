@@ -123,7 +123,7 @@ describe("Vue 应用骨架", () => {
     const settingsButton = wrapper.find("[data-testid='open-settings']");
     await settingsButton.trigger("click");
     expect(wrapper.text()).toContain("画布缩放");
-    expect(wrapper.text()).toContain("当前：默认只读面板");
+    expect(wrapper.text()).toContain("当前：竖屏总览");
     expect(wrapper.find("[data-testid='zoom-percent']").text()).toBe("100%");
     await wrapper.find("[aria-label='放大']").trigger("click");
     expect(wrapper.find("[data-testid='zoom-percent']").text()).toBe("105%");
@@ -203,16 +203,17 @@ describe("Vue 应用骨架", () => {
       usePresetStore().preset.components.find((item) => item.id === "speed")?.placement.x,
     ).toBe(2);
 
+    const initialCount = usePresetStore().preset.components.length;
     const addButton = wrapper.findAll("button").find((item) => item.text() === "添加");
     await addButton?.trigger("click");
     await flushPromises();
-    expect(usePresetStore().preset.components).toHaveLength(5);
+    expect(usePresetStore().preset.components).toHaveLength(initialCount + 1);
     expect(wrapper.text()).toContain("组件：value-1");
 
     const undoButton = wrapper.findAll("button").find((item) => item.text() === "撤销");
     await undoButton?.trigger("click");
     await flushPromises();
-    expect(usePresetStore().preset.components).toHaveLength(4);
+    expect(usePresetStore().preset.components).toHaveLength(initialCount);
     wrapper.unmount();
   });
 

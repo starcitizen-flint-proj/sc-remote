@@ -197,7 +197,10 @@ export function resolveInputBinding(
   const matched = matchesFirst(raw, binding.cases);
   const resolved = matched !== null ? applyFields(matched) : applyFields(fallback);
   if (split) {
-    resolved.available = evalEnabledCases(state, binding.enabled_path, binding.enabled_cases);
+    resolved.available =
+      binding.enabled_path === ""
+        ? true
+        : evalEnabledCases(state, binding.enabled_path, binding.enabled_cases);
   } else if (matched !== null) {
     resolved.available = matched.available === undefined ? true : matched.available === true;
   } else {
@@ -233,7 +236,10 @@ export function resolveSwitchBinding(
   if (split) {
     return {
       state: switchState,
-      enabled: evalEnabledCases(state, binding.enabled_path, binding.enabled_cases),
+      enabled:
+        binding.enabled_path === ""
+          ? true
+          : evalEnabledCases(state, binding.enabled_path, binding.enabled_cases),
     };
   }
   if (matched === null) {
