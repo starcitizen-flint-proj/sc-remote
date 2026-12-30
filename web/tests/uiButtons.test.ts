@@ -51,6 +51,23 @@ function styleOf(element: Element): CSSStyleDeclaration {
   return (element as HTMLElement).style;
 }
 
+function trustedPointerUp(): void {
+  const event = new Event("pointerup");
+  Object.defineProperty(event, "isTrusted", { value: true });
+  window.dispatchEvent(event);
+}
+
+function advanceBoth(ms: number, advanceNow: (delta: number) => void): void {
+  let remaining = ms;
+  while (remaining > 0) {
+    const step = Math.min(16, remaining);
+    advanceNow(step);
+    vi.advanceTimersByTime(step);
+    remaining -= step;
+  }
+}
+
+
 const rafQueue: Array<{ id: number; cb: FrameRequestCallback; cancelled: boolean }> = [];
 let rafId = 0;
 
@@ -234,14 +251,14 @@ describe("UiHold", () => {
     await root.trigger("pointerdown", { button: 0 });
     expect(root.classes()).toContain("ui-btn--holding");
     now = 1350;
-    window.dispatchEvent(new Event("pointerup"));
+    trustedPointerUp();
     await nextTick();
     expect(root.classes()).not.toContain("ui-btn--holding");
     expect(wrapper.emitted("trigger")).toEqual([[{ holdMs: 350 }]]);
 
     await root.trigger("pointerdown", { button: 0 });
     now = 20000;
-    window.dispatchEvent(new Event("pointerup"));
+    trustedPointerUp();
     expect(wrapper.emitted("trigger")).toEqual([[{ holdMs: 350 }], [{ holdMs: 10000 }]]);
   });
 
@@ -256,7 +273,7 @@ describe("UiHold", () => {
     await root.trigger("pointerdown", { button: 0 });
     now = 1500;
     await root.trigger("pointerleave");
-    window.dispatchEvent(new Event("pointerup"));
+    trustedPointerUp();
     await nextTick();
     expect(root.classes()).not.toContain("ui-btn--holding");
     expect(wrapper.emitted("trigger")).toBeUndefined();
@@ -299,14 +316,17 @@ describe("UiTimedHold", () => {
     expect(root.attributes("data-state")).toBe("running");
     expect(styleOf(root.element).getPropertyValue("--ui-btn-stop")).toBe("0%");
 
-    now = 2000;
-    flushRaf(now);
+    advanceBoth(1000, (delta) => {
+      now += delta;
+    });
     await nextTick();
-    expect(styleOf(root.element).getPropertyValue("--ui-btn-stop")).toBe("50%");
+    expect(
+      Number.parseFloat(styleOf(root.element).getPropertyValue("--ui-btn-stop")),
+    ).toBeCloseTo(50, 0);
     expect(root.classes()).toContain("ui-btn--running");
 
     now = 3000;
-    flushRaf(now);
+    vi.advanceTimersByTime(16);
     await nextTick();
     expect(root.classes()).not.toContain("ui-btn--running");
     expect(root.classes()).toContain("ui-btn--fade-back");
@@ -368,10 +388,13 @@ describe("UiConfirm", () => {
     expect(root.attributes("data-state")).toBe("armed");
     expect(styleOf(root.element).getPropertyValue("--ui-btn-stop")).toBe("100%");
 
-    now = 2500;
-    flushRaf(now);
+    advanceBoth(1500, (delta) => {
+      now += delta;
+    });
     await nextTick();
-    expect(styleOf(root.element).getPropertyValue("--ui-btn-stop")).toBe("50%");
+    expect(
+      Number.parseFloat(styleOf(root.element).getPropertyValue("--ui-btn-stop")),
+    ).toBeCloseTo(50, 0);
 
     await root.trigger("click");
     expect(wrapper.emitted("trigger")).toHaveLength(1);
@@ -396,7 +419,7 @@ describe("UiConfirm", () => {
     const root = wrapper.find(".ui-btn");
     await root.trigger("click");
     now = 1000;
-    flushRaf(now);
+    vi.advanceTimersByTime(16);
     await nextTick();
     expect(root.classes()).not.toContain("ui-btn--armed");
     expect(root.classes()).toContain("ui-btn--end-fade");

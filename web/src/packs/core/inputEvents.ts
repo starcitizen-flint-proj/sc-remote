@@ -8,9 +8,10 @@ import type { InputController, InputKind } from "./inputController";
 export function buildInputEvents(
   controller: InputController,
   kind: InputKind,
+  requireTrusted = true,
 ): InputEventHandlers {
   const trusted = (event: Event, action: () => void): void => {
-    if (!event.isTrusted) return;
+    if (requireTrusted && !event.isTrusted) return;
     action();
   };
   const onClick = (event: MouseEvent): void =>
