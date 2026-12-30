@@ -75,6 +75,6 @@ export {
   type ValueTierTokens,
 } from "./sizing";
 export { UI_TONES, uiToneCssValue, type UiTone } from "./tokens";
-export type { TraceSample } from "./components/UiTrace.vue";
+export type { TraceSample } from "../packs/api/types";
 export type { SwitchState } from "./components/UiSwitch.vue";
 export type { NoticeScene } from "./components/UiNotice.vue";
