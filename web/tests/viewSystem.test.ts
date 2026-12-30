@@ -60,12 +60,12 @@ describe("P1 视图解析器与错误边界", () => {
     expect(resolver.has("confirm@1")).toBe(false);
   });
 
-  it("默认解析器覆盖全部 12 个只读键；输入键在 P1 仍走旧路径", () => {
+  it("默认解析器覆盖全部 17 个组件键", () => {
     for (const key of READ_ONLY_COMPONENT_KEYS) {
       expect(defaultViewResolver.resolve(key)?.layer).toBe("builtin:default");
     }
     for (const key of INPUT_COMPONENT_KEYS) {
-      expect(defaultViewResolver.resolve(key)).toBeNull();
+      expect(defaultViewResolver.resolve(key)?.layer).toBe("builtin:default");
     }
     expect(ALL_COMPONENT_KEYS).toHaveLength(17);
   });

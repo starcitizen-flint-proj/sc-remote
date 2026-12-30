@@ -83,7 +83,7 @@ watch(
 );
 
 const readOnlyModel = computed(() => {
-  if (defaultView.value === null) return null;
+  if (defaultView.value === null || inputComponentId.value !== null) return null;
   const snapshot = traceSnapshot.value;
   return buildReadOnlyModel(
     viewKey.value as ReadOnlyComponentKey,
@@ -131,14 +131,8 @@ const inputComponentId = computed(() =>
       :identifier="resolution.errors[0] ?? instance.id"
     />
     <template v-else>
-      <ViewBoundary
-        v-if="defaultView && readOnlyModel"
-        :component="defaultView.component"
-        :model="readOnlyModel"
-        :component-key="viewKey"
-      />
       <BoundInput
-        v-else-if="inputComponentId"
+        v-if="inputComponentId"
         :component-id="inputComponentId"
         :config="config"
         :binding="binding"
@@ -146,6 +140,13 @@ const inputComponentId = computed(() =>
         :state="state"
         :outer-border="outerBorder"
         :instance-id="instance.id"
+        :editing="editing ?? false"
+      />
+      <ViewBoundary
+        v-else-if="defaultView && readOnlyModel"
+        :component="defaultView.component"
+        :model="readOnlyModel"
+        :component-key="viewKey"
       />
       <component
         v-else-if="extensionComponent"

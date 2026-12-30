@@ -171,15 +171,73 @@ export interface TraceViewModel extends ViewStyle {
 }
 
 export type SwitchState = "off" | "on" | "opening" | "closing";
+export type UnavailableReason = "permission" | "connection" | "state";
+export type InputFeedbackResult = "success" | "error" | "unknown" | null;
 
-/** P1 占位输入模型：P2 再接入控制器状态与事件绑定。 */
-export interface InputViewModel {
+/** 视图绑定到单个交互根元素的原生事件处理器；发送时机与参数全部由宿主决定。 */
+export interface InputEventHandlers {
+  readonly onClick?: (event: MouseEvent) => void;
+  readonly onPointerdown?: (event: PointerEvent) => void;
+  readonly onPointerleave?: (event: PointerEvent) => void;
+  readonly onPointercancel?: (event: PointerEvent) => void;
+  readonly onBlur?: (event: FocusEvent) => void;
+}
+
+export interface InputBaseModel {
   readonly label: string;
   readonly icon: string;
   readonly color: PackTone | null;
   readonly orientation: PackOrientation;
-  readonly state?: SwitchState;
-  readonly stateInfo?: { readonly tone: PackTone; readonly icon: string; readonly sub: string; readonly spin: "" | "cw" | "ccw" };
+  readonly outerBorder: boolean;
+  readonly disabled: boolean;
+  readonly disabledReason: UnavailableReason | null;
+  readonly sending: boolean;
+  readonly result: InputFeedbackResult;
+  readonly events: InputEventHandlers;
+}
+
+export interface TapViewModel extends InputBaseModel {
+  readonly color: PackTone;
+}
+
+export interface HoldViewModel extends InputBaseModel {
+  readonly color: PackTone;
+  readonly holding: boolean;
+}
+
+export interface TimedHoldViewModel extends InputBaseModel {
+  readonly color: PackTone;
+  readonly running: boolean;
+  readonly fadeBack: boolean;
+  readonly progress: number;
+}
+
+export interface ConfirmViewModel extends InputBaseModel {
+  readonly color: PackTone;
+  readonly armed: boolean;
+  readonly locking: boolean;
+  readonly fadeBack: boolean;
+  readonly endFade: boolean;
+  readonly progress: number;
+}
+
+export interface SwitchStateInfo {
+  readonly tone: PackTone;
+  readonly icon: string;
+  readonly sub: string;
+  readonly spin: "" | "cw" | "ccw";
+}
+
+export interface SwitchViewModel {
+  readonly label: string;
+  readonly color: PackTone | null;
+  readonly orientation: PackOrientation;
+  readonly outerBorder: boolean;
+  readonly disabled: boolean;
+  readonly disabledReason: UnavailableReason | null;
+  readonly state: SwitchState;
+  readonly stateInfo: SwitchStateInfo;
+  readonly events: InputEventHandlers;
 }
 
 export interface ComponentModelMap {
@@ -195,11 +253,11 @@ export interface ComponentModelMap {
   "progress_circle@1": ProgressCircleViewModel;
   "progress_circle_segmented@1": ProgressCircleSegmentedViewModel;
   "trace@1": TraceViewModel;
-  "tap@1": InputViewModel;
-  "hold@1": InputViewModel;
-  "timed_hold@1": InputViewModel;
-  "confirm@1": InputViewModel;
-  "switch@1": InputViewModel;
+  "tap@1": TapViewModel;
+  "hold@1": HoldViewModel;
+  "timed_hold@1": TimedHoldViewModel;
+  "confirm@1": ConfirmViewModel;
+  "switch@1": SwitchViewModel;
 }
 
 export type ViewPropsMap = {

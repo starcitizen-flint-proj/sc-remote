@@ -45,6 +45,30 @@ class FakeSocket {
   }
 }
 
+
+async function fireTrusted(
+  target: EventTarget,
+  type: "click" | "pointerdown" | "pointerup" | "pointerleave" | "pointercancel",
+  options: { pointerId?: number; button?: number } = {},
+): Promise<void> {
+  let event: Event;
+  if (type === "click") {
+    event = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+  } else {
+    const Ctor = (globalThis as unknown as { PointerEvent?: typeof MouseEvent }).PointerEvent;
+    event = new (Ctor ?? MouseEvent)(type, {
+      bubbles: true,
+      cancelable: true,
+      button: options.button ?? 0,
+      pointerId: options.pointerId ?? 1,
+    } as MouseEventInit);
+    Object.defineProperty(event, "pointerId", { value: options.pointerId ?? 1 });
+  }
+  Object.defineProperty(event, "isTrusted", { value: true });
+  target.dispatchEvent(event);
+  await nextTick();
+}
+
 function fakeResponse(data: unknown, status = 200): Response {
   return {
     status,
@@ -494,7 +518,7 @@ describe("通用输入组件动作交互", () => {
       global: { plugins: [pinia] },
     });
     const button = wrapper.find("[data-testid='action-lights'] button");
-    await button.trigger("click");
+    await fireTrusted(button.element, "click");
     await flushPromises();
     expect(socket.sent).toHaveLength(1);
     const command = JSON.parse(socket.sent[0] ?? "{}") as JsonObject;
@@ -526,7 +550,7 @@ describe("通用输入组件动作交互", () => {
       global: { plugins: [pinia] },
     });
     const button = wrapper.find("[data-testid='action-jump'] button");
-    await button.trigger("click");
+    await fireTrusted(button.element, "click");
     expect(button.attributes("data-state")).toBe("armed");
     expect(socket.sent).toEqual([]);
     await vi.waitFor(
@@ -537,8 +561,8 @@ describe("通用输入组件动作交互", () => {
     );
     expect(socket.sent).toEqual([]);
 
-    await button.trigger("click");
-    await button.trigger("click");
+    await fireTrusted(button.element, "click");
+    await fireTrusted(button.element, "click");
     await flushPromises();
     expect(socket.sent).toHaveLength(1);
     const command = JSON.parse(socket.sent[0] ?? "{}") as JsonObject;
@@ -562,7 +586,7 @@ describe("通用输入组件动作交互", () => {
       global: { plugins: [pinia] },
     });
     const button = wrapper.find("[data-testid='action-scan'] button");
-    await button.trigger("pointerdown");
+    await fireTrusted(button.element, "pointerdown");
     await flushPromises();
     expect(socket.sent).toHaveLength(1);
     const command = JSON.parse(socket.sent[0] ?? "{}") as JsonObject;
@@ -598,7 +622,7 @@ describe("通用输入组件动作交互", () => {
     });
     const button = wrapper.find("[data-testid='action-coupled'] button");
     expect(button.attributes("data-state")).toBe("on");
-    await button.trigger("click");
+    await fireTrusted(button.element, "click");
     await flushPromises();
     expect(socket.sent).toHaveLength(1);
     const command = JSON.parse(socket.sent[0] ?? "{}") as JsonObject;
@@ -634,7 +658,7 @@ describe("通用输入组件动作交互", () => {
       global: { plugins: [pinia] },
     });
 
-    await wrapper.find("[data-testid='action-lights'] button").trigger("click");
+    await fireTrusted(wrapper.find("[data-testid='action-lights'] button").element, "click");
     await flushPromises();
     expect(socket.sent).toHaveLength(1);
     const tapCommand = JSON.parse(socket.sent[0] ?? "{}") as JsonObject;
@@ -643,7 +667,7 @@ describe("通用输入组件动作交互", () => {
 
     const scanButton = wrapper.find("[data-testid='action-scan'] button");
     expect(scanButton.classes()).toContain("ui-btn--disabled");
-    await scanButton.trigger("click");
+    await fireTrusted(scanButton.element, "click");
     await flushPromises();
     expect(socket.sent).toHaveLength(1);
     expect(useNoticeStore().current).toMatchObject({ scene: "unavailable", reason: "state" });
@@ -652,8 +676,8 @@ describe("通用输入组件动作交互", () => {
     expect(switchButton.classes()).toContain("ui-btn--disabled");
 
     const confirmButton = wrapper.find("[data-testid='action-jump'] button");
-    await confirmButton.trigger("click");
-    await confirmButton.trigger("click");
+    await fireTrusted(confirmButton.element, "click");
+    await fireTrusted(confirmButton.element, "click");
     await flushPromises();
     expect(socket.sent).toHaveLength(2);
     const confirmCommand = JSON.parse(socket.sent[1] ?? "{}") as JsonObject;
@@ -670,11 +694,176 @@ describe("通用输入组件动作交互", () => {
     });
     const button = wrapper.find("[data-testid='action-lights'] button");
     expect(button.classes()).toContain("ui-btn--disabled");
-    await button.trigger("click");
+    await fireTrusted(button.element, "click");
     await flushPromises();
     expect(viewerContext.socket.sent).toEqual([]);
     expect(useNoticeStore().current).toMatchObject({ scene: "unavailable", reason: "permission" });
     wrapper.unmount();
+  });
+
+  it("hold 经真实指针事件按实际时长发送，移出/第二指/编辑均不误发", async () => {
+    const { pinia, connection, socket } = setupActionContext();
+    let now = 1000;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    const wrapper = mount(PresetRenderer, {
+      props: { preset: actionPreset(), state: snapshot.state as JsonObject },
+      global: { plugins: [pinia] },
+    });
+    const button = wrapper.find("[data-testid='action-ping'] button");
+    const finishOk = (): void => {
+      const command = JSON.parse(socket.sent[socket.sent.length - 1] ?? "{}") as JsonObject;
+      connection.handleMessage({
+        schema_version: 2,
+        type: "action.result",
+        request_id: command.request_id,
+        action_name: command.action_name ?? "v_invoke_ping",
+        outcome: "ok",
+        message: "",
+      });
+    };
+
+    await fireTrusted(button.element, "pointerdown", { pointerId: 1 });
+    now = 1350;
+    await fireTrusted(window, "pointerup", { pointerId: 1 });
+    await flushPromises();
+    expect(socket.sent).toHaveLength(1);
+    expect(JSON.parse(socket.sent[0] ?? "{}")).toMatchObject({
+      action_name: "v_invoke_ping",
+      hold_ms: 350,
+    });
+    finishOk();
+    await flushPromises();
+
+    // pointerleave 取消：松开不发送
+    await fireTrusted(button.element, "pointerdown", { pointerId: 2 });
+    await fireTrusted(button.element, "pointerleave", { pointerId: 2 });
+    now = 2100;
+    await fireTrusted(window, "pointerup", { pointerId: 2 });
+    await flushPromises();
+    expect(socket.sent).toHaveLength(1);
+
+    // 第二根手指不能结束第一根的计时
+    now = 3000;
+    await fireTrusted(button.element, "pointerdown", { pointerId: 3 });
+    await fireTrusted(button.element, "pointerdown", { pointerId: 4 });
+    now = 3250;
+    await fireTrusted(window, "pointerup", { pointerId: 4 });
+    await flushPromises();
+    expect(socket.sent).toHaveLength(1);
+    await fireTrusted(window, "pointerup", { pointerId: 3 });
+    await flushPromises();
+    expect(socket.sent).toHaveLength(2);
+    expect(JSON.parse(socket.sent[1] ?? "{}")).toMatchObject({
+      action_name: "v_invoke_ping",
+      hold_ms: 250,
+    });
+    finishOk();
+    await flushPromises();
+
+    // 进入编辑取消按压，编辑态再按下也不发送
+    await fireTrusted(button.element, "pointerdown", { pointerId: 5 });
+    await wrapper.setProps({ editing: true });
+    now = 4000;
+    await fireTrusted(window, "pointerup", { pointerId: 5 });
+    await flushPromises();
+    expect(socket.sent).toHaveLength(2);
+    await fireTrusted(button.element, "pointerdown", { pointerId: 6 });
+    await fireTrusted(window, "pointerup", { pointerId: 6 });
+    expect(socket.sent).toHaveLength(2);
+    wrapper.unmount();
+  });
+
+  it("confirm 普通状态更新不重置确认态，编辑/降权/预设切换取消且不发", async () => {
+    const { pinia, session, socket } = setupActionContext();
+    const preset = actionPreset();
+    const jump = preset.components.find((item) => item.id === "jump");
+    if (!jump) throw new Error("缺少 confirm 示例");
+    jump.action = { action_name: "v_quantum_jump", confirm_window_ms: 500 };
+
+    // 普通状态更新不重建控制器 / 不清空 armed
+    const wrapper = mount(PresetRenderer, {
+      props: { preset, presetKey: "preset-a", state: snapshot.state as JsonObject },
+      global: { plugins: [pinia] },
+    });
+    const button = wrapper.find("[data-testid='action-jump'] button");
+    await fireTrusted(button.element, "click");
+    expect(button.attributes("data-state")).toBe("armed");
+    await wrapper.setProps({ state: structuredClone(snapshot.state as JsonObject) });
+    await nextTick();
+    expect(button.attributes("data-state")).toBe("armed");
+    await fireTrusted(button.element, "click");
+    await flushPromises();
+    expect(socket.sent).toHaveLength(1);
+    expect(JSON.parse(socket.sent[0] ?? "{}")).toMatchObject({
+      action_name: "v_quantum_jump",
+    });
+    wrapper.unmount();
+
+    // 进入编辑取消已打开确认窗口
+    const editingWrapper = mount(PresetRenderer, {
+      props: { preset, state: snapshot.state as JsonObject },
+      global: { plugins: [pinia] },
+    });
+    const editingButton = editingWrapper.find("[data-testid='action-jump'] button");
+    await fireTrusted(editingButton.element, "click");
+    expect(editingButton.attributes("data-state")).toBe("armed");
+    await editingWrapper.setProps({ editing: true });
+    expect(editingButton.attributes("data-state")).not.toBe("armed");
+    await fireTrusted(editingButton.element, "click");
+    await flushPromises();
+    expect(socket.sent).toHaveLength(1);
+    editingWrapper.unmount();
+
+    // 权限降权取消确认并进入禁用态
+    const downgradeWrapper = mount(PresetRenderer, {
+      props: { preset, state: snapshot.state as JsonObject },
+      global: { plugins: [pinia] },
+    });
+    const downgradeButton = downgradeWrapper.find("[data-testid='action-jump'] button");
+    await fireTrusted(downgradeButton.element, "click");
+    expect(downgradeButton.attributes("data-state")).toBe("armed");
+    session.setSession({
+      permission: "viewer",
+      state: "active",
+      issued_at: "2026-12-20T00:00:00.000Z",
+      expires_at: "2026-12-20T08:00:00.000Z",
+    });
+    await nextTick();
+    expect(downgradeButton.attributes("data-state")).not.toBe("armed");
+    await flushPromises();
+    expect(socket.sent).toHaveLength(1);
+    await vi.waitFor(() => {
+      expect(downgradeButton.attributes("data-state")).toBe("idle");
+    });
+    await fireTrusted(downgradeButton.element, "click");
+    await flushPromises();
+    expect(socket.sent).toHaveLength(1);
+    expect(useNoticeStore().current).toMatchObject({ scene: "unavailable", reason: "permission" });
+    downgradeWrapper.unmount();
+
+    // 预设切换：相同实例 ID 也按预设身份重建控制器，旧确认态取消
+    session.setSession({
+      permission: "controller",
+      state: "active",
+      issued_at: "2026-12-20T00:00:00.000Z",
+      expires_at: "2026-12-20T08:00:00.000Z",
+    });
+    const presetWrapper = mount(PresetRenderer, {
+      props: { preset, presetKey: "preset-a", state: snapshot.state as JsonObject },
+      global: { plugins: [pinia] },
+    });
+    await fireTrusted(presetWrapper.find("[data-testid='action-jump'] button").element, "click");
+    expect(presetWrapper.find("[data-testid='action-jump'] button").attributes("data-state")).toBe(
+      "armed",
+    );
+    await presetWrapper.setProps({ presetKey: "preset-b" });
+    await nextTick();
+    expect(presetWrapper.find("[data-testid='action-jump'] button").attributes("data-state")).toBe(
+      "idle",
+    );
+    await fireTrusted(presetWrapper.find("[data-testid='action-jump'] button").element, "click");
+    expect(socket.sent).toHaveLength(1);
+    presetWrapper.unmount();
   });
 });
 
