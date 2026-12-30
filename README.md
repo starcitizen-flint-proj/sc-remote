@@ -7,6 +7,7 @@ Star Citizen 遥测与动作接口的远程控制/显示面板项目：游戏所
 - 开发状态：[docs/STATUS.md](docs/STATUS.md)
 - 架构与边界：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - 开发路线：[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
+- 组件外观包契约：[docs/CONTRACT_UI_PACKS.md](docs/CONTRACT_UI_PACKS.md)
 
 > 本项目为独立非官方项目，未获 Roberts Space Industries 或 Cloud Imperium Games 背书或支持。
 
@@ -16,6 +17,7 @@ Star Citizen 遥测与动作接口的远程控制/显示面板项目：游戏所
 | --- | --- |
 | `server/` | Python 3.14 服务端领域层（`server/src/sc_remote/`） |
 | `web/` | Vue 3 + TypeScript + Vite 浏览器面板与状态消费库 |
+| `web/pack-sdk/` | 组件外观包独立构建、校验、参数示例与离线预览工具及示例包 |
 | `contracts/` | 浏览器 ↔ 服务端版本化 JSON 契约与共享样本 |
 | `proto/` | 上游官方 SDK proto 来源与说明 |
 | `themes/` | 上游提取的厂商 HUD 色板数据（schema、palettes、previews） |
@@ -42,9 +44,14 @@ npm run typecheck
 npm test
 npm run build
 npm run e2e:only   # 真实浏览器 E2E（需已 build；首次按需 npx playwright install chromium）
+
+# 组件外观包 SDK：独立构建校验默认包/局部示例包，验证独立目录从零构建与一致性
+npm run pack-sdk:build
+node pack-sdk/scripts/verify-artifacts.mjs
+npm run pack-sdk:verify-independent
 ```
 
-真实浏览器 E2E 默认启动 `web/e2e/server.py` 夹具服务（真实 FastAPI/WS 服务 + 可控合成遥测/FakeActionTransport），使用 Playwright Chromium 覆盖配对授权、默认预设上下文自动切换、编辑持久化、主题、动作保护与审计筛选；`npm run e2e` 会先构建前端再运行。E2E 生成物位于 `web/test-results/`（已忽略）。
+真实浏览器 E2E 默认启动 `web/e2e/server.py` 夹具服务（真实 FastAPI/WS 服务 + 可控合成遥测/FakeActionTransport），使用 Playwright Chromium 覆盖配对授权、默认预设上下文自动切换、编辑持久化、主题、动作保护、审计筛选与组件外观包独立选包；`npm run e2e` 会先构建前端再运行。E2E 生成物位于 `web/test-results/`（已忽略）。
 
 CI（`.github/workflows/ci.yml`）在构建后会安装 Chromium 与中文字体并运行全部真实浏览器 E2E 与 UI 样式矩阵（仅几何与样式断言，不启用截图基线），同时把 `web/test-results/ui-review/` 上传为 artifact。
 
@@ -61,13 +68,13 @@ uv run pre-commit install
 共用一套 `packaging/` 与 `tools/` 脚本，产物为 `dist/sc-remote-<版本>-win-x64.zip`（PyInstaller onedir，目标机无需 Python/Node）：
 
 ```powershell
-# 先构建前端（web/dist），再在 Windows 侧环境执行打包与烟测
+# 先构建前端（web/dist），再在 Windows 侧环境执行打包与烟测（打包脚本会自动调用 Node 构建组件外观包）
 cd web; npm ci; npm run build; cd ..
 .venv_win\Scripts\python.exe tools\build_package.py
 .venv_win\Scripts\python.exe tools\smoke_test_package.py dist\sc-remote-*.zip
 ```
 
-- 运行时只读资源（前端构建、契约 schema、内置主题色卡）由 `server/src/sc_remote/paths.py` 在源码与冻结包两种布局下解析；
+- 运行时只读资源（前端构建、契约 schema、内置主题色卡、独立默认组件外观包 `ui-packs/default/`）由 `server/src/sc_remote/paths.py` 在源码与冻结包两种布局下解析；
 - 便携包配置读取 exe 同目录的 `.env`、用户色卡默认放 exe 同目录 `themes\user\`，录制等相对路径也相对该目录；
 - GitHub Actions 工作流 `.github/workflows/release.yml` 在 `workflow_dispatch` 或 `v*` tag 时于 Windows runner 构建、烟测并上传 zip 与 sha256；
 - 打包排除 `.env`、`themes/user/`、日志与测试，`licenses/` 随包携带上游 `LICENSE` / `NOTICE`。

@@ -51,6 +51,11 @@
   - 状态机实现进入防抖、最小保持、优先级抢占与挂起/恢复、无候选保持当前；切换原因 `initial` / `priority` / `restored` / `entered`（`debounced` 保留不产出）；时间基准使用帧 `received_at`，回放与 Mock 可重现；
   - `RemoteService` 在规范化后逐帧观察并将通过契约校验的 `context.changed` 交由 `RealtimeHub` 广播，同帧状态消息先于上下文事件；连接断开清空上下文与计时器，新连接首帧以 `initial` 建立；
   - 新订阅/重连在完整快照后只向该订阅者补发当前上下文的 `initial` 事件；上下文判定与 `context.changed` 语义已写入 `contracts/README.md` 第 13 节与 `docs/ARCHITECTURE.md` 第 3.3 / 3.6 节。
+- 组件外观包轨道（P0–P5 文档，2026-12-30）：
+  - P0 加载验证原型与基线已完成（IIFE 单文件、共享宿主 Vue 单例、包级 CSS 作用域、独立参数/修订号、故障清理与性能基线，原型不进入正式面板产物）；
+  - P1 默认包与 12 个只读视图已迁移为只读视图模型与按键解析器；P2 五个输入视图与宿主 `InputController` 已落地，视图只消费模型与宿主事件处理器，旧输入组件改为兼容包装并移除重复状态机；
+  - P3 服务端完成用户目录扫描、清单/资源/参数校验、内存快照、修订号、受会话保护的 `/api/ui-packs` 只读路由与预检报告；前端完成本机选择存储、外部包按需加载、强制内置恢复（`?ui-pack=builtin`）、设置抽屉选包与外部视图回退，并补多设备独立选包 E2E；
+  - P4 独立 `web/pack-sdk/` 提供构建、校验、参数示例、离线预览与示例包；基于同一默认视图源码独立构建 17 键默认包并验证可在正式面板加载；局部示例包仅替换 `value@1`/`confirm@1`；CI、便携包 spec/build/smoke 已接入外观包集成；Linux 侧 PyInstaller 冒烟通过（Windows 实机验收待补）。
 - Phase 2 设计提案（仅提案，未实现）：
   - 首批上下文依赖的规范化字段与 8 个上下文的判定已由 Phase 2 前置轨道 A/B 落地；界面架构方向已确认：常驻顶栏 + 全区域网格画布、运行态锁定/显式编辑模式、全局缩放与适应屏幕；通用组件分层（外观 + 只读状态条件列表 + 条件动作绑定）、特化组件保留独立组件 id；钉住状态跨刷新持久化、手动切换预设自动钉住、同上下文多预设按匹配度选择；详见 `docs/UI_ARCHITECTURE.md`。
   - 初版通用组件清单已确认（详见 `docs/UI_COMPONENTS.md`）：显示组件 `title`、`text`、`value`、`progress_bar`、`progress_segmented`、`progress_fill`、`progress_circle`、`trace`、`lamp`；输入组件 `tap`、`hold`、`timed_hold`、`confirm`、`switch`；进度条按独立组件 id 拆分为连续条、分段条、填充条、环形条；组件之间不设共享外壳。
@@ -150,4 +155,5 @@
 - 通用输入组件视觉基础规范与交互态已收敛（含禁用透明度、hold / timed_hold / confirm 动效、悬停与键盘焦点细边框、发送中与结果图标反馈）；数值显示（`value`）、进度条（`progress_bar` / `progress_segmented` / `progress_fill`）、环形进度条（`progress_circle` / `progress_circle_segmented`，含 `reverse` 逆向填充与始终显示的前沿 Bright 指示条）、数值趋势曲线（`trace`）、状态灯（`lamp`）、静态标题（`title`）、文本（`text`）、图标（`icon`）与分隔线（`line`）视觉规范均已收敛；无有效数据（缺失 / 非数值 / STALE）占位与非法配置 / 未注册组件占位规则已确认（见 `docs/UI_STYLE.md` 3.1.4）；编辑模式网格边界描边与数值组件表单 / 路径选择器编辑修正已落地。
 - 契约详情规范化缓存已实现，但前端尚无契约详情显示组件；后续按组件契约与用户 UI 方向扩展。
 - `ifcs_cruise_mode` 的实机行为已在接口测试 / 接口文档相关项目中测试记录，结论已同步到接口文档（`03-Flight.md`、`CHANGES.md`、`fields-registry.md`），父仓库过程计划 `PLAN_261229_IfcsCruiseFieldwork.md` 已结案归档。
+- 组件外观包轨道 Windows 宿主机便携包实机验收（非 exe 工作目录启动、真实字体/样式与编辑操作、升级保留用户目录和参数文件、恢复内置）尚未执行，不能用 WSL/Linux 结果替代；发布确认后还需按流程归档预评估/实施计划并同步工作区根文档仓库。
 - 录制管理/回放切换、HTTPS/WSS 等后续阶段未开始。

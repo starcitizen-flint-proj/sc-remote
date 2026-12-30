@@ -9,6 +9,7 @@
 
 - 不新建 `presets/v2`，不做旧组件兼容或迁移；直接替换 `presets/v1` 中的组件契约与内置组件清单。
 - 旧 `value_text` / `progress_bar` / `status_indicator` / `boolean_indicator` / `action_button` 属于早期计划遗留，不再作为契约保留。
+- 组件外观包只替换通用组件渲染外观，不向预设 JSON 或预设 schema 新增字段；现有预设无需迁移、导入导出结构不变，外观包清单与参数字段见 [CONTRACT_UI_PACKS.md](CONTRACT_UI_PACKS.md)。
 
 ## 2. 配色字段
 

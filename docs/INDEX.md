@@ -1,7 +1,7 @@
 > 类型：入口
 > 权威范围：本仓库文档地图、阅读顺序与文档分工
 > 失效条件：文档或阅读顺序变化时
-> 最后修改：2026-12-29
+> 最后修改：2026-12-30
 
 # 文档地图
 
@@ -19,6 +19,7 @@
 | 初版通用组件清单、进度条组件与方向、输入组件语义 | [UI_COMPONENTS.md](UI_COMPONENTS.md) |
 | 预设顶层结构、全局外观、组件 config / binding / action schema | [UI_SCHEMA.md](UI_SCHEMA.md) |
 | 视觉风格、颜色主题与厂商色板、按钮已确认配色 | [UI_STYLE.md](UI_STYLE.md) |
+| 组件外观包清单/参数/注册协议/视图模型/路由/信任边界 | [CONTRACT_UI_PACKS.md](CONTRACT_UI_PACKS.md) |
 | 技术选型、阶段划分、Python 转 Go 的策略 | [DEVELOPMENT.md](DEVELOPMENT.md) |
 | 从 Phase 0 开始实现，各阶段如何验收 | [开发路线第 3 节](DEVELOPMENT.md#3-阶段划分) |
 | 测试、录制与回放要求 | [开发路线第 5 节](DEVELOPMENT.md#5-测试与回放要求) |

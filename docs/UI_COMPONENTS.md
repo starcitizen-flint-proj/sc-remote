@@ -1,7 +1,7 @@
 > 类型：权威设计
 > 权威范围：初版通用组件清单、组件命名与职责边界、进度条组件与方向规则、静态组件职责、输入组件交互语义、通用组件共享约束
 > 失效条件：内置通用组件清单、组件标识、交互语义或进度条方向规则变化时
-> 最后修改：2026-12-29
+> 最后修改：2026-12-30
 
 # 界面组件
 
@@ -102,3 +102,10 @@
 - 渲染器向扩展组件传入统一属性：`config`、`binding`、`action`、`state`、`instanceId`、`showBackground`、`outerBorder`；扩展组件不得因状态更新触发动作，输入类扩展须遵守 [ARCHITECTURE.md](ARCHITECTURE.md) 的动作边界。
 - 示例见 `web/src/examples/SpeedKmh.vue`、`web/src/examples/speedKmh.ts`、`contracts/presets/v1/examples/custom-component.json` 与 `web/tests/extensionComponent.test.ts`；使用说明见 [USAGE.md](USAGE.md) 第 8 节。
 - 组件配置与绑定 schema 仍以 [UI_SCHEMA.md](UI_SCHEMA.md) 为准。
+
+## 5. 组件外观包与代码级扩展
+
+- **代码级扩展组件**（第 4 节）仍是开发者随前端源码注册的组件，接收 `config`/`binding`/`action`/`state` 等标准属性；不进入内置选择菜单，也不自动获得动作能力。
+- **组件外观包**是受信任的预构建离线外观包，只替换 17 个通用组件 `@1` 的渲染外观；只接收宿主构造的只读视图模型与输入事件的宿主事件处理器，不接触原始状态树、预设对象、动作名或游戏连接。
+- 外观包不改变本文件的组件清单、语义与数据/动作规则：核心信息、单位/精度/缺值与 STALE 占位、禁用原因、确认/冷却/开关过渡状态必须保持可辨认；动作触发、请求关联、未知结果与权限/规格复核仍由宿主与 Action Guard 负责。
+- 默认包与独立构建默认包来自同一默认视图源码；清单格式、资源限制、CSS 作用域规则与失败回退见 [CONTRACT_UI_PACKS.md](CONTRACT_UI_PACKS.md)。
