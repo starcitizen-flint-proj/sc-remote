@@ -44,6 +44,9 @@ def prepare_ui_pack_fixture_dirs() -> tuple[Path, Path]:
     settings = base / "settings"
     shutil.copytree(UI_PACK_FIXTURE_ROOT / "packs", packs)
     shutil.copytree(UI_PACK_FIXTURE_ROOT / "settings", settings)
+    default_pack = ROOT / "build" / "ui-packs" / "default"
+    if (default_pack / "manifest.json").is_file():
+        shutil.copytree(default_pack, packs / "default")
     atexit.register(shutil.rmtree, base, ignore_errors=True)
     return packs, settings
 

@@ -101,7 +101,9 @@ const props = withDefaults(
 );
 
 interface HostRuntimeGlobal {
-  __scRemoteUiPack?: { icons?: { load(name: string): Promise<Component> } };
+  __SC_REMOTE_UI_PACK_RUNTIME__?: {
+    __scRemoteUiPack?: { icons?: { load(name: string): Promise<Component> } };
+  };
 }
 
 const icon = shallowRef<Component | null>(null);
@@ -112,8 +114,9 @@ watch(
   async (name) => {
     const token = ++requestToken;
     try {
-      const runtime = (globalThis as unknown as HostRuntimeGlobal).__scRemoteUiPack;
-      const loaded = await runtime?.icons?.load(name ?? "circle");
+      const runtime = (globalThis as unknown as HostRuntimeGlobal)
+        .__SC_REMOTE_UI_PACK_RUNTIME__;
+      const loaded = await runtime?.__scRemoteUiPack?.icons?.load(name ?? "circle");
       if (token === requestToken) icon.value = loaded ?? null;
     } catch {
       if (token === requestToken) icon.value = null;

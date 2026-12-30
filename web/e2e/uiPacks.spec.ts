@@ -128,3 +128,27 @@ test.describe("组件外观包（P3）", () => {
     await contextB.close();
   });
 });
+
+
+test("独立构建的默认外观包在正式面板中加载并可回退", async ({ page, request }) => {
+  await pairViaUi(page, request, { permission: "viewer" });
+  await openSettings(page);
+  const select = page.getByTestId("ui-pack-select");
+  await expect(select).toBeVisible();
+  const options = (await select.locator("option").allTextContents()).join(" ");
+  test.skip(!options.includes("内置默认外观包"), "未构建独立默认包，跳过一致性烟测");
+  await select.selectOption("external:default");
+  await closeSettings(page);
+  await page.reload();
+  await expect(page.getByTestId("current-context")).toBeVisible();
+  await expect(page.getByTestId("ui-pack-fallback-notice")).toHaveCount(0);
+  await expect(page.locator(".ui-title").first()).toBeVisible();
+  await expect(page.locator(".ui-value").first()).toBeVisible();
+  await expect(page.locator(".ui-btn").first()).toBeVisible();
+  // 默认包的图标视图通过宿主公开 icons.load 工具加载
+  await expect(page.locator(".ui-btn__icon-normal svg").first()).toBeVisible();
+  await expect(page.locator(".ui-placeholder")).toHaveCount(0);
+  await openSettings(page);
+  await expect(page.getByTestId("ui-pack-active")).toContainText("内置默认外观包");
+  await expect(page.getByTestId("ui-pack-active")).toContainText("external:default");
+});
