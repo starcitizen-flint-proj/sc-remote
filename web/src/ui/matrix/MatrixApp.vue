@@ -6,26 +6,30 @@ import { themeCssVariables } from "../../themes/resolve";
 import {
   UiConfirm,
   UiHold,
-  UiIconBlock,
-  UiLamp,
-  UiLine,
   UiNotice,
   UiPlaceholder,
-  UiProgressBar,
-  UiProgressCircle,
-  UiProgressCircleSegmented,
-  UiProgressFill,
-  UiProgressSegmented,
   UiSwitch,
   UiTap,
-  UiText,
   UiTimedHold,
-  UiTitle,
-  UiTrace,
-  UiValue,
   UiIcon,
   type TraceSample,
 } from "../index";
+import type { ComponentKey } from "../../packs/api/types";
+import { DEFAULT_VIEWS } from "../../packs/default";
+import {
+  makeIconModel,
+  makeLampModel,
+  makeLineModel,
+  makeProgressBarModel,
+  makeProgressCircleModel,
+  makeProgressCircleSegmentedModel,
+  makeProgressFillModel,
+  makeProgressSegmentedModel,
+  makeTextModel,
+  makeTitleModel,
+  makeTraceModel,
+  makeValueModel,
+} from "../../packs/core/models";
 import { ORIENTATION_PROBE_CASES, analyzeButtonOrientations } from "./orientationProbe";
 
 interface MatrixCase {
@@ -317,18 +321,6 @@ const SUITES: Record<string, MatrixCase[]> = {
 };
 
 const COMPONENTS: Record<string, Component> = {
-  title: UiTitle,
-  text: UiText,
-  value: UiValue,
-  lamp: UiLamp,
-  progress_bar: UiProgressBar,
-  progress_segmented: UiProgressSegmented,
-  progress_fill: UiProgressFill,
-  progress_circle: UiProgressCircle,
-  progress_circle_segmented: UiProgressCircleSegmented,
-  trace: UiTrace,
-  icon: UiIconBlock,
-  line: UiLine,
   placeholder: UiPlaceholder,
   tap: UiTap,
   hold: UiHold,
@@ -337,6 +329,69 @@ const COMPONENTS: Record<string, Component> = {
   switch: UiSwitch,
   notice: UiNotice,
 };
+
+const READ_ONLY_KEYS: Readonly<Record<string, ComponentKey>> = {
+  title: "title@1",
+  text: "text@1",
+  value: "value@1",
+  lamp: "lamp@1",
+  progress_bar: "progress_bar@1",
+  progress_segmented: "progress_segmented@1",
+  progress_fill: "progress_fill@1",
+  progress_circle: "progress_circle@1",
+  progress_circle_segmented: "progress_circle_segmented@1",
+  trace: "trace@1",
+  icon: "icon@1",
+  line: "line@1",
+};
+
+function matrixComponent(item: MatrixCase): Component | undefined {
+  const key = READ_ONLY_KEYS[item.component];
+  if (key !== undefined && key in DEFAULT_VIEWS) {
+    return DEFAULT_VIEWS[key as keyof typeof DEFAULT_VIEWS] as Component;
+  }
+  return COMPONENTS[item.component];
+}
+
+function matrixProps(item: MatrixCase): Record<string, unknown> {
+  const raw = item.props;
+  switch (item.component) {
+    case "title":
+      return { model: makeTitleModel(raw as Parameters<typeof makeTitleModel>[0]) };
+    case "text":
+      return { model: makeTextModel(raw as Parameters<typeof makeTextModel>[0]) };
+    case "icon":
+      return { model: makeIconModel(raw as Parameters<typeof makeIconModel>[0]) };
+    case "line":
+      return { model: makeLineModel(raw as Parameters<typeof makeLineModel>[0]) };
+    case "value":
+      return { model: makeValueModel(raw as Parameters<typeof makeValueModel>[0]) };
+    case "lamp":
+      return { model: makeLampModel(raw as Parameters<typeof makeLampModel>[0]) };
+    case "progress_bar":
+      return { model: makeProgressBarModel(raw as Parameters<typeof makeProgressBarModel>[0]) };
+    case "progress_segmented":
+      return {
+        model: makeProgressSegmentedModel(raw as Parameters<typeof makeProgressSegmentedModel>[0]),
+      };
+    case "progress_fill":
+      return { model: makeProgressFillModel(raw as Parameters<typeof makeProgressFillModel>[0]) };
+    case "progress_circle":
+      return {
+        model: makeProgressCircleModel(raw as Parameters<typeof makeProgressCircleModel>[0]),
+      };
+    case "progress_circle_segmented":
+      return {
+        model: makeProgressCircleSegmentedModel(
+          raw as Parameters<typeof makeProgressCircleSegmentedModel>[0],
+        ),
+      };
+    case "trace":
+      return { model: makeTraceModel(raw as Parameters<typeof makeTraceModel>[0]) };
+    default:
+      return raw;
+  }
+}
 
 const querySuite = new URLSearchParams(window.location.search).get("suite");
 const isInteractive = querySuite === "interactive";
@@ -520,7 +575,7 @@ function casesOf(name: string): MatrixCase[] {
           :data-expect-tier="item.expectTier"
         >
           <div class="matrix-frame" :style="{ width: `${item.w}px`, height: `${item.h}px` }">
-            <component :is="COMPONENTS[item.component]" v-bind="item.props" />
+            <component :is="matrixComponent(item)" v-bind="matrixProps(item)" />
           </div>
           <code>{{ item.id }} · {{ item.w }}×{{ item.h }}</code>
         </div>
