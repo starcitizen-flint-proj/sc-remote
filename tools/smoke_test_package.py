@@ -144,10 +144,29 @@ def _smoke(package_dir: Path) -> None:
             code, output = _run_capture([str(exe), "--check"], cwd=outside, env=env)
             if code != 0:
                 raise SystemExit(f"--check 失败（exit={code}）：{output}")
-            if "已配置" not in output or "已就绪" not in output or "主题色卡" not in output:
+            if (
+                "已配置" not in output
+                or "已就绪" not in output
+                or "主题色卡" not in output
+                or "组件外观包" not in output
+            ):
                 raise SystemExit(f"--check 输出缺少预期内容：{output}")
             if passphrase in output:
                 raise SystemExit("--check 输出泄漏了口令")
+            default_candidates = [
+                package_dir / "_internal" / "ui-packs" / "default" / "manifest.json",
+                package_dir / "ui-packs" / "default" / "manifest.json",
+            ]
+            if not any(path.is_file() for path in default_candidates):
+                raise SystemExit("便携包缺少只读默认组件外观包 ui-packs/default")
+            schema_candidates = [
+                package_dir / "_internal" / "web" / "pack-sdk" / "schema" / "pack.schema.json",
+                package_dir / "web" / "pack-sdk" / "schema" / "pack.schema.json",
+            ]
+            if not any(path.is_file() for path in schema_candidates):
+                raise SystemExit("便携包缺少组件外观包清单 schema")
+            if (package_dir / "ui-packs").is_dir():
+                raise SystemExit("便携包不应预置用户外观包目录 ui-packs/")
 
             process = subprocess.Popen(
                 [str(exe)],

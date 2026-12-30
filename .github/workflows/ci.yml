@@ -56,6 +56,15 @@ jobs:
         working-directory: web
         run: npm run build
 
+      - name: 独立构建并校验组件外观包
+        run: node web/pack-sdk/scripts/build-all.mjs
+
+      - name: 独立目录从零构建外观包
+        run: node web/pack-sdk/scripts/verify-independent.mjs
+
+      - name: 一致性测试：默认包与局部示例包
+        run: node web/pack-sdk/scripts/verify-artifacts.mjs
+
       - name: 安装 Playwright Chromium
         working-directory: web
         run: npx playwright install --with-deps chromium

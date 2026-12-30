@@ -8,7 +8,8 @@ datas = [
     (str(ROOT / "contracts" / "v2" / "messages.schema.json"), "contracts/v2"),
     (str(ROOT / "themes" / "v1" / "hud-palette.schema.json"), "themes/v1"),
     (str(ROOT / "themes" / "v1" / "palettes"), "themes/v1/palettes"),
-    (str(ROOT / "contracts" / "ui-packs" / "v1"), "contracts/ui-packs/v1"),
+    (str(ROOT / "web" / "pack-sdk" / "schema"), "web/pack-sdk/schema"),
+    (str(ROOT / "build" / "ui-packs" / "default"), "ui-packs/default"),
 ]
 
 a = Analysis(

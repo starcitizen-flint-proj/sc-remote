@@ -78,6 +78,18 @@ def main() -> int:
     if sys.platform != "win32":
         raise SystemExit("当前构建脚本只用于在 Windows 环境下生成 Windows 便携包")
 
+    node = shutil.which("node")
+    if node is None:
+        raise SystemExit("缺少 node，无法构建组件外观包；请先安装 Node.js 22")
+    subprocess.run(
+        [node, str(ROOT / "web" / "pack-sdk" / "scripts" / "build-all.mjs")],
+        cwd=ROOT,
+        check=True,
+    )
+    default_pack = ROOT / "build" / "ui-packs" / "default" / "manifest.json"
+    if not default_pack.is_file():
+        raise SystemExit(f"缺少独立默认外观包：{default_pack}")
+
     build_root = ROOT / "build" / "package"
     workpath = build_root / "work"
     distpath = build_root / "dist"

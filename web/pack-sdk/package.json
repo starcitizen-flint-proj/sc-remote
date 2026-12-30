@@ -1,0 +1,25 @@
+{
+  "name": "@sc-remote/ui-pack-sdk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "sc-remote 组件外观包构建与校验工具",
+  "bin": {
+    "sc-pack-build": "./build-pack.mjs",
+    "sc-pack-validate": "./validate-pack.mjs",
+    "sc-pack-settings": "./settings-example.mjs",
+    "sc-pack-preview": "./preview.mjs"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "postcss": "^8.5.35"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.2",
+    "vite": "^7.0.0",
+    "vue": "^3.5.48"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  }
+}
