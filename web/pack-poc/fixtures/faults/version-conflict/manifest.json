@@ -1,0 +1,11 @@
+{
+  "api_version": 1,
+  "id": "poc-fault-version-conflict",
+  "name": "Vue 版本冲突故障夹具",
+  "version": "1.0.0",
+  "entry": "pack.js",
+  "styles": [],
+  "assets": [],
+  "components": ["value@1"],
+  "vue": "^4.0.0"
+}

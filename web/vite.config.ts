@@ -22,7 +22,7 @@ interface IconPair {
  * 图标组件统一从 `@lucide/vue` 的 `icons` 导出取用，避免逐个深度导入图标模块；
  * 这样开发态只会预构建一个依赖，生产构建仍会按需拆成一个懒加载 chunk。
  */
-function lucideIconsPlugin(): Plugin {
+export function lucideIconsPlugin(): Plugin {
   let root = process.cwd();
 
   const readIconPairs = (): IconPair[] => {

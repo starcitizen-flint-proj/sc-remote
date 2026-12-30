@@ -11,7 +11,13 @@
     "test": "vitest run",
     "e2e": "npm run build && playwright test",
     "e2e:only": "playwright test",
-    "e2e:ui": "npm run build && playwright test e2e/ui-style.spec.ts"
+    "e2e:ui": "npm run build && playwright test e2e/ui-style.spec.ts",
+    "poc:pack": "vite build --config pack-poc/vite.pack.config.ts && node pack-poc/scripts/stage-pack.mjs",
+    "poc:fixtures": "../.venv/bin/python pack-poc/scripts/build_fixtures.py",
+    "poc:host": "vite build --config pack-poc/vite.host.config.ts",
+    "poc:build": "npm run poc:pack && npm run poc:fixtures && npm run poc:host",
+    "poc:e2e": "npm run poc:build && playwright test --config pack-poc/playwright.config.ts",
+    "poc:unit": "../.venv/bin/python -m pytest pack-poc/tests -c pack-poc/tests/pytest.ini"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",

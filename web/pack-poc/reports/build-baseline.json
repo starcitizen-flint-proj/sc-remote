@@ -1,0 +1,121 @@
+{
+  "commit": "d0035b4",
+  "environment": {
+    "node": "v22.22.1",
+    "npm": "9.2.0",
+    "python": "3.14.8",
+    "os": "Linux 6.6.87.2-microsoft-standard-WSL2",
+    "playwright": "Version 1.64.1",
+    "fonts": {
+      "uiDefault": "Microsoft YaHei,微软雅黑",
+      "monoFallback": "DejaVu Sans Mono"
+    }
+  },
+  "versions": {
+    "vue": "3.5.48",
+    "vite": "7.3.8",
+    "playwright": "1.64.1"
+  },
+  "panelDist": {
+    "files": [
+      {
+        "path": "dist/assets/PairView-Dkb-_vpx.js",
+        "bytes": 68859,
+        "gzipBytes": 20931
+      },
+      {
+        "path": "dist/assets/_virtual_lucide-icons-BniqjuGB.js",
+        "bytes": 727097,
+        "gzipBytes": 178880
+      },
+      {
+        "path": "dist/assets/index-DBlzusSB.js",
+        "bytes": 774866,
+        "gzipBytes": 205788
+      },
+      {
+        "path": "dist/assets/index-JXlgWtj5.css",
+        "bytes": 49012,
+        "gzipBytes": 7887
+      },
+      {
+        "path": "dist/index.html",
+        "bytes": 398,
+        "gzipBytes": 269
+      }
+    ],
+    "summary": {
+      "files": 5,
+      "bytes": 1620232,
+      "gzipBytes": 413755
+    }
+  },
+  "pocHostDist": {
+    "files": [
+      {
+        "path": "pack-poc/dist-host/assets/_virtual_lucide-icons-L2hb3Puo.js",
+        "bytes": 727104,
+        "gzipBytes": 178882
+      },
+      {
+        "path": "pack-poc/dist-host/assets/poc-ui-packs-CJoHfm9E.css",
+        "bytes": 15554,
+        "gzipBytes": 3802
+      },
+      {
+        "path": "pack-poc/dist-host/assets/poc-ui-packs-CmFi2qjb.js",
+        "bytes": 186074,
+        "gzipBytes": 67912
+      },
+      {
+        "path": "pack-poc/dist-host/poc-ui-packs.html",
+        "bytes": 442,
+        "gzipBytes": 325
+      }
+    ],
+    "summary": {
+      "files": 4,
+      "bytes": 929174,
+      "gzipBytes": 250921
+    }
+  },
+  "pocPackDist": {
+    "files": [
+      {
+        "path": "dist/packs/poc-pack/assets/emblem.svg",
+        "bytes": 341,
+        "gzipBytes": 219
+      },
+      {
+        "path": "dist/packs/poc-pack/assets/poc-flip.woff2",
+        "bytes": 9028,
+        "gzipBytes": 9051
+      },
+      {
+        "path": "dist/packs/poc-pack/assets/texture.png",
+        "bytes": 83,
+        "gzipBytes": 97
+      },
+      {
+        "path": "dist/packs/poc-pack/manifest.json",
+        "bytes": 1116,
+        "gzipBytes": 560
+      },
+      {
+        "path": "dist/packs/poc-pack/pack.css",
+        "bytes": 7025,
+        "gzipBytes": 1711
+      },
+      {
+        "path": "dist/packs/poc-pack/pack.js",
+        "bytes": 6195,
+        "gzipBytes": 2243
+      }
+    ],
+    "summary": {
+      "files": 6,
+      "bytes": 23788,
+      "gzipBytes": 13881
+    }
+  }
+}

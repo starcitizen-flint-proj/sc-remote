@@ -1,0 +1,11 @@
+{
+  "api_version": 1,
+  "id": "poc-fault-render-error",
+  "name": "单实例渲染异常故障夹具",
+  "version": "1.0.0",
+  "entry": "pack.js",
+  "styles": ["pack.css"],
+  "assets": [],
+  "components": ["value@1"],
+  "vue": "^3.5.0"
+}

@@ -1,0 +1,11 @@
+{
+  "api_version": 1,
+  "id": "poc-fault-bad-registration",
+  "name": "错误注册故障夹具",
+  "version": "1.0.0",
+  "entry": "pack.js",
+  "styles": ["pack.css"],
+  "assets": [],
+  "components": ["value@1"],
+  "vue": "^3.5.0"
+}

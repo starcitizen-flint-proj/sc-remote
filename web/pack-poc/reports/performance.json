@@ -1,0 +1,157 @@
+{
+  "generatedAt": "2026-12-30T10:17:55.087Z",
+  "conditions": {
+    "browserVersion": "156.0.8078.4",
+    "viewport": {
+      "width": 1100,
+      "height": 900
+    },
+    "deviceScaleFactor": 1,
+    "locale": "zh-CN",
+    "timezoneId": "Asia/Shanghai",
+    "colorScheme": "dark",
+    "fonts": {
+      "uiDefault": "Microsoft YaHei,微软雅黑",
+      "monoFallback": "DejaVu Sans Mono",
+      "packFontFamily": "poc-pack-flip"
+    },
+    "node": "v22.22.1",
+    "iterations": 120,
+    "measuredRuns": 3
+  },
+  "budgets": {
+    "loadTimeoutMs": 5000,
+    "firstRenderMaxRatio": 3,
+    "firstRenderMaxExtraMs": 30,
+    "updateAvgMaxRatio": 3,
+    "updateAvgMaxExtraMs": 1
+  },
+  "targets": {
+    "vite-dev": {
+      "builtinRuns": [
+        {
+          "view": "builtin",
+          "iterations": 120,
+          "firstRenderMs": 11.4,
+          "updatesTotalMs": 30.5,
+          "updatesAvgMs": 0.254
+        },
+        {
+          "view": "builtin",
+          "iterations": 120,
+          "firstRenderMs": 2.6,
+          "updatesTotalMs": 27.9,
+          "updatesAvgMs": 0.232
+        },
+        {
+          "view": "builtin",
+          "iterations": 120,
+          "firstRenderMs": 3.6,
+          "updatesTotalMs": 40.7,
+          "updatesAvgMs": 0.339
+        }
+      ],
+      "externalRuns": [
+        {
+          "view": "external",
+          "iterations": 120,
+          "firstRenderMs": 15.4,
+          "updatesTotalMs": 22.1,
+          "updatesAvgMs": 0.184
+        },
+        {
+          "view": "external",
+          "iterations": 120,
+          "firstRenderMs": 4,
+          "updatesTotalMs": 38,
+          "updatesAvgMs": 0.317
+        },
+        {
+          "view": "external",
+          "iterations": 120,
+          "firstRenderMs": 2.4,
+          "updatesTotalMs": 16.1,
+          "updatesAvgMs": 0.134
+        }
+      ],
+      "loadMsRuns": [
+        90.3,
+        107.1,
+        15.1
+      ],
+      "summary": {
+        "builtinFirstRenderMs": 3.6,
+        "externalFirstRenderMs": 4,
+        "builtinUpdateAvgMs": 0.254,
+        "externalUpdateAvgMs": 0.184,
+        "loadMsMedian": 90.3,
+        "firstRenderLimitMs": 33.6,
+        "updateAvgLimitMs": 1.254,
+        "revision": "a01fda90ab8a"
+      }
+    },
+    "fastapi-prod": {
+      "builtinRuns": [
+        {
+          "view": "builtin",
+          "iterations": 120,
+          "firstRenderMs": 4.5,
+          "updatesTotalMs": 29.4,
+          "updatesAvgMs": 0.245
+        },
+        {
+          "view": "builtin",
+          "iterations": 120,
+          "firstRenderMs": 2.6,
+          "updatesTotalMs": 21.7,
+          "updatesAvgMs": 0.181
+        },
+        {
+          "view": "builtin",
+          "iterations": 120,
+          "firstRenderMs": 2.3,
+          "updatesTotalMs": 24.8,
+          "updatesAvgMs": 0.207
+        }
+      ],
+      "externalRuns": [
+        {
+          "view": "external",
+          "iterations": 120,
+          "firstRenderMs": 4.1,
+          "updatesTotalMs": 25,
+          "updatesAvgMs": 0.208
+        },
+        {
+          "view": "external",
+          "iterations": 120,
+          "firstRenderMs": 13,
+          "updatesTotalMs": 23.9,
+          "updatesAvgMs": 0.199
+        },
+        {
+          "view": "external",
+          "iterations": 120,
+          "firstRenderMs": 11.4,
+          "updatesTotalMs": 16.9,
+          "updatesAvgMs": 0.141
+        }
+      ],
+      "loadMsRuns": [
+        67.2,
+        45.7,
+        28.6
+      ],
+      "summary": {
+        "builtinFirstRenderMs": 2.6,
+        "externalFirstRenderMs": 11.4,
+        "builtinUpdateAvgMs": 0.207,
+        "externalUpdateAvgMs": 0.199,
+        "loadMsMedian": 45.7,
+        "firstRenderLimitMs": 32.6,
+        "updateAvgLimitMs": 1.207,
+        "revision": "a01fda90ab8a"
+      }
+    }
+  }
+}

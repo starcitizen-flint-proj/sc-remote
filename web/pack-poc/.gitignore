@@ -1,0 +1,6 @@
+dist/
+dist-host/
+.generated/
+test-results/
+blob-report/
+playwright-report/

@@ -1,0 +1,90 @@
+{
+  "generated": {
+    "scenarios": {
+      "default": {
+        "id": "poc-pack",
+        "revision": "a01fda90ab8a",
+        "settings": {
+          "glow": 0.5,
+          "accent": "#4aa8ff",
+          "flipSpeed": 1,
+          "scanlines": true,
+          "font": "poc"
+        },
+        "warnings": []
+      },
+      "valid": {
+        "id": "poc-pack",
+        "revision": "6759b6a1b4dc",
+        "settings": {
+          "glow": 0.85,
+          "accent": "#ffaa33",
+          "flipSpeed": 1.5,
+          "scanlines": false,
+          "font": "system"
+        },
+        "warnings": []
+      },
+      "invalid": {
+        "id": "poc-pack",
+        "revision": "354b2cf00a59",
+        "settings": {
+          "glow": 0.5,
+          "accent": "#4aa8ff",
+          "flipSpeed": 1,
+          "scanlines": false,
+          "font": "poc"
+        },
+        "warnings": [
+          "settings.unknownParameter.unknown",
+          "settings.glow.above_max",
+          "settings.accent.invalid_color",
+          "settings.flipSpeed.not_number"
+        ]
+      },
+      "malformed": {
+        "id": "poc-pack",
+        "revision": "a01fda90ab8a",
+        "settings": {
+          "glow": 0.5,
+          "accent": "#4aa8ff",
+          "flipSpeed": 1,
+          "scanlines": true,
+          "font": "poc"
+        },
+        "warnings": [
+          "settings.invalid_json"
+        ]
+      }
+    },
+    "faults": {
+      "bad-registration": {
+        "id": "poc-fault-bad-registration",
+        "revision": "8b992d12c311",
+        "issues": []
+      },
+      "missing-style": {
+        "id": "poc-fault-missing-style",
+        "revision": "0774c4ab6451",
+        "issues": [
+          "声明文件缺失：pack.css"
+        ]
+      },
+      "render-error": {
+        "id": "poc-fault-render-error",
+        "revision": "beb98dce60b7",
+        "issues": []
+      },
+      "timeout-late": {
+        "id": "poc-fault-timeout-late",
+        "revision": "6108ee5a3455",
+        "issues": []
+      },
+      "version-conflict": {
+        "id": "poc-fault-version-conflict",
+        "revision": "45cf3fe7678d",
+        "issues": []
+      }
+    }
+  }
+}

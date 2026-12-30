@@ -1,0 +1,44 @@
+{
+  "id": "poc-pack",
+  "version": "1.0.0",
+  "files": [
+    {
+      "file": "assets/emblem.svg",
+      "bytes": 341
+    },
+    {
+      "file": "assets/poc-flip.woff2",
+      "bytes": 9028
+    },
+    {
+      "file": "assets/texture.png",
+      "bytes": 83
+    },
+    {
+      "file": "manifest.json",
+      "bytes": 1116
+    },
+    {
+      "file": "pack.css",
+      "bytes": 7025
+    },
+    {
+      "file": "pack.js",
+      "bytes": 6195
+    }
+  ],
+  "totalBytes": 23788,
+  "sourceModules": 10,
+  "sourceModuleIds": [
+    "<virtual>plugin-vue:export-helper",
+    "pack-src/ConfirmView.vue",
+    "pack-src/ConfirmView.vue?vue&type=script&setup=true&lang.ts",
+    "pack-src/ConfirmView.vue?vue&type=style&index=0&scoped=fd80c9ba&lang.css",
+    "pack-src/ValueFlip.vue",
+    "pack-src/ValueFlip.vue?vue&type=script&setup=true&lang.ts",
+    "pack-src/ValueFlip.vue?vue&type=style&index=0&scoped=84273308&lang.css",
+    "pack-src/index.ts",
+    "pack-src/pack-types.ts",
+    "pack-src/styles.css"
+  ]
+}

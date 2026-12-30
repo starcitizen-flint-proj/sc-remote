@@ -1,0 +1,276 @@
+{
+  "componentKeys": [
+    "title@1",
+    "text@1",
+    "icon@1",
+    "line@1",
+    "value@1",
+    "progress_bar@1",
+    "progress_segmented@1",
+    "progress_fill@1",
+    "progress_circle@1",
+    "progress_circle_segmented@1",
+    "trace@1",
+    "lamp@1",
+    "tap@1",
+    "hold@1",
+    "timed_hold@1",
+    "confirm@1",
+    "switch@1"
+  ],
+  "componentKeyCount": 17,
+  "defaultPresets": [
+    {
+      "id": "default",
+      "name": "竖屏总览",
+      "context_id": null,
+      "components": [
+        "lamp",
+        "progress_bar",
+        "title",
+        "value"
+      ]
+    },
+    {
+      "id": "menu_loading",
+      "name": "菜单与加载",
+      "context_id": "menu_loading",
+      "components": [
+        "icon",
+        "lamp",
+        "line",
+        "text",
+        "title",
+        "trace",
+        "value"
+      ]
+    },
+    {
+      "id": "ship_flight",
+      "name": "舰船飞行",
+      "context_id": "ship_flight",
+      "components": [
+        "lamp",
+        "progress_bar",
+        "progress_fill",
+        "switch",
+        "title",
+        "value"
+      ]
+    },
+    {
+      "id": "ship_combat",
+      "name": "舰船战斗",
+      "context_id": "ship_combat",
+      "components": [
+        "lamp",
+        "progress_bar",
+        "progress_segmented",
+        "switch",
+        "text",
+        "title",
+        "value"
+      ]
+    },
+    {
+      "id": "quantum_travel",
+      "name": "量子航行",
+      "context_id": "quantum_travel",
+      "components": [
+        "confirm",
+        "lamp",
+        "progress_bar",
+        "progress_circle_segmented",
+        "text",
+        "title",
+        "value"
+      ]
+    },
+    {
+      "id": "on_foot",
+      "name": "徒步状态",
+      "context_id": "on_foot",
+      "components": [
+        "lamp",
+        "progress_bar",
+        "progress_circle",
+        "tap",
+        "text",
+        "title",
+        "value"
+      ]
+    },
+    {
+      "id": "turret",
+      "name": "炮塔",
+      "context_id": "turret",
+      "components": [
+        "hold",
+        "lamp",
+        "progress_bar",
+        "switch",
+        "tap",
+        "title",
+        "value"
+      ]
+    },
+    {
+      "id": "mining",
+      "name": "采矿",
+      "context_id": "mining",
+      "components": [
+        "lamp",
+        "progress_bar",
+        "switch",
+        "tap",
+        "timed_hold",
+        "title",
+        "value"
+      ]
+    },
+    {
+      "id": "salvage",
+      "name": "打捞",
+      "context_id": "salvage",
+      "components": [
+        "lamp",
+        "progress_bar",
+        "switch",
+        "tap",
+        "title",
+        "value"
+      ]
+    }
+  ],
+  "defaultPresetComponentUnion": [
+    "confirm",
+    "hold",
+    "icon",
+    "lamp",
+    "line",
+    "progress_bar",
+    "progress_circle",
+    "progress_circle_segmented",
+    "progress_fill",
+    "progress_segmented",
+    "switch",
+    "tap",
+    "text",
+    "timed_hold",
+    "title",
+    "trace",
+    "value"
+  ],
+  "directUiReferences": [
+    {
+      "file": "src/components/BoundInput.vue",
+      "line": 29,
+      "import": "../ui"
+    },
+    {
+      "file": "src/components/BoundInput.vue",
+      "line": 30,
+      "import": "../ui/tokens"
+    },
+    {
+      "file": "src/components/BoundTrace.vue",
+      "line": 6,
+      "import": "../ui"
+    },
+    {
+      "file": "src/components/BoundTrace.vue",
+      "line": 7,
+      "import": "../ui/tokens"
+    },
+    {
+      "file": "src/components/ComponentRenderer.vue",
+      "line": 29,
+      "import": "../ui"
+    },
+    {
+      "file": "src/components/ComponentRenderer.vue",
+      "line": 30,
+      "import": "../ui/tokens"
+    },
+    {
+      "file": "src/components/PanelNotices.vue",
+      "line": 3,
+      "import": "../ui"
+    },
+    {
+      "file": "src/components/PanelRail.vue",
+      "line": 12,
+      "import": "../ui"
+    },
+    {
+      "file": "src/components/registry.ts",
+      "line": 24,
+      "import": "../ui"
+    },
+    {
+      "file": "src/examples/SpeedKmh.vue",
+      "line": 6,
+      "import": "../ui"
+    },
+    {
+      "file": "src/presets/binding.ts",
+      "line": 2,
+      "import": "../ui/tokens"
+    },
+    {
+      "file": "src/stores/notices.ts",
+      "line": 4,
+      "import": "../ui"
+    },
+    {
+      "file": "tests/uiBasics.test.ts",
+      "line": 6,
+      "import": "../src/ui"
+    },
+    {
+      "file": "tests/uiBasics.test.ts",
+      "line": 7,
+      "import": "../src/ui/sizing"
+    },
+    {
+      "file": "tests/uiButtons.test.ts",
+      "line": 14,
+      "import": "../src/ui"
+    },
+    {
+      "file": "tests/uiChrome.test.ts",
+      "line": 6,
+      "import": "../src/ui"
+    },
+    {
+      "file": "tests/uiIcons.test.ts",
+      "line": 6,
+      "import": "../src/ui"
+    },
+    {
+      "file": "tests/uiIcons.test.ts",
+      "line": 14,
+      "import": "../src/ui/icons/lucideLoader"
+    },
+    {
+      "file": "tests/uiProgress.test.ts",
+      "line": 16,
+      "import": "../src/ui"
+    },
+    {
+      "file": "tests/uiTitle.test.ts",
+      "line": 6,
+      "import": "../src/ui"
+    },
+    {
+      "file": "tests/uiTitle.test.ts",
+      "line": 7,
+      "import": "../src/ui/sizing"
+    },
+    {
+      "file": "tests/uiTrace.test.ts",
+      "line": 6,
+      "import": "../src/ui"
+    }
+  ]
+}
