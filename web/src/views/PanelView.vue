@@ -8,6 +8,7 @@ import PanelNotices from "../components/PanelNotices.vue";
 import PanelRail from "../components/PanelRail.vue";
 import PanelSettingsDrawer from "../components/PanelSettingsDrawer.vue";
 import PresetRenderer from "../components/PresetRenderer.vue";
+import { minInputHeightCells } from "../presets/schema";
 import { type RailPlacement, resolveRailPlacement } from "../shell/railPlacement";
 import { useCanvasStore } from "../stores/canvas";
 import { useRemoteConnection } from "../stores/connection";
@@ -110,9 +111,10 @@ function onCanvasPointerDown(event: PointerEvent): void {
         columns - startPlacement.x,
         Math.max(1, Math.round(startPlacement.w + dx)),
       );
+      const minH = minInputHeightCells(instance.component, cell);
       const h = Math.min(
         rows - startPlacement.y,
-        Math.max(1, Math.round(startPlacement.h + dy)),
+        Math.max(minH, Math.round(startPlacement.h + dy)),
       );
       editor.setPreview(id, { ...startPlacement, w, h });
     }

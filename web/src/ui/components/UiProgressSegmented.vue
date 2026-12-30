@@ -25,6 +25,7 @@ import {
   type UiTone,
 } from "../tokens";
 import { useElementHeight } from "../useElementHeight";
+import { useProgressHeightFit } from "../useProgressHeightFit";
 
 /**
  * 通用显示组件 progress_segmented（UI_STYLE 3.5.3）：
@@ -68,6 +69,9 @@ const props = withDefaults(
 );
 
 const root = ref<HTMLElement | null>(null);
+const inner = ref<HTMLElement | null>(null);
+const head = ref<HTMLElement | null>(null);
+const track = ref<HTMLElement | null>(null);
 const height = useElementHeight(root);
 const tier = computed(() => resolveDisplayTier(height.value));
 const tokens = computed(() => VALUE_TIERS[tier.value]);
@@ -98,8 +102,24 @@ const numberText = computed(() => {
   if (props.showPercentage) return `${formatNumber(ratio.value * 100, precision.value)}%`;
   return formatNumber(props.value * multiply.value, precision.value);
 });
+const { heightMode } = useProgressHeightFit({
+  root,
+  inner,
+  head,
+  track,
+  deps: () => [props.label, props.unit, numberText.value, props.showPercentage, tier.value] as const,
+});
 const showUnit = computed(
-  () => valid.value && !props.showPercentage && props.unit.length > 0,
+  () =>
+    valid.value &&
+    !props.showPercentage &&
+    props.unit.length > 0 &&
+    heightMode.value !== "hide-unit" &&
+    heightMode.value !== "hide-label",
+);
+const showLabel = computed(() => heightMode.value !== "hide-label");
+const fitClass = computed(() =>
+  heightMode.value === "normal" ? null : `ui-progress--fit-${heightMode.value}`,
 );
 
 interface SegmentCell {
@@ -127,9 +147,9 @@ const rootStyle = computed<Record<string, string>>(() => ({
   "--ui-progress-num-fs": `${tokens.value.valueFont}px`,
   "--ui-progress-label-fs": `${tokens.value.labelFont}px`,
   "--ui-progress-unit-fs": `${tokens.value.unitFont}px`,
-  "--ui-progress-pad-y": `${tokens.value.padY}px`,
+  "--ui-progress-pad-y": `${heightMode.value === "normal" ? tokens.value.padY : 0}px`,
   "--ui-progress-pad-x": `${tokens.value.padX}px`,
-  "--ui-progress-gap": `${tier.value === "small" ? 0 : 6}px`,
+  "--ui-progress-gap": `${heightMode.value === "normal" && tier.value !== "small" ? 6 : 0}px`,
   "--ui-progress-track-h": `${trackHeight.value}px`,
   "--ui-progress-segments": String(segmentCount.value),
   "--ui-progress-label": uiToneCssValue("Bright"),
@@ -152,20 +172,23 @@ const rootStyle = computed<Record<string, string>>(() => ({
         'ui-progress--outer-border': outerBorder,
         'ui-progress--invalid': !valid,
       },
+      fitClass,
     ]"
     :style="rootStyle"
     :data-tier="tier"
     :data-component="'progress_segmented'"
+    :data-height-mode="heightMode"
   >
-    <div class="ui-progress__inner">
-      <div class="ui-progress__head">
-        <span class="ui-progress__label">{{ label }}</span>
+    <div ref="inner" class="ui-progress__inner">
+      <div ref="head" class="ui-progress__head">
+        <span v-if="showLabel" class="ui-progress__label">{{ label }}</span>
         <span class="ui-progress__reading">
           <span class="ui-progress__num">{{ numberText }}</span>
           <span v-if="showUnit" class="ui-progress__unit">{{ unit }}</span>
         </span>
       </div>
       <div
+        ref="track"
         class="ui-progress__track"
         :style="{ gridTemplateColumns: `repeat(${segmentCount}, minmax(0, 1fr))` }"
         aria-hidden="true"
@@ -214,6 +237,19 @@ const rootStyle = computed<Record<string, string>>(() => ({
 
 .ui-progress--no-bg .ui-progress__inner {
   background: transparent;
+}
+
+.ui-progress--fit-compact,
+.ui-progress--fit-hide-unit,
+.ui-progress--fit-hide-label {
+  --ui-progress-pad-y: 0px;
+  --ui-progress-gap: 0px;
+}
+
+.ui-progress--fit-compact .ui-progress__head,
+.ui-progress--fit-hide-unit .ui-progress__head,
+.ui-progress--fit-hide-label .ui-progress__head {
+  row-gap: 2px;
 }
 
 .ui-progress__head {

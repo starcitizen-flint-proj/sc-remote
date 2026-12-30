@@ -184,7 +184,26 @@ function sectionValue(field: SectionKey): unknown {
 
 function setSection(field: SectionKey, value: unknown): void {
   if (!selected.value) return;
-  const normalized = value === undefined || value === null ? undefined : isPlainObject(value) ? (value as JsonObject) : undefined;
+  let normalized =
+    value === undefined || value === null
+      ? undefined
+      : isPlainObject(value)
+        ? clone(value as JsonObject)
+        : undefined;
+  if (field === "binding" && normalized !== undefined) {
+    const enabledPath = normalized.enabled_path;
+    const enabledCases = normalized.enabled_cases;
+    if (
+      typeof enabledPath === "string" &&
+      enabledPath.length > 0 &&
+      (!Array.isArray(enabledCases) || enabledCases.length === 0)
+    ) {
+      normalized.enabled_cases = [
+        { match: { eq: true }, enabled: true },
+        { match: { eq: false }, enabled: false },
+      ];
+    }
+  }
   const current = selected.value[field];
   if (sameJson(current, normalized)) return;
   const component = selected.value;

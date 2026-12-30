@@ -288,15 +288,58 @@ describe("环形进度条", () => {
     });
     await nextTick();
     expect(empty.find("path").exists()).toBe(false);
-    expect(empty.find("line").exists()).toBe(false);
+    expect(empty.find("line").exists()).toBe(true);
 
     const full = mount(UiProgressCircle, {
       props: { label: "量子燃料", value: 1 },
     });
     await nextTick();
     expect(full.find("path").exists()).toBe(false);
-    expect(full.find("line").exists()).toBe(false);
+    expect(full.find("line").exists()).toBe(true);
     expect(full.findAll("circle")).toHaveLength(2);
+  });
+
+  it("支持逆向填充，前沿 Bright 指示条在两端与逆向时同步显示", async () => {
+    vi.stubGlobal("ResizeObserver", undefined);
+    stubRect(56, 56);
+    const forward = mount(UiProgressCircle, {
+      props: { label: "量子燃料", value: 0.25 },
+    });
+    await nextTick();
+    const reverse = mount(UiProgressCircle, {
+      props: { label: "量子燃料", value: 0.25, reverse: true },
+    });
+    await nextTick();
+    const forwardLine = forward.find("line");
+    const reverseLine = reverse.find("line");
+    expect(forwardLine.exists()).toBe(true);
+    expect(reverseLine.exists()).toBe(true);
+    expect(Number(forwardLine.attributes("x1"))).toBeGreaterThan(100);
+    expect(Number(reverseLine.attributes("x1"))).toBeLessThan(100);
+    expect(reverse.find("path").attributes("d")).not.toBe(
+      forward.find("path").attributes("d"),
+    );
+
+    const segmentedForward = mount(UiProgressCircleSegmented, {
+      props: { label: "护盾", segments: 10, value: 0.25 },
+    });
+    await nextTick();
+    const segmentedReverse = mount(UiProgressCircleSegmented, {
+      props: { label: "护盾", segments: 10, value: 0.25, reverse: true },
+    });
+    await nextTick();
+    expect(segmentedForward.find("line").exists()).toBe(true);
+    expect(segmentedReverse.find("line").exists()).toBe(true);
+    expect(Number(segmentedForward.find("line").attributes("x1"))).toBeGreaterThan(100);
+    expect(Number(segmentedReverse.find("line").attributes("x1"))).toBeLessThan(100);
+    expect(segmentedReverse.findAll("path")[0]?.attributes("d")).not.toBe(
+      segmentedForward.findAll("path")[0]?.attributes("d"),
+    );
+    const segmentedEmpty = mount(UiProgressCircleSegmented, {
+      props: { label: "护盾", segments: 10, value: 0 },
+    });
+    await nextTick();
+    expect(segmentedEmpty.find("line").exists()).toBe(true);
   });
 
   it("非正方形按短边居中并支持配色区间；无有效数据仅显示空轨道", async () => {

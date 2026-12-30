@@ -173,4 +173,63 @@ describe("UiValue", () => {
     expect(wrapper.find(".ui-value__lamp").exists()).toBe(false);
     expect(wrapper.find(".ui-value").classes()).toContain("ui-value--invalid");
   });
+
+  function rectOf(width: number, height: number): DOMRect {
+    return {
+      x: 0,
+      y: 0,
+      width,
+      height,
+      top: 0,
+      left: 0,
+      right: width,
+      bottom: height,
+      toJSON: () => ({}),
+    } as DOMRect;
+  }
+
+  function stubValueGeometry(contentWidth: number, contentHeight: number): void {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ): DOMRect {
+      if (this.classList.contains("ui-value")) return rectOf(190, 56);
+      if (this.classList.contains("ui-value__inner")) return rectOf(184, 50);
+      if (
+        this.classList.contains("ui-value__content") ||
+        this.classList.contains("ui-value__label") ||
+        this.classList.contains("ui-value__reading") ||
+        this.classList.contains("ui-value__num") ||
+        this.classList.contains("ui-value__unit")
+      ) {
+        return rectOf(contentWidth, contentHeight);
+      }
+      return rectOf(0, 0);
+    });
+  }
+
+  it("按实际可用空间选择横排并保持最大可用字号档", async () => {
+    vi.stubGlobal("ResizeObserver", undefined);
+    stubValueGeometry(141, 26);
+    const wrapper = mount(UiValue, {
+      props: { label: "速度", unit: "m/s", precision: 1, value: 142.8 },
+    });
+    for (let index = 0; index < 20; index += 1) await nextTick();
+    const root = wrapper.find(".ui-value");
+    expect(root.attributes("data-tier")).toBe("standard");
+    expect(root.attributes("data-layout")).toBe("row");
+    expect(root.classes()).not.toContain("ui-value--overflow");
+  });
+
+  it("横向放不下时进入纵向可容纳的溢出兜底并标记溢出", async () => {
+    vi.stubGlobal("ResizeObserver", undefined);
+    stubValueGeometry(200, 28);
+    const wrapper = mount(UiValue, {
+      props: { label: "速度", unit: "m/s", precision: 1, value: 142.8 },
+    });
+    for (let index = 0; index < 20; index += 1) await nextTick();
+    const root = wrapper.find(".ui-value");
+    expect(root.attributes("data-tier")).toBe("small");
+    expect(root.attributes("data-layout")).toBe("row");
+    expect(root.classes()).toContain("ui-value--overflow");
+  });
 });

@@ -97,40 +97,95 @@ let observer: ResizeObserver | null = null;
 let generation = 0;
 
 function measureRoot(): void {
-  height.value = root.value?.getBoundingClientRect().height ?? 0;
+  const el = root.value;
+  if (!el) {
+    height.value = 0;
+    return;
+  }
+  // 画布缩放使用 CSS transform，getBoundingClientRect 会返回缩放后的视觉高度；
+  // 判档必须使用不受缩放影响的布局高度。
+  const layoutHeight = el.offsetHeight;
+  height.value = layoutHeight > 0 ? layoutHeight : el.getBoundingClientRect().height;
 }
 
-function fits(mode: ValueLayout): boolean {
+interface FitResult {
+  horizontal: boolean;
+  vertical: boolean;
+}
+
+function measureFit(): FitResult {
   const innerEl = inner.value;
   const contentEl = content.value;
-  if (!innerEl || !contentEl) return true;
-  if (innerEl.clientWidth <= 0 || innerEl.clientHeight <= 0) return true;
-  return (
-    contentEl.scrollWidth <= contentEl.clientWidth + 0.5 &&
-    contentEl.scrollHeight <= contentEl.clientHeight + 0.5 &&
-    contentEl.scrollWidth <= innerEl.clientWidth + 0.5 &&
-    contentEl.scrollHeight <= innerEl.clientHeight + 0.5 &&
-    (mode !== "row" || tier.value !== "small" || true)
-  );
+  if (!innerEl || !contentEl) return { horizontal: true, vertical: true };
+  const innerRect = innerEl.getBoundingClientRect();
+  if (innerRect.width <= 0 || innerRect.height <= 0) return { horizontal: true, vertical: true };
+
+  const scaleX = innerEl.offsetWidth > 0 ? innerRect.width / innerEl.offsetWidth : 1;
+  const scaleY = innerEl.offsetHeight > 0 ? innerRect.height / innerEl.offsetHeight : 1;
+  const style = getComputedStyle(innerEl);
+  const padTop = Number.parseFloat(style.paddingTop) || 0;
+  const padRight = Number.parseFloat(style.paddingRight) || 0;
+  const padBottom = Number.parseFloat(style.paddingBottom) || 0;
+  const padLeft = Number.parseFloat(style.paddingLeft) || 0;
+  const availableWidth = innerRect.width / scaleX - padLeft - padRight;
+  const availableHeight = innerRect.height / scaleY - padTop - padBottom;
+  if (availableWidth <= 0 || availableHeight <= 0) return { horizontal: false, vertical: false };
+
+  let left = Number.POSITIVE_INFINITY;
+  let right = Number.NEGATIVE_INFINITY;
+  let top = Number.POSITIVE_INFINITY;
+  let bottom = Number.NEGATIVE_INFINITY;
+  const elements = [contentEl, ...Array.from(contentEl.querySelectorAll<HTMLElement>("*"))];
+  for (const element of elements) {
+    const rect = element.getBoundingClientRect();
+    left = Math.min(left, rect.left);
+    right = Math.max(right, rect.right);
+    top = Math.min(top, rect.top);
+    bottom = Math.max(bottom, rect.bottom);
+  }
+  if (!Number.isFinite(left) || !Number.isFinite(top)) return { horizontal: true, vertical: true };
+  const contentWidth = (right - left) / scaleX;
+  const contentHeight = (bottom - top) / scaleY;
+  return {
+    horizontal: contentWidth <= availableWidth + 0.5,
+    vertical: contentHeight <= availableHeight + 0.5,
+  };
 }
 
 async function reflow(): Promise<void> {
   const current = ++generation;
   const startIndex = TIERS.indexOf(baseTier.value);
   let chosen: { tierName: DisplayTier; mode: ValueLayout } | null = null;
+  let overflowFallback: {
+    tierName: DisplayTier;
+    mode: ValueLayout;
+    tierIndex: number;
+    layoutIndex: number;
+  } | null = null;
 
   for (let ti = startIndex; ti >= 0; ti -= 1) {
     const tierName = TIERS[ti];
     if (tierName === undefined) continue;
     const modes: ValueLayout[] = tierName === "small" ? ["row"] : [...LAYOUTS];
-    for (const mode of modes) {
+    for (let li = 0; li < modes.length; li += 1) {
+      const mode = modes[li];
+      if (mode === undefined) continue;
       tier.value = tierName;
       layout.value = mode;
       await nextTick();
       if (current !== generation) return;
-      if (fits(mode)) {
+      const fit = measureFit();
+      if (fit.horizontal && fit.vertical) {
         chosen = { tierName, mode };
         break;
+      }
+      if (
+        fit.vertical &&
+        (overflowFallback === null ||
+          ti < overflowFallback.tierIndex ||
+          (ti === overflowFallback.tierIndex && li > overflowFallback.layoutIndex))
+      ) {
+        overflowFallback = { tierName, mode, tierIndex: ti, layoutIndex: li };
       }
     }
     if (chosen) break;
@@ -140,9 +195,13 @@ async function reflow(): Promise<void> {
     tier.value = chosen.tierName;
     layout.value = chosen.mode;
     overflow.value = false;
+  } else if (overflowFallback) {
+    tier.value = overflowFallback.tierName;
+    layout.value = overflowFallback.mode;
+    overflow.value = true;
   } else {
     tier.value = "small";
-    layout.value = "three";
+    layout.value = "row";
     overflow.value = true;
   }
 }
@@ -201,6 +260,7 @@ watch(
         </span>
       </div>
       <span v-if="showLamp" class="ui-value__lamp" aria-hidden="true" />
+      <span v-if="overflow" class="ui-value__ellipsis" aria-hidden="true">…</span>
     </div>
   </div>
 </template>
@@ -314,5 +374,27 @@ watch(
   bottom: 6px;
   width: var(--ui-value-lamp-w);
   background: var(--ui-value-lamp);
+}
+
+.ui-value__ellipsis {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding-left: 0.15em;
+  color: var(--ui-value-placeholder);
+  font-size: var(--ui-value-label-fs);
+  font-weight: 700;
+  line-height: 1;
+  background: var(--ui-value-surface);
+  pointer-events: none;
+}
+
+.ui-value--no-bg .ui-value__ellipsis {
+  background: transparent;
+}
+
+.ui-value--has-lamp .ui-value__ellipsis {
+  right: calc(6px + var(--ui-value-lamp-w) + 3px);
 }
 </style>

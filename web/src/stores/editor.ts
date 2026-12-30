@@ -7,7 +7,7 @@ import {
   createComponentInstance,
   findFirstFreeSlot,
 } from "../presets/editorDefaults";
-import { validatePreset } from "../presets/schema";
+import { minInputHeightCells, validatePreset } from "../presets/schema";
 import type { ComponentInstance, ComponentPlacement, Preset } from "../presets/types";
 import { usePresetStore } from "./preset";
 
@@ -151,7 +151,8 @@ export const useEditorStore = defineStore("editor", () => {
 
   function addComponent(componentId: string): string | null {
     const preset = presetStore.preset;
-    const size = componentSize(componentId);
+    const size = { ...componentSize(componentId) };
+    size.h = Math.max(size.h, minInputHeightCells(componentId, preset.layout.cell_size));
     const slot = findFirstFreeSlot(
       preset.components,
       preset.layout.columns,

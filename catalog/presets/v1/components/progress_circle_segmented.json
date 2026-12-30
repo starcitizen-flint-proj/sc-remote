@@ -3,7 +3,7 @@
   "component_version": 1,
   "title": "分段环形进度条",
   "kind": "display",
-  "summary": "分段环形进度条：环形轨道切成固定数量离散弧段，按比例逐段点亮，从 12 点方向顺时针填充。",
+  "summary": "分段环形进度条：环形轨道切成固定数量离散弧段，按比例逐段点亮，默认从 12 点方向顺时针填充，可配置逆向逆时针填充。",
   "use_when": [
     "需要分段环形视觉",
     "希望环形不同区间显示不同颜色"
@@ -82,6 +82,11 @@
       "title": "分段多色",
       "help": "true 时每段按自身位置套用 color_range，各段可显示不同颜色；false 时按当前整体进度取统一主题色。默认 true。",
       "example": true
+    },
+    "reverse": {
+      "title": "逆向填充",
+      "help": "false 或省略时从 12 点方向顺时针填充；true 时从 12 点方向逆时针逆向填充。默认 false。",
+      "example": false
     }
   },
   "binding": "必填 binding.path：单个数值型状态路径；余数段按混合色显示；缺失、非数值或 STALE 时显示占位并回退静态 color。",
@@ -122,6 +127,7 @@
   ],
   "pitfalls": [
     "没有 orientation 字段",
-    "分段取色规则与 progress_segmented 相同"
+    "分段取色规则与 progress_segmented 相同",
+    "reverse 在反向填充时前沿指示条同步逆时针移动"
   ]
 }

@@ -3166,6 +3166,52 @@
         "valid": true,
         "diagnostics": []
       }
+    },
+    {
+      "id": "input-min-height",
+      "description": "输入组件实际高度小于 20px 时拒绝",
+      "preset": {
+        "schema_version": 1,
+        "name": "输入组件最小高度",
+        "layout": {
+          "type": "grid",
+          "columns": 4,
+          "rows": 2,
+          "cell_size": 16
+        },
+        "components": [
+          {
+            "id": "lights",
+            "component": "tap",
+            "component_version": 1,
+            "placement": {
+              "x": 0,
+              "y": 0,
+              "w": 2,
+              "h": 1
+            },
+            "config": {
+              "label": "外部灯",
+              "icon": "circle",
+              "color": "Base",
+              "orientation": "auto"
+            },
+            "action": {
+              "action_name": "v_lights"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "valid": false,
+        "diagnostics": [
+          {
+            "severity": "error",
+            "code": "E_INPUT_MIN_HEIGHT",
+            "path": "$.components[0].placement.h"
+          }
+        ]
+      }
     }
   ],
   "collection_cases": [

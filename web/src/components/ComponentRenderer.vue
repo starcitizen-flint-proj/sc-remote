@@ -177,12 +177,23 @@ const progressProps = computed<Record<string, unknown>>(() => {
     showBackground: showBackground.value,
     outerBorder: outerBorder.value,
   };
-  if (
-    props.instance.component === "progress_segmented" ||
-    props.instance.component === "progress_circle_segmented"
-  ) {
+  if (props.instance.component === "progress_segmented") {
     return {
       ...base,
+      segments: numberConfig("segments", 10),
+      colorRangeSegmented: config.value.color_range_segmented !== false,
+    };
+  }
+  if (props.instance.component === "progress_circle") {
+    return {
+      ...base,
+      reverse: config.value.reverse === true,
+    };
+  }
+  if (props.instance.component === "progress_circle_segmented") {
+    return {
+      ...base,
+      reverse: config.value.reverse === true,
       segments: numberConfig("segments", 10),
       colorRangeSegmented: config.value.color_range_segmented !== false,
     };

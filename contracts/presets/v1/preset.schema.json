@@ -115,7 +115,7 @@
     },
     "actionName": {
       "type": "string",
-      "pattern": "^[a-z0-9_]{1,80}$"
+      "pattern": "^[A-Za-z0-9_]{1,80}$"
     },
     "actionSingle": {
       "type": "object",
@@ -200,7 +200,7 @@
       "items": {
         "$ref": "#/$defs/enabledCase"
       },
-      "minItems": 1
+      "minItems": 0
     },
     "iconConfig": {
       "type": "object",
@@ -265,7 +265,7 @@
           "$ref": "#/$defs/inputDefaultSplit"
         },
         "enabled_path": {
-          "$ref": "#/$defs/statePath"
+          "$ref": "#/$defs/blankableStatePath"
         },
         "enabled_cases": {
           "$ref": "#/$defs/enabledCases"
@@ -276,6 +276,29 @@
         "cases",
         "enabled_path",
         "enabled_cases"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "enabled_path": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "enabled_path"
+            ]
+          },
+          "then": {
+            "properties": {
+              "enabled_cases": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
       ]
     },
     "inputCaseSingle": {
@@ -1241,6 +1264,9 @@
           "items": {
             "$ref": "#/$defs/rangeEntry"
           }
+        },
+        "reverse": {
+          "type": "boolean"
         }
       }
     },
@@ -1287,6 +1313,9 @@
           "maximum": 32
         },
         "color_range_segmented": {
+          "type": "boolean"
+        },
+        "reverse": {
           "type": "boolean"
         }
       }
@@ -1396,6 +1425,17 @@
         "value"
       ]
     },
+    "blankableStatePath": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/statePath"
+        },
+        {
+          "type": "string",
+          "const": ""
+        }
+      ]
+    },
     "statePath": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
@@ -1463,7 +1503,7 @@
           "$ref": "#/$defs/switchDefaultSplit"
         },
         "enabled_path": {
-          "$ref": "#/$defs/statePath"
+          "$ref": "#/$defs/blankableStatePath"
         },
         "enabled_cases": {
           "$ref": "#/$defs/enabledCases"
@@ -1474,6 +1514,29 @@
         "cases",
         "enabled_path",
         "enabled_cases"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "enabled_path": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "enabled_path"
+            ]
+          },
+          "then": {
+            "properties": {
+              "enabled_cases": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
       ]
     },
     "switchCaseSingle": {

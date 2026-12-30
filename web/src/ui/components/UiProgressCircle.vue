@@ -32,16 +32,18 @@ function polar(radius: number, deg: number): { x: number; y: number } {
   return { x: 100 + radius * Math.cos(angle), y: 100 + radius * Math.sin(angle) };
 }
 
-function arcPath(startDeg: number, endDeg: number): string {
+function arcPath(startDeg: number, endDeg: number, clockwise = true): string {
   const start = polar(R, startDeg);
   const end = polar(R, endDeg);
-  const large = endDeg - startDeg > 180 ? 1 : 0;
-  return `M ${start.x.toFixed(3)} ${start.y.toFixed(3)} A ${R} ${R} 0 ${large} 1 ${end.x.toFixed(3)} ${end.y.toFixed(3)}`;
+  const large = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+  const sweep = clockwise ? 1 : 0;
+  return `M ${start.x.toFixed(3)} ${start.y.toFixed(3)} A ${R} ${R} 0 ${large} ${sweep} ${end.x.toFixed(3)} ${end.y.toFixed(3)}`;
 }
 
 /**
  * 通用显示组件 progress_circle（UI_STYLE 3.6）：
- * 完整圆环平头 + 非 0 / 100% 时前沿 2px Bright 描边；中心文字按圆内圈自适应降档 / 隐藏。
+ * 完整圆环平头 + 始终显示的前沿 2px Bright 描边；支持顺时针 / 逆向填充；
+ * 中心文字按圆内圈自适应降档 / 隐藏。
  */
 const props = withDefaults(
   defineProps<{
@@ -54,6 +56,7 @@ const props = withDefaults(
     showPercentage?: boolean;
     color?: UiTone;
     colorRange?: UiColorRangeEntry[];
+    reverse?: boolean;
     value?: number | null;
     stale?: boolean;
     showBackground?: boolean;
@@ -69,6 +72,7 @@ const props = withDefaults(
     showPercentage: false,
     color: "Base",
     colorRange: undefined,
+    reverse: false,
     value: null,
     stale: false,
     showBackground: true,
@@ -109,10 +113,15 @@ const showUnit = computed(
 );
 
 const fullArc = computed(() => progress.value >= 1);
-const arc = computed(() => arcPath(0, progress.value * 360));
+const arc = computed(() => {
+  const span = progress.value * 360;
+  return props.reverse
+    ? arcPath(0, -span, false)
+    : arcPath(0, span, true);
+});
 const edgeLine = computed(() => {
   const sw = svgStroke.value;
-  const deg = progress.value * 360;
+  const deg = (props.reverse ? -1 : 1) * progress.value * 360;
   const a = polar(R - sw / 2, deg);
   const b = polar(R + sw / 2, deg);
   return {
@@ -231,7 +240,7 @@ const rootStyle = computed<Record<string, string>>(() => ({
             />
           </template>
           <line
-            v-if="valid && progress > 0 && progress < 1"
+            v-if="valid"
             :x1="edgeLine.x1"
             :y1="edgeLine.y1"
             :x2="edgeLine.x2"
@@ -241,8 +250,8 @@ const rootStyle = computed<Record<string, string>>(() => ({
             stroke-linecap="butt"
           />
         </svg>
-        <div v-if="!textHidden" ref="textBlock" class="ui-progress-circle__center">
-          <div class="ui-progress-circle__text">
+        <div v-if="!textHidden" class="ui-progress-circle__center">
+          <div ref="textBlock" class="ui-progress-circle__text">
             <span v-if="label" class="ui-progress-circle__label">{{ label }}</span>
             <span class="ui-progress-circle__reading">
               <span class="ui-progress-circle__num">{{ numberText }}</span>

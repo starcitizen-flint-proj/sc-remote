@@ -239,4 +239,103 @@ describe("编辑器两层帮助接入", () => {
       "首次点击后等待第二次点击",
     );
   });
+
+  it("binding 表单修改路径后即时保存并保留", async () => {
+    const { editor, presetStore } = setupEditorPreset();
+    expect(editor.addComponent("value")).toBe("value-1");
+    const wrapper = mount(PanelEditorDrawer);
+    const picker = wrapper.findComponent(SchemaPathPicker);
+    expect(picker.exists()).toBe(true);
+
+    const input = picker.find(".path-picker__input");
+    (input.element as HTMLInputElement).value = "vehicle.flight.instruments.alt";
+    await input.trigger("input");
+    const normalized = useNormalizedState();
+    normalized.state = { vehicle: { flight: { instruments: { altitude: 12 } } } };
+    await nextTick();
+    expect((input.element as HTMLInputElement).value).toBe("vehicle.flight.instruments.alt");
+    (input.element as HTMLInputElement).value = "vehicle.flight.instruments.altitude";
+    await input.trigger("input");
+    await input.trigger("change");
+    await nextTick();
+    expect(
+      presetStore.preset.components.find((item) => item.id === "value-1")?.binding?.path,
+    ).toBe("vehicle.flight.instruments.altitude");
+
+    const select = wrapper.findComponent(SchemaPathPicker).find(".path-picker__select");
+    const targetPath = "vehicle.flight.instruments.hydrogen_fuel";
+    (select.element as HTMLSelectElement).value = targetPath;
+    const targetOption = select
+      .findAll("option")
+      .find((option) => (option.element as HTMLOptionElement).value === targetPath);
+    expect(targetOption).toBeDefined();
+    targetOption?.element.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    normalized.state = { vehicle: { flight: { instruments: { speed: 1 } } } };
+    await nextTick();
+    expect((select.element as HTMLSelectElement).value).toBe(targetPath);
+    await select.trigger("input");
+    await nextTick();
+    expect(
+      presetStore.preset.components.find((item) => item.id === "value-1")?.binding?.path,
+    ).toBe(targetPath);
+
+    const secondPath = "vehicle.flight.instruments.altitude";
+    await select.setValue(secondPath);
+    await nextTick();
+    expect(
+      presetStore.preset.components.find((item) => item.id === "value-1")?.binding?.path,
+    ).toBe(secondPath);
+  });
+
+  it("switch 的拆分可用性绑定路径也可以从表单修改", async () => {
+    const { editor, presetStore } = setupEditorPreset();
+    presetStore.setPreset({
+      ...structuredClone(defaultPreset),
+      layout: { type: "grid", columns: 16, rows: 24, cell_size: 60 },
+      components: [
+        {
+          id: "test-switch",
+          component: "switch",
+          component_version: 1,
+          placement: { x: 0, y: 0, w: 4, h: 2 },
+          config: { label: "测试开关", orientation: "auto" },
+          binding: {
+            path: "vehicle.flight.settings.ifcs_coupled.active",
+            cases: [
+              { match: { eq: true }, state: "on" },
+              { match: { eq: false }, state: "off" },
+            ],
+            default: { state: "off" },
+            enabled_path: "",
+            enabled_cases: [],
+          },
+          action: {
+            on: { action_name: "v_lights" },
+            off: { action_name: "v_lights" },
+          },
+        },
+      ],
+    });
+    editor.setEditing(true);
+    editor.select("test-switch");
+    const wrapper = mount(PanelEditorDrawer);
+    const pickers = wrapper.findAllComponents(SchemaPathPicker);
+    expect(pickers).toHaveLength(2);
+    const pathInput = pickers[0]!.find(".path-picker__input");
+    await pathInput.setValue("vehicle.lights_enabled");
+    await pathInput.trigger("change");
+    await nextTick();
+    expect(presetStore.preset.components[0]?.binding?.path).toBe("vehicle.lights_enabled");
+
+    const enabledSelect = pickers[1]!.find(".path-picker__select");
+    await enabledSelect.setValue("vehicle.flight.settings.ifcs_coupled.enabled");
+    await nextTick();
+    expect(presetStore.preset.components[0]?.binding?.enabled_path).toBe(
+      "vehicle.flight.settings.ifcs_coupled.enabled",
+    );
+    expect(presetStore.preset.components[0]?.binding?.enabled_cases).toEqual([
+      { match: { eq: true }, enabled: true },
+      { match: { eq: false }, enabled: false },
+    ]);
+  });
 });

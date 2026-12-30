@@ -36,16 +36,18 @@ function polar(radius: number, deg: number): { x: number; y: number } {
   return { x: 100 + radius * Math.cos(angle), y: 100 + radius * Math.sin(angle) };
 }
 
-function arcPath(startDeg: number, endDeg: number): string {
+function arcPath(startDeg: number, endDeg: number, clockwise = true): string {
   const start = polar(R, startDeg);
   const end = polar(R, endDeg);
-  const large = endDeg - startDeg > 180 ? 1 : 0;
-  return `M ${start.x.toFixed(3)} ${start.y.toFixed(3)} A ${R} ${R} 0 ${large} 1 ${end.x.toFixed(3)} ${end.y.toFixed(3)}`;
+  const large = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+  const sweep = clockwise ? 1 : 0;
+  return `M ${start.x.toFixed(3)} ${start.y.toFixed(3)} A ${R} ${R} 0 ${large} ${sweep} ${end.x.toFixed(3)} ${end.y.toFixed(3)}`;
 }
 
 /**
  * 通用显示组件 progress_circle_segmented（UI_STYLE 3.6.2）：
- * 分段环形进度条，段间隙 2.5px，环边框不加厚，余数段按 20% + 80% × 余数混色。
+ * 分段环形进度条，段间隙 2.5px，环边框不加厚，余数段按 20% + 80% × 余数混色；
+ * 支持顺时针 / 逆向填充，前沿 2px Bright 指示条始终显示。
  */
 const props = withDefaults(
   defineProps<{
@@ -60,6 +62,7 @@ const props = withDefaults(
     colorRange?: UiColorRangeEntry[];
     segments?: number;
     colorRangeSegmented?: boolean;
+    reverse?: boolean;
     value?: number | null;
     stale?: boolean;
     showBackground?: boolean;
@@ -77,6 +80,7 @@ const props = withDefaults(
     colorRange: undefined,
     segments: 10,
     colorRangeSegmented: true,
+    reverse: false,
     value: null,
     stale: false,
     showBackground: true,
@@ -140,9 +144,26 @@ const arcs = computed<SegmentArc[]>(() => {
           : fallbackTone.value)
       : unifiedTone.value;
     const weight = valid.value ? segmentWeight(index, info) : 20;
-    out.push({ d: arcPath(a0, a1), stroke: mixToneCss(cellTone, weight) });
+    const d = props.reverse
+      ? arcPath(-index * step - gapDeg / 2, -(index + 1) * step + gapDeg / 2, false)
+      : arcPath(a0, a1, true);
+    out.push({ d, stroke: mixToneCss(cellTone, weight) });
   }
   return out;
+});
+
+const edgeLine = computed(() => {
+  const sw = svgStroke.value;
+  const deg = (props.reverse ? -1 : 1) * progress.value * 360;
+  const a = polar(R - sw / 2, deg);
+  const b = polar(R + sw / 2, deg);
+  return {
+    x1: a.x.toFixed(3),
+    y1: a.y.toFixed(3),
+    x2: b.x.toFixed(3),
+    y2: b.y.toFixed(3),
+    strokeWidth: (2 * VB) / innerSide.value,
+  };
 });
 
 const TIERS: DisplayTier[] = ["small", "standard", "large", "xlarge"];
@@ -197,6 +218,7 @@ const rootStyle = computed<Record<string, string>>(() => ({
   "--ui-circle-placeholder": mixToneCss(unifiedTone.value, 50),
   "--ui-circle-label": uiToneCssValue("Bright"),
   "--ui-circle-unit-color": mixToneCss("Bright", 80),
+  "--ui-circle-bright": uiToneCssValue("Bright"),
   "--ui-circle-surface": UI_SURFACE_BACKGROUND,
   "--ui-circle-border": UI_OUTER_BORDER_COLOR,
 }));
@@ -231,9 +253,19 @@ const rootStyle = computed<Record<string, string>>(() => ({
             :stroke-width="svgStroke"
             stroke-linecap="butt"
           />
+          <line
+            v-if="valid"
+            :x1="edgeLine.x1"
+            :y1="edgeLine.y1"
+            :x2="edgeLine.x2"
+            :y2="edgeLine.y2"
+            :stroke="'var(--ui-circle-bright)'"
+            :stroke-width="edgeLine.strokeWidth"
+            stroke-linecap="butt"
+          />
         </svg>
-        <div v-if="!textHidden" ref="textBlock" class="ui-progress-circle__center">
-          <div class="ui-progress-circle__text">
+        <div v-if="!textHidden" class="ui-progress-circle__center">
+          <div ref="textBlock" class="ui-progress-circle__text">
             <span v-if="label" class="ui-progress-circle__label">{{ label }}</span>
             <span class="ui-progress-circle__reading">
               <span class="ui-progress-circle__num">{{ numberText }}</span>

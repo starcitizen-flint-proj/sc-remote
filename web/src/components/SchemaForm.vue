@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 
 import presetSchema from "../../../contracts/presets/v1/preset.schema.json";
 import type { CatalogFieldHelp } from "../catalog/presetCatalog";
@@ -48,6 +48,7 @@ const FIELD_LABELS: Record<string, string> = {
   color: "颜色",
   color_range: "配色区间",
   color_range_segmented: "分段使用配色区间",
+  reverse: "逆向填充",
   segments: "分段数",
   orientation: "方向",
   window_s: "采样窗口 (秒)",
@@ -124,6 +125,14 @@ const enumValues = computed<unknown[]>(() =>
 );
 
 const isRecord = (value: unknown): value is Record<string, unknown> => isPlainObject(value);
+
+const localText = ref<string | null>(null);
+watch(
+  () => [props.modelValue, props.schema, props.label] as const,
+  () => {
+    localText.value = null;
+  },
+);
 
 const objectValue = computed<Record<string, unknown>>(() =>
   isRecord(props.modelValue) ? props.modelValue : {},
@@ -248,8 +257,13 @@ function displayValue(value: unknown): string {
   return typeof value === "string" ? value : String(value);
 }
 
+function onRawInput(event: Event): void {
+  localText.value = (event.target as HTMLInputElement).value;
+}
+
 function onNumberInput(event: Event): void {
   const raw = (event.target as HTMLInputElement).value;
+  localText.value = raw;
   if (raw === "") {
     emit("update:modelValue", undefined);
     return;
@@ -261,6 +275,7 @@ function onNumberInput(event: Event): void {
 
 function onTextInput(event: Event): void {
   const raw = (event.target as HTMLInputElement).value;
+  localText.value = raw;
   if (raw === "" && !props.required) {
     emit("update:modelValue", undefined);
     return;
@@ -270,6 +285,7 @@ function onTextInput(event: Event): void {
 
 function onUnionInput(event: Event): void {
   const raw = (event.target as HTMLInputElement).value;
+  localText.value = raw;
   if (raw === "") {
     emit("update:modelValue", props.required ? "" : undefined);
     return;
@@ -356,8 +372,9 @@ function schemaDescription(schema: Schema): string {
       <input
         class="schema-form__input"
         type="text"
-        :value="displayValue(modelValue)"
+        :value="localText ?? displayValue(modelValue)"
         placeholder="true / false / 数字 / 文本"
+        @input="onRawInput"
         @change="onUnionInput"
       />
     </div>
@@ -370,10 +387,11 @@ function schemaDescription(schema: Schema): string {
       <input
         class="schema-form__input"
         type="number"
-        :value="displayValue(modelValue)"
+        :value="localText ?? displayValue(modelValue)"
         :min="typeof resolved.minimum === 'number' ? resolved.minimum : undefined"
         :max="typeof resolved.maximum === 'number' ? resolved.maximum : undefined"
         :step="typeList.includes('integer') ? 1 : 'any'"
+        @input="onRawInput"
         @change="onNumberInput"
       />
     </div>
@@ -394,7 +412,8 @@ function schemaDescription(schema: Schema): string {
         v-else
         class="schema-form__input"
         type="text"
-        :value="displayValue(modelValue)"
+        :value="localText ?? displayValue(modelValue)"
+        @input="onRawInput"
         @change="onTextInput"
       />
     </div>

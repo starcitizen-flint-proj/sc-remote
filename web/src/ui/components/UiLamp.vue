@@ -177,6 +177,7 @@ watch(
       <span class="ui-lamp__block" aria-hidden="true" />
       <span ref="mainEl" class="ui-lamp__main">{{ text }}</span>
       <span ref="hintEl" class="ui-lamp__hint">{{ hint }}</span>
+      <span v-if="overflow" class="ui-lamp__ellipsis" aria-hidden="true">…</span>
     </div>
   </div>
 </template>
@@ -255,5 +256,23 @@ watch(
   padding-left: 0;
   margin-top: 2px;
   text-align: left;
+}
+
+.ui-lamp__ellipsis {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding-left: 0.15em;
+  color: color-mix(in srgb, var(--sc-bright, #f4f6f8) 50%, var(--sc-background, #080808) 50%);
+  font-size: var(--ui-lamp-fs);
+  font-weight: 700;
+  line-height: 1;
+  background: var(--ui-lamp-surface);
+  pointer-events: none;
+}
+
+.ui-lamp--no-bg .ui-lamp__ellipsis {
+  background: transparent;
 }
 </style>

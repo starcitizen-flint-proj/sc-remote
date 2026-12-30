@@ -32,6 +32,11 @@
       "summary": "组件 placement 超出网格边界",
       "details": "必须满足 x + w <= columns 且 y + h <= rows。"
     },
+    "E_INPUT_MIN_HEIGHT": {
+      "severity": "error",
+      "summary": "输入组件实际高度小于 20px",
+      "details": "适用于 tap / hold / timed_hold / confirm / switch；高度按 placement.h × layout.cell_size 计算，不得小于 20px。"
+    },
     "E_MAX_NOT_GREATER_THAN_MIN": {
       "severity": "error",
       "summary": "进度条或趋势曲线的 max 不大于 min",

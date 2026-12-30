@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 
 import {
   getStatePath,
@@ -46,6 +46,15 @@ const DOMAIN_LABELS: Record<string, string> = {
 const query = ref("");
 
 const pathValue = computed(() => (typeof props.modelValue === "string" ? props.modelValue : ""));
+const text = ref(pathValue.value);
+const selectValue = ref(pathValue.value);
+const inputFocused = ref(false);
+
+watch(pathValue, (value) => {
+  selectValue.value = value;
+  if (!inputFocused.value) text.value = value;
+});
+
 const entry = computed<StatePathEntry | undefined>(() =>
   pathValue.value ? getStatePath(pathValue.value) : undefined,
 );
@@ -120,12 +129,36 @@ function emitPath(value: string): void {
   emit("update:modelValue", trimmed);
 }
 
+function onTextInput(event: Event): void {
+  text.value = (event.target as HTMLInputElement).value;
+}
+
 function onTextChange(event: Event): void {
-  emitPath((event.target as HTMLInputElement).value);
+  text.value = (event.target as HTMLInputElement).value;
+  emitPath(text.value);
+}
+
+function onFocus(): void {
+  inputFocused.value = true;
+}
+
+function onBlur(): void {
+  inputFocused.value = false;
+  text.value = pathValue.value;
+}
+
+function stageOption(event: Event): void {
+  const target = event.target as HTMLElement | null;
+  if (target?.tagName === "OPTION") {
+    selectValue.value = (target as HTMLOptionElement).value;
+  }
 }
 
 function onPick(event: Event): void {
-  emitPath((event.target as HTMLSelectElement).value);
+  const value = (event.target as HTMLSelectElement).value;
+  selectValue.value = value;
+  text.value = value;
+  emitPath(value);
 }
 </script>
 
@@ -134,10 +167,13 @@ function onPick(event: Event): void {
     <input
       class="schema-form__input path-picker__input"
       type="text"
-      :value="pathValue"
+      :value="text"
       placeholder="例如 vehicle.flight.instruments.speed"
       aria-label="状态路径"
+      @input="onTextInput"
       @change="onTextChange"
+      @focus="onFocus"
+      @blur="onBlur"
     />
 
     <div v-if="pathValue" class="path-picker__info">
@@ -167,8 +203,10 @@ function onPick(event: Event): void {
       <select
         class="schema-form__input path-picker__select"
         size="8"
-        :value="pathValue"
+        :value="selectValue"
         aria-label="选择状态路径"
+        @mousedown="stageOption"
+        @input="onPick"
         @change="onPick"
       >
         <option value="">（不选择）</option>

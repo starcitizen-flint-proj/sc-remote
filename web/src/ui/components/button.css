@@ -32,8 +32,16 @@
 }
 
 @media (hover: hover) {
-  .ui-btn:not(.ui-btn--disabled):hover {
-    --ui-btn-thin: var(--ui-btn-thin-hi);
+  /* --ui-btn-thin 来自根节点内联变量，不能用同名 CSS 变量覆盖提亮；直接覆盖细边颜色。
+     switch 的左侧粗边保持状态色不变。 */
+  .ui-btn:not(.ui-btn--disabled):hover::before {
+    border-top-color: var(--ui-btn-thin-hi);
+    border-left-color: var(--ui-btn-thin-hi);
+    border-right-color: var(--ui-btn-thin-hi);
+  }
+
+  .ui-btn--switch:not(.ui-btn--disabled):hover::before {
+    border-left-color: var(--ui-btn-state);
   }
 }
 

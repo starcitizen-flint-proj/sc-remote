@@ -26,6 +26,26 @@ const PROGRESS_COMPONENTS = new Set([
   "progress_circle_segmented",
 ]);
 
+export const INPUT_COMPONENTS: ReadonlySet<string> = new Set([
+  "tap",
+  "hold",
+  "timed_hold",
+  "confirm",
+  "switch",
+]);
+
+/** 输入组件（按钮 / 开关）最小实际高度（UI_STYLE 3.2.1）。 */
+export const MIN_INPUT_HEIGHT_PX = 20;
+
+export function isInputComponent(componentId: string): boolean {
+  return INPUT_COMPONENTS.has(componentId);
+}
+
+export function minInputHeightCells(componentId: string, cellSize: number): number {
+  if (!isInputComponent(componentId)) return 1;
+  return Math.max(1, Math.ceil(MIN_INPUT_HEIGHT_PX / Math.max(1, cellSize)));
+}
+
 function containsNonFinite(value: unknown): boolean {
   if (typeof value === "number") return !Number.isFinite(value);
   if (Array.isArray(value)) return value.some(containsNonFinite);
@@ -92,6 +112,7 @@ function semanticDiagnostics(input: Preset): PresetDiagnostic[] {
 
   const columns = input.layout.columns ?? DEFAULT_COLUMNS;
   const rows = input.layout.rows ?? DEFAULT_ROWS;
+  const cellSize = numberOf(input.layout.cell_size, DEFAULT_CELL_SIZE);
   const seen = new Set<string>();
   input.components.forEach((instance, index) => {
     const base = `$.components[${index}]`;
@@ -115,6 +136,17 @@ function semanticDiagnostics(input: Preset): PresetDiagnostic[] {
         `${base}.placement`,
         `组件 ${instance.id} 超出网格行范围：y + h > ${rows}`,
       );
+    }
+    if (isInputComponent(instance.component)) {
+      const heightPx = placement.h * cellSize;
+      if (heightPx < MIN_INPUT_HEIGHT_PX) {
+        push(
+          "error",
+          "E_INPUT_MIN_HEIGHT",
+          `${base}.placement.h`,
+          `输入组件 ${instance.id} 高度不得小于 ${MIN_INPUT_HEIGHT_PX}px（当前 ${heightPx}px）`,
+        );
+      }
     }
     const config = configOf(instance);
     if (PROGRESS_COMPONENTS.has(instance.component) || instance.component === "trace") {
@@ -169,7 +201,11 @@ function semanticDiagnostics(input: Preset): PresetDiagnostic[] {
         );
       }
       const enabledPath = instance.binding.enabled_path;
-      if (typeof enabledPath === "string" && getStatePath(enabledPath) === undefined) {
+      if (
+        typeof enabledPath === "string" &&
+        enabledPath.length > 0 &&
+        getStatePath(enabledPath) === undefined
+      ) {
         push(
           "warning",
           "W_UNKNOWN_STATE_PATH",

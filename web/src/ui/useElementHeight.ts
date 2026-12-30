@@ -6,17 +6,21 @@ export function useElementHeight(target: Ref<HTMLElement | null>) {
   let observer: ResizeObserver | null = null;
 
   const measure = (): void => {
-    height.value = target.value?.getBoundingClientRect().height ?? 0;
+    const el = target.value;
+    if (el === null) {
+      height.value = 0;
+      return;
+    }
+    // 使用包含 padding / 外边框的布局高度判档；contentRect 会把 3px 外沿扣掉。
+    const rect = el.getBoundingClientRect();
+    height.value = el.offsetHeight > 0 ? el.offsetHeight : rect.height;
   };
 
   onMounted(() => {
     measure();
     const el = target.value;
     if (el !== null && typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver((entries) => {
-        const entry = entries[0];
-        height.value = entry ? entry.contentRect.height : (el.getBoundingClientRect().height ?? 0);
-      });
+      observer = new ResizeObserver(() => measure());
       observer.observe(el);
     }
   });

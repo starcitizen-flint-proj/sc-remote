@@ -12,24 +12,25 @@ export function useElementSize(target: Ref<HTMLElement | null>) {
   let observer: ResizeObserver | null = null;
 
   const measure = (): void => {
-    const rect = target.value?.getBoundingClientRect();
-    width.value = rect?.width ?? 0;
-    height.value = rect?.height ?? 0;
+    const el = target.value;
+    if (el === null) {
+      width.value = 0;
+      height.value = 0;
+      return;
+    }
+    // 判档口径是组件整体尺寸（含外沿 padding 与外边框），不能使用 contentRect：
+    // 它只包含内容盒，会把内边距/边框扣掉，导致档位边界与环形几何偏小。
+    // offsetWidth/offsetHeight 是布局尺寸，不受画布 CSS transform 缩放影响。
+    const rect = el.getBoundingClientRect();
+    width.value = el.offsetWidth > 0 ? el.offsetWidth : rect.width;
+    height.value = el.offsetHeight > 0 ? el.offsetHeight : rect.height;
   };
 
   onMounted(() => {
     measure();
     const el = target.value;
     if (el !== null && typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver((entries) => {
-        const entry = entries[0];
-        if (entry) {
-          width.value = entry.contentRect.width;
-          height.value = entry.contentRect.height;
-        } else {
-          measure();
-        }
-      });
+      observer = new ResizeObserver(() => measure());
       observer.observe(el);
     }
   });
