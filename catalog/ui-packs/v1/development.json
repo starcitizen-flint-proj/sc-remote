@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "api_version": 1,
+  "title": "组件外观包开发与打包指南",
+  "summary": "从包目录、清单字段、SDK 构建校验到运行时注册与视图模型的开发流程；硬性约束以契约为准。",
+  "sections": [
+    {
+      "id": "layout",
+      "title": "包目录与清单",
+      "summary": "包根目录固定文件布局，manifest.json 描述元数据、组件键、样式资源与可选参数。",
+      "rules": [
+        "包根目录固定为 manifest.json、pack.js，以及清单 styles 声明时必需的 pack.css；离线资源放在 assets/...。",
+        "manifest.json 必须是 JSON 对象且 additionalProperties 为 false；api_version 固定为 1，entry 固定为 pack.js，styles 最多 1 项且只能为 pack.css。",
+        "id 为 1..64 位小写 ASCII 字母、数字、连字符，首位为字母；必须与包目录名一致。",
+        "name 为非空纯文本（无控制字符），不超过 120 字符；version 使用 SemVer。",
+        "components 为非空唯一组件键列表（如 value@1）；运行时导出键集合必须与清单精确一致。",
+        "vue 声明兼容的宿主 Vue 范围（^major.minor.patch 或精确 major.minor.patch）；^ 表示同主版本且不低于声明版本。",
+        "assets 为可选的 assets/... 相对路径列表，只允许 .png、.webp、.woff2、.svg。",
+        "settings 为可选风格参数定义表，键名匹配 ^[a-z][A-Za-z0-9]*$，支持 boolean、number、enum、color 四类，均需 default，可选 title / description。"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "资源与安全限制",
+      "summary": "包体积、路径、SVG 与 CSS 都有硬性限制，由服务端扫描与 SDK 校验共同约束。",
+      "rules": [
+        "体积上限：manifest.json ≤ 64 KiB，pack.js ≤ 256 KiB，pack.css ≤ 128 KiB，单资源 ≤ 512 KiB，资源数 ≤ 64，单包总文件 ≤ 2 MiB。",
+        "拒绝绝对路径、..、反斜杠、符号链接或目录联接、越界解析与重复（含大小写折叠）声明路径。",
+        "SVG 只按图片加载（img 或 CSS 图片），不插入 HTML；走静态图形白名单，仅允许受控元素与几何/样式属性。",
+        "SVG 禁止脚本、事件属性、href / xlink:href、style、src、foreignObject、DOCTYPE / ENTITY、嵌入 HTML、外部链接与非常量 url(...)；仅允许内部 url(#id)。",
+        "禁止依赖外部网络：CSS 只允许 ./ 相对资源 URL，禁止 @import、http(s)、协议相对或 data: URL。"
+      ]
+    },
+    {
+      "id": "sdk",
+      "title": "SDK 工具链",
+      "summary": "web/pack-sdk/ 提供独立构建、校验、参数示例与离线预览；SDK 不依赖宿主 src 源码。",
+      "commands": [
+        {
+          "command": "node web/pack-sdk/build-pack.mjs --src <包源码目录> --out <输出目录> [--report <json>]",
+          "summary": "构建单文件 IIFE 包产物并执行清单校验、CSS 作用域处理与体积检查。"
+        },
+        {
+          "command": "node web/pack-sdk/validate-pack.mjs <包目录>",
+          "summary": "校验清单、文件、预算、SVG、CSS 与 JS 一致性。"
+        },
+        {
+          "command": "node web/pack-sdk/settings-example.mjs <包目录> [out.json]",
+          "summary": "从清单生成作者默认参数示例。"
+        },
+        {
+          "command": "node web/pack-sdk/preview.mjs <已构建包目录> [端口]",
+          "summary": "启动本机回环离线预览（默认端口 8780）。"
+        },
+        {
+          "command": "npm run pack-sdk:build",
+          "summary": "在 web/ 下构建并校验默认包与局部示例包，并生成参数示例。"
+        },
+        {
+          "command": "npm run pack-sdk:verify-independent",
+          "summary": "在临时目录仅保留 SDK 与依赖，验证局部示例包可从零独立构建。"
+        }
+      ],
+      "notes": [
+        "示例包位于 web/pack-sdk/examples/partial-pack，只替换 value@1 与 confirm@1。",
+        "默认包由 web/src/packs/default/views 的同一默认视图源码独立构建到 build/ui-packs/default/。",
+        "SDK 包声明了 sc-pack-build / sc-pack-validate / sc-pack-settings / sc-pack-preview 命令入口。"
+      ]
+    },
+    {
+      "id": "runtime",
+      "title": "运行时注册协议",
+      "summary": "包构建为单文件 IIFE，通过宿主暴露的全局运行时注册组件，不打包第二份 Vue。",
+      "rules": [
+        "宿主在 globalThis.__SC_REMOTE_UI_PACK_RUNTIME__ 暴露冻结对象：Vue 运行时命名空间 + __scRemoteUiPack 桥接。",
+        "桥接提供 apiVersion: 1、register(pack) 与 icons.load(name) 图标工具；缺失或非法图标名回退 Lucide circle。",
+        "包只允许在本次加载期间调用一次 register；传入的 id、version、api_version 必须与清单一致。",
+        "components 导出键集合必须与清单 components 精确相等；非法导出会导致本次加载失败。",
+        "vue 外置到运行时全局，不打包第二份 Vue，不自建 Vue 应用。",
+        "加载顺序：取清单并校验 → 注入 link 等待样式 → 注入 script → 等待一次注册 → 校验通过后发布；任意阶段失败会清理本次样式与脚本，迟到注册静默忽略。"
+      ]
+    },
+    {
+      "id": "views",
+      "title": "公开视图模型与事件",
+      "summary": "视图只接收只读 model（外部包另接收只读 settings 与 assets 同源 URL 表），不接触原始状态树或动作配置。",
+      "rules": [
+        "不传原始状态树、预设对象、状态路径、动作名、请求方法、Pinia 或连接对象。",
+        "只读组件模型：title（text/align/color）、text（text/color/scale/scroll）、icon（icon/color）、line（color/strength）、value（label/unit/valueText/valid/stale/lampColor）、lamp（text/hint/color）、progress_*（label/unit/numberText/valid/stale/ratio/progress/tone/showPercentage 及各组件 segments/cells/orientation/reverse）、trace（窗口化 samples、now、min/max/windowS、numberText/valid/tone）。",
+        "所有视觉模型含 showBackground / outerBorder（line 仅 outerBorder）；输入组件模型含 label/icon/color/orientation/outerBorder/disabled/disabledReason/sending/result 与各自状态字段。",
+        "输入组件另接收宿主生成的原生事件处理器 events（onClick、onPointerdown、onPointerleave、onPointercancel、onBlur 中该类型需要的子集，按键名为 Vue 绑定形式）。",
+        "包只能把事件处理器绑定到单个可聚焦交互根元素；不得传入 holdMs、目标方向、动作名或“已确认”标志。",
+        "颜色用角色名（Bright/Base/Accent1/Accent2/Positive/Moderate/Critical/Disabled），推荐通过 --sc-<kebab> 主题槽位变量取色，也可固定颜色。",
+        "尺寸档位按未缩放布局尺寸判定，画布缩放不得二次改档。"
+      ]
+    },
+    {
+      "id": "styles",
+      "title": "样式作用域与构建校验",
+      "summary": "SDK 构建必须处理 CSS 作用域与命名前缀，并只产出清单声明的文件。",
+      "rules": [
+        "所有 CSS 选择器加 [data-sc-ui-pack=\"<id>@<version>\"] 前缀；宿主仅在该包实际渲染的实例外层设置该属性。",
+        "禁止 html、body、:root 等全局选择器。",
+        "@keyframes 与 animation / animation-name 名称统一加 <id>- 前缀；@font-face 字体名以 <id>- 开头。",
+        "产物只包含清单声明的 pack.js、pack.css、assets/... 与 manifest.json。",
+        "不允许宿主 src/ 源码、私有别名或第二份 Vue 打入包内。"
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "风格参数定义与合并",
+      "summary": "settings 定义可被 ui-pack-settings/<id>.json 覆盖的作者默认参数，合并结果只读公开给视图。",
+      "rules": [
+        "boolean：default 为布尔值；number：必填 min / max（min <= max）与有限 default，可选正数 step；enum：必填非空 values 且包含 default；color：default 为 #rrggbb。",
+        "合并后 settings 只读公开给视图；不公开文件原文、原始覆盖值或本机路径。",
+        "settings 不进入预设、主题、本机选包记录或游戏消息。",
+        "修订号由清单原文、合并后有效参数与全部声明文件内容哈希计算，服务端扫描时生成，用于资源一致性，不证明来源可信。"
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "推荐开发流程",
+      "summary": "从源码开发到安装验证的常见步骤。",
+      "steps": [
+        "在独立源码目录编写 manifest.json、入口文件、样式与资源；可从 web/pack-sdk/examples/partial-pack 参考最小结构。",
+        "用 build-pack.mjs 构建到独立输出目录，并用 validate-pack.mjs 校验；需要时用 settings-example.mjs 生成参数示例。",
+        "用 preview.mjs 在回环地址离线预览，检查模型渲染与交互事件绑定。",
+        "把构建产物目录复制到服务端用户目录 ui-packs/<id>/，按需创建 ui-pack-settings/<id>.json。",
+        "运行 run.py --check 查看跳过原因与参数告警，重启服务端后在浏览器设置抽屉选择并刷新验证。",
+        "异常时用 ?ui-pack=builtin 强制内置并排查。"
+      ]
+    }
+  ]
+}

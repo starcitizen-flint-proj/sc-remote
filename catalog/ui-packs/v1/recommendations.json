@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "api_version": 1,
+  "title": "内置外观包的字号与排版推荐",
+  "summary": "由内置默认外观包总结出的字号、档位与排版经验，用于辅助开发者做出易用的 UI。",
+  "recommendation_only": true,
+  "disclaimer": "以下内容由内置默认外观包总结而来，是帮助开发者做出易用界面的推荐，不是硬性要求；外部包可以自行设计字体、字号与排版，只要满足契约即可。",
+  "display_tiers": {
+    "summary": "显示组件（value、lamp、text、progress_*、trace）按实际布局高度分为四档，建议使用以下阈值。",
+    "items": [
+      { "tier": "small", "min_height_px": 0, "max_height_px_exclusive": 44 },
+      { "tier": "standard", "min_height_px": 44, "max_height_px_exclusive": 60 },
+      { "tier": "large", "min_height_px": 60, "max_height_px_exclusive": 80 },
+      { "tier": "xlarge", "min_height_px": 80, "max_height_px_exclusive": null }
+    ]
+  },
+  "title_tiers": {
+    "summary": "title 在四档显示阈值之外增加 display 档（高度 ≥ 120px），字号、左右内边距与分界线间距建议如下。",
+    "items": {
+      "small": { "min_height_px": 0, "max_height_px_exclusive": 44, "font_size_px": 16, "padding_x_px": 8, "line_gap_px": 8 },
+      "standard": { "min_height_px": 44, "max_height_px_exclusive": 60, "font_size_px": 20, "padding_x_px": 10, "line_gap_px": 10 },
+      "large": { "min_height_px": 60, "max_height_px_exclusive": 80, "font_size_px": 24, "padding_x_px": 12, "line_gap_px": 12 },
+      "xlarge": { "min_height_px": 80, "max_height_px_exclusive": 120, "font_size_px": 28, "padding_x_px": 14, "line_gap_px": 14 },
+      "display": { "min_height_px": 120, "max_height_px_exclusive": null, "font_size_px": 32, "padding_x_px": 16, "line_gap_px": 16 }
+    }
+  },
+  "value_tiers": {
+    "summary": "value 的字号与内边距推荐；进度条、环形进度条与 trace 可沿用其中的标签、数值、单位字号与内边距。",
+    "tiers": {
+      "small": { "main_font_px": 16, "value_font_px": 22, "label_font_px": 14, "unit_font_px": 14, "pad_y_px": 3, "pad_x_px": 8, "lamp_width_px": 6 },
+      "standard": { "main_font_px": 20, "value_font_px": 26, "label_font_px": 14, "unit_font_px": 18, "pad_y_px": 2, "pad_x_px": 10, "lamp_width_px": 8 },
+      "large": { "main_font_px": 24, "value_font_px": 32, "label_font_px": 18, "unit_font_px": 22, "pad_y_px": 4, "pad_x_px": 12, "lamp_width_px": 8 },
+      "xlarge": { "main_font_px": 28, "value_font_px": 36, "label_font_px": 22, "unit_font_px": 26, "pad_y_px": 6, "pad_x_px": 14, "lamp_width_px": 8 }
+    }
+  },
+  "lamp_tiers": {
+    "summary": "lamp 四档字号与右侧内边距推荐；方块宽高与行高按字号比例推导。",
+    "tiers": {
+      "small": { "font_size_px": 16, "pad_right_px": 8 },
+      "standard": { "font_size_px": 18, "pad_right_px": 12 },
+      "large": { "font_size_px": 22, "pad_right_px": 14 },
+      "xlarge": { "font_size_px": 26, "pad_right_px": 16 }
+    }
+  },
+  "text_tiers": {
+    "summary": "text 四档字号与上下左右内边距推荐；正文行高建议 1.4、字重 400。",
+    "tiers": {
+      "small": { "font_size_px": 14, "pad_y_px": 3, "pad_x_px": 8 },
+      "standard": { "font_size_px": 16, "pad_y_px": 2, "pad_x_px": 10 },
+      "large": { "font_size_px": 20, "pad_y_px": 4, "pad_x_px": 12 },
+      "xlarge": { "font_size_px": 24, "pad_y_px": 6, "pad_x_px": 14 }
+    }
+  },
+  "button_tiers": {
+    "summary": "输入组件与 icon 按横向高度或纵向宽度分为七档；横向档位的主字号、副字号、底边粗边与水平内边距建议如下。",
+    "items": {
+      "micro": { "min_height_px": 0, "max_height_px_exclusive": 24, "main_font_px": 12, "sub_font_px": 10, "bottom_border_px": 2, "pad_x_px": 6 },
+      "compact": { "min_height_px": 24, "max_height_px_exclusive": 32, "main_font_px": 14, "sub_font_px": 11, "bottom_border_px": 2, "pad_x_px": 8 },
+      "small": { "min_height_px": 32, "max_height_px_exclusive": 44, "main_font_px": 16, "sub_font_px": 12, "bottom_border_px": 3, "pad_x_px": 10 },
+      "standard": { "min_height_px": 44, "max_height_px_exclusive": 60, "main_font_px": 20, "sub_font_px": 14, "bottom_border_px": 4, "pad_x_px": 12 },
+      "large": { "min_height_px": 60, "max_height_px_exclusive": 80, "main_font_px": 24, "sub_font_px": 16, "bottom_border_px": 4, "pad_x_px": 16 },
+      "xlarge": { "min_height_px": 80, "max_height_px_exclusive": 120, "main_font_px": 28, "sub_font_px": 18, "bottom_border_px": 4, "pad_x_px": 20 },
+      "display": { "min_height_px": 120, "max_height_px_exclusive": null, "main_font_px": 32, "sub_font_px": 20, "bottom_border_px": 4, "pad_x_px": 24 }
+    }
+  },
+  "button_vertical_tiers": {
+    "summary": "纵向输入组件按宽度分七档；每侧水平内边距建议取 round(主字号 × 0.25)。",
+    "items": {
+      "micro": { "min_width_px": 0, "max_width_px_exclusive": 48, "pad_x_px": 3 },
+      "compact": { "min_width_px": 48, "max_width_px_exclusive": 56, "pad_x_px": 4 },
+      "small": { "min_width_px": 56, "max_width_px_exclusive": 64, "pad_x_px": 4 },
+      "standard": { "min_width_px": 64, "max_width_px_exclusive": 72, "pad_x_px": 5 },
+      "large": { "min_width_px": 72, "max_width_px_exclusive": 88, "pad_x_px": 6 },
+      "xlarge": { "min_width_px": 88, "max_width_px_exclusive": 96, "pad_x_px": 7 },
+      "display": { "min_width_px": 96, "max_width_px_exclusive": null, "pad_x_px": 8 }
+    }
+  },
+  "button_layout_guidelines": {
+    "summary": "输入组件排版与溢出的经验值，供参考。",
+    "line_height_ratio": 1.1,
+    "icon_size": "建议等于档位主字号",
+    "icon_gap_ratio": 0.5,
+    "sub_gap_px": 8,
+    "sub_letter_spacing_em": 0.06,
+    "orientation_auto_rule": "高度 ≥ 宽度 × 1.2 时建议纵向，否则横向",
+    "corner_cut_px": "底边粗边 ≥ 4px 时建议 12，否则 8",
+    "horizontal_overflow_order": "换行 → 降一级字号 → 隐藏副文本 → 截断",
+    "vertical_overflow_order": "换行 → 降一级字号 → 隐藏图标 → 截断",
+    "min_input_height_px": 20
+  },
+  "progress_guidelines": {
+    "summary": "进度条与环形进度条的高度、描边与文字适配经验值。",
+    "progress_bar_height_px": { "small": 6, "standard": 8, "large": 10, "xlarge": 12 },
+    "progress_segmented_height_px": { "small": 8, "standard": 10, "large": 12, "xlarge": 14 },
+    "progress_segmented_gap_px": 2.5,
+    "circle_stroke_px": { "small": 6, "standard": 8, "large": 10, "xlarge": 12 },
+    "circle_segment_gap_px": 2.5,
+    "height_fallback_order": "压缩间距与内边距 → 隐藏单位 → 隐藏说明文本；数值与进度条本体保持可见",
+    "circle_text_fallback": "按档位逐级降低文字字号，small 仍放不下时隐藏文字"
+  },
+  "typography_guidelines": [
+    "主数值与按钮主文本建议使用 700 字重，副文本与提示文字可用 700 字重配 1 或 1.05 行高。",
+    "标题建议单行省略，主文本与 1px 分界线同色，分界线填充未显示文字区域。",
+    "正文建议顶部左对齐、自动换行，显式换行用 \\n，空文本可显示 50% 派生的 <EMPTY> 占位。",
+    "文本自动缩放建议逐 1px 降至下限 12px；自动滚动建议 24px/s 向上循环，首尾各停顿 900ms。",
+    "lamp 主文本与提示文字建议同字号，提示文字默认右对齐，宽度不足时换行到主文本下方。",
+    "数值、进度与状态色建议从 Bright / Base / Accent / Positive / Moderate / Critical / Disabled 角色色派生，派生色与页面背景混合。",
+    "组件背景建议使用 Background 提亮 14 的派生色，外边框建议使用 25% Base + 75% Background；这些只是默认外观的推荐做法。"
+  ]
+}

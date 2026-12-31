@@ -13,8 +13,13 @@ catalog/
 ├── paths/v1/
 │   ├── curated/*.json                # 人工维护的状态路径语义覆盖层（按领域分文件）
 │   └── paths.json                    # 由 tools/gen_path_catalog.py 生成的合并产物（类型/presence + 语义 + 未标注路径）
-└── actions/v1/
-    └── actions.json                  # 常用动作静态参考（常用子集，实时白名单仍须运行期查询）
+├── actions/v1/
+│   └── actions.json                  # 常用动作静态参考（常用子集，实时白名单仍须运行期查询）
+└── ui-packs/v1/
+    ├── intro.json                    # 组件外观包机制简介：替换范围、内置/外部包与信任边界
+    ├── usage.json                    # 已有外观包时的安装、参数、重启、设备选包与恢复内置说明
+    ├── development.json              # 外观包开发与打包指南：清单、限制、SDK、运行时、视图与样式
+    └── recommendations.json          # 由内置默认包总结的字号与排版推荐（非硬性要求）
 ```
 
 共享测试向量位于 `tests/fixtures/preset-validation-cases.json`（单预设与跨预设 collection 用例），各语言校验实现应对同一批用例产出一致的 `valid` 与诊断集合。
@@ -51,8 +56,16 @@ catalog/
 - 不代表当前可用集合，也不固化 `holdable`；动作名必须命中游戏实时白名单，且只由浏览器用户手势触发。
 - 动作名必须符合预设 schema 的 `actionName` 约束；`related_paths` 必须指向已标注语义的路径目录条目。
 
+## 外观包目录
+
+- `ui-packs/v1/` 整理组件外观包（UI 包）机制：`intro.json` 机制简介、`usage.json` 已有包时的使用方法、`development.json` 开发与打包指南、`recommendations.json` 字号与排版推荐。
+- `recommendations.json` 中的字号、档位与排版数值由内置默认外观包总结而来，是**推荐**而非硬性要求，用于辅助开发者做出易用的 UI；外部包可以自行设计外观与排版，只要满足 `docs/CONTRACT_UI_PACKS.md` 即可。该文件不参与预设校验，校验器也不对字体字号或排版做强制检查。
+- `web/tests/uiPackCatalog.test.ts` 校验四个文件的结构与版本，并核对 `recommendations.json` 的数值与当前默认包源码（`web/src/ui/sizing.ts` 等）一致，避免默认包调整后推荐文档漂移；该测试只约束仓库内文档同步，不约束外部 UI 包。
+- 外观包契约、路由与错误码以 `docs/CONTRACT_UI_PACKS.md` 为准；安装与排障见 `docs/USAGE.md` 第 9 节。
+
 ## 修改流程
 
 1. 先改 `contracts/presets/v1/preset.schema.json`（及权威文档 `docs/UI_SCHEMA.md` / `docs/UI_COMPONENTS.md`）。
 2. 同步本目录对应组件条目或概念条目；状态树字段变化时运行路径目录生成器并按需补覆盖层。
-3. 在 `web/` 下执行 `npm test -- presetCatalog pathCatalog` 与 `npm run typecheck`；在仓库根执行 `uv run pytest tests/test_path_catalog.py`。
+3. 默认外观包字号/档位变化时同步更新 `ui-packs/v1/recommendations.json`；外观包契约变化时同步更新 `ui-packs/v1/` 其余条目。
+4. 在 `web/` 下执行 `npm test -- presetCatalog pathCatalog uiPackCatalog` 与 `npm run typecheck`；在仓库根执行 `uv run pytest tests/test_path_catalog.py`。
