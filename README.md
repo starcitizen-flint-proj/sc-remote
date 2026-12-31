@@ -65,15 +65,19 @@ uv run pre-commit install
 
 ## 构建 Windows 便携试用包
 
-共用一套 `packaging/` 与 `tools/` 脚本，产物为 `dist/sc-remote-<版本>-win-x64.zip`（PyInstaller onedir，目标机无需 Python/Node）：
+共用一套 `packaging/` 与 `tools/` 脚本，产物为主包 `dist/sc-remote-<版本>-win-x64.zip`（PyInstaller onedir，目标机无需 Python/Node）与 Agent 知识库独立包 `dist/sc-remote-agent-kit-<版本>-win-x64.zip`：
 
 ```powershell
-# 先构建前端（web/dist），再在 Windows 侧环境执行打包与烟测（打包脚本会自动调用 Node 构建组件外观包）
+# 先构建前端（web/dist），再在 Windows 侧环境执行打包与烟测
+# 打包脚本会自动调用 Node 构建组件外观包、导出 Agent 知识库并用 Go 编译随包校验器
 cd web; npm ci; npm run build; cd ..
 .venv_win\Scripts\python.exe tools\build_package.py
-.venv_win\Scripts\python.exe tools\smoke_test_package.py dist\sc-remote-*.zip
+.venv_win\Scripts\python.exe tools\smoke_test_package.py "dist\sc-remote-[0-9]*.zip"
+.venv_win\Scripts\python.exe tools\smoke_test_package.py "dist\sc-remote-agent-kit-*.zip"
 ```
 
+- Agent 知识库由 `tools/export_agent_kb.py` 从 `catalog/`、契约与共享测试向量组装，产物在 `build/agent-knowledge-base/`（不入仓）；主包内放在 exe 同级 `agent-knowledge-base/`，独立包顶层目录同名；随包 Go 校验器源码在 `tools/presetcheck/`。生成与漂移检查、校验器契约见 [docs/CONTRACT_AGENT_KB.md](docs/CONTRACT_AGENT_KB.md)。
+- 本地导出与检查：`uv run python tools/export_agent_kb.py`、`uv run python tools/export_agent_kb.py --check`；本地校验器测试：`cd tools/presetcheck && go test ./...`。
 - 运行时只读资源（前端构建、契约 schema、内置主题色卡、独立默认组件外观包 `ui-packs/default/`）由 `server/src/sc_remote/paths.py` 在源码与冻结包两种布局下解析；
 - 便携包配置读取 exe 同目录的 `.env`、用户色卡默认放 exe 同目录 `themes\user\`，录制等相对路径也相对该目录；
 - GitHub Actions 工作流 `.github/workflows/release.yml` 在 `workflow_dispatch` 或 `v*` tag 时于 Windows runner 构建、烟测并上传 zip 与 sha256；

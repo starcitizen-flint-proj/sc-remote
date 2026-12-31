@@ -132,7 +132,11 @@
     - 新增 `server/src/sc_remote/paths.py` 统一源码 / PyInstaller 冻结包资源与数据路径：运行时资源取冻结包 `_internal`，`.env` 与相对录制 / 用户色卡路径相对 exe 同目录，用户色卡默认 `exe 目录/themes/user`；
     - `tools/build_package.py` 用 `packaging/sc-remote.spec` 生成 PyInstaller onedir 便携包并打包为 `dist/sc-remote-<版本>-win-x64.zip` 与 `.sha256`，附带 `start.bat`、`check.bat`、`README.txt`、`USAGE.md`、`licenses/` 与 `build-info.json`；
     - `tools/smoke_test_package.py` 对解压后的包执行 `--version`、`--check`、真实启动、面板与管理入口 HTTP、未授权 WebSocket 4401 与口令不泄漏检查；`.github/workflows/release.yml` 在 Windows runner 上手工或 `v*` tag 构建并上传产物；新增 `tests/test_paths.py`；
-  - 剩余：特化组件与录制管理等按需推进（`ifcs_cruise_mode` 的实机行为已在 `sc-data-interface-test` / `sc-data-interface-docs` 项目中记录，不再列为待补测）；面向发布版的通用 Agent 知识库与随包校验器待后续导出（知识库由上述目录与共享向量组装，不做内置 Agent）；真实 Windows 游戏机 / 手机平板触摸 / 长时间运行的 M7 发布验收尚未按清单完成。
+  - 发布版 Agent 知识库与随包校验器（已实现，Windows 打包与烟测待实机/CI 验证）：
+    - `catalog/agent/v1/entry.json` 维护入口模板；`tools/export_agent_kb.py` 从 `catalog/`（含 `ui-packs/v1/`）、契约与共享测试向量生成自包含知识库到 `build/agent-knowledge-base/`（产物不入仓，`--check` 防漂移），生成内容与确定性由 `tests/test_agent_kb.py` 约束；契约见 `docs/CONTRACT_AGENT_KB.md`；
+    - 独立 Go module `tools/presetcheck/` 构建 Windows 单文件校验器 `sc-remote-preset-check.exe`，运行时从 `../data/` 读取 schema 与路径目录，规则对齐前端并与共享测试向量逐例对拍；
+    - `tools/build_package.py` 把 `agent-knowledge-base/` 放进主包 exe 同级并另出 `dist/sc-remote-agent-kit-<版本>-win-x64.zip` 与 `.sha256`；`tools/smoke_test_package.py` 校验主包与独立包的知识库文件并运行校验器样例；CI 接入 Go 测试与导出检查，发布工作流接入 Go 构建与两个包的烟测/上传；
+  - 剩余：特化组件与录制管理等按需推进（`ifcs_cruise_mode` 的实机行为已在 `sc-data-interface-test` / `sc-data-interface-docs` 项目中记录，不再列为待补测）；真实 Windows 游戏机 / 手机平板触摸 / 长时间运行的 M7 发布验收尚未按清单完成；Agent 知识库与校验器的 Windows 实机打包/烟测结果仍待在 Windows runner 或宿主机确认（WSL 侧导出、Go 单测与共享向量校验已通过）。
 - 本地检查结果：Python 侧 lint、format、mypy strict、pytest 覆盖率门槛全部通过；前端 typecheck、Vitest 与生产构建通过。具体数量与覆盖率以本地命令输出和 CI 为准，不在本文手写。
 
 ## 已确认决策
@@ -147,12 +151,13 @@
 8. 视觉风格初版仅深色主题，且颜色主题只影响面板（配对/管理页固定基线主题）；厂商 HUD 色板作为颜色主题、支持固定与跟随载具两种模式，非颜色视觉风格不随厂商变化，约定见 `docs/UI_STYLE.md`。
 9. 不做 `prefers-reduced-motion` 的动效降级响应：游戏本身的动态反馈更多，界面单独降级意义有限；输入组件动效按 `docs/UI_STYLE.md` 既定规则实现。
 10. 输入组件可用性绑定支持可选成对字段 `enabled_path` + `enabled_cases`（不写保持原行为），`switch` 以 `path`（`.active`）与 `enabled_path`（`.enabled`）表达 `Availability` 四态，规则见 `docs/UI_SCHEMA.md` 第 15 / 16 节。
-11. 配置帮助与 Agent 辅助：页面内帮助分两层（新建组件选择提示、配置项逐项说明与路径选择器）；语义目录、状态路径目录、静态动作目录与校验规则/测试向量为语言无关共享资产，页面与未来发布版 Agent 知识库共用，不另写第二份文案；暂不做内置 Agent；发布版知识库须自包含并兼容通用 Agent，只产出/修改预设 JSON，不提供动作触发能力，也不固化实时白名单。
+11. 配置帮助与 Agent 辅助：页面内帮助分两层（新建组件选择提示、配置项逐项说明与路径选择器）；语义目录、状态路径目录、静态动作目录与校验规则/测试向量为语言无关共享资产，页面与发布版 Agent 知识库共用，不另写第二份文案；暂不做内置 Agent；发布版知识库须自包含并兼容通用 Agent，只产出/修改预设 JSON，不提供动作触发能力，也不固化实时白名单。
+12. 发布版 Agent 知识库交付形态：统一由 `tools/export_agent_kb.py` 生成 `agent-knowledge-base/`（`AGENTS.md` + `manifest.json` + `reference/` + `data/` + `bin/`），生成物不入仓；随主包放在 exe 同级并另出独立包 `sc-remote-agent-kit-<版本>-win-x64.zip`；随包校验器用 Go 独立 module 只出 Windows 单文件，运行时从 `../data/` 读取 schema 与路径目录；不做运行时导出端点，知识库随仓库版本发布。
 
 ## 已知缺口 / 未开始
 
 - Phase 1B 实机动作按钮导入已确认可用；完整异常结果码、限流与断线重试场景的实机覆盖可按需补验。
-- Phase 2 前置轨道 A、B 与轨道 C 服务端加载链及前端主题解析/Store 已落地；通用组件 UI（17 个通用组件、界面级弹框与占位）、新预设 schema、组件 manifest/注册表、面板基础渲染、常驻栏（顶部/左侧自适应，左侧可收起/展开）、画布缩放/适配、多预设与上下文自动切换/钉住、编辑模式、正式主题设置界面、实时动作规格推送与 `tap` / `confirm` 的 `holdable` 处理、预设语义目录/状态路径目录/静态动作目录、校验诊断与共享向量、编辑器两层帮助与路径选择器、正式默认预设集合、使用指南与开发者扩展组件示例已实现；剩余特化组件与发布版 Agent 知识库（待发布打包形态确定）按需推进（`ifcs_cruise_mode` 已不在此列）：按 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`、`docs/UI_STYLE.md` 与 `docs/UI_SCHEMA.md` 实施。
+- Phase 2 前置轨道 A、B 与轨道 C 服务端加载链及前端主题解析/Store 已落地；通用组件 UI（17 个通用组件、界面级弹框与占位）、新预设 schema、组件 manifest/注册表、面板基础渲染、常驻栏（顶部/左侧自适应，左侧可收起/展开）、画布缩放/适配、多预设与上下文自动切换/钉住、编辑模式、正式主题设置界面、实时动作规格推送与 `tap` / `confirm` 的 `holdable` 处理、预设语义目录/状态路径目录/静态动作目录、校验诊断与共享向量、编辑器两层帮助与路径选择器、正式默认预设集合、使用指南与开发者扩展组件示例、发布版 Agent 知识库与随包校验器已实现；剩余特化组件与按需推进项（`ifcs_cruise_mode` 已不在此列）按 `docs/UI_ARCHITECTURE.md`、`docs/UI_COMPONENTS.md`、`docs/UI_STYLE.md` 与 `docs/UI_SCHEMA.md` 实施。
 - 通用输入组件视觉基础规范与交互态已收敛（含禁用透明度、hold / timed_hold / confirm 动效、悬停与键盘焦点细边框、发送中与结果图标反馈）；数值显示（`value`）、进度条（`progress_bar` / `progress_segmented` / `progress_fill`）、环形进度条（`progress_circle` / `progress_circle_segmented`，含 `reverse` 逆向填充与始终显示的前沿 Bright 指示条）、数值趋势曲线（`trace`）、状态灯（`lamp`）、静态标题（`title`）、文本（`text`）、图标（`icon`）与分隔线（`line`）视觉规范均已收敛；无有效数据（缺失 / 非数值 / STALE）占位与非法配置 / 未注册组件占位规则已确认（见 `docs/UI_STYLE.md` 3.1.4）；编辑模式网格边界描边与数值组件表单 / 路径选择器编辑修正已落地。
 - 契约详情规范化缓存已实现，但前端尚无契约详情显示组件；后续按组件契约与用户 UI 方向扩展。
 - `ifcs_cruise_mode` 的实机行为已在接口测试 / 接口文档相关项目中测试记录，结论已同步到接口文档（`03-Flight.md`、`CHANGES.md`、`fields-registry.md`），父仓库过程计划 `PLAN_261229_IfcsCruiseFieldwork.md` 已结案归档。

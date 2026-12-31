@@ -37,16 +37,36 @@ jobs:
         working-directory: web
         run: npm run build
 
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: tools/presetcheck/go.mod
+          cache-dependency-path: tools/presetcheck/go.sum
+
+      - name: Go 预设校验器测试
+        working-directory: tools/presetcheck
+        run: go test ./...
+
       - name: 构建 Windows 便携包
         run: uv run python tools/build_package.py
 
       - name: 打包产物烟测
-        run: uv run python tools/smoke_test_package.py "dist/sc-remote-*.zip"
+        run: uv run python tools/smoke_test_package.py "dist/sc-remote-[0-9]*.zip"
+
+      - name: Agent 知识库独立包烟测
+        run: uv run python tools/smoke_test_package.py "dist/sc-remote-agent-kit-*.zip"
 
       - name: 上传产物
         uses: actions/upload-artifact@v4
         with:
           name: sc-remote-win-x64
           path: |
-            dist/sc-remote-*.zip
-            dist/sc-remote-*.zip.sha256
+            dist/sc-remote-[0-9]*.zip
+            dist/sc-remote-[0-9]*.zip.sha256
+
+      - name: 上传 Agent 知识库独立包
+        uses: actions/upload-artifact@v4
+        with:
+          name: sc-remote-agent-kit-win-x64
+          path: |
+            dist/sc-remote-agent-kit-*.zip
+            dist/sc-remote-agent-kit-*.zip.sha256

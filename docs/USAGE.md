@@ -1,7 +1,7 @@
 > 类型：使用指南
 > 权威范围：首次启动、本机管理与设备配对、面板使用、正式默认预设集合、编辑与主题、开发者扩展组件示例与常见排障
 > 失效条件：启动方式、配对授权流程、默认预设集合、面板操作或扩展组件注册接口变化时
-> 最后修改：2026-12-30
+> 最后修改：2026-12-31
 
 # 使用指南
 
@@ -180,7 +180,21 @@ uv run python run.py
 - **安全前提**：外部包与面板同源且没有沙箱，是可执行代码；只安装可信来源的包。动作仍由宿主控制器发送并受服务端 Action Guard、权限与实时规格约束。
 - **开发**：SDK、构建校验与示例位于 `web/pack-sdk/`；示例包 `examples/partial-pack` 只替换 `value@1` 与 `confirm@1`，默认包由默认视图源码独立构建到 `build/ui-packs/default/`。命令：`npm run pack-sdk:build`、`npm run pack-sdk:verify-independent`。
 
-## 10. 常见排障
+## 10. Agent 知识库与随包校验器
+
+发布包附带供通用 Agent 读取的离线知识库与预设校验器，不内置 Agent，只用于校验、生成或修改预设 JSON，不提供动作触发能力，也不绑定实时动作白名单。
+
+- **位置**：主包内与 `sc-remote.exe` 同级 `agent-knowledge-base\`，入口为 `AGENTS.md`；也可单独下载 `dist/sc-remote-agent-kit-<版本>-win-x64.zip`（顶层目录 `agent-knowledge-base/`），无需启动服务端即可使用。完整布局与契约见 [CONTRACT_AGENT_KB.md](CONTRACT_AGENT_KB.md)。
+- **内容**：`reference\` 下为组件、概念、状态路径、动作、校验规则与外观包说明；`data\` 下为 schema、默认预设、共享测试向量与目录原始 JSON；`bin\` 下为 Windows 校验器。
+- **用法**：把 `agent-knowledge-base\AGENTS.md` 交给通用 Agent 作为入口，或直接使用随包校验器校验预设文件：
+  ```powershell
+  .\agent-knowledge-base\bin\sc-remote-preset-check.exe preset.json
+  .\agent-knowledge-base\bin\sc-remote-preset-check.exe --collection preset-a.json preset-b.json
+  ```
+  校验器默认读取自身 `..\data\`，可用 `--data-dir <目录>` 覆盖；输出 JSON 诊断，退出码 `0` 通过（可含 warning）、`1` 存在 error、`2` 用法/读取或数据错误。它只校验预设 JSON，不检查外观包代码或运行期实时动作白名单。
+- **更新与再生成**：知识库随仓库版本发布，不提供运行时导出端点；修改 `catalog/`、预设 schema 或共享向量后由构建脚本重新生成并检查漂移。
+
+## 11. 常见排障
 
 | 现象 | 可能原因与处理 |
 | --- | --- |

@@ -24,4 +24,7 @@ sc-remote 便携试用包
 - 面板默认只监听回环，在管理入口开启局域网访问后才对本机局域网可达；Windows 防火墙
   首次可能弹窗询问，请只允许专用网络。
 - 完整使用说明见 USAGE.md；许可与声明见 licenses\ 目录。
+- 同目录 agent-knowledge-base\ 是给通用 Agent 读取的离线预设知识库与随包校验器
+  （入口 agent-knowledge-base\AGENTS.md），只校验/生成预设 JSON，不触发游戏动作；
+  独立分发包为 sc-remote-agent-kit-<版本>-win-x64.zip。
 - 本包为未签名程序，Windows SmartScreen 可能提示；内部试用选择“仍要运行”即可。

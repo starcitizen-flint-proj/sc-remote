@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "title": "sc-remote 预设配置 Agent 知识库",
+  "summary": "面向通用 Agent 的离线知识库：根据此目录的参考文档与数据校验、生成和修改 sc-remote 面板的预设 JSON（schema_version: 1）。",
+  "boundary": [
+    "本知识库不是内置 Agent，不包含运行中的模型或工具调用；任何通用 Agent 读取这些文件后即可辅助编写预设 JSON。",
+    "只允许产出或修改预设 JSON；不提供动作触发能力，不改动服务端、游戏连接或凭据。",
+    "动作名、是否 holdable 与当前可用性以游戏运行期实时白名单为准；静态动作目录只是常用参考，不得当作实时白名单固化到预设或说明里。",
+    "外观包（UI 包）是独立的受信任可执行代码机制，不在本知识库的产出范围内；不要生成或修改 pack.js / pack.css，也不要把它写进预设 JSON。",
+    "完成修改后必须使用随包校验器校验预设；error 阻断保存/导入，warning 仅提示不阻断。"
+  ],
+  "reading_order": [
+    {
+      "path": "reference/concepts.md",
+      "title": "预设通用概念与规则",
+      "summary": "必读：预设顶层结构、布局、配色、条件匹配、绑定、可用性、动作、占位与尺寸规则。"
+    },
+    {
+      "path": "reference/components.md",
+      "title": "17 个通用组件说明",
+      "summary": "每个组件的职责、适用/不适用、config 字段语义、示例与易错点。"
+    },
+    {
+      "path": "reference/paths.md",
+      "title": "状态路径目录",
+      "summary": "全部状态路径的类型、presence、中文标签、单位、枚举含义、推荐组件与上下文。"
+    },
+    {
+      "path": "reference/validation-rules.md",
+      "title": "语义校验诊断规则",
+      "summary": "校验器会产出的稳定诊断代码、级别与含义；结构约束以 preset.schema.json 为准。"
+    },
+    {
+      "path": "reference/actions.md",
+      "title": "常用动作静态参考",
+      "summary": "常用动作名、分类、标签、说明与常见关联状态路径；不代表实时可用集合。"
+    },
+    {
+      "path": "reference/ui-packs.md",
+      "title": "组件外观包说明",
+      "summary": "仅为了解外观包与预设的边界；编写预设时不需要也不应该修改外观包。"
+    },
+    {
+      "path": "manifest.json",
+      "title": "知识库清单",
+      "summary": "产品版本、预设 schema 版本与各目录版本信息。"
+    }
+  ],
+  "checker": {
+    "binary": "bin/sc-remote-preset-check.exe",
+    "usage": [
+      "bin\\sc-remote-preset-check.exe <preset.json> [更多 preset.json]",
+      "bin\\sc-remote-preset-check.exe --collection <preset.json>..."
+    ],
+    "exit_codes": [
+      {
+        "code": 0,
+        "meaning": "校验通过；可以包含 warning，但不含 error"
+      },
+      {
+        "code": 1,
+        "meaning": "存在 error 级诊断，预设不合法"
+      },
+      {
+        "code": 2,
+        "meaning": "用法错误、文件不可读或知识库数据文件缺失"
+      }
+    ],
+    "notes": [
+      "校验器默认从自身所在目录的 ../data 读取 preset.schema.json 与 paths.json；可用 --data-dir <目录> 覆盖。",
+      "输出为 JSON：ok、mode、results（每个文件的 valid 与 diagnostics）以及 collection_diagnostics（仅 --collection 的跨预设诊断）。",
+      "诊断字段为 severity（error | warning）、code、path（JSONPath）、message。",
+      "校验器只校验预设 JSON，不校验外观包代码、清单或运行期实时动作白名单。"
+    ]
+  },
+  "data_notes": [
+    "data/preset.schema.json 是结构约束的唯一来源。",
+    "data/defaults.json 是发行版默认预设集合，可作为完整预设示例参考。",
+    "data/preset-validation-cases.json 是共享测试向量，各语言校验实现需产出一致的 valid 与诊断集合。",
+    "data/catalog/ 下为语义目录原样拷贝：preset / paths / actions / ui-packs。"
+  ]
+}

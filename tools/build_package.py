@@ -20,6 +20,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 VERSION_FILE = ROOT / "server" / "src" / "sc_remote" / "version.py"
+AGENT_KB_DIR = ROOT / "build" / "agent-knowledge-base"
+PRESETCHECK_MODULE = ROOT / "tools" / "presetcheck"
+PRESETCHECK_EXE = "sc-remote-preset-check.exe"
 
 
 def _read_version() -> str:
@@ -69,6 +72,49 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _write_checksum(zip_path: Path) -> Path:
+    digest = _sha256(zip_path)
+    sha_path = zip_path.with_name(zip_path.name + ".sha256")
+    sha_path.write_text(f"{digest}  {zip_path.name}\n", encoding="utf-8")
+    return sha_path
+
+
+def _build_agent_knowledge_base() -> Path:
+    subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "tools" / "export_agent_kb.py"),
+            "--out",
+            str(AGENT_KB_DIR),
+        ],
+        cwd=ROOT,
+        check=True,
+    )
+    go = shutil.which("go")
+    if go is None:
+        raise SystemExit("缺少 Go 工具链，无法构建随包预设校验器；请安装 Go 1.24+")
+    bin_dir = AGENT_KB_DIR / "bin"
+    bin_dir.mkdir(parents=True, exist_ok=True)
+    checker = bin_dir / PRESETCHECK_EXE
+    subprocess.run(
+        [
+            go,
+            "build",
+            "-trimpath",
+            "-ldflags",
+            "-s -w",
+            "-o",
+            str(checker),
+            ".",
+        ],
+        cwd=PRESETCHECK_MODULE,
+        check=True,
+    )
+    if not checker.is_file():
+        raise SystemExit(f"Go 未生成预设校验器：{checker}")
+    return AGENT_KB_DIR
+
+
 def main() -> int:
     version = _read_version()
     web_dist = ROOT / "web" / "dist"
@@ -89,6 +135,8 @@ def main() -> int:
     default_pack = ROOT / "build" / "ui-packs" / "default" / "manifest.json"
     if not default_pack.is_file():
         raise SystemExit(f"缺少独立默认外观包：{default_pack}")
+
+    agent_kb_dir = _build_agent_knowledge_base()
 
     build_root = ROOT / "build" / "package"
     workpath = build_root / "work"
@@ -127,6 +175,8 @@ def main() -> int:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
 
+    shutil.copytree(agent_kb_dir, package_dir / "agent-knowledge-base")
+
     build_info = {
         "version": version,
         "commit": _git_commit(),
@@ -141,13 +191,19 @@ def main() -> int:
     artifact_base = f"sc-remote-{version}-{tag}"
     zip_path = ROOT / "dist" / f"{artifact_base}.zip"
     _make_zip(package_dir, zip_path, artifact_base)
-    digest = _sha256(zip_path)
-    sha_path = zip_path.with_name(zip_path.name + ".sha256")
-    sha_path.write_text(f"{digest}  {zip_path.name}\n", encoding="utf-8")
+    sha_path = _write_checksum(zip_path)
+
+    kit_base = f"sc-remote-agent-kit-{version}-{tag}"
+    kit_zip = ROOT / "dist" / f"{kit_base}.zip"
+    _make_zip(agent_kb_dir, kit_zip, "agent-knowledge-base")
+    kit_sha_path = _write_checksum(kit_zip)
 
     print(f"打包完成：{zip_path}")
-    print(f"SHA256：{digest}")
+    print(f"SHA256：{_sha256(zip_path)}")
     print(f"校验文件：{sha_path}")
+    print(f"Agent 知识库独立包：{kit_zip}")
+    print(f"SHA256：{_sha256(kit_zip)}")
+    print(f"校验文件：{kit_sha_path}")
     return 0
 
 

@@ -56,6 +56,20 @@ jobs:
         working-directory: web
         run: npm run build
 
+      - name: 导出并检查 Agent 知识库
+        run: |
+          uv run python tools/export_agent_kb.py --out build/agent-knowledge-base
+          uv run python tools/export_agent_kb.py --check --out build/agent-knowledge-base
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: tools/presetcheck/go.mod
+          cache-dependency-path: tools/presetcheck/go.sum
+
+      - name: Go 预设校验器测试
+        working-directory: tools/presetcheck
+        run: go test ./...
+
       - name: 独立构建并校验组件外观包
         run: node web/pack-sdk/scripts/build-all.mjs
 

@@ -15,11 +15,13 @@ catalog/
 │   └── paths.json                    # 由 tools/gen_path_catalog.py 生成的合并产物（类型/presence + 语义 + 未标注路径）
 ├── actions/v1/
 │   └── actions.json                  # 常用动作静态参考（常用子集，实时白名单仍须运行期查询）
-└── ui-packs/v1/
-    ├── intro.json                    # 组件外观包机制简介：替换范围、内置/外部包与信任边界
-    ├── usage.json                    # 已有外观包时的安装、参数、重启、设备选包与恢复内置说明
-    ├── development.json              # 外观包开发与打包指南：清单、限制、SDK、运行时、视图与样式
-    └── recommendations.json          # 由内置默认包总结的字号与排版推荐（非硬性要求）
+├── ui-packs/v1/
+│   ├── intro.json                    # 组件外观包机制简介：替换范围、内置/外部包与信任边界
+│   ├── usage.json                    # 已有外观包时的安装、参数、重启、设备选包与恢复内置说明
+│   ├── development.json              # 外观包开发与打包指南：清单、限制、SDK、运行时、视图与样式
+│   └── recommendations.json          # 由内置默认包总结的字号与排版推荐（非硬性要求）
+└── agent/v1/
+    └── entry.json                    # Agent 知识库入口模板：边界声明、阅读顺序、校验器用法与数据说明
 ```
 
 共享测试向量位于 `tests/fixtures/preset-validation-cases.json`（单预设与跨预设 collection 用例），各语言校验实现应对同一批用例产出一致的 `valid` 与诊断集合。
@@ -63,9 +65,19 @@ catalog/
 - `web/tests/uiPackCatalog.test.ts` 校验四个文件的结构与版本，并核对 `recommendations.json` 的数值与当前默认包源码（`web/src/ui/sizing.ts` 等）一致，避免默认包调整后推荐文档漂移；该测试只约束仓库内文档同步，不约束外部 UI 包。
 - 外观包契约、路由与错误码以 `docs/CONTRACT_UI_PACKS.md` 为准；安装与排障见 `docs/USAGE.md` 第 9 节。
 
+## Agent 知识库入口
+
+- `agent/v1/entry.json` 是发布版 Agent 知识库入口 `AGENTS.md` 的唯一模板：边界声明、阅读顺序、随包校验器用法与数据说明只在此维护。
+- 发布版知识库由 `tools/export_agent_kb.py` 从本目录、契约与共享测试向量组装生成，产物不入仓；布局、`manifest.json` 与校验器契约见 `docs/CONTRACT_AGENT_KB.md`。
+
 ## 修改流程
 
 1. 先改 `contracts/presets/v1/preset.schema.json`（及权威文档 `docs/UI_SCHEMA.md` / `docs/UI_COMPONENTS.md`）。
 2. 同步本目录对应组件条目或概念条目；状态树字段变化时运行路径目录生成器并按需补覆盖层。
 3. 默认外观包字号/档位变化时同步更新 `ui-packs/v1/recommendations.json`；外观包契约变化时同步更新 `ui-packs/v1/` 其余条目。
 4. 在 `web/` 下执行 `npm test -- presetCatalog pathCatalog uiPackCatalog` 与 `npm run typecheck`；在仓库根执行 `uv run pytest tests/test_path_catalog.py`。
+5. 修改上述目录或入口模板后，重新导出并检查 Agent 知识库：
+   ```bash
+   uv run python tools/export_agent_kb.py
+   uv run python tools/export_agent_kb.py --check
+   ```

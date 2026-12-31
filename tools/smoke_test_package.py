@@ -104,6 +104,58 @@ def _run_capture(
     return result.returncode, output
 
 
+def _smoke_agent_kb(kb_dir: Path, expected_version: str | None = None) -> None:
+    required = [
+        "AGENTS.md",
+        "manifest.json",
+        "reference/components.md",
+        "reference/concepts.md",
+        "reference/validation-rules.md",
+        "reference/paths.md",
+        "reference/actions.md",
+        "reference/ui-packs.md",
+        "data/preset.schema.json",
+        "data/defaults.json",
+        "data/preset-validation-cases.json",
+        "data/catalog/paths/v1/paths.json",
+        "data/catalog/actions/v1/actions.json",
+        "data/catalog/presets/v1/concepts.json",
+        "bin/sc-remote-preset-check.exe",
+    ]
+    for relative in required:
+        if not (kb_dir / relative).is_file():
+            raise SystemExit(f"Agent 知识库缺少 {relative}")
+
+    manifest = json.loads((kb_dir / "manifest.json").read_text(encoding="utf-8"))
+    if manifest.get("name") != "sc-remote-agent-knowledge-base":
+        raise SystemExit(f"知识库 manifest 名称异常：{manifest}")
+    if expected_version is not None and manifest.get("product_version") != expected_version:
+        raise SystemExit(
+            f"知识库产品版本不一致：{manifest.get('product_version')} != {expected_version}"
+        )
+    if not manifest.get("commit"):
+        raise SystemExit("知识库 manifest 缺少 commit")
+
+    if sys.platform != "win32":
+        return
+    checker = kb_dir / "bin" / "sc-remote-preset-check.exe"
+    defaults = json.loads((kb_dir / "data" / "defaults.json").read_text(encoding="utf-8"))
+    sample_preset = defaults["presets"][0]["preset"]
+    with tempfile.TemporaryDirectory(prefix="sc-remote-kb-smoke-") as temp_name:
+        sample = Path(temp_name) / "preset.json"
+        sample.write_text(json.dumps(sample_preset, ensure_ascii=False), encoding="utf-8")
+        code, output = _run_capture(
+            [str(checker), str(sample)], cwd=Path(temp_name), env=_clean_env()
+        )
+        if code != 0 or '"ok": true' not in output:
+            raise SystemExit(f"随包校验器校验合法预设失败（exit={code}）：{output}")
+        bad = Path(temp_name) / "bad.json"
+        bad.write_text("{bad", encoding="utf-8")
+        code, output = _run_capture([str(checker), str(bad)], cwd=Path(temp_name), env=_clean_env())
+        if code != 1 or '"code": "E_JSON"' not in output:
+            raise SystemExit(f"随包校验器拒绝非法 JSON 失败（exit={code}）：{output}")
+
+
 def _smoke(package_dir: Path) -> None:
     build_info_path = package_dir / "build-info.json"
     if not build_info_path.is_file():
@@ -167,6 +219,7 @@ def _smoke(package_dir: Path) -> None:
                 raise SystemExit("便携包缺少组件外观包清单 schema")
             if (package_dir / "ui-packs").is_dir():
                 raise SystemExit("便携包不应预置用户外观包目录 ui-packs/")
+            _smoke_agent_kb(package_dir / "agent-knowledge-base", expected_version=version)
 
             process = subprocess.Popen(
                 [str(exe)],
@@ -218,7 +271,11 @@ def main(argv: list[str]) -> int:
         raise SystemExit("用法：python tools/smoke_test_package.py <zip 或解压目录>")
     artifact = _resolve_artifact(argv[1])
     if artifact.is_dir():
-        _smoke(artifact.resolve())
+        root = artifact.resolve()
+        if (root / "AGENTS.md").is_file() and (root / "manifest.json").is_file():
+            _smoke_agent_kb(root)
+        else:
+            _smoke(root)
         return 0
     if artifact.suffix.lower() != ".zip":
         raise SystemExit(f"不支持的产物类型：{artifact}")
@@ -229,7 +286,11 @@ def main(argv: list[str]) -> int:
         children = [path for path in temp_dir.iterdir() if path.is_dir()]
         if len(children) != 1:
             raise SystemExit("zip 顶层目录数量不是 1")
-        _smoke(children[0])
+        root = children[0]
+        if (root / "AGENTS.md").is_file() and (root / "manifest.json").is_file():
+            _smoke_agent_kb(root)
+        else:
+            _smoke(root)
     return 0
 
 
